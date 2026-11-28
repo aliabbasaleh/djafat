@@ -1,4 +1,4 @@
-import { ActivityIndicator, Pressable, StyleSheet, Text } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import { tokens } from '@djafat/tokens';
 
 export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger';
@@ -10,6 +10,11 @@ export interface ButtonProps {
   readonly disabled?: boolean;
   readonly loading?: boolean;
   readonly fullWidth?: boolean;
+  /**
+   * A picture in front of the label, as decoration (FEAT-023-VIS02: « 🟢 Ouvrir
+   * WhatsApp »): hidden from screen readers, which say the label alone.
+   */
+  readonly icon?: string;
 }
 
 const VARIANT_BG: Record<ButtonVariant, string> = {
@@ -33,11 +38,16 @@ export function Button({
   disabled = false,
   loading = false,
   fullWidth = false,
+  icon,
 }: ButtonProps) {
   const isDisabled = disabled || loading;
+  const text = { color: VARIANT_TEXT[variant] };
   return (
     <Pressable
       accessibilityRole="button"
+      // With a picture, the name is the label alone: a button's name is otherwise
+      // made of all its texts, the picture's included.
+      accessibilityLabel={icon ? label : undefined}
       accessibilityState={{ disabled: isDisabled }}
       onPress={isDisabled ? undefined : onPress}
       style={({ pressed }) => [
@@ -51,7 +61,14 @@ export function Button({
       {loading ? (
         <ActivityIndicator color={VARIANT_TEXT[variant]} />
       ) : (
-        <Text style={[styles.label, { color: VARIANT_TEXT[variant] }]}>{label}</Text>
+        <>
+          {icon ? (
+            <View aria-hidden style={styles.icon}>
+              <Text style={[styles.label, text]}>{icon}</Text>
+            </View>
+          ) : null}
+          <Text style={[styles.label, icon ? styles.labelBesideIcon : null, text]}>{label}</Text>
+        </>
       )}
     </Pressable>
   );
@@ -70,4 +87,6 @@ const styles = StyleSheet.create({
   disabled: { opacity: 0.5 },
   pressed: { opacity: 0.85 },
   label: { fontSize: tokens.type.size.button, fontWeight: '600' },
+  icon: { marginRight: tokens.space['2'] },
+  labelBesideIcon: { flexShrink: 1 },
 });

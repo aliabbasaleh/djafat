@@ -15,6 +15,7 @@ import {
   whatsappSignedIn,
   whatsappWaitingText,
   whatsappActionLabel,
+  whatsappAnnouncer,
   whatsappOutcomeView,
 } from './whatsapp-login.js';
 
@@ -78,6 +79,34 @@ describe('SPEC-023-05 — the WhatsApp view of the site and the customer app', (
     ];
     expect(said.filter((text) => pictures.test(text))).toEqual([]);
     expect(WHATSAPP_ICON).toEqual({ waiting: '⏳', done: '✅', warning: '⚠️', open: '🟢' });
+  });
+
+  // SPEC-023-05 R9 on an iPhone (FEAT-023 review R3-3): an announcement is spoken at once.
+  it('SPEC-023-05 R9 — an iPhone says each state once, never the minutes of the wait counting down', () => {
+    const said: string[] = [];
+    const announce = whatsappAnnouncer((text) => said.push(text));
+    const expiresAt = '2026-11-25T10:05:00.000Z';
+    const loading = { kind: 'loading' };
+    const waiting = { kind: 'code' };
+    const expired = { kind: 'outcome' };
+
+    announce(loading, ''); // « Préparation du code… »: not announced
+    announce(waiting, whatsappWaitingText(expiresAt, Date.parse('2026-11-25T10:00:00Z')));
+    // The same wait, re-rendered as its clock moves: still 5 min, then 4 min, then 4 min again.
+    announce(waiting, whatsappWaitingText(expiresAt, Date.parse('2026-11-25T10:00:15Z')));
+    announce(waiting, whatsappWaitingText(expiresAt, Date.parse('2026-11-25T10:01:00Z')));
+    announce(waiting, whatsappWaitingText(expiresAt, Date.parse('2026-11-25T10:01:15Z')));
+    announce(expired, whatsappOutcomeView('expired', { app: 'customer' }).message);
+    announce(expired, whatsappOutcomeView('expired', { app: 'customer' }).message);
+    // « Nouveau code »: a new wait is a new state, said again with its validity.
+    announce({ kind: 'loading' }, '');
+    announce({ kind: 'code' }, whatsappWaitingText(expiresAt, Date.parse('2026-11-25T10:00:00Z')));
+
+    expect(said).toEqual([
+      'En attente de votre message… (valable 5 min)',
+      'Ce code a expiré.',
+      'En attente de votre message… (valable 5 min)',
+    ]);
   });
 
   // SPEC-023-05-SC02

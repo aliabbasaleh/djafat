@@ -16,6 +16,7 @@ import {
   accountErrorMessage,
   waitForWhatsapp,
   whatsappActionLabel,
+  whatsappAnnouncer,
   whatsappDesktopHint,
   whatsappOutcomeView,
   whatsappWaitingText,
@@ -105,8 +106,9 @@ export function WhatsappLogin(props: WhatsappLoginProps) {
 
   // The one live region: the wait, then the outcome, in the same place. The
   // browser (aria-live) and Android read its changes; an iPhone has no live
-  // regions, so the same text is announced there. An error has the alert role,
-  // which the browser reads by itself.
+  // regions, so the same text is announced there — once per state, not each
+  // time the minutes of the wait change. An error has the alert role, which
+  // the browser reads by itself.
   const status =
     shown.kind === 'loading'
       ? 'Préparation du code…'
@@ -123,9 +125,12 @@ export function WhatsappLogin(props: WhatsappLoginProps) {
       : Platform.OS === 'ios' && shown.kind !== 'loading'
         ? status
         : '';
+  const [announce] = useState(() =>
+    whatsappAnnouncer((text) => AccessibilityInfo.announceForAccessibility(text)),
+  );
   useEffect(() => {
-    if (announced) AccessibilityInfo.announceForAccessibility(announced);
-  }, [announced]);
+    announce(shown, announced);
+  }, [announce, shown, announced]);
 
   const token = shown.kind === 'code' ? shown.code.token : null;
   useEffect(() => {
@@ -189,6 +194,7 @@ export function WhatsappLogin(props: WhatsappLoginProps) {
           </View>
           <BigButton
             label={WHATSAPP_TEXT.open}
+            icon={WHATSAPP_ICON.open}
             onPress={() => void Linking.openURL(shown.code.link)}
           />
           <Text style={styles.hint}>{whatsappDesktopHint(shown.code.number)}</Text>

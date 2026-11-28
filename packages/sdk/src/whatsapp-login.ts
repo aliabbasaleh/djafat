@@ -72,6 +72,27 @@ export function whatsappWaitingText(expiresAt: string, now: number = Date.now())
 }
 
 /**
+ * SPEC-023-05 R9 and SPEC-023-07 on an iPhone, which has no live region: the
+ * native views announce their text themselves, and VoiceOver speaks an
+ * announcement at once, over what the person is listening to. So each state
+ * of the view is said once — the wait with its validity, then the outcome —
+ * and nothing is said while only the minutes of the wait count down (FEAT-023
+ * review, R3-3). `say` is `AccessibilityInfo.announceForAccessibility`; call
+ * the returned function after each render with the state shown (a new object
+ * per state) and the text to say for it ('' for none).
+ */
+export function whatsappAnnouncer(
+  say: (text: string) => void,
+): (state: object, text: string) => void {
+  let last: object | null = null;
+  return (state, text) => {
+    if (state === last) return;
+    last = state;
+    if (text) say(text);
+  };
+}
+
+/**
  * SPEC-023-05 R6, SPEC-023-06 R2: the message came from another number than
  * the account's — named when the screen knows it.
  */

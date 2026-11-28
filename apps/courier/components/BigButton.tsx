@@ -1,4 +1,4 @@
-import { ActivityIndicator, Pressable, StyleSheet, Text } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import { tokens } from '@djafat/tokens';
 
 export type BigButtonVariant = 'primary' | 'danger' | 'secondary' | 'ghost';
@@ -13,6 +13,11 @@ export interface BigButtonProps {
   readonly hint?: string;
   /** `nativeID` of a visible text that explains it (the browser reads it as aria-describedby). */
   readonly describedBy?: string;
+  /**
+   * A picture in front of the label, as decoration (FEAT-023-VIS02: « 🟢 Ouvrir
+   * WhatsApp »): hidden from screen readers, which say the label alone.
+   */
+  readonly icon?: string;
 }
 
 const VARIANT_BG: Record<BigButtonVariant, string> = {
@@ -42,11 +47,16 @@ export function BigButton({
   loading = false,
   hint,
   describedBy,
+  icon,
 }: BigButtonProps) {
   const isDisabled = disabled || loading;
+  const text = { color: VARIANT_TEXT[variant] };
   return (
     <Pressable
       accessibilityRole="button"
+      // With a picture, the name is the label alone: a button's name is otherwise
+      // made of all its texts, the picture's included.
+      accessibilityLabel={icon ? label : undefined}
       accessibilityState={{ disabled: isDisabled }}
       // react-native-web ignores `accessibilityState`: `disabled` is what says « indisponible »
       // in the browser (aria-disabled) — found by FEAT-022's run of the app in the browser.
@@ -64,8 +74,15 @@ export function BigButton({
     >
       {loading ? (
         <ActivityIndicator color={VARIANT_TEXT[variant]} />
+      ) : icon ? (
+        <View style={styles.withIcon}>
+          <View aria-hidden>
+            <Text style={[styles.label, text]}>{icon}</Text>
+          </View>
+          <Text style={[styles.label, styles.labelBesideIcon, text]}>{label}</Text>
+        </View>
       ) : (
-        <Text style={[styles.label, { color: VARIANT_TEXT[variant] }]}>{label}</Text>
+        <Text style={[styles.label, text]}>{label}</Text>
       )}
     </Pressable>
   );
@@ -79,6 +96,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingHorizontal: tokens.space['6'],
   },
+  withIcon: { flexDirection: 'row', alignItems: 'center', gap: tokens.space['2'] },
+  labelBesideIcon: { flexShrink: 1 },
   secondaryBorder: {
     borderWidth: 1,
     borderColor: tokens.color.border.strong,

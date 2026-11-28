@@ -141,3 +141,20 @@ aucun nouvel échec, pas « tout vert » (`verification.md`).
 ## Reste à faire
 
 - Envoi, PR vers `main`, fusion quand les vérifications Linux et Windows sont vertes.
+
+## Suites de la revue après la fusion (0.30.3, 2026-11-28)
+
+La PR #36 est fusionnée (`4ff5a34`, 0.29.0) : le « Reste à faire » ci-dessus est fait. Deux notes du tour 3,
+acceptées pour cette PR, sont faites ensuite sur `fix/verify-build-and-whatsapp-follow-ups` :
+
+- **R3-1 — le rond vert de VIS02 sur « Ouvrir WhatsApp » natif.** `Button` (application client) et `BigButton`
+  (application livreur) prennent une image décorative (`icon`), cachée aux lecteurs d'écran ; le nom du bouton reste
+  son libellé. Navigateur, application livreur dans sa forme web : le bouton montre 🟢 et le nom que Chrome calcule est
+  « Ouvrir WhatsApp » (capture `assets/exec-SPEC-023-07-SC05-livreur-rond-vert-390.png`). Application client :
+  typecheck et lint seulement — elle n'a pas de version web (`react-native-web` n'est pas une de ses dépendances).
+- **R3-3 — sur iPhone, chaque état est annoncé une fois** (l'attente avec sa validité, puis l'issue), et plus à chaque
+  minute de l'attente : `whatsappAnnouncer` (`@djafat/sdk`), utilisé par les deux vues natives ; test « SPEC-023-05
+  R9 — an iPhone says each state once… », qui échoue si l'annonce suit le texte au lieu de l'état. Android et le
+  navigateur gardent leur région vivante polie, inchangée.
+
+**Non vérifié** : VoiceOver sur un vrai iPhone, TalkBack sur Android, l'application client sur un écran.
