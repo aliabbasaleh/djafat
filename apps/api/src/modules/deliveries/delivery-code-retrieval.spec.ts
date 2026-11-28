@@ -1,9 +1,13 @@
+import { createHash } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { ConflictException, NotFoundException } from '@nestjs/common';
 import type { AccessActor } from '../../common/authz/order-access';
+import { encryptAtRest } from '../../common/crypto/at-rest';
 import {
   CUSTOMER_ID,
+  TEST_DELIVERY_CODE_KEY,
   buildDeliveriesServices,
+  expectCodeStoredSafely,
   makeDeliveriesRaceDb,
   seedAssignedOffer,
   seedDeliveryCode,
@@ -62,13 +66,32 @@ describe('getDeliveryCodeFor — who may read a delivery code (pilot P0, docs/36
     const issued = await service.issueDeliveryCode(delivery.id, COURIER);
     const stored = proofs.find((p) => p.deliveryId === delivery.id)!;
 
-    expect(stored.reference).toBeTruthy();
-    expect(stored.reference).not.toBe(issued);
-    expect(stored.reference).not.toContain(issued);
-    expect(stored.valueHash).not.toContain(issued);
-    // `iv.authTag.ciphertext`, all base64 — the shape `decryptAtRest` expects.
-    expect(stored.reference!.split('.')).toHaveLength(3);
+    expectCodeStoredSafely(stored, issued);
   });
+
+  // Found by hashing all 10,000 codes: the only five inside their own SHA-256
+  // digest, the draws that failed the old substring check (TEST-06).
+  it.each(['2947', '3518', '5245', '6731', '7213'])(
+    'never stores %s in plaintext either — a code whose own digest contains its digits',
+    async (code) => {
+      const { db, deliveries, offers, couriers, proofs, ledgerGroups } = makeDeliveriesRaceDb();
+      const { delivery } = seedAssignedOffer(deliveries, offers, couriers, COURIER);
+      const { deliveries: service } = buildDeliveriesServices(db, ledgerGroups);
+      // The production path that issues a KNOWN code: an order taken on the
+      // phone, whose code was chosen during the call (FEAT-012).
+      await db.deliveryCodePreset.create({
+        data: {
+          orderId: delivery.orderId,
+          valueHash: createHash('sha256').update(code).digest('hex'),
+          reference: encryptAtRest(code, TEST_DELIVERY_CODE_KEY, 'DELIVERY_CODE_ENCRYPTION_KEY'),
+          createdBy: 'operator-1',
+        },
+      });
+
+      expect(await service.issueDeliveryCode(delivery.id, COURIER)).toBe(code);
+      expectCodeStoredSafely(proofs.find((p) => p.deliveryId === delivery.id)!, code);
+    },
+  );
 
   it('refuses the ASSIGNED COURIER with the same 404 as an absent delivery', async () => {
     const { service, delivery } = setup();
@@ -168,7 +191,7 @@ describe('FEAT-012 / SPEC-012-02 — a code chosen when the order is taken on th
     const issued = await service.issueDeliveryCode(delivery.id, COURIER);
     expect(issued).toBe(given);
     const stored = proofs.find((p) => p.deliveryId === delivery.id)!;
-    expect(stored.valueHash).not.toContain(given); // still hashed, never raw at rest
+    expectCodeStoredSafely(stored, given); // still hashed and encrypted, never raw at rest
     const read = await service.getDeliveryCodeFor(actor(CUSTOMER_ID), delivery.id);
     expect(read.code).toBe(given);
   });
