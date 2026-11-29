@@ -10,6 +10,32 @@ One entry per review of new commits against this documentation, newest first. Th
 
 ---
 
+## S-063 — 2026-11-29 — `TEST-07` fixed and two FEAT-023 review notes done (0.30.3); the next actions rewritten
+
+**Trigger:** the user's list of next actions, after T-618 (S-062): T-617, the two small follow-ups of FEAT-023's review,
+and a refresh of `PROJECT_STATUS.md` §11. Nothing new on GitHub (`origin/main` still `47f87ec`). **Our commits**
+(stacked on S-062's branch): `619ab0f` — `verify.mjs` gives each step CI's `NODE_ENV`, none for the turbo
+steps and `test` for the integration step (`TEST-07`; a first version that fixed the build alone still failed
+`@djafat/ui`'s tests under the exported `NODE_ENV=development`); `bd1989d` — `Button` and `BigButton` take a decorative `icon`, so « Ouvrir WhatsApp » shows VIS02's
+🟢 while its name stays the label (review note R3-1), and `whatsappAnnouncer` (`@djafat/sdk`) makes an iPhone say each
+state of the WhatsApp view once instead of re-announcing the wait at every minute (R3-3); `1844fa1` — version 0.30.3
+and its journal line. **Fixed** (on the branch): `TEST-07`. **Re-checked and resolved on `main`** (their status
+lines still said "not on `main`"): `API-02` (LIVE, 2026-11-28: the server's preflight allows PUT, PATCH and DELETE;
+T-613 completed), `GOV-01` (GitHub has only `main`; T-001 completed), `AUTH-03` (LIVE on a local API at `main`'s
+code: 422 on `phone`), `SEC-09` and `SEC-10` (their integration tests pass on `main`'s API code). **Also seen LIVE,
+read-only:** `GET /v1/geo/neighbourhoods` answers 404 (FEAT-022 not deployed), `/v1/auth/methods` still offers SMS
+(T-614's server part not done), the API had been up for 5.3 days. **Documents:** `PROJECT_STATUS.md` §11 rewritten
+(merge the two pull requests, deploy `main`, SMS off and monitoring on the server, the Oracle trial, external
+accounts, next code), §10, a dated note in §1, the header; the findings totals recounted from the entries (50 open,
+29 resolved — they had not followed the syncs since S-055); `BLOCKED_TASKS.md`: T-001 lifted. **Verification:**
+`verify --full` at `1844fa1` with `.env` exported (`NODE_ENV=development` kept) on a fresh database: 12 of 12 checks pass, e2e unavailable (no versioned suite) — the first run, with the build-only fix, had failed `@djafat/ui#test`; the integration tests of `SEC-09` and `SEC-10` pass by name; the courier web app in Chrome at 390 px: 🟢 on « Ouvrir WhatsApp », the dot `aria-hidden`, the name
+Chrome computes « Ouvrir WhatsApp »; the SDK test « SPEC-023-05 R9 — an iPhone says each state once » fails (1 of 17)
+when the announcer follows the text instead of the state. Not verified: VoiceOver on an iPhone, TalkBack, the customer
+app on a screen (it has no web form). **New findings:** none. **Marker:** `HEAD` at `1844fa1`, `origin/main` at
+`47f87ec`.
+
+---
+
 ## S-062 — 2026-11-28 — PR #38 merged (0.30.1); `TEST-06` fixed on `fix/delivery-code-test-flake` (0.30.2); new `DLV-04`
 
 **PR #38** (S-061's record): merged at 15:40 UTC as `47f87ec`, whose tree is the branch tip's (`ad0e65f`); the

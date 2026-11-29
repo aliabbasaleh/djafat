@@ -3,17 +3,25 @@
 **The single source of truth for where DJAFAT stands.** Update it with every meaningful change
 (rules in [`README.md`](README.md)). Details live in the linked documents; this page points.
 
-|                        |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Last updated**       | 2026-11-21                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
-| **Branch described**   | `main` @ `afaa7c2` (DJAFAT 0.23.4) — pull requests #13 to #24 merged on 2026-11-18 _(sync S-034)_                                                                                                                                                                                                                                                                                                                                                                                                 |
-| **Evidence collected** | 2026-11-10 for the old `main`; 2026-11-13 end-to-end run of the code now on `main`; hosted CI                                                                                                                                                                                                                                                                                                                                                                                                     |
-| **Last synced**        | S-062, 2026-11-28 — `main` is `47f87ec` (DJAFAT 0.30.1): the sign-up stack (PR #34), the lighter CI (PR #29), the free WhatsApp login (FEAT-023, PR #36), the owner's payment-reliability branch (PR #37) and the `FE-09` accessibility fix (PR #38), each merged with its checks green on Linux and Windows; GitHub has only `main`. In a pull request: the delivery-code test correction (`TEST-06`, 0.30.2). WhatsApp off in production until the Meta account. Not yet deployed to the server |
-| **Updated by**         | Initial full audit; syncs S-001 to S-034                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+|                        |                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Last updated**       | 2026-11-29                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| **Branch described**   | `main` @ `47f87ec` (DJAFAT 0.30.1); §1 to §9 still describe the audit of 2026-11-10 _(updated 2026-11-29, sync S-063)_                                                                                                                                                                                                                                                                                                                          |
+| **Evidence collected** | 2026-11-10 for the old `main`; 2026-11-13 end-to-end run of the code now on `main`; hosted CI; 2026-11-28 read-only checks of the live API (LIVE)                                                                                                                                                                                                                                                                                               |
+| **Last synced**        | S-063, 2026-11-29 — `main` is `47f87ec` (DJAFAT 0.30.1); GitHub has only `main`. In two stacked pull requests: the delivery-code test correction (`TEST-06`, 0.30.2), then `verify` with `.env` exported (`TEST-07`), two FEAT-023 review notes and this refresh (0.30.3). The server runs the code of about 2026-11-23 (LIVE: the CORS fix is there, FEAT-022 is not, SMS is still offered). WhatsApp off in production until the Meta account |
+| **Updated by**         | Initial full audit; syncs S-001 to S-063                                                                                                                                                                                                                                                                                                                                                                                                        |
 
 ---
 
 ## 1. Overall status
+
+_(updated 2026-11-29, sync S-063)_ **Read this section as the audit of 2026-11-10.** Of its seven blockers, five are
+resolved on `main`: [`SDK-01`](FINDINGS.md#sdk-01), [`FE-01`](FINDINGS.md#fe-01), [`PAY-02`](FINDINGS.md#pay-02),
+[`PAY-01`](FINDINGS.md#pay-01) and the CI pair [`CI-01`](FINDINGS.md#ci-01)/[`TEST-01`](FINDINGS.md#test-01). In the
+fifth, refunds are fixed ([`PAY-03`](FINDINGS.md#pay-03)) while SMS codes still wait for a provider
+([`AUTH-01`](FINDINGS.md#auth-01)) — the live API offers login by e-mail (LIVE, 2026-11-28). In the sixth, the Expo
+apps bundle but have never run on a device ([`MOB-01`](FINDINGS.md#mob-01)). Where things stand now: §11; current
+counts in the table below.
 
 **The backend core works; the product cannot be used end to end.**
 
@@ -39,9 +47,11 @@ One more fact shapes everything below: `main` is **41 commits behind** an active
 already fixes some of these and adds much more _(updated 2026-11-11, sync S-001: was 37)_ ([`GOV-01`](FINDINGS.md#gov-01),
 [`UNMERGED_BRANCHES.md`](UNMERGED_BRANCHES.md)).
 
+_(recounted 2026-11-29, sync S-063, from each finding's status line)_
+
 | Open findings | Critical | High | Medium | Low |
 | ------------- | -------- | ---- | ------ | --- |
-| 49            | 3        | 11   | 22     | 13  |
+| 50            | 3        | 10   | 22     | 15  |
 
 _(updated 2026-11-17, sync S-014)_ One new Low finding, on the owner's new branch: it records the mobile typecheck as a
 known failure, which would hide real mobile type errors ([`TEST-05`](FINDINGS.md#test-05)).
@@ -242,18 +252,53 @@ Detail: [`tasks/BLOCKED_TASKS.md`](tasks/BLOCKED_TASKS.md).
 
 ## 10. Current development focus
 
-Nothing is in progress. The audit made no change to application code.
+_(updated 2026-11-29, sync S-063)_ Two stacked pull requests of 2026-11-28 are in review: the delivery-code test
+correction (T-618, 0.30.2), then `verify` with `.env` exported and two FEAT-023 review notes (T-617, 0.30.3). No
+feature is in progress. (Until 2026-11-21 this line read: nothing is in progress; the audit made no change to
+application code.)
 
 ## 11. Next recommended actions
+
+_(rewritten 2026-11-28, sync S-063 — the previous list, of 2026-11-14 to 17, is done: every branch it named is merged,
+its Phase 1 fixes are on `main`, and GitHub has only `main`.)_
 
 **Standing rule — after every pull or fetch:** run the incremental audit sync
 ([`README.md`](README.md) §3) before other work. Every Claude Code session in this repository is
 reminded automatically (shared hook in `.claude/settings.json`) when the code has moved past
 [`history/LAST_REVIEWED_COMMIT`](history/LAST_REVIEWED_COMMIT).
 
-1. **Bring over what is left on `fix/payment-reliability-backlog`** (T-001). The larger branch is merged (pull request #1, `46d8cae`, _sync S-007_). The owner's branch now conflicts with `main` in 8 files, so take its unique changes one by one rather than merging it: webhook signature first (`PAY-05`), PNG seed images (`FE-05`), clearer login errors, closed restaurants ranked last. _(sync S-009: its PNG seed fix `cb84077` is superseded by `c804526` on `main`.)_
-2. **Phase 1, in order:** T-101 (SDK), T-102 (payment enablement), T-103 (refund crash), T-104 (secret validation), T-107 (webhook order), T-108/T-109 (runnable tests, green CI), T-110 (`infra:up`), T-105 (dependency upgrades), T-106 (unblock the build). _(updated 2026-11-14, sync S-008)_ On pull request #4: T-103, T-104 and T-208 are done and verified, waiting for merge; T-107 and T-102 come next there. _(updated 2026-11-17, sync S-010)_ T-107 is done there too (0.20.9); T-102 is next. _(updated 2026-11-17, sync S-011)_ T-102 too (0.20.10): the five blocking fixes are all on pull request #4. Next: the Fastify/NestJS upgrade (T-105), on its own pull request. _(updated 2026-11-17, sync S-012)_ Done on `fix/api-nest11-fastify5` (0.20.11), stacked on #4: the API's advisories are gone.
-3. **Take the three product decisions** that gate Phase 2: cash limits, refund policy, SMS provider.
+**Where things stand (2026-11-28).** `main` is DJAFAT 0.30.1. The demo at djafat.com runs older code — LIVE,
+2026-11-28: the CORS fix is there (`API-02`), but FEAT-022's routes answer 404 and the login still offers SMS; the API
+had been up for 5.3 days, so since about 2026-11-23. Two pull requests of 2026-11-28 wait for review.
+
+1. **Merge the two pull requests of 2026-11-28**, each once its checks are green on Linux and Windows: first
+   `fix/delivery-code-test-flake` (T-618, a test correction, 0.30.2), then
+   `fix/verify-build-and-whatsapp-follow-ups` (T-617, two FEAT-023 review notes, this refresh, 0.30.3), which is
+   stacked on it.
+2. **Deploy `main` to djafat.com** (the owner: this Mac has no SSH access to the server). Back up with `pg_dump`, set
+   `FILE_URL_SECRET` once for FEAT-022's private photos, then run `./infra/deploy/install.sh`
+   ([`infra/deploy/README.md`](../infra/deploy/README.md) §3 and "Photos des dossiers"). It brings team login by e-mail
+   (FEAT-021), sign-up by account type with validation (FEAT-022 parts 3 and 4, which go live together), checked
+   inputs (FEAT-024), the free WhatsApp login (FEAT-023, off until the Meta account) and open restaurants first. Check:
+   `GET https://api.djafat.com/v1/geo/neighbourhoods` answers 200.
+3. **Then, on the server:** switch SMS off once the control query lists no team account without a verified e-mail or
+   a password (T-614, `infra/deploy/README.md` §4), and install the monitoring and restore-check scripts
+   ([`OPS-02`](FINDINGS.md#ops-02), `docs/38`).
+4. **Before about 16 December, keep the server alive** ([`OPS-06`](FINDINGS.md#ops-06)): it runs on Oracle's trial
+   credits — switch the account to Pay As You Go or move it (`docs/38` §3).
+5. **External accounts, the real blockers for the pilot** (`docs/39`): an SMS provider for Chad
+   ([`AUTH-01`](FINDINGS.md#auth-01), T-203), DJAFAT's WhatsApp Business number on Meta (turns FEAT-023 on), the real
+   merchant numbers in `MOBILE_MONEY_WALLETS`, and the Airtel Money API (FEAT-019, [`PAY-07`](FINDINGS.md#pay-07)).
+6. **Next code work, smallest first:** T-620 (key the delivery code's hash, [`DLV-04`](FINDINGS.md#dlv-04)); T-612
+   (the account follow-ups of FEAT-020 and FEAT-021); the browser half of T-207 (a session that lasts past 15
+   minutes, [`FE-02`](FINDINGS.md#fe-02)); browser end-to-end tests (T-602, [`TEST-02`](FINDINGS.md#test-02)), so that
+   `verify` stops reporting e2e as unavailable; the worker's integration tests in CI (T-605,
+   [`TEST-03`](FINDINGS.md#test-03)).
+7. **Bring the rest of this audit up to date.** §1 to §9 above still describe the audit of 2026-11-10 (most of its
+   seven blockers are resolved since; the findings index is the current truth), and
+   [`tasks/BLOCKED_TASKS.md`](tasks/BLOCKED_TASKS.md) dates from 2026-11-11 — several of its decisions were taken
+   since (the integration line, T-001; restaurants signing up on their own, FEAT-022). Re-check its remaining rows
+   with the owner: refund policy (T-205), payouts (T-216), pricing (T-504).
 
 ## 12. Change log
 

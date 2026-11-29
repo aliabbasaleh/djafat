@@ -16,7 +16,7 @@ Every known task, grouped by roadmap phase. Order of execution and the reasoning
 
 ### T-001 · Choose how `main` and the two remote branches come together
 
-- **Area:** repository · governance · **Priority:** Critical · **Status:** Blocked (owner decision)
+- **Area:** repository · governance · **Priority:** Critical · **Status:** Completed _(updated 2026-11-29, sync S-063)_ — both branches are in `main` (PR #1, PR #37) and GitHub has only `main`; see [`COMPLETED_TASKS.md`](COMPLETED_TASKS.md)
 - **Why:** [`GOV-01`](../FINDINGS.md#gov-01). Fixes for `SDK-01`, `TEST-01`, `MOB-01`, `FE-02`, part of `FE-01` and `PAY-05` already exist on branches. The two remote branches conflict in 6 files _(sync S-001, 2026-11-11)_.
 - **Depends on:** —
 - **Done when:** one branch holds all accepted work, CI runs on it, the other branches are merged or closed, and this documentation is re-based on it.
@@ -507,7 +507,7 @@ Every known task, grouped by roadmap phase. Order of execution and the reasoning
 
 ### T-613 · Deploy the CORS fix _(added 2026-11-21, sync S-035)_
 
-- **Area:** `apps/api/src/main.ts`, the server · **Priority:** High · **Why:** [`API-02`](../FINDINGS.md#api-02) · **Status:** Implemented, verified locally — ships with T-611's merge _(updated 2026-11-23, sync S-041)_ on `main` since PR #27; the server is not updated yet.
+- **Area:** `apps/api/src/main.ts`, the server · **Priority:** High · **Why:** [`API-02`](../FINDINGS.md#api-02) · **Status:** Completed — live on 2026-11-28 (LIVE preflight, see `API-02`) _(updated 2026-11-29, sync S-063)_; see [`COMPLETED_TASKS.md`](COMPLETED_TASKS.md). Was: Implemented, verified locally — ships with T-611's merge _(updated 2026-11-23, sync S-041)_ on `main` since PR #27; the server is not updated yet.
 - **Done when:** `https://api.<domain>` answers a `PATCH` preflight with PUT, PATCH and DELETE allowed.
 - **Test:** `curl -s -o /dev/null -D - -X OPTIONS -H 'Origin: https://<domain>' -H 'Access-Control-Request-Method: PATCH' https://api.<domain>/v1/me`.
 
@@ -538,9 +538,12 @@ Every known task, grouped by roadmap phase. Order of execution and the reasoning
 
 ### T-617 · Let `verify --full` build the web apps with `.env` exported _(added 2026-11-27, sync S-055)_
 
-- **Area:** `scripts/pipeline/verify.mjs`, CLAUDE.md · **Priority:** Low · **Why:** [`TEST-07`](../FINDINGS.md#test-07) · **Status:** Not started
+- **Area:** `scripts/pipeline/verify.mjs`, CLAUDE.md · **Priority:** Low · **Why:** [`TEST-07`](../FINDINGS.md#test-07) · **Status:** Implemented on `fix/verify-build-and-whatsapp-follow-ups` (0.30.3), verified locally — pull request to `main` _(updated 2026-11-29, sync S-063)_
 - **Done when:** the documented full verification (export `.env`, then `pnpm verify --full`) reports `build` 16/16.
 - **Test:** `set -a; . ./.env; set +a; pnpm verify --full` on a clean checkout.
+- **Progress** _(updated 2026-11-29, sync S-063)_: each step gets CI's `NODE_ENV` (none for the turbo steps, `test` for the
+  integration step) — a first version, build only, still failed `@djafat/ui`'s tests; CLAUDE.md needs no change
+  (its route now works). RUN — `verify --full` with `.env` exported (`NODE_ENV=development`) on a fresh database: 12 of 12 checks pass, `build` 16/16, e2e unavailable.
 
 ### T-618 · Make the delivery-code test independent of a chance digit match _(added 2026-11-28, sync S-055)_
 
