@@ -16,6 +16,11 @@ task back to `Not started` in [`BACKLOG.md`](BACKLOG.md).
 | **T-504** Pricing                     | Product decision        | Product                   | Delivery pricing model (zones or distance), whether tax applies and how it is shown, promotion rules                                                                                                                                                |
 | **T-603** Deployment stack            | Hosting decision        | Technical lead / business | Provider and shape (single server or managed database), domain names, who holds production access, budget (condition H2 in `docs/16`)                                                                                                               |
 
+_(updated 2026-11-29, sync S-063)_ **Lifted:** T-001 — both branches are in `main` (PR #1 on 2026-11-13; PR #37 on
+2026-11-28, merged at the user's request) and GitHub has only `main`. The other rows date from 2026-11-11: several were
+decided since (cash limits, FEAT-015; restaurants signing up on their own with validation, FEAT-022; hosting, Oracle
+Cloud) and are to be re-checked with the owner (`PROJECT_STATUS.md` §11).
+
 ## Decisions already recorded elsewhere
 
 The French dossier fixes several policies that these decisions must stay consistent with

@@ -190,3 +190,26 @@ Last updated: 2026-11-11 (AUDIT-3)
   Security runs on `47f87ec` are green.
 - **Not verified:** a screen reader reading the named sections.
 - **New issues found:** none
+
+### T-613 · Deploy the CORS fix
+
+- **Completed:** 2026-11-28 (seen live; deployed by the owner, about 2026-11-23) · **Commit:** on `main` since PR #27
+- **Resolves:** [`API-02`](../FINDINGS.md#api-02)
+- **What changed:** the API allows PUT, PATCH and DELETE from the apps' origins; the server now runs that code.
+- **Files:** `apps/api/src/main.ts` (the `@fastify/cors` registration)
+- **Verified by:** LIVE, 2026-11-28 (sync S-063) — `curl -X OPTIONS -H 'Origin: https://djafat.com'
+-H 'Access-Control-Request-Method: PATCH' https://api.djafat.com/v1/me` answers 204 with
+  `access-control-allow-methods: GET, HEAD, POST, PUT, PATCH, DELETE`.
+- **Not verified:** a browser edit on djafat.com (profile name, cart) after the deployment.
+- **New issues found:** none
+
+### T-001 · Choose how `main` and the two remote branches come together
+
+- **Completed:** 2026-11-28 · **Commit:** PR #1 (`46d8cae`, 2026-11-13) and PR #37 (`e691424`, 2026-11-28)
+- **Resolves:** [`GOV-01`](../FINDINGS.md#gov-01)
+- **What changed:** the collaborator's branch was merged into `main` (PR #1); the owner's `fix/payment-reliability-backlog`
+  was merged by us at the user's request (PR #37, sync S-060), `main`'s newer form kept where both had a change.
+- **Files:** repository history
+- **Verified by:** RUN, 2026-11-28 (sync S-063) — `git fetch --prune` then `git branch -r`: only `origin/main`.
+- **Not verified:** —
+- **New issues found:** none (the merge's own review: S-060)

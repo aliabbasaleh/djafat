@@ -8,6 +8,18 @@ Format: date · what changed · affected areas · verification · newly discover
 
 ---
 
+## 2026-11-29 — Sync S-063: `verify` with `.env` exported (`TEST-07`) and two FEAT-023 review notes (0.30.3), in a pull request; next actions rewritten
+
+`pnpm verify --full` now runs builds and tests as CI does, whatever the shell exports, so the documented route
+(export `.env`, then verify) works. The native « Ouvrir WhatsApp » buttons show VIS02's green dot, hidden from screen readers,
+and an iPhone says each state of the WhatsApp view once instead of every minute. Verification: `verify --full` with `.env` exported, on a fresh database: 12 of 12 checks pass, e2e unavailable; the
+courier web app in Chrome; an SDK test that fails on the old behaviour. The audit: §11 of `PROJECT_STATUS.md` rewritten
+from what is true today; five findings re-checked and resolved on `main` (`API-02`, live on the server; `GOV-01`;
+`AUTH-03`; `SEC-09`; `SEC-10`); totals recounted (50 open, 29 resolved). Learned (LIVE, read-only): the server runs
+the code of about 2026-11-23 — FEAT-021 to FEAT-024 are not deployed and SMS is still offered.
+
+---
+
 ## 2026-11-28 — Sync S-062: PR #38 merged; the delivery-code test correction (`TEST-06`, 0.30.2) in a pull request; new `DLV-04`
 
 PR #38 went in as `47f87ec` with `main`'s runs green, so `FE-09` is resolved on `main`. Then T-618: three

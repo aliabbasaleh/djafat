@@ -109,15 +109,18 @@ function turboStep(id, tasks, filterArgs = []) {
   if (!wanted(id)) return;
   const runsDir = join(root, '.turbo', 'runs');
   rmSync(runsDir, { recursive: true, force: true });
-  const r = run('pnpm', [
-    'exec',
-    'turbo',
-    'run',
-    ...tasks,
-    '--continue',
-    '--summarize',
-    ...filterArgs,
-  ]);
+  // Every turbo step runs as in CI's check job, whatever the shell exports:
+  // without NODE_ENV. The local `.env` sets NODE_ENV=development for the API,
+  // and turbo passes it on (`globalEnv`): `next build` then fails to
+  // prerender /404 (« <Html> should not be imported… ») and next/image's
+  // development-only host check fails `@djafat/ui`'s tests (audit finding
+  // TEST-07). Unset, Vitest uses `test`, `next build` and `expo export` use
+  // `production`.
+  const r = run(
+    'pnpm',
+    ['exec', 'turbo', 'run', ...tasks, '--continue', '--summarize', ...filterArgs],
+    { env: { NODE_ENV: undefined } },
+  );
   const summaryFile = existsSync(runsDir)
     ? readdirSync(runsDir)
         .map((f) => join(runsDir, f))
@@ -290,7 +293,10 @@ if (mode === 'fast') {
         detail: 'Postgres or Redis not reachable (pnpm infra:up)',
       });
     } else {
-      step('test:int', 'pnpm', ['--filter', '@djafat/api', 'run', 'test:int']);
+      // NODE_ENV=test, as CI's integration job sets it (.github/workflows/ci.yml).
+      step('test:int', 'pnpm', ['--filter', '@djafat/api', 'run', 'test:int'], {
+        env: { NODE_ENV: 'test' },
+      });
     }
   }
   if (wanted('e2e'))

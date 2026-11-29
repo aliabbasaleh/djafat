@@ -9,7 +9,9 @@ these IDs instead of repeating the detail.
   their production builds, HTTP scenarios with `curl`, the three web apps in headless Chrome, and
   the hosted CI logs. Environment details: [`TESTING_AND_QUALITY_ASSURANCE.md`](TESTING_AND_QUALITY_ASSURANCE.md) §1.
 - **Vocabulary:** classification and evidence levels are defined in [`README.md`](README.md).
-- **Counts:** 3 Critical · 11 High · 22 Medium · 13 Low = 49 open findings, plus 22 resolved
+- **Counts:** 3 Critical · 10 High · 22 Medium · 15 Low = 50 open findings, plus 29 resolved
+  _(recounted 2026-11-29, sync S-063, from each entry's status line: the totals had not followed the syncs since S-055; `TEST-06` and `TEST-07`, fixed in the two open pull requests, still count as open)_
+  _(updated 2026-11-29, sync S-063: `API-02`, `GOV-01`, `AUTH-03`, `SEC-09` and `SEC-10` resolved — all on `main`, each checked; `TEST-07` fixed on `fix/verify-build-and-whatsapp-follow-ups`)_
   _(updated 2026-11-27, sync S-055: `CI-03` resolved on `main`; new `TEST-07`)_
   _(updated 2026-11-18, sync S-034: `TEST-05`, `ADM-01`, `ADM-02`, `ORD-01`, `PAY-04`, `ORD-02`, `ADM-03`, `SEC-02` and `OPS-05` resolved on `main`)_
   _(updated 2026-11-28, sync S-062: new `DLV-04`; `TEST-06` fixed on `fix/delivery-code-test-flake`, open on `main` until that pull request is merged; `FE-09` resolved on `main`, PR #38 merged as `47f87ec`)_
@@ -930,7 +932,7 @@ linux/arm64`). The stack started only with MinIO skipped and PostgreSQL forced t
 
 ### GOV-01
 
-**`main` is 41 commits behind the active branch; a fix branch is orphaned** · Needs Improvement · High · RUN · Status: Open — only the owner's old branch is left (sync S-021)
+**`main` is 41 commits behind the active branch; a fix branch is orphaned** · Needs Improvement · High · RUN · Status: Resolved — both remote branches are in `main` (the collaborator's through PR #1, 2026-11-13; the owner's `fix/payment-reliability-backlog` through PR #37, 2026-11-28) and GitHub has only `main` (RUN, 2026-11-28: `git fetch --prune`, `git branch -r`) _(updated 2026-11-29, sync S-063)_; was Open — only the owner's old branch is left (sync S-021)
 
 - **Where:** `origin/claude/compassionate-franklin-k23vcj` (+41 commits, 456 files, +31 592 lines,
   last commit 2026-11-10 18:10); `origin/fix/payment-reliability-backlog` (+2 commits, 2026-11-01,
@@ -1182,7 +1184,7 @@ linux/arm64`). The stack started only with MinIO skipped and PostgreSQL forced t
 
 ### AUTH-03
 
-**A malformed phone with a valid password crashed the registration (500)** · Broken · Medium · RUN · Status: fixed on `feat/inscription-ecrans` (`b9e7ef2` and before, PR to come; not on `main`) _(added 2026-11-24, sync S-049)_
+**A malformed phone with a valid password crashed the registration (500)** · Broken · Medium · RUN · Status: Resolved on `main` — in PR #34 (`e93536b`); LIVE on a local API built from `main`'s code (2026-11-29): `POST /v1/auth/register` with `phone: "12"` and a valid password answers 422, on `phone` alone _(updated 2026-11-29, sync S-063)_; was fixed on `feat/inscription-ecrans` (`b9e7ef2` and before) _(added 2026-11-24, sync S-049)_
 
 - **Where:** `apps/api/src/modules/auth/dto/register.schema.ts` (FEAT-020): the personal-password rule
   ran in a `superRefine` even when the phone (or name) had failed its own check, and received zod's
@@ -1197,7 +1199,7 @@ linux/arm64`). The stack started only with MinIO skipped and PostgreSQL forced t
 
 ### SEC-09
 
-**A restaurant owner could get another restaurant's logo or cover deleted** · Broken · High · CODE · Status: fixed on `feat/inscription-restaurants` (`6163d15`, never pushed before the fix; not on `main`) _(added 2026-11-25, sync S-050)_
+**A restaurant owner could get another restaurant's logo or cover deleted** · Broken · High · CODE · Status: Resolved on `main` — in PR #34 (`e93536b`); RUN (2026-11-29): the integration test « SPEC-022-05 R1 » (an owner's `PATCH /restaurants/:id` with a `logoUrl` answers 403) passes on `main`'s API code _(updated 2026-11-29, sync S-063)_; was fixed on `feat/inscription-restaurants` (`6163d15`, never pushed before the fix) _(added 2026-11-25, sync S-050)_
 
 - **Where:** `apps/api/src/modules/catalog/restaurant-application.service.ts` (`storePublicPhoto`, FEAT-022
   part 3 commit `72d155d`): the replaced photo was the `public-<uuid>` key read from the previous
@@ -1211,7 +1213,7 @@ linux/arm64`). The stack started only with MinIO skipped and PostgreSQL forced t
 
 ### SEC-10
 
-**A restaurant's staff member, owner of another, could reach the first one's papers** · Broken · High · CODE · Status: fixed on `feat/inscription-restaurants` (`6163d15`, `957be96`; not on `main`) _(added 2026-11-25, sync S-050)_
+**A restaurant's staff member, owner of another, could reach the first one's papers** · Broken · High · CODE · Status: Resolved on `main` — in PR #34 (`e93536b`); RUN (2026-11-29): the integration test « SPEC-022-08 R5 » (a staff account's « Inscrire mon restaurant » answers 409) passes on `main`'s API code _(updated 2026-11-29, sync S-063)_; was fixed on `feat/inscription-restaurants` (`6163d15`, `957be96`) _(added 2026-11-25, sync S-050)_
 
 - **Where:** `UsersService.getRestaurantScope` returned the first owner-or-staff grant (`LIMIT 1`, no order);
   the owner-only routes of FEAT-022 part 3 used it, and « Inscrire mon restaurant » (part 4) let a staff
@@ -1301,7 +1303,7 @@ linux/arm64`). The stack started only with MinIO skipped and PostgreSQL forced t
 
 ### API-02
 
-**Browsers cannot send PUT, PATCH or DELETE to the API from another origin** · Broken · High · LIVE · Status: Fixed on branch `feat/compte-email-password` (FEAT-020, version 0.24.0), not on `main` yet _(added 2026-11-21, sync S-035)_
+**Browsers cannot send PUT, PATCH or DELETE to the API from another origin** · Broken · High · LIVE · Status: Resolved — on `main` since PR #27 and live: on 2026-11-28 a `PATCH` preflight from `https://djafat.com` to `https://api.djafat.com/v1/me` answers 204 with `access-control-allow-methods: GET, HEAD, POST, PUT, PATCH, DELETE` (LIVE) _(updated 2026-11-29, sync S-063)_; was fixed on branch `feat/compte-email-password` (FEAT-020, version 0.24.0) _(added 2026-11-21, sync S-035)_
 
 - **Where:** `apps/api/src/main.ts`, the `@fastify/cors` registration: no `methods`, and that plugin's default is `GET,HEAD,POST`.
 - **Observed (LIVE, 2026-11-21):** a preflight to `https://api.djafat.com/v1/me` from `https://djafat.com` for `PATCH` answers `access-control-allow-methods: GET,HEAD,POST`; the same locally (site :3000, API :3001). Production serves every app from its own subdomain and calls `https://api.<domain>/v1` (`infra/deploy/docker-compose.prod.yml`), so it is cross-origin there too.
@@ -1501,7 +1503,7 @@ hook in a fresh worktree, with no extra `PATH` (9 ESLint batches of `lint-staged
 
 ### TEST-07
 
-**`verify --full` fails the three web builds when `.env` is exported** · Broken · Low · RUN · Status: Open _(added 2026-11-27, sync S-055)_
+**`verify --full` fails the three web builds when `.env` is exported** · Broken · Low · RUN · Status: Open on `main`, fixed on `fix/verify-build-and-whatsapp-follow-ups` (`619ab0f`, 0.30.3), pull request to `main` _(updated 2026-11-29, sync S-063)_ _(added 2026-11-27, sync S-055)_
 
 - **Where:** `.env.example:10` (`NODE_ENV=development`), the `build` step of `scripts/pipeline/verify.mjs`, and the
   route CLAUDE.md gives to the integration step (export `.env`, then `test:int`).
@@ -1514,6 +1516,15 @@ hook in a fresh worktree, with no extra `PATH` (9 ESLint batches of `lint-staged
 - **Fix:** run the `build` step of `verify.mjs` with `NODE_ENV=production` (or without `NODE_ENV`), or document
   exporting only the database and Redis variables for `test:int`.
 - **Verify:** `set -a; . ./.env; set +a; pnpm verify --full` reports `build` 16/16.
+- **Also affected** _(2026-11-29, sync S-063)_, RUN: `@djafat/ui`'s tests, since `RestaurantCard.spec.tsx` arrived
+  (PR #37, 2026-11-28). Under `NODE_ENV=development`, `next/image` checks the image's host against `next.config.js`
+  (« hostname "example.test" is not configured »); with `NODE_ENV` unset or `test`, the file passes (5/5). Found by
+  the first run of this fix, which had fixed the build alone.
+- **Fix (branch)** _(2026-11-29, sync S-063)_: `verify.mjs` gives each step the `NODE_ENV` CI gives it, whatever the
+  shell exports: none for the turbo steps, as in CI's check job (Vitest then uses `test`, `next build` and
+  `expo export` use `production`; turbo passes `NODE_ENV` on, `globalEnv`), and `test` for the integration step, as
+  in CI's integration job.
+- **Verification (branch)** _(2026-11-29, sync S-063)_, RUN: `verify --full` at `1844fa1` with the worktree's `.env` exported — made by `pnpm env:init` from `.env.example`, so `NODE_ENV=development` — on a fresh database: 12 of 12 checks pass (`build` 16/16, `test` 24/24, integration 77 s), e2e unavailable (no versioned suite). The first version of the fix, build only, had failed `@djafat/ui#test` on the same route.
 
 ### DLV-04
 

@@ -125,7 +125,8 @@ On a real 379-file merge (`main` into `ci/cheaper-runs`) the hook then ran 9 ESL
 in 32 s. In a fresh worktree it first failed with hundreds of type errors: the type-aware ESLint needs the workspace
 packages built (`pnpm exec turbo run build --filter='./packages/*'`) and `pnpm install` run again after a merge that
 brings new dependencies. `next build` must run with `NODE_ENV=production` ([`TEST-07`](FINDINGS.md#test-07))
-_(updated 2026-11-27, sync S-055)_.
+_(updated 2026-11-27, sync S-055)_; `verify --full` runs its turbo steps without `NODE_ENV`, as CI does, since
+0.30.3, so exporting `.env` before it is fine (T-617) _(updated 2026-11-29, sync S-063)_.
 
 _(updated 2026-11-11, sync S-003)_ On pull requests `gitleaks-action` needs the run's
 `GITHUB_TOKEN`. `main`'s workflow does not pass it, so the job stops there before scanning. Both
