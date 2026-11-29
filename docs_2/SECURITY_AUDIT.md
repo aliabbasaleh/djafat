@@ -43,7 +43,8 @@ All LIVE unless stated.
 | Logging              | Authorization header, OTP and token fields                                                                        | Redacted in logs (verified in output)                             |
 
 Design choices worth keeping: OTP codes and refresh tokens are stored only as keyed hashes; TOTP
-secrets and delivery codes are encrypted at rest with separate keys; comparisons are constant-time;
+secrets and delivery codes are encrypted at rest with separate keys (but the delivery code's verification hash, stored
+beside its encrypted copy, has no key — [`DLV-04`](FINDINGS.md#dlv-04) _(updated 2026-11-28, sync S-062)_); comparisons are constant-time;
 amounts never come from the client; "not yours" answers as "not found"; staff-wide access requires a
 staff **role** in addition to a permission.
 
@@ -72,6 +73,7 @@ in production — which is what `PAY-01`'s fix must ensure.
 | [`AUTH-01`](FINDINGS.md#auth-01) | Only a mock OTP sender exists                                                                                                                                                                 | Critical (availability) |
 | [`OPS-05`](FINDINGS.md#ops-05)   | Active branch only: a live server lacks reference data, and the obvious workaround seeds staff accounts on fixture numbers that would receive real SMS codes _(added 2026-11-11, sync S-001)_ | High                    |
 | [`CI-02`](FINDINGS.md#ci-02)     | The local pre-push secret scan never reads the pushed commits _(added 2026-11-11, sync S-003)_                                                                                                | Low                     |
+| [`DLV-04`](FINDINGS.md#dlv-04)   | The delivery code's hash has no key, so a copy of the database gives back every live code _(added 2026-11-28, sync S-062)_                                                                    | Low                     |
 
 ### 3.3 Dependencies
 

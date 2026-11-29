@@ -176,3 +176,17 @@ Last updated: 2026-11-11 (AUDIT-3)
 - **Files:** `package.json`
 - **Verified by:** 2026-11-27, sync S-055 — in a fresh worktree, the hook first refused a commit with ESLint's own
   messages (not ENOENT), then accepted the 379-file merge `e245d2c` (9 ESLint batches, 32 s), with no extra `PATH`.
+
+### T-619 · Let `Stack` pass its `aria-*` attributes
+
+- **Completed:** 2026-11-28 · **Commit:** `39ddfc3` (merged with PR #38, `47f87ec`)
+- **Resolves:** [`FE-09`](../FINDINGS.md#fe-09)
+- **What changed:** `Stack` and `Container` (`packages/ui`) pass `aria-*`, `id` and `role` to their element, so the
+  home page's sections are named by their headings and the loading states keep `aria-busy` and `aria-label`.
+- **Files:** `packages/ui` (`Stack`, `Container` and their tests)
+- **Verified by:** on the branch, sync S-061 — three new tests fail against the old components and pass with the fix;
+  `curl /` lists `aria-labelledby` on the three sections; `verify --full` at `6e3c21c`: 12 of 12 checks pass, e2e
+  unavailable. On `main` (sync S-062): the merge commit's tree is the verified tip's (`ad0e65f`); `main`'s CI and
+  Security runs on `47f87ec` are green.
+- **Not verified:** a screen reader reading the named sections.
+- **New issues found:** none
