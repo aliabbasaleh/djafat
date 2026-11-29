@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { ConflictException, HttpException, NotFoundException } from '@nestjs/common';
 import {
   buildDeliveriesServices,
+  expectCodeStoredSafely,
   makeDeliveriesRaceDb,
   seedAssignedOffer,
   seedDeliveryCode,
@@ -186,9 +187,7 @@ describe('the delivery code is a real one-time secret (mandate §7)', () => {
     const code = emitted.find((e) => e.name === 'delivery.code_issued')!.payload['code'] as string;
 
     expect(proofs).toHaveLength(1);
-    expect(proofs[0]!.valueHash).not.toBe(code);
-    expect(proofs[0]!.valueHash).toMatch(/^[0-9a-f]{64}$/); // SHA-256 hex
-    expect(proofs[0]!.valueHash).not.toContain(code);
+    expectCodeStoredSafely(proofs[0]!, code);
   });
 
   it('cannot be replayed on a second delivery once consumed', async () => {

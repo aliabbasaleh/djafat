@@ -544,18 +544,30 @@ Every known task, grouped by roadmap phase. Order of execution and the reasoning
 
 ### T-618 · Make the delivery-code test independent of a chance digit match _(added 2026-11-28, sync S-055)_
 
-- **Area:** `apps/api/src/modules/deliveries/delivery-code-retrieval.spec.ts` · **Priority:** Medium · **Why:** [`TEST-06`](../FINDINGS.md#test-06), which failed PR #29's CI run on 2026-11-27 · **Status:** Not started
+- **Area:** `apps/api/src/modules/deliveries/delivery-code-retrieval.spec.ts` · **Priority:** Medium · **Why:** [`TEST-06`](../FINDINGS.md#test-06), which failed PR #29's CI run on 2026-11-27 · **Status:** Implemented on `fix/delivery-code-test-flake` (0.30.2), verified locally — pull request to `main`, a test correction on its own _(updated 2026-11-28, sync S-062)_
 - **Done when:** the test asserts what it means (the stored value is a 64-character hash and the reference an
   encrypted triple, neither equal to the code) without searching the hash for the code's digits, reviewed as a test
   correction on its own pull request.
 - **Test:** 5,000 runs of that spec without a failure.
+- **Progress** _(updated 2026-11-28, sync S-062)_: the same check was in three places, not one (also
+  `delivery-code-retrieval.spec.ts:171` and `deliveries-adversarial.spec.ts:191`); all three now use
+  `expectCodeStoredSafely`, and the five codes that fooled it are tested on every run. RUN — the forced-`6731` harness
+  fails before and passes after; three mutations caught; 5,000 runs pass (6 of them run again after the laptop slept mid-run; no assertion ever failed). Found on the way: [`DLV-04`](../FINDINGS.md#dlv-04) → T-620.
 
 ### T-619 · Let `Stack` pass its `aria-*` attributes _(added 2026-11-28, sync S-060)_
 
-- **Area:** `packages/ui` (`Stack`, `Container`), the site's home page · **Priority:** Low · **Why:** [`FE-09`](../FINDINGS.md#fe-09) · **Status:** Completed on `fix/ui-aria-passthrough` (0.30.1), pull request to `main` open _(updated 2026-11-28, sync S-061)_
+- **Area:** `packages/ui` (`Stack`, `Container`), the site's home page · **Priority:** Low · **Why:** [`FE-09`](../FINDINGS.md#fe-09) · **Status:** Completed, on `main` through PR #38 (`47f87ec`, 0.30.1) _(updated 2026-11-28, sync S-062)_; see [`COMPLETED_TASKS.md`](COMPLETED_TASKS.md)
 - **Done when:** the home page's sections carry `aria-labelledby` pointing at their headings.
 - **Test:** a `packages/ui` test on `Stack`; `curl /` lists the `aria-labelledby` attributes.
 - **Progress** _(updated 2026-11-28, sync S-061)_: RUN — the new tests fail before the fix and pass after; `curl /` lists `aria-labelledby` on the
   three sections.
+
+### T-620 · Hash the delivery code with a key _(added 2026-11-28, sync S-062)_
+
+- **Area:** `apps/api/src/modules/deliveries/deliveries.service.ts` (`hashProof`, `proofMatches`, presets), `packages/config` · **Priority:** Low · **Why:** [`DLV-04`](../FINDINGS.md#dlv-04) · **Status:** Not started
+- **Done when:** `value_hash` (proofs and presets) is an HMAC-SHA-256 of the code under a server secret the database
+  does not hold; codes issued before the change are still accepted until they expire (4 h).
+- **Test:** a unit test that the stored hash is the keyed one and not the plain SHA-256; a code issued before the
+  change still confirms a delivery until it expires.
 
 Last updated: 2026-11-23 (sync S-043)

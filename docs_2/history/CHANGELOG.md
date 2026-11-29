@@ -8,6 +8,17 @@ Format: date · what changed · affected areas · verification · newly discover
 
 ---
 
+## 2026-11-28 — Sync S-062: PR #38 merged; the delivery-code test correction (`TEST-06`, 0.30.2) in a pull request; new `DLV-04`
+
+PR #38 went in as `47f87ec` with `main`'s runs green, so `FE-09` is resolved on `main`. Then T-618: three
+delivery-code tests searched a SHA-256 digest for the code's four digits, which five codes of 10,000 always fail —
+about one unit run in 662 went red with nothing wrong (PR #29's CI, 2026-11-27). They now check what "never stored in
+plaintext" means. Verification: the failure reproduced on demand (code forced to `6731`) and gone after the fix,
+three mutations caught, 5,000 runs pass (6 run again after the laptop slept; no assertion ever failed); `verify --full` at `5e8e05d` on a fresh database: 11 of 12 checks pass and `format` once this record's table was formatted, e2e unavailable (no versioned suite). Learned: the delivery code's hash has no key (`DLV-04`,
+Low), new task T-620.
+
+---
+
 ## 2026-11-28 — Sync S-061: PR #37 merged (0.30.0); `FE-09` fixed in a pull request (0.30.1)
 
 PR #37 went in as `e691424` with every check green; both payment-reliability branches are deleted and `main`'s push

@@ -10,6 +10,27 @@ One entry per review of new commits against this documentation, newest first. Th
 
 ---
 
+## S-062 — 2026-11-28 — PR #38 merged (0.30.1); `TEST-06` fixed on `fix/delivery-code-test-flake` (0.30.2); new `DLV-04`
+
+**PR #38** (S-061's record): merged at 15:40 UTC as `47f87ec`, whose tree is the branch tip's (`ad0e65f`); the
+branch is deleted on GitHub, and `main`'s push runs on `47f87ec` (CI, Security) are green. **Fixed on `main`:**
+`FE-09` (verified on the branch, identical code); T-619 completed. **Our commits** (the user's list of next actions,
+T-618 first): `afb8c79` — the three "never stored in plaintext" checks of the delivery code
+(`delivery-code-retrieval.spec.ts:68` and `:171`, `deliveries-adversarial.spec.ts:191`) no longer search the
+SHA-256 digest for the code's digits: one helper, `expectCodeStoredSafely`, checks a 64-character hex digest that is
+not the code and an encrypted reference that opens only with the key, and the five codes that sit inside their own
+digest are tested on every run; `5e8e05d` — version 0.30.2 and its journal line. A test correction on its own pull
+request, as T-618 asks. **Fixed** (on the branch): `TEST-06`. **Corrected:** `TEST-06`'s facts — the hash is a plain
+SHA-256 (no key), five codes of 10,000 match, and the check was made three times per run: the unit suite failed about
+once in 662 runs. **Verification:** with the code generator forced to `6731`, the unchanged specs fail at exactly
+the three lines with CI's message, and the corrected ones pass for each of the five codes; three mutations of
+`issueDeliveryCode` that store the code readably each fail 9 or 10 of the 40 tests; 5,000 runs of the two spec files pass — 4,994 in one batch; 6 froze while the laptop slept (lid closed, `pmset` log) and timed out before any assertion, then passed when run again; `verify --full` at `5e8e05d` on a fresh database (2026-11-29): 11 of 12 checks pass, `format` failed on this record's own table (`PROJECT_STATUS.md`, not re-padded) and passes once formatted; e2e unavailable (no versioned suite).
+**New finding:** `DLV-04` (Low) — the delivery code's hash has no key, so a copy of the database gives back every
+live code (all 10,000 digests computed in 22 ms); task T-620. **Marker:** `HEAD` at `5e8e05d`, `origin/main` at
+`47f87ec`.
+
+---
+
 ## S-061 — 2026-11-28 — PR #37 merged (0.30.0); `FE-09` fixed on `fix/ui-aria-passthrough` (0.30.1), pull request opened
 
 **PR #37** (S-060's record): every check green on Linux and Windows; merged with a merge commit, `e691424`, whose tree

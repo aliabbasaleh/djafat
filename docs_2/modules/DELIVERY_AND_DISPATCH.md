@@ -31,7 +31,8 @@ state, and that the courier is still eligible; it also moves the pooled courier 
 courier in the ledger. Refusing frees the courier and starts the next wave at once.
 
 **Pickup.** One call moves the delivery to `on_the_way` and issues a 4-digit code — stored as a
-hash for verification and, encrypted with its own key, so the customer can read it back.
+hash for verification and, encrypted with its own key, so the customer can read it back. The hash is a plain SHA-256,
+with no key, so it gives the code back to anyone who reads it ([`DLV-04`](../FINDINGS.md#dlv-04) _(updated 2026-11-28, sync S-062)_).
 
 **Proof and completion.** The courier submits the code. Authorisation is checked before the code;
 five wrong attempts lock it; it expires after four hours; it is consumed in the same transaction
@@ -99,6 +100,7 @@ family of cross-tenant defects and now sits in one shared rule (`common/authz/or
 ## 4. Findings and tasks
 
 `DLV-01` → T-212 · `COUR-01` → T-211 · `DLV-02`, `DLV-03` → T-311 · `ARCH-02` → T-401 ·
-`ARCH-01` → T-301 · `MOB-01` → T-210 · `PAY-02` → T-202.
+`ARCH-01` → T-301 · `MOB-01` → T-210 · `PAY-02` → T-202 · `DLV-04` → T-620 · `TEST-06` → T-618
+_(updated 2026-11-28, sync S-062)_.
 
 Last updated: 2026-11-11 (evidence collected 2026-11-10)

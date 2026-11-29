@@ -12,6 +12,7 @@ these IDs instead of repeating the detail.
 - **Counts:** 3 Critical · 11 High · 22 Medium · 13 Low = 49 open findings, plus 22 resolved
   _(updated 2026-11-27, sync S-055: `CI-03` resolved on `main`; new `TEST-07`)_
   _(updated 2026-11-18, sync S-034: `TEST-05`, `ADM-01`, `ADM-02`, `ORD-01`, `PAY-04`, `ORD-02`, `ADM-03`, `SEC-02` and `OPS-05` resolved on `main`)_
+  _(updated 2026-11-28, sync S-062: new `DLV-04`; `TEST-06` fixed on `fix/delivery-code-test-flake`, open on `main` until that pull request is merged; `FE-09` resolved on `main`, PR #38 merged as `47f87ec`)_
   _(updated 2026-11-28, sync S-061: `FE-09` fixed on `fix/ui-aria-passthrough`, open on `main` until that pull request is merged)_
   _(updated 2026-11-28, sync S-060: new `FE-09`, already on `main`)_
   _(updated 2026-11-28, sync S-059: `FE-08` resolved on `main`, PR #36 merged as `4ff5a34`)_
@@ -113,6 +114,7 @@ verified.
 | [TEST-05](#test-05)   | The mobile typecheck is silenced by a known-failure entry                                   | Needs Improvement   | Low      | CODE     |
 | [TEST-06](#test-06)   | A delivery-code unit test fails about once in a thousand runs                               | Needs Improvement   | Low      | RUN      |
 | [TEST-07](#test-07)   | `verify --full` fails the web builds when `.env` is exported                                | Broken              | Low      | RUN      |
+| [DLV-04](#dlv-04)     | The delivery code's hash has no key: a database copy gives back every live code             | Needs Improvement   | Low      | RUN      |
 
 ---
 
@@ -1441,7 +1443,7 @@ hook in a fresh worktree, with no extra `PATH` (9 ESLint batches of `lint-staged
 
 ### FE-09
 
-**The home page's sections have no accessible name** · Needs Improvement · Low · RUN · Status: Open on `main`, fixed on `fix/ui-aria-passthrough` (`39ddfc3`) _(updated 2026-11-28, sync S-061)_ _(added 2026-11-28, sync S-060)_
+**The home page's sections have no accessible name** · Needs Improvement · Low · RUN · Status: Resolved on `main` — PR #38 merged as `47f87ec` (tree identical to the verified branch tip `ad0e65f`; `main`'s CI and Security runs green) _(updated 2026-11-28, sync S-062)_; was fixed on `fix/ui-aria-passthrough` (`39ddfc3`) _(updated 2026-11-28, sync S-061)_ _(added 2026-11-28, sync S-060)_
 
 - **Where:** `packages/ui` `Stack` (it renders only its own props: `aria-labelledby` and other `aria-*` attributes are
   dropped); used with `aria-labelledby` by `apps/web/src/app/page.tsx` for its sections.
@@ -1464,7 +1466,7 @@ hook in a fresh worktree, with no extra `PATH` (9 ESLint batches of `lint-staged
 
 ### TEST-06
 
-**A delivery-code unit test fails about once in a thousand runs** · Needs Improvement · Low · RUN · Status: Open _(added 2026-11-24, sync S-048)_
+**A delivery-code unit test fails about once in a thousand runs** · Needs Improvement · Low · RUN · Status: Open on `main`, fixed on `fix/delivery-code-test-flake` (`afb8c79`, 0.30.2), pull request to `main` _(updated 2026-11-28, sync S-062)_ _(added 2026-11-24, sync S-048)_
 
 - **Where:** `apps/api/src/modules/deliveries/delivery-code-retrieval.spec.ts:68`,
   `expect(stored.valueHash).not.toContain(issued)`.
@@ -1481,6 +1483,21 @@ hook in a fresh worktree, with no extra `PATH` (9 ESLint batches of `lint-staged
   stored value is a keyed hash of the code with the test's fixed key, so the test fails whenever the random draw lands
   on one of the few codes (about 1 in 1,000) whose hash happens to contain their own digits. Now that GitHub's checks
   run again, it can block a merge; the remedy until T-618 is a fresh run, never a change to the expected value.
+- **Corrected** _(2026-11-28, sync S-062)_, RUN: the stored value is a plain SHA-256 of the code, **not** a keyed hash
+  (`deliveries.service.ts` `hashProof`; that is its own finding, [`DLV-04`](#dlv-04)). Hashing all 10,000 codes finds
+  exactly five inside their own digest — `2947`, `3518`, `5245`, `6731`, `7213` — and with the generator's modulo bias
+  (`readUInt16BE % 10000`) a draw lands on one of them 33 times in 65,536, about 1 in 1,986. The check was made
+  **three** times per run of the unit suite, each on its own draw: `delivery-code-retrieval.spec.ts:68` and `:171`,
+  and `deliveries-adversarial.spec.ts:191`. The suite therefore failed about once in 662 runs.
+- **Fix (branch)** _(2026-11-28, sync S-062)_: the three checks call one helper, `expectCodeStoredSafely`
+  (`deliveries-test-support.ts`): the hash is a 64-character hex digest and not the code; the reference is three
+  base64 parts that give the code back with the key and fail to authenticate under another key. The five codes above
+  are now tested on every run, issued through the production path that takes a known code (an order taken on the
+  phone, FEAT-012).
+- **Verification (branch)** _(2026-11-28, sync S-062)_, RUN: with every draw forced to `6731`, the unchanged specs fail
+  at exactly the three lines with CI's message, and pass after the fix (40/40 for each of the five codes and for
+  `4242`); three mutations of `issueDeliveryCode` that store the code readably (in `value_hash`, as the reference, or
+  base64-encoded in the reference's place) each fail 9 or 10 of the 40 tests; 5,000 runs of the two spec files pass — 4,994 in one batch, and the 6 others, frozen while the laptop slept (lid closed on battery, `pmset` log) until a worker timed out before any assertion ran, when run again; no assertion failed in any run.
 
 ### TEST-07
 
@@ -1497,6 +1514,26 @@ hook in a fresh worktree, with no extra `PATH` (9 ESLint batches of `lint-staged
 - **Fix:** run the `build` step of `verify.mjs` with `NODE_ENV=production` (or without `NODE_ENV`), or document
   exporting only the database and Redis variables for `test:int`.
 - **Verify:** `set -a; . ./.env; set +a; pnpm verify --full` reports `build` 16/16.
+
+### DLV-04
+
+**The delivery code's hash has no key: a copy of the database gives back every live code** · Needs Improvement · Low · RUN · Status: Open _(added 2026-11-28, sync S-062)_
+
+- **Where:** `apps/api/src/modules/deliveries/deliveries.service.ts` `hashProof`:
+  `createHash('sha256').update(code)` — no secret — for `delivery_proofs.value_hash` and
+  `delivery_code_presets.value_hash`.
+- **Observed:** found while fixing [`TEST-06`](#test-06). A delivery code has only 10,000 values; computing all
+  their digests took 22 ms on a laptop (RUN), so any `value_hash` read from the database, a backup or a log maps
+  straight back to its code. The `reference` column next to it is AES-256-GCM-encrypted precisely so that the database
+  never holds the code readably (docs/36): the plain hash undoes that. The login codes are already hashed with a
+  secret (`hashOtpCode`, HMAC-SHA-256 with `OTP_HASH_SECRET`); the delivery code is not.
+- **Why it matters:** low today: a code lives 4 hours, is single-use and locks after five wrong tries, and only the
+  assigned courier's session can submit it. But someone holding a database copy and that courier's session could mark
+  an order delivered without the customer — the fraud path the code exists to close.
+- **Fix:** hash with a key the database does not hold (HMAC-SHA-256 under a server secret), and accept rows written
+  before the change until they expire (4 h) — or re-hash nothing and let them run out.
+- **Verify:** a unit test: the stored hash equals the HMAC of the code under the configured key and differs from the
+  plain SHA-256; a code issued before the change is still accepted until it expires. Task T-620.
 
 ---
 
