@@ -51,7 +51,8 @@
   },
   "pnpm": {
     "overrides": {
-      "node-forge": "^1.4.3"
+      "node-forge": "^1.4.4",
+      "ws@8": "^8.23.0"
     },
     "peerDependencyRules": {
       "allowedVersions": {
