@@ -1,4 +1,4 @@
-# feat(tokens,web,admin,restaurant,mobile): version 0.31.0, logo et icône de djafat/, couleurs du logo, police et icônes — refonte UI phase 0 (FEAT-025)
+# feat(tokens,web,admin,restaurant,mobile): version 0.31.0, logo et couleurs DJAFAT (FEAT-025), correctifs de sécurité de l'API
 
 <!--
 Contenu de PR préparé LOCALEMENT par /feature-pr. La publication distante
@@ -14,6 +14,12 @@ Plus Jakarta Sans ; des icônes dessinées à la place des emoji ; une galerie d
 écrans, menus, textes et parcours ne changent pas, sauf deux corrections décidées à la revue et
 signalées (marges et liens des consoles, FEAT-025-Q29 ; chargement de la police, FEAT-025-Q28).
 
+Dans un commit à part (`0be864d`) : les correctifs des alertes de sécurité publiées début décembre,
+sans lesquels la vérification `pnpm audit` échoue sur toute pull request, la nôtre comme les autres.
+
+Remplace la #41 : même contenu, un commit réécrit. La recherche de secrets y prenait pour un secret la
+clé d'exemple du standard WebSocket, écrite dans un test ; la clé est maintenant tirée au hasard.
+
 ## Avant / après
 
 |                   | Avant                                                                                              | Après                                                                                                                                                                                                    |
@@ -28,6 +34,23 @@ signalées (marges et liens des consoles, FEAT-025-Q29 ; chargement de la police
 | En-tête           | colonne de 240 px réservée à une recherche absente                                                 | liens alignés à droite ; console restaurant sans débordement ; console admin 1427 px dans 1366 (1610 avant)                                                                                              |
 | Consoles          | contenu collé aux bords sur téléphone (production seulement) ; liens bleus du navigateur           | marges de 16 px (24 px dès 600 px) ; liens orange foncé                                                                                                                                                  |
 | Galerie           | —                                                                                                  | `/galerie` en développement, 404 en production                                                                                                                                                           |
+
+## Correctifs de sécurité (commit `0be864d`)
+
+29 alertes ont été publiées après le 1er décembre sur des bibliothèques que `main` utilise déjà
+(fichier de verrouillage inchangé). Constat `RT-02` et note `DEP-01` de l'audit (`docs_2/FINDINGS.md`).
+
+- **API, temps réel** : avec `engine.io` 6.6.10, une demande de WebSocket sur une adresse inconnue,
+  coupée net, arrêtait l'API quand on la joignait directement (reproduit sur une copie privée ; une
+  seule demande, sans compte). Derrière Caddy 2.8.4, comme en production, 600 demandes coupées ne
+  l'ont pas arrêtée. Corrigé par `engine.io` 6.6.13 et `ws` 8.23.1. Nouveau test d'intégration
+  `realtime-broken-connection.int.spec.ts` : il échoue avec l'ancienne version.
+- **Outils** : `ws` 7.5.14 et 6.2.7, `cross-spawn` 7.1.2, `terser` 5.51.4, `node-forge` 1.4.4,
+  `tar` 7.5.24. Aucun autre paquet ne bouge dans le fichier de verrouillage.
+- **Acceptées, avec leur raison dans `scripts/pipeline/baselines/audit.json`** : 19 alertes sur `tar`
+  (corrigées seulement dans la version 8, que l'outil d'Expo SDK 53 ne sait pas utiliser ; `tar` ne
+  sert qu'à préparer les applications sur un poste de développement, jamais sur le serveur) et une sur
+  `minimatch` (une fonction que personne n'appelle). Elles partiront avec la mise à jour d'Expo.
 
 ## Specs et critères couverts
 
@@ -97,15 +120,15 @@ SPEC-025-05@2, SPEC-025-06@3 (`node scripts/pipeline/check-specs.mjs --matrix FE
 - Aucune dépendance d'exécution ajoutée. `lucide` 1.73.0 en dépendance de développement de
   `@djafat/ui`, pour le test qui compare les icônes copiées à l'original. Police rangée dans
   `packages/ui/assets/fonts/plus-jakarta-sans/` avec sa licence SIL OFL.
-- Aucune entrée de référence ajoutée ni retirée ; aucun `eslint-disable`, `.only` ni `.skip`. Seul
-  test existant modifié : `packages/tokens/src/tokens.spec.ts`, parce que l'exigence change
+- FEAT-025 n'ajoute ni ne retire aucune entrée de référence (celles de l'audit viennent du commit de
+  sécurité, voir plus haut) ; aucun `eslint-disable`, `.only` ni `.skip`. Seul test existant modifié : `packages/tokens/src/tokens.spec.ts`, parce que l'exigence change
   (FEAT-025-Q14, Q21, Q24).
 - Aucune route, donnée ni migration ; `@djafat/sdk`, argent, grand livre et autorisations non
   touchés.
 
 ## Vérifications exécutées
 
-**verify:full** sur `639e4ce` + modifications non commitées — 2026-12-01T04:39:56.691Z
+**verify:full** sur `0be864d` — 2026-12-04T13:28:39.027Z
 
 | Vérification       | Résultat        | Détail                                                                            |
 | ------------------ | --------------- | --------------------------------------------------------------------------------- |
@@ -120,20 +143,24 @@ SPEC-025-05@2, SPEC-025-06@3 (`node scripts/pipeline/check-specs.mjs --matrix FE
 | `test`             | ✅ pass         | 24/24 tasks ok                                                                    |
 | `build`            | ✅ pass         | 16/16 tasks ok                                                                    |
 | `audit`            | ✅ pass         | no advisory beyond the baseline                                                   |
-| `test:int`         | ✅ pass         | 74s                                                                               |
+| `test:int`         | ✅ pass         | 73s                                                                               |
 | `e2e`              | ⚪ indisponible | no versioned E2E suite yet — the 19-step pilot is a manual runbook (docs/36 §6.4) |
 
 **Verdict** : no new failure — NOT all green (0 pre-existing failure(s), 1 unavailable, 0 skipped)
 
-Lancé le 2026-12-01 sur une base de données neuve et isolée (`djafat_feat025`, Redis index 13),
-`.env` généré par `env-init` (SMS, e-mail et WhatsApp simulés), `NODE_ENV` retiré. Classement :
-**aucun nouvel échec ; aucun échec préexistant ; 1 indisponible (`e2e`, pas de suite versionnée) ;
-0 ignoré.** Ce n'est donc pas « tout vert ».
+Lancé le 2026-12-04 dans une copie propre du commit `0be864d`, sur une base de données neuve et isolée
+(`djafat_feat025`, Redis index 13), `.env` généré par `env-init` (SMS, e-mail et WhatsApp simulés),
+`NODE_ENV` retiré. Classement : **aucun nouvel échec ; aucun échec préexistant ; 1 indisponible (`e2e`,
+pas de suite versionnée) ; 0 ignoré.** Ce n'est donc pas « tout vert ». Après ce commit, seuls des
+documents ont changé.
 
-Après ce rapport, seuls des documents Markdown ont changé (`review.md`, `pr.md`, `progress.md`,
-index des features) : `pnpm verify:fast` le 2026-12-01 vers 04:45Z — format, specs, hygiène,
-architecture, lint 13/13, typecheck 13/13, tests unitaires 13/13 : tout passe (un premier passage
-avait signalé une référence à une feature inexistante dans `progress.md`, corrigée).
+Répétition de la mise en ligne, dans des copies propres de la branche : les étapes de
+`next.Dockerfile` (site et deux consoles), de `caddy.Dockerfile` (application livreur) et de
+`api.Dockerfile` (API et worker). Tout se construit ; le site et les consoles servent leur page, le logo
+et l'icône ; `/galerie` répond 404 ; l'API démarre (`/v1/health` répond 200) sans aucun paquet d'Expo.
+Ces étapes ont tourné sur un Mac, pas dans Docker : l'image de l'API n'a pas pu y être construite, le
+conteneur n'arrivant pas à joindre le registre npm (délai de connexion dépassé). `expo prebuild` crée le
+projet Android des deux applications mobiles avec les outils mis à jour.
 
 Vérification dans un vrai navigateur (Chrome sans interface, constructions de production ; détail
 et chiffres dans `progress.md`, « Vérification visuelle ») : débordement aux 7 tailles, texte et
@@ -174,6 +201,9 @@ Aucun : `scripts/pipeline/baselines/known-failures.json` est vide (`tasks: {}`, 
 - Application livreur dans le navigateur : le logo plein format (1,15 Mo) est chargé, mis en cache
   ensuite (FEAT-025-Q19). Applications Expo : police du système (FEAT-025-Q06) ; les emoji de leurs
   écrans changent avec leur phase (FEAT-025-Q12).
+- Alertes acceptées (voir « Correctifs de sécurité ») : à retirer avec la mise à jour d'Expo.
+- API jointe directement, sans proxy : quelques demandes coupées qui envoyaient aussi des données
+  gardent leur connexion (3 sur 300 à l'essai). Derrière Caddy, aucune.
 - Retour arrière : annuler le commit et reconstruire les applications ; aucune migration.
 - Dans cette pull request aussi : version 0.31.0, ligne du journal et suite du plan dans
   `docs/ROADMAP.md`, synchronisation S-064 de `docs_2/`, note dans `docs/DESIGN-SPEC-EXTRACT.md` (la

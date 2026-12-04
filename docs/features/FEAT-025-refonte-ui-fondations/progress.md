@@ -21,8 +21,8 @@ après toute modification de code, spec, capture ou config qualité, relancer.
 
 ## Intake (2026-11-29)
 
-Branche `feat/refonte-ui-fondations`, partie de `main` à `639e4ce` (0.30.3). Feature confirmée par
-l'utilisateur le même jour (« Yes, continue with specs ») ; FEAT-025-Q06 tranchée (« With their
+Branche `feat/refonte-ui-identite` (d'abord `feat/refonte-ui-fondations`, voir « Dernière
+vérification »), partie de `main` à `639e4ce` (0.30.3). Feature confirmée par l'utilisateur le même jour (« Yes, continue with specs ») ; FEAT-025-Q06 tranchée (« With their
 screens »).
 
 ### Code actuel, critère par critère
@@ -181,17 +181,22 @@ français a fait pire (0,0266 à 360 px). Le chargement est donc `optional` : au
 
 ## Dernière vérification
 
-`node scripts/pipeline/verify.mjs --full` à `639e4ce` + modifications non commitées
-(2026-12-01T04:39Z, rapport dans `verification.md`), sur une base neuve et isolée
-(`djafat_feat025`, Redis index 13, fournisseurs simulés, `NODE_ENV` retiré) : format, specs,
-hygiène, architecture, outillage du pipeline, Prisma, typecheck 24/24, lint 24/24, tests 24/24,
-constructions 16/16, audit et tests d'intégration (74 s) passent ; `e2e` indisponible (pas de suite
-versionnée). Aucun nouvel échec, aucun échec préexistant : pas « tout vert » à cause de `e2e`.
+`node scripts/pipeline/verify.mjs --full` à `0be864d` (2026-12-04, rapport dans `verification.md`),
+dans une copie propre du commit, sur une base neuve et isolée (`djafat_feat025`, Redis index 13,
+fournisseurs simulés, `NODE_ENV` retiré) : format, specs, hygiène, architecture, outillage du
+pipeline, Prisma, typecheck 24/24, lint 24/24, tests 24/24, constructions 16/16, audit et tests
+d'intégration (74 s) passent ; `e2e` indisponible (pas de suite versionnée). Aucun nouvel échec, aucun
+échec préexistant : pas « tout vert » à cause de `e2e`.
 
-Après ce rapport, seuls des documents Markdown ont changé (`review.md`, `pr.md`, `progress.md`,
-index des features) : `pnpm verify:fast` le 2026-12-01 vers 04:45Z — format, specs, hygiène,
-architecture, lint 13/13, typecheck 13/13, tests unitaires 13/13 : tout passe (un premier passage
-avait signalé une référence à une feature inexistante dans `progress.md`, corrigée).
+Le même jour, à `034eaa2`, seul `audit` échouait : 29 alertes publiées après le 1er décembre sur des
+bibliothèques de `main`. Elles sont traitées dans un commit à part (`0be864d`, audit `RT-02` et
+`DEP-01`), hors du périmètre de FEAT-025 mais nécessaire pour que les vérifications de GitHub passent.
+
+Première publication : PR #41, branche `feat/refonte-ui-fondations`. Tout y était vert sauf la recherche
+de secrets, une fausse alerte : elle prenait pour un secret la clé d'exemple du standard WebSocket,
+écrite dans le nouveau test. La clé est maintenant tirée au hasard à chaque exécution et le commit a été
+réécrit, pour que la ligne n'entre jamais dans l'historique de `main` ; les commits corrigés sont sur
+`feat/refonte-ui-identite`, dans une nouvelle pull request qui remplace la #41.
 
 ## Reste à faire
 
