@@ -181,17 +181,16 @@ français a fait pire (0,0266 à 360 px). Le chargement est donc `optional` : au
 
 ## Dernière vérification
 
-`node scripts/pipeline/verify.mjs --full` à `639e4ce` + modifications non commitées
-(2026-12-01T04:39Z, rapport dans `verification.md`), sur une base neuve et isolée
-(`djafat_feat025`, Redis index 13, fournisseurs simulés, `NODE_ENV` retiré) : format, specs,
-hygiène, architecture, outillage du pipeline, Prisma, typecheck 24/24, lint 24/24, tests 24/24,
-constructions 16/16, audit et tests d'intégration (74 s) passent ; `e2e` indisponible (pas de suite
-versionnée). Aucun nouvel échec, aucun échec préexistant : pas « tout vert » à cause de `e2e`.
+`node scripts/pipeline/verify.mjs --full` à `40ce7e3` (2026-12-04, rapport dans `verification.md`),
+dans une copie propre du commit, sur une base neuve et isolée (`djafat_feat025`, Redis index 13,
+fournisseurs simulés, `NODE_ENV` retiré) : format, specs, hygiène, architecture, outillage du
+pipeline, Prisma, typecheck 24/24, lint 24/24, tests 24/24, constructions 16/16, audit et tests
+d'intégration (74 s) passent ; `e2e` indisponible (pas de suite versionnée). Aucun nouvel échec, aucun
+échec préexistant : pas « tout vert » à cause de `e2e`.
 
-Après ce rapport, seuls des documents Markdown ont changé (`review.md`, `pr.md`, `progress.md`,
-index des features) : `pnpm verify:fast` le 2026-12-01 vers 04:45Z — format, specs, hygiène,
-architecture, lint 13/13, typecheck 13/13, tests unitaires 13/13 : tout passe (un premier passage
-avait signalé une référence à une feature inexistante dans `progress.md`, corrigée).
+Le même jour, à `034eaa2`, seul `audit` échouait : 29 alertes publiées après le 1er décembre sur des
+bibliothèques de `main`. Elles sont traitées dans un commit à part (`40ce7e3`, audit `RT-02` et
+`DEP-01`), hors du périmètre de FEAT-025 mais nécessaire pour que les vérifications de GitHub passent.
 
 ## Reste à faire
 
