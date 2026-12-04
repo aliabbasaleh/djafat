@@ -1,5 +1,5 @@
 .main {
-  padding: calc(var(--djafat-space-6) * 1px) 0 calc(var(--djafat-space-10) * 1px);
+  padding-block: calc(var(--djafat-space-6) * 1px) calc(var(--djafat-space-10) * 1px);
 }
 
 .skeletonRow {

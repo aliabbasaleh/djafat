@@ -277,7 +277,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginTop: tokens.space['2'],
   },
-  offerFee: { fontSize: tokens.type.size.h1, fontWeight: '700', color: tokens.color.brand.primary },
+  offerFee: { fontSize: tokens.type.size.h1, fontWeight: '700', color: tokens.color.text.brand },
   offerActions: { flexDirection: 'row', gap: tokens.space['3'], marginTop: tokens.space['4'] },
   offerActionButton: { flex: 1 },
   footerLinks: { marginTop: tokens.space['4'] },

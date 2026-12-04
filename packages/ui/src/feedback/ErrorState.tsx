@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { Icon } from '../icons/Icon.js';
 import { cx } from '../utils/cx.js';
 import styles from './Feedback.module.css';
 
@@ -19,7 +20,7 @@ export function ErrorState({
   return (
     <div className={cx(styles['state'], className)} role="alert">
       <p className={styles['state-icon']} aria-hidden="true">
-        😕
+        <Icon name="circle-alert" size={24} />
       </p>
       <p className={styles['state-title']}>{title}</p>
       <p className={styles['state-message']}>{message}</p>

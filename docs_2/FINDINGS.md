@@ -9,7 +9,8 @@ these IDs instead of repeating the detail.
   their production builds, HTTP scenarios with `curl`, the three web apps in headless Chrome, and
   the hosted CI logs. Environment details: [`TESTING_AND_QUALITY_ASSURANCE.md`](TESTING_AND_QUALITY_ASSURANCE.md) §1.
 - **Vocabulary:** classification and evidence levels are defined in [`README.md`](README.md).
-- **Counts:** 3 Critical · 10 High · 22 Medium · 15 Low = 50 open findings, plus 29 resolved
+- **Counts:** 3 Critical · 11 High · 25 Medium · 13 Low = 52 open findings, plus 31 resolved
+  _(updated 2026-12-04, sync S-064: `TEST-06` and `TEST-07` resolved on `main`, PR #39 and PR #40 merged; new `FE-10`, `FE-11`, `FE-12` and `RT-02`, all on `main` — all but `FE-12` are fixed on `feat/refonte-ui-identite` (0.31.0) and stay open until that pull request is merged)_
   _(recounted 2026-11-29, sync S-063, from each entry's status line: the totals had not followed the syncs since S-055; `TEST-06` and `TEST-07`, fixed in the two open pull requests, still count as open)_
   _(updated 2026-11-29, sync S-063: `API-02`, `GOV-01`, `AUTH-03`, `SEC-09` and `SEC-10` resolved — all on `main`, each checked; `TEST-07` fixed on `fix/verify-build-and-whatsapp-follow-ups`)_
   _(updated 2026-11-27, sync S-055: `CI-03` resolved on `main`; new `TEST-07`)_
@@ -56,6 +57,7 @@ verified.
 | [ORD-02](#ord-02)     | A paid order the restaurant ignores stays `placed` forever                                  | Not Implemented     | High     | LIVE     |
 | [FE-02](#fe-02)       | No token refresh anywhere: every session ends after 15 minutes                              | Partially Completed | High     | CODE     |
 | [FE-03](#fe-03)       | The customer cannot see the delivery code in any app                                        | Not Implemented     | High     | CODE     |
+| [FE-12](#fe-12)       | The two consoles have no menu under 905 px; the admin header is wider than the window       | Broken              | High     | RUN      |
 | [TEST-01](#test-01)   | The API integration suite (93 tests) cannot run                                             | Broken              | High     | RUN      |
 | [TEST-02](#test-02)   | No automated test runs the application's SQL or the UI                                      | Needs Improvement   | High     | RUN      |
 | [CI-01](#ci-01)       | Every CI workflow on `main` is red                                                          | Broken              | High     | RUN      |
@@ -99,6 +101,9 @@ verified.
 | [DOC-03](#doc-03)     | The local guide's placeholder secrets block local deliveries                                | Broken              | Medium   | CODE     |
 | [TEST-04](#test-04)   | The API integration suite fails intermittently on a local machine                           | Needs Improvement   | Medium   | RUN      |
 | [FE-08](#fe-08)       | An uploaded restaurant photo breaks the site's home page                                    | Broken              | Medium   | RUN      |
+| [FE-10](#fe-10)       | In production, the consoles' content touches the screen edges on phones                     | Broken              | Medium   | RUN      |
+| [FE-11](#fe-11)       | Text and field borders were below the accessibility contrast minimum                        | Needs Improvement   | Medium   | RUN      |
+| [RT-02](#rt-02)       | One dropped WebSocket request stops the API when it is reached directly                     | Broken              | Medium   | RUN      |
 | [FE-05](#fe-05)       | Seeded restaurant and product images do not render                                          | Broken              | Low      | LIVE     |
 | [FE-06](#fe-06)       | Interface polish gaps                                                                       | Needs Improvement   | Low      | LIVE     |
 | [DB-01](#db-01)       | Schema hygiene: retention, indexes, a missing primary key, a reused column                  | Needs Improvement   | Low      | LIVE     |
@@ -403,6 +408,18 @@ verified.
 - **Sync S-021 re-check (2026-11-18), RUN:** `pnpm audit --prod` on `main` (`8ceb437`): 37
   advisories — 1 critical (`shell-quote`, Expo tooling), 18 high, 14 moderate, 4 low. The rest is
   mostly the Expo tool chain, plus `postcss` through `next` and `zod` (fixed only in version 4).
+- **Sync S-064 note (2026-12-04), RUN:** 29 advisories were published after 2026-12-01 against `main`'s unchanged lock
+  file: 65 in all (2 critical, 41 high), so the `pnpm audit` job would fail on any pull request. On
+  `feat/refonte-ui-identite` (`0be864d`): 56 (1 critical, `shell-quote`; 35 high), none new to the baseline.
+  - Fixed: `engine.io` 6.6.13 and `ws` 8.23.1, the two that run in the API ([`RT-02`](#rt-02)); `ws` 7.5.14 and 6.2.7,
+    `cross-spawn` 7.1.2 (critical, Windows only), `terser` 5.51.4 and `node-forge` 1.4.4 in the tools. An override keeps
+    `ws` 8 at 8.23 or later, because `engine.io-client` 6.6 still asks for `~8.21.0`.
+  - Accepted in the baseline, with the reason in the file: 19 on `tar` and 1 on `minimatch`. `tar`'s fixes exist only in
+    version 8, whose new interface the Expo SDK 53 command line cannot use (it pipes a download into `tar.extract()`);
+    `tar` is at 7.5.24, the last 7.x, and only unpacks Expo's template on a developer's or build machine. The command
+    line of Expo SDK 58 no longer uses `tar`. `minimatch`: only `minimatch.escape()` is affected, and none of the 18
+    installed packages that use it or `glob` calls it.
+  - Removed from the baseline: `picomatch` (S-020), no longer reported.
 
 ### MOB-01
 
@@ -1044,6 +1061,24 @@ linux/arm64`). The stack started only with MinIO skipped and PostgreSQL forced t
 - **Verify:** the console shows a Pay As You Go account (or the demo runs elsewhere), and an off-server
   backup copy exists and passes `restore-check.sh`.
 
+### FE-12
+
+**The two consoles have no menu under 905 px, and the admin header is wider than the window up to about 1440 px** · Broken · High · RUN · Status: Open _(added 2026-12-04, sync S-064)_
+
+- **Where:** `packages/ui/src/navigation/Navigation.module.css` (`.headerNav { display: none }` below 905 px);
+  `apps/admin/src/app/admin/layout.tsx` and `apps/restaurant/src/app/restaurant/layout.tsx` pass their links to that
+  header only — neither uses the kit's bottom bar (`MobileNav`), which only the customer site has.
+- **Observed:** RUN, 2026-11-29 and 2026-12-01, Chrome, connected with the test accounts: at 390 px the two consoles
+  show their logo and « Déconnexion », and no way to reach « Historique », « Menu », « Horaires », « Relevé »… other
+  than typing the address. The admin console (twelve links) makes the page 1517 px wide in a 1024 px window and
+  1610 px in 1366 px on `main`; 1334 and 1427 px on `feat/refonte-ui-identite`, whose header no longer keeps an empty
+  search column. It fits at 1920 px.
+- **Why it matters:** a restaurant that follows its orders on a phone or a small tablet cannot open its menu or its
+  opening hours.
+- **Fix:** phase 1 of the interface overhaul, T-622: a menu for small screens in both consoles and a grouped admin menu.
+- **Verify:** at 360, 390, 768, 1024 and 1366 px, every page of both consoles can be reached by its menu and the
+  document is not wider than the window.
+
 ---
 
 ## Medium
@@ -1391,6 +1426,61 @@ linux/arm64`). The stack started only with MinIO skipped and PostgreSQL forced t
   variable and accepts the photo with it; the home page loads (FEAT-023 capture). `NEXT_PUBLIC_API_BASE_URL` and
   `API_PUBLIC_URL` must keep the same host (`docs/TRAVAILLER-EN-LOCAL.md`).
 
+### FE-10
+
+**In production, the consoles' content touches the screen edges on phones** · Broken · Medium · RUN · Status: Open on `main`, fixed on `feat/refonte-ui-identite` (`f7ac130`, 0.31.0), pull request to `main` _(added 2026-12-04, sync S-064)_
+
+- **Where:** `apps/admin/src/app/admin/layout.module.css` and `apps/restaurant/src/app/restaurant/layout.module.css`:
+  `.main { padding: … 0 … }` on the kit's `Container`, whose own class sets the side padding. Same two root layouts: no
+  style for links.
+- **Observed:** RUN, 2026-11-30 — `main` (`639e4ce`) built and served with `next start`: the side padding of `<main>`
+  is 0 px at 390 and 1366 px in both consoles; the development server gives 16 px (24 px from 600 px). Two classes with the same
+  specificity style one element, so the order of the stylesheets decides, and Next.js does not order them the same way
+  in development and in production. Plain links (« historique ») have the browser's blue.
+- **Why it matters:** the deployed consoles are production builds, and nobody who works on the development server
+  sees it. The same cause can move any page that puts its own class on a kit component.
+- **Fix:** the two layouts set vertical padding only and their links take the site's style. A check in each Next.js app
+  (`kit-overrides.spec.ts`, SPEC-025-06 R8) refuses a page class that re-declares, with a single class name, a property
+  of the kit component it dresses; it found 24 such rules in the customer site, all made independent of the order.
+- **Verify:** on a production build, 24 console pages at 390, 1024 and 1366 px: side padding 16, 24 and 24 px, and no
+  other computed spacing changed against `main` (RUN, 2026-11-30, on the branch).
+
+### FE-11
+
+**Text and field borders were below the accessibility contrast minimum** · Needs Improvement · Medium · RUN · Status: Open on `main`, fixed on `feat/refonte-ui-identite` (`f7ac130`, 0.31.0), pull request to `main` _(added 2026-12-04, sync S-064)_
+
+- **Where:** the palette of `packages/tokens/src/tokens.json` and its uses in `@djafat/ui`, the order-tracking banner
+  (`apps/web/src/components/OrderTracker.module.css`) and both Expo apps.
+- **Observed:** RUN — WCAG formula on `main`'s values: white on `#E8531B` (main buttons, order tracking) 3.69:1 and
+  muted text `#8A8078` on white 3.86:1, where 4.5:1 is needed; field borders `#D2C6B4` on white 1.68:1, where 3:1 is
+  needed.
+- **Why it matters:** cheap screens in full sun are the normal conditions of use in N'Djamena.
+- **Fix:** FEAT-025's palette — navy on the logo's orange 5.81:1, muted text 5.25:1, field borders 3.55:1 — with
+  `packages/tokens/src/contrast.spec.ts` measuring every text, control and focus pair, and checks that refuse text in
+  the logo's orange or in another colour than navy on it. The order tracker's steps to come stay pale (12 px at 70 %
+  opacity, about 3.9:1 on the branch, 2.5:1 on `main`).
+- **Verify:** `pnpm --filter @djafat/tokens test`; the buttons of both Expo apps: `lib/button-colours.spec.ts`.
+
+### RT-02
+
+**One dropped WebSocket request stops the API when it is reached directly** · Broken · Medium · RUN · Status: Open on `main`, fixed on `feat/refonte-ui-identite` (`0be864d`, 0.31.0), pull request to `main` _(added 2026-12-04, sync S-064)_
+
+- **Where:** `engine.io` 6.6.10, through `socket.io` 4.8.3 (`apps/api`): advisory GHSA-v775-f652-7rv6, fixed in 6.6.12.
+- **Observed:** RUN, 2026-12-04, on a private copy of the API at `034eaa2` (same lock file as `main`): a WebSocket
+  request on a path Socket.IO does not serve, reset by the caller 150 ms later, leaves a socket error that nobody
+  handles — `read ECONNRESET`, and the process ends with code 1. No account is needed. Through Caddy 2.8.4 with the
+  production rule (`reverse_proxy`), 600 requests dropped at random moments did not stop it, and in production only
+  Caddy is reachable from the internet (`infra/deploy/docker-compose.prod.yml`), hence Medium. Not tried on the server.
+- **Why it matters:** every request in progress is lost, and the proxy is the only thing between the flaw and the
+  internet. Anything that reaches the API's port directly (a teammate's network, another container) can do it.
+- **Fix:** `engine.io` 6.6.13 with `ws` 8.23.1, which also limits the replies an unread connection can pile up in
+  memory (GHSA-37g9-w4hg-h9qr; not reproduced here). The other December advisories: [`DEP-01`](#dep-01).
+- **Verify:** `apps/api/test/realtime-broken-connection.int.spec.ts` — fails on the old version with that error, passes
+  on the new one; the ten other realtime integration tests pass three times in a row. The built API survives 300
+  requests dropped at random moments, directly and through Caddy.
+- **Left:** reached directly, a dropped request that had also sent data can keep its socket inside the API (3 of 300),
+  which then has to be killed to stop. Through Caddy: none of 600, and the API stops in 3 s.
+
 ## Low
 
 ### FE-05
@@ -1399,7 +1489,7 @@ linux/arm64`). The stack started only with MinIO skipped and PostgreSQL forced t
 
 ### FE-06
 
-**Interface polish gaps** · Needs Improvement · Low · LIVE — no favicon in the three apps (404); on a 390 px screen the header wraps "Déconnexion — Client Test"; the admin order list shows raw status identifiers; the courier list shows only a UUID; login errors are generic whatever the cause. _Sync S-020 note (2026-11-18), CODE: the favicon part is fixed on `main` (`b141593`, pull request #12): the three web apps use the « D » icon through Next.js's `app/icon.png`; each is the 2048 px, 521 KB original, heavy for a favicon (a 512 px version would do). Not checked in a browser._ _Sync S-024 note (2026-11-18): the three favicons are 512 px, 44 KB instead of 521 KB, on `fix/favicon-512` (version 0.21.7); same image, resized._ _Sync S-032 note (2026-11-18): the favicon item is on `main` (pull request #12 added the icons, #16 resized them to 512 px, merged as `034123a`); the other items stay open._
+**Interface polish gaps** · Needs Improvement · Low · LIVE — no favicon in the three apps (404); on a 390 px screen the header wraps "Déconnexion — Client Test"; the admin order list shows raw status identifiers; the courier list shows only a UUID; login errors are generic whatever the cause. _Sync S-020 note (2026-11-18), CODE: the favicon part is fixed on `main` (`b141593`, pull request #12): the three web apps use the « D » icon through Next.js's `app/icon.png`; each is the 2048 px, 521 KB original, heavy for a favicon (a 512 px version would do). Not checked in a browser._ _Sync S-024 note (2026-11-18): the three favicons are 512 px, 44 KB instead of 521 KB, on `fix/favicon-512` (version 0.21.7); same image, resized._ _Sync S-032 note (2026-11-18): the favicon item is on `main` (pull request #12 added the icons, #16 resized them to 512 px, merged as `034123a`); the other items stay open._ _Sync S-064 note (2026-12-04), RUN: on `feat/refonte-ui-identite` the three web apps take `djafat/icon.png` for their tab (48 px, 936 bytes) and home-screen icon (256 px), and the old `icon.png` files are gone; the admin order list still shows raw statuses (« delivered »)._
 
 ### DB-01
 
@@ -1419,7 +1509,7 @@ linux/arm64`). The stack started only with MinIO skipped and PostgreSQL forced t
 
 ### RT-01
 
-**Realtime details** · Needs Verification · Low · LIVE — authentication, room authorisation and event delivery work on one instance (LIVE). Unproven with two instances; `subscribe` sends no acknowledgement, so a refused join is silent; the gateway accepts any origin.
+**Realtime details** · Needs Verification · Low · LIVE — authentication, room authorisation and event delivery work on one instance (LIVE). Unproven with two instances; `subscribe` sends no acknowledgement, so a refused join is silent; the gateway accepts any origin. _Sync S-064 note (2026-12-04), RUN: two instances are proven — the integration tests `realtime-multi-instance` and `realtime-adversarial-combined` (two API instances, one Redis) pass ten out of ten, three times in a row. The silent refusal and the open origin remain._
 
 ### I18N-01
 
@@ -1427,11 +1517,11 @@ linux/arm64`). The stack started only with MinIO skipped and PostgreSQL forced t
 
 ### QA-01
 
-**Accessibility and performance were not measured** · Needs Verification · Low — no Lighthouse, screen-reader or load test was run. First-load JavaScript is 105–143 kB per route (build output).
+**Accessibility and performance were not measured** · Needs Verification · Low — no Lighthouse, screen-reader or load test was run. First-load JavaScript is 105–143 kB per route (build output). _Sync S-064 note (2026-12-04), RUN: partly addressed on `feat/refonte-ui-identite` — contrast measured by a unit test (`FE-11`), keyboard focus and layout shift measured in Chrome on the production builds, the latter on a slow network (0 caused by the font; the greeting of a signed-in home page still moves the page by 0.07). Still never run: Lighthouse, a screen reader, a load test._
 
 ### CI-02
 
-**The pre-push secret scan never reads the pushed commits** · Broken · Low · RUN — `.husky/pre-push` runs `gitleaks protect --staged`, which scans the staged changes; when `git push` runs, the index is normally empty. In a throwaway repository with a fake GitHub token committed and a clean index, the command scanned 0 bytes and reported no leaks, while a scan of the commit found the token. A secret is therefore caught only by CI, after it has left the machine. Fix: scan the commits no remote has yet, `gitleaks git --redact --config .gitleaks.toml --log-opts="HEAD --not --remotes"` (gitleaks 8.19 or later; the refs Git passes to the hook on standard input give the exact range when another branch is pushed). In the same throwaway repository it scanned exactly the unpushed commits and found the token (T-313). Found in sync S-003 (2026-11-11); the collaborator's branch leaves `.husky/` unchanged.
+**The pre-push secret scan never reads the pushed commits** · Broken · Low · RUN — `.husky/pre-push` runs `gitleaks protect --staged`, which scans the staged changes; when `git push` runs, the index is normally empty. In a throwaway repository with a fake GitHub token committed and a clean index, the command scanned 0 bytes and reported no leaks, while a scan of the commit found the token. A secret is therefore caught only by CI, after it has left the machine. Fix: scan the commits no remote has yet, `gitleaks git --redact --config .gitleaks.toml --log-opts="HEAD --not --remotes"` (gitleaks 8.19 or later; the refs Git passes to the hook on standard input give the exact range when another branch is pushed). In the same throwaway repository it scanned exactly the unpushed commits and found the token (T-313). Found in sync S-003 (2026-11-11); the collaborator's branch leaves `.husky/` unchanged. _Sync S-064 note (2026-12-04), RUN: seen in practice. The first push of `feat/refonte-ui-identite` went through, then GitHub's scan refused it for the sample `Sec-WebSocket-Key` of the WebSocket standard, in a new test (a false alarm; the key is now generated at run time and the commit was rewritten before the merge). The command above, run with the CI's version (8.24.3), finds it in the old commits and nothing in the new ones; this Mac has no `gitleaks`, so the hook would have skipped it anyway._
 
 ### CI-03
 
@@ -1468,7 +1558,7 @@ hook in a fresh worktree, with no extra `PATH` (9 ESLint batches of `lint-staged
 
 ### TEST-06
 
-**A delivery-code unit test fails about once in a thousand runs** · Needs Improvement · Low · RUN · Status: Open on `main`, fixed on `fix/delivery-code-test-flake` (`afb8c79`, 0.30.2), pull request to `main` _(updated 2026-11-28, sync S-062)_ _(added 2026-11-24, sync S-048)_
+**A delivery-code unit test fails about once in a thousand runs** · Needs Improvement · Low · RUN · Status: Resolved on `main` — PR #39 merged as `ce50e45` (tree identical to the verified tip `c56b68d`; `main`'s checks green on `639e4ce`) _(updated 2026-12-04, sync S-064)_; was fixed on `fix/delivery-code-test-flake` (`afb8c79`, 0.30.2) _(updated 2026-11-28, sync S-062)_ _(added 2026-11-24, sync S-048)_
 
 - **Where:** `apps/api/src/modules/deliveries/delivery-code-retrieval.spec.ts:68`,
   `expect(stored.valueHash).not.toContain(issued)`.
@@ -1503,7 +1593,7 @@ hook in a fresh worktree, with no extra `PATH` (9 ESLint batches of `lint-staged
 
 ### TEST-07
 
-**`verify --full` fails the three web builds when `.env` is exported** · Broken · Low · RUN · Status: Open on `main`, fixed on `fix/verify-build-and-whatsapp-follow-ups` (`619ab0f`, 0.30.3), pull request to `main` _(updated 2026-11-29, sync S-063)_ _(added 2026-11-27, sync S-055)_
+**`verify --full` fails the three web builds when `.env` is exported** · Broken · Low · RUN · Status: Resolved on `main` — PR #40 merged as `639e4ce` (tree identical to the verified tip `086d2c0`; `main`'s checks green) _(updated 2026-12-04, sync S-064)_; was fixed on `fix/verify-build-and-whatsapp-follow-ups` (`619ab0f`, 0.30.3) _(updated 2026-11-29, sync S-063)_ _(added 2026-11-27, sync S-055)_
 
 - **Where:** `.env.example:10` (`NODE_ENV=development`), the `build` step of `scripts/pipeline/verify.mjs`, and the
   route CLAUDE.md gives to the integration step (export `.env`, then `test:int`).

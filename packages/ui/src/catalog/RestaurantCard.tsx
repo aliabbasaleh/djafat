@@ -1,6 +1,8 @@
 import Image from 'next/image';
+import { tokens } from '@djafat/tokens';
 import Link from 'next/link';
 import type { RestaurantAvailabilityStatus } from '@djafat/types';
+import { Icon } from '../icons/Icon.js';
 import { cx } from '../utils/cx.js';
 import { RestaurantStatusBadge } from './RestaurantStatusBadge.js';
 import styles from './Catalog.module.css';
@@ -24,7 +26,7 @@ export function RestaurantCard({
   href,
   name,
   imageUrl,
-  imageColor = '#8A8078',
+  imageColor = tokens.color.text.muted,
   status,
   ratingAvg,
   ratingCount,
@@ -73,7 +75,8 @@ export function RestaurantCard({
         <p className={styles['cardMeta']}>
           {ratingAvg !== undefined && (
             <span>
-              <span aria-hidden="true">⭐</span> {ratingAvg.toFixed(1)}
+              <Icon name="star" size={16} filled className={styles['ratingStar']} />{' '}
+              {ratingAvg.toFixed(1)}
               {ratingCount !== undefined && ratingCount > 0 && <span> ({ratingCount})</span>}
             </span>
           )}

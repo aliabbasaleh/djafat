@@ -8,6 +8,21 @@ Format: date · what changed · affected areas · verification · newly discover
 
 ---
 
+## 2026-12-04 — Sync S-064: PR #39 and PR #40 merged; the new identity (FEAT-025) and the December security advisories in a pull request (0.31.0)
+
+`main` is 0.30.3, so `TEST-06` and `TEST-07` are resolved there. The pull request gives every application the logo and
+icon of `djafat/`, the logo's colours with measured contrast, a real font and drawn icons; it also fixes the consoles'
+missing margins in production (`FE-10`) and text that was too pale (`FE-11`). Preparing it, the dependency audit failed:
+29 advisories had been published since 2026-12-01 against libraries `main` already uses. Nine are fixed, the two that
+run in the API among them; 20 that only concern build tools are accepted, each with its reason. One of the API's was
+real: a WebSocket request dropped at once stopped the process when the API was reached directly (`RT-02`), while the proxy
+used in production absorbed 600 of them. Verification: `verify --full` at `0be864d` on a fresh database: 12 of 12 checks
+pass, e2e unavailable; a new integration test that fails on the old library; the steps of the three production Dockerfiles from
+clean copies of the commit (not inside Docker). New issues: `FE-12` (High —
+the two consoles have no menu on a phone), next on the list as T-622. Learned: nothing of the owner's is outside `main`.
+
+---
+
 ## 2026-11-29 — Sync S-063: `verify` with `.env` exported (`TEST-07`) and two FEAT-023 review notes (0.30.3), in a pull request; next actions rewritten
 
 `pnpm verify --full` now runs builds and tests as CI does, whatever the shell exports, so the documented route

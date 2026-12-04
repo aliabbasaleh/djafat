@@ -35,7 +35,7 @@
   color: var(--djafat-color-text-primary);
 }
 .selected {
-  border-color: var(--djafat-color-brand-primary);
+  border-color: var(--djafat-color-text-brand);
   background: var(--djafat-color-bg-surface-alt);
 }
 .optionIcon {

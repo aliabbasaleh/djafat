@@ -10,6 +10,48 @@ One entry per review of new commits against this documentation, newest first. Th
 
 ---
 
+## S-064 — 2026-12-04 — PR #39 and PR #40 merged (0.30.3); the interface overhaul's phase 0 (FEAT-025) and the December security advisories (0.31.0) on `feat/refonte-ui-identite`, pull request opened
+
+**Trigger:** the user's "commit, push and deploy" of FEAT-025, and the question whether the friend (the repository's
+owner) is doing the same work. **On `main` since S-063:** PR #39 (0.30.2) merged as `ce50e45`, whose tree is the
+verified tip's (`c56b68d`), and PR #40 (0.30.3) as `639e4ce`, whose tree is `086d2c0`'s: nothing beyond what S-062 and
+S-063 reviewed; `main`'s push runs on `639e4ce` are green. **Fixed on `main`:** `TEST-06` and `TEST-07`; T-618 and
+T-617 completed. **The owner's work:** all of it is in `main`. GitHub has no other branch, no open pull request, issue
+or fork, and the owner's last activity there is of 2026-11-25; work that was never pushed cannot be seen. So that two
+people do not do the same thing, `docs/ROADMAP.md` now lists the overhaul's phases and who has taken them.
+**Our commits:** `f7ac130` — FEAT-025; `034eaa2` — version 0.31.0, its journal line and the phases to come; `0be864d` —
+the security advisories; `396a2c7` — the verification record and the pull request text. **Added** (on the branch): the logo and icon of `djafat/` in every application, unchanged and
+read from that folder; the logo's palette with a contrast test for every pair; Plus Jakarta Sans, served by each web
+application; twelve Lucide icons copied with their licence; `BrandLogo`, `AuthBrand` and `Icon` in `@djafat/ui`; the test
+entry `@djafat/tokens/scan`; `/galerie`, in development only; `lib/button-colours.ts` in both Expo apps; the
+integration test `realtime-broken-connection`. **Removed:** the three old `app/icon.png`. **Changed:** 24 page styles of
+the customer site no longer depend on the order of the stylesheets; `docs/DESIGN-SPEC-EXTRACT.md` (the owner's sheet of
+the first palette) says it is no longer in force. No route, migration or environment variable; no new runtime dependency.
+**Fixed** (on the branch): `FE-10`, `FE-11`, `RT-02`. **New findings, all on `main`:** `FE-10` (Medium), `FE-11`
+(Medium), `FE-12` (High — the consoles have no menu under 905 px), `RT-02` (Medium — one dropped WebSocket request stops
+the API when it is reached directly). **Dependencies (`DEP-01`):** 29 advisories published after 2026-12-01 against an
+unchanged lock file: nine fixed, 20 accepted with their reason (`tar`, `minimatch`: build tools), 65 → 56 in all. **Also
+proven:** two API instances on one Redis (`RT-01`, partly). **LIVE, read-only, public addresses only:** the server was
+updated on 2026-11-29 about 08:45 UTC (up for 5.1 days), `GET /v1/geo/neighbourhoods` answers 200, SMS is still offered,
+the site still has the old `theme-color`. **Verification:** `verify --full` at `0be864d` in a clean copy of the commit, on a
+fresh database: 12 of 12 checks pass, e2e unavailable (no versioned suite); at `034eaa2`, the same run failed `audit`
+only. The new integration test fails on the old `engine.io` and passes on the new one; the crash was reproduced on a
+private copy of the API, then gone. The steps of the three production Dockerfiles, run from clean copies of the commit:
+everything builds, the pages serve the logo and the icon, `/galerie` answers 404, the API starts without any Expo
+package; `expo prebuild` creates the Android project of both Expo apps. FEAT-025 itself: 34 page comparisons, 175 logos and 36 pages of
+computed styles in Chrome, on production builds (`docs/features/FEAT-025-refonte-ui-fondations/progress.md`). **The secret
+scan:** the first push had every check green but that one, a false alarm — the sample key of the WebSocket standard in
+the new test. The key is now generated at run time and the commit was rewritten before the merge, so it never enters
+`main`'s history ([`CI-02`](../FINDINGS.md#ci-02): the local hook could not have caught it). The first branch,
+`feat/refonte-ui-fondations` (PR #41, closed), is replaced by `feat/refonte-ui-identite` with the same content; its tip
+`14090ac` was read in this sync, and it is to be deleted on GitHub. **Not
+verified:** a real phone (round Android icon, iPhone home screen, slow first visit); the API's Docker image itself (the
+container could not reach the npm registry from this network; its steps ran outside Docker); the crash on the
+production server (not tried, on purpose). **Tasks:** T-621 (this pull request), T-622
+(navigation, next). **Marker:** `HEAD` at `396a2c7`, `origin/main` at `639e4ce`.
+
+---
+
 ## S-063 — 2026-11-29 — `TEST-07` fixed and two FEAT-023 review notes done (0.30.3); the next actions rewritten
 
 **Trigger:** the user's list of next actions, after T-618 (S-062): T-617, the two small follow-ups of FEAT-023's review,

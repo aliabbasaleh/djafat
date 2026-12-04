@@ -1,20 +1,25 @@
 import type { Metadata, Viewport } from 'next';
 import { toCssRootBlock } from '@djafat/tokens';
-import { Header, Footer } from '@djafat/ui';
+import { Header, Footer, Icon, brandIcons } from '@djafat/ui';
 import { MobileNav } from '@/components/ui-client';
 import { CartIndicator } from '@/components/CartIndicator';
+import { icon, logo } from '@/components/brand';
+import { brandFont } from './fonts';
 import './globals.css';
 
 export const metadata: Metadata = {
   title: { default: 'DJAFAT', template: '%s' },
   description: 'Livraison de repas à N’Djamena.',
   applicationName: 'DJAFAT',
+  // FEAT-025 (SPEC-025-02 R10): djafat/icon.png, sent at 48 and 256 px.
+  icons: brandIcons(icon),
 };
 
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
-  themeColor: '#e8531b',
+  // FEAT-025: the browser bar takes the white of the header that carries the logo.
+  themeColor: '#FFFFFF',
 };
 
 /**
@@ -24,23 +29,25 @@ export const viewport: Viewport = {
  * page (`/`, `/restaurants`) already carries its own prominent search box
  * per the Bloc 2 mockup, and a second search field in the sticky header
  * would just be visual noise without adding capability yet (docs/21 §17.1).
+ *
+ * FEAT-025: the logo and icon from `djafat/`, the brand font, drawn icons.
  */
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="fr">
+    <html lang="fr" className={brandFont.variable}>
       <head>
         <style dangerouslySetInnerHTML={{ __html: toCssRootBlock() }} />
       </head>
       <body>
         <Header
-          wordmark="DJAFAT"
-          locationLabel="📍 N’Djamena"
+          logoSrc={logo}
+          locationLabel="N’Djamena"
           navItems={[{ label: 'Mes adresses', href: '/adresses' }]}
           actions={<CartIndicator />}
         />
         {children}
         <Footer
-          wordmark="DJAFAT"
+          logoSrc={logo}
           tagline="Livraison de repas à N’Djamena, pensée pour l’Afrique."
           columns={[
             {
@@ -72,11 +79,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         />
         <MobileNav
           items={[
-            { label: 'Accueil', icon: '🏠', href: '/' },
-            { label: 'Restaurants', icon: '🍽️', href: '/restaurants' },
-            { label: 'Panier', icon: '🛒', href: '/panier' },
-            { label: 'Adresses', icon: '📍', href: '/adresses' },
-            { label: 'Profil', icon: '👤', href: '/profil' },
+            { label: 'Accueil', icon: <Icon name="house" />, href: '/' },
+            { label: 'Restaurants', icon: <Icon name="utensils" />, href: '/restaurants' },
+            { label: 'Panier', icon: <Icon name="shopping-bag" />, href: '/panier' },
+            { label: 'Adresses', icon: <Icon name="map-pin" />, href: '/adresses' },
+            { label: 'Profil', icon: <Icon name="user" />, href: '/profil' },
           ]}
         />
       </body>

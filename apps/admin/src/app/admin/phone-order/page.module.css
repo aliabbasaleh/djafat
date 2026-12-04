@@ -30,7 +30,7 @@
   border-radius: 10px;
 }
 .picked {
-  border-color: var(--djafat-color-brand-primary);
+  border-color: var(--djafat-color-text-brand);
   background: var(--djafat-color-bg-surface-alt);
 }
 .productHead {
@@ -48,9 +48,9 @@
   width: 36px;
   height: 36px;
   border-radius: 18px;
-  border: 2px solid var(--djafat-color-brand-primary);
+  border: 2px solid var(--djafat-color-text-brand);
   background: var(--djafat-color-bg-surface);
-  color: var(--djafat-color-brand-primary);
+  color: var(--djafat-color-text-brand);
   font-size: 20px;
   font-weight: 700;
   cursor: pointer;
@@ -78,5 +78,5 @@
   font-size: 44px;
   font-weight: 800;
   letter-spacing: 10px;
-  color: var(--djafat-color-brand-primary);
+  color: var(--djafat-color-text-brand);
 }

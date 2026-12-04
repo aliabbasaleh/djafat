@@ -6,42 +6,62 @@ Objectif : une identité **propre** à DJAFAT (jamais un calque d'Uber Eats/Glov
 
 Source unique en JSON → build vers : CSS custom properties (web), objet TS typé (RN), et éventuellement Tailwind theme.
 
-### Couleur — rôles sémantiques (valeurs à figer avec le/la designer ; placeholders ci-dessous)
+### Couleur — rôles sémantiques (couleurs du logo, FEAT-025)
+
+Valeurs en vigueur depuis FEAT-025 (phase 0 de la refonte UI) ; la source est
+`packages/tokens/src/tokens.json`, les règles d'usage sont dans
+`docs/features/FEAT-025-refonte-ui-fondations/specs/SPEC-025-01.md`.
 
 ```text
-brand/primary         #E8531B   (orange chaud "braise" — évoque le grill, chaleureux, distinct des concurrents)
-brand/primary-strong  #C43D0C
-brand/on-primary      #FFFFFF
-accent/secondary      #0E7C66   (vert profond — fraîcheur, complémentaire)
-bg/canvas             #FBF7F2   (blanc cassé chaud, doux sur écran bon marché)
-bg/surface            #FFFFFF
-bg/surface-alt        #F3EDE4
-text/primary          #1B1712
-text/secondary        #5B534B
-text/muted            #8A8078
-border/default        #E4DBCF
-state/success         #1E8E3E
-state/warning         #B26B00
-state/danger          #C62828
-state/info            #1565C0
-overlay/scrim         rgba(20,15,10,.55)
+brand/primary          #FD6901   orange du logo : fond ou repère, jamais un texte sur fond clair (2,92:1)
+brand/primary-hover    #F06200
+brand/primary-strong   #E85D00
+brand/on-primary       #051C3C   bleu marine du logo : tout texte posé sur l'orange (5,81:1)
+brand/soft             #FFF1E7   fond d'un élément choisi, texte bleu marine dessus
+accent/secondary       #051C3C   bleu marine du logo (le vert a disparu)
+bg/canvas              #F6F7F9   fond de page
+bg/surface             #FFFFFF   cartes, en-tête ; le logo est toujours posé sur blanc
+bg/surface-alt         #EEF1F5
+bg/surface-hover       #F1F4F8
+text/primary           #051C3C
+text/secondary         #45556C
+text/muted             #5F6D82
+text/disabled          #A0AAB8
+text/brand             #C44A00   texte orange (liens soulignés, prix) et accent des contrôles choisis (4,85:1)
+text/inverse           #FFFFFF   texte sur un fond foncé : danger, succès, contrôle choisi
+border/default         #DDE3EA
+border/strong          #7C899D   bordure des champs et contrôles (3:1)
+focus-ring             #051C3C   contour de focus de 3 px
+state/success          #17773A   (fond #E7F5EC)
+state/warning          #8A4F00   (fond #FFF3DC, jamais l'orange de la marque)
+state/danger           #C02A1D   (fond #FDECEA)
+state/info             #1D5EB6   (fond #EAF1FC)
+overlay/scrim          rgba(5,28,60,.55)
 ```
 
-Chaque rôle a sa variante **dark** (mode sombre prévu dès le token, activé en V1.1). Contraste vérifié AA (≥ 4.5:1 texte normal, ≥ 3:1 texte large & éléments UI) par un script dans la CI.
+Règles : bouton principal en bleu marine sur l'orange ; bouton danger en blanc sur rouge ; un
+repère orange n'est jamais le seul signe (texte, graisse ou bleu marine disent la même chose) ;
+l'état choisi d'une case, d'un bouton radio, d'une puce ou d'un choix prend `text/brand`, avec du
+blanc dessus. Chaque paire texte/fond et contrôle/fond est mesurée par un test
+(`@djafat/tokens/scan`, `CONTRAST_PAIRS`) : 4,5:1 pour les textes, 3:1 pour les bordures et le
+focus. Mode sombre : prévu par les rôles, pas encore livré.
 
 ### Typographie
 
 ```text
-Famille   "Inter" (UI) + fallback système ; chiffres tabulaires pour les prix.
-          Police variable, subset latin, preload, font-display: swap.
+Famille   « Plus Jakarta Sans » (UI), fichier variable 200–800 rangé dans le dépôt
+          (packages/ui/assets/fonts, licence SIL OFL) et servi par next/font/local dans les
+          applications web (display: optional : jamais de saut, police de repli ajustée sur une
+          première visite lente ; aucune requête vers Google) ; chiffres tabulaires.
+          Boutons et champs héritent de la police de la page. Applications Expo : police du système.
 Échelle   (px / line-height)
   display   28/34   (titres d'écran mobile)  -> 34/40 dès lg
   h1        22/28
   h2        18/24
-  body      15/22   (base ; jamais < 14 sur mobile)
+  body      16/24   (base ; jamais < 14 sur mobile)
   small     13/18
   caption   12/16   (usage limité, jamais pour info critique)
-Poids      400 / 500 / 600 / 700
+Poids      400 / 500 / 600 / 700 / 800
 ```
 
 ### Espacement, rayon, ombre, autres
@@ -58,7 +78,7 @@ touch-target  min 44×44 (48 pour actions primaires)
 
 ### Iconographie & imagerie
 
-Jeu d'icônes cohérent (trait 1.75, coins arrondis) — Lucide comme base, surchargé au besoin. Illustrations d'empty states dans un style maison (formes simples, palette brand). Photos produits : ratio 4:3 (carte) et 16:9 (hero), toujours en variantes optimisées.
+Jeu d'icônes cohérent (trait 1.75, coins arrondis) — Lucide comme base : les icônes utilisées sont copiées dans `packages/ui/src/icons/icon-nodes.ts` avec leur licence (ISC), et un test les compare au paquet `lucide` (FEAT-025). Logo et icône : les fichiers de `djafat/`, tels quels. Illustrations d'empty states dans un style maison (formes simples, palette brand). Photos produits : ratio 4:3 (carte) et 16:9 (hero), toujours en variantes optimisées.
 
 ## 10.2 Bibliothèque de composants
 

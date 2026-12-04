@@ -217,15 +217,15 @@ const styles = StyleSheet.create({
     backgroundColor: tokens.color.bg.surface,
   },
   choiceSelected: {
-    backgroundColor: tokens.color.brand.primary,
-    borderColor: tokens.color.brand.primary,
+    backgroundColor: tokens.color.text.brand,
+    borderColor: tokens.color.text.brand,
   },
   choiceLabel: {
     fontSize: tokens.type.size.body,
     fontWeight: '600',
     color: tokens.color.text.primary,
   },
-  choiceLabelSelected: { color: tokens.color.brand.onPrimary },
+  choiceLabelSelected: { color: tokens.color.text.inverse },
   input: {
     minHeight: 48,
     paddingHorizontal: tokens.space['3'],

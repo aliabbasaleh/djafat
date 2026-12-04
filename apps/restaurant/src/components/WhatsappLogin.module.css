@@ -5,7 +5,7 @@
   font-weight: 700;
 }
 .title:focus-visible {
-  outline: 2px solid var(--djafat-color-focus-ring);
+  outline: 3px solid var(--djafat-color-focus-ring);
   outline-offset: 2px;
 }
 .steps {
@@ -38,7 +38,7 @@
   text-decoration: none;
 }
 .open:focus-visible {
-  outline: 2px solid var(--djafat-color-focus-ring);
+  outline: 3px solid var(--djafat-color-focus-ring);
   outline-offset: 2px;
 }
 /* The one live region: the wait, then the outcome (SPEC-023-05 R9). */

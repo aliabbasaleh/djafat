@@ -225,7 +225,7 @@ const styles = StyleSheet.create({
     marginTop: tokens.space['1'],
   },
   cardActions: { flexDirection: 'row', gap: tokens.space['4'], marginTop: tokens.space['2'] },
-  actionLink: { fontSize: tokens.type.size.small, color: tokens.color.brand.primary },
+  actionLink: { fontSize: tokens.type.size.small, color: tokens.color.text.brand },
   actionLinkDanger: { fontSize: tokens.type.size.small, color: tokens.color.state.danger },
   form: { gap: tokens.space['3'], marginTop: tokens.space['2'] },
   input: {

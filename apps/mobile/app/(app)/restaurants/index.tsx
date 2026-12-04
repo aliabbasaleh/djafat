@@ -107,7 +107,7 @@ const styles = StyleSheet.create({
   title: {
     fontSize: tokens.type.size.display,
     fontWeight: '700',
-    color: tokens.color.brand.primary,
+    color: tokens.color.text.brand,
   },
   subtle: {
     fontSize: tokens.type.size.body,

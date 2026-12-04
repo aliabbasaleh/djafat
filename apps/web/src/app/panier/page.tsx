@@ -319,7 +319,7 @@ export default function PanierPage() {
           {addresses.length === 0 ? (
             <Alert tone="warning">Ajoutez une adresse de livraison avant de commander.</Alert>
           ) : (
-            <Stack gap="xs" className={cx(styles['addressList'])}>
+            <Stack gap="xs">
               {addresses.map((address) => (
                 <Radio
                   key={address.id}

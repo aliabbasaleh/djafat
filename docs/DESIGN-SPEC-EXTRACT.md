@@ -2,6 +2,12 @@
 
 > Extrait directement de `packages/tokens/src/tokens.json` (source de vérité réelle du projet) et des textes de marque déjà en production dans `apps/web`. Rien d'inventé — chaque valeur ci-dessous existe dans le code à la date du 2026-11-06.
 
+> **Mise à jour du 4 décembre 2026 (0.31.0, FEAT-025).** Cette fiche décrit l'interface du 6 novembre.
+> Depuis, les couleurs, la police, les icônes et le logo viennent des fichiers de `djafat/` : la palette
+> (§1, §5) et la typographie (§2) ci-dessous ne sont plus en vigueur. Les valeurs à utiliser sont dans
+> `docs/10-design-system.md` et `packages/tokens/src/tokens.json`. Espacements, rayons, points de rupture
+> (§3) et textes de marque (§4) n'ont pas changé.
+
 ---
 
 ## 1. Couleurs

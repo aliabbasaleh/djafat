@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { OrderTracking } from '@djafat/sdk';
 import type * as Leaflet from 'leaflet';
+import { tokens } from '@djafat/tokens';
 import { cx } from '@djafat/ui';
 import 'leaflet/dist/leaflet.css';
 import { api } from '@/lib/api';
@@ -80,9 +81,12 @@ export function LiveMap({ orderId }: { orderId: string }) {
       L.marker(d, { icon: emoji('🏠') })
         .addTo(map)
         .bindTooltip('Chez vous');
-      L.polyline([r, d], { color: '#E8531B', weight: 4, dashArray: '8 8', opacity: 0.8 }).addTo(
-        map,
-      );
+      L.polyline([r, d], {
+        color: tokens.color.brand.primary,
+        weight: 4,
+        dashArray: '8 8',
+        opacity: 0.8,
+      }).addTo(map);
       map.fitBounds(L.latLngBounds([r, d]).pad(0.35));
       mapRef.current = { map, courier: null, L };
     });

@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { BrandLogo, type BrandImageSource } from '../brand/BrandLogo.js';
 import styles from './Navigation.module.css';
 
 export interface FooterLinkItem {
@@ -14,20 +15,21 @@ export interface FooterColumn {
 }
 
 export interface FooterProps {
-  readonly wordmark: string;
+  /** `djafat/logo.png`, imported by the application (FEAT-025) — the footer is white for it. */
+  readonly logoSrc: BrandImageSource;
   readonly tagline: string;
   readonly columns: readonly FooterColumn[];
   readonly bottomNote: string;
 }
 
 /** The app shell footer — columns are data, so a future bloc adds a link by adding a row, not editing markup. */
-export function Footer({ wordmark, tagline, columns, bottomNote }: FooterProps) {
+export function Footer({ logoSrc, tagline, columns, bottomNote }: FooterProps) {
   return (
     <footer className={styles['footer']}>
       <div className={styles['footerInner']}>
         <div className={styles['footerGrid']}>
           <div>
-            <p className={styles['footerBrand']}>{wordmark}</p>
+            <BrandLogo src={logoSrc} height={26} className={styles['footerLogo']} />
             <p className={styles['footerTagline']}>{tagline}</p>
           </div>
           {columns.map((col) => (

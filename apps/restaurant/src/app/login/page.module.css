@@ -20,15 +20,15 @@
   padding: 0 4px;
   border: none;
   background: none;
-  color: var(--djafat-color-brand-primary);
+  color: var(--djafat-color-text-brand);
   font: inherit;
   font-weight: 700;
   font-size: calc(var(--djafat-type-size-caption) * 1px);
   cursor: pointer;
 }
 .toggle:focus-visible {
-  outline: 2px solid var(--djafat-color-focus-ring);
-  outline-offset: 1px;
+  outline: 3px solid var(--djafat-color-focus-ring);
+  outline-offset: 2px;
 }
 .divider {
   margin: 0;
@@ -74,6 +74,6 @@
   color: var(--djafat-color-text-secondary);
 }
 .signup a {
-  color: var(--djafat-color-brand-primary);
+  color: var(--djafat-color-text-brand);
   font-weight: 700;
 }

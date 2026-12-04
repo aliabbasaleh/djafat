@@ -1,12 +1,18 @@
 'use client';
 
 import type { ReactNode } from 'react';
+import { Icon, type IconName } from '../icons/Icon.js';
 import { cx } from '../utils/cx.js';
 import styles from './Feedback.module.css';
 
 export type AlertTone = 'success' | 'warning' | 'danger' | 'info';
 
-const ICON: Record<AlertTone, string> = { success: '✅', warning: '⚠️', danger: '⛔', info: 'ℹ️' };
+const ICON: Record<AlertTone, IconName> = {
+  success: 'circle-check',
+  warning: 'triangle-alert',
+  danger: 'circle-x',
+  info: 'info',
+};
 
 export interface AlertProps {
   readonly tone?: AlertTone;
@@ -24,7 +30,7 @@ export function Alert({ tone = 'info', title, children, className, onDismiss }: 
       role={tone === 'danger' ? 'alert' : 'status'}
     >
       <span className={styles['alert-icon']} aria-hidden="true">
-        {ICON[tone]}
+        <Icon name={ICON[tone]} />
       </span>
       <div className={styles['alert-body']}>
         {title && <p className={styles['alert-title']}>{title}</p>}

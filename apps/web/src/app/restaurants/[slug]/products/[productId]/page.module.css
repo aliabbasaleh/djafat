@@ -32,13 +32,8 @@
   padding-top: calc(var(--djafat-space-4) * 1px);
 }
 
-.description {
-  margin-top: calc(var(--djafat-space-2) * 1px);
-}
-
 .price {
   display: block;
-  margin: calc(var(--djafat-space-2) * 1px) 0 calc(var(--djafat-space-4) * 1px);
   font-size: calc(var(--djafat-type-size-h1) * 1px);
 }
 

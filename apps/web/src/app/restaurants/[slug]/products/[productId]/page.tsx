@@ -107,11 +107,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<Ro
 
       <div className={cx(styles['body'])}>
         <Heading level={1}>{product.name}</Heading>
-        {product.description && (
-          <Text tone="secondary" className={cx(styles['description'])}>
-            {product.description}
-          </Text>
-        )}
+        {product.description && <Text tone="secondary">{product.description}</Text>}
         <Text size="body" weight="bold" tone="brand" className={cx(styles['price'])}>
           {formatMoney(product.price)}
         </Text>

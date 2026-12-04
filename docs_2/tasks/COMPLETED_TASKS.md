@@ -213,3 +213,26 @@ Last updated: 2026-11-11 (AUDIT-3)
 - **Verified by:** RUN, 2026-11-28 (sync S-063) — `git fetch --prune` then `git branch -r`: only `origin/main`.
 - **Not verified:** —
 - **New issues found:** none (the merge's own review: S-060)
+
+### T-618 · Make the delivery-code test independent of a chance digit match
+
+- **Completed:** 2026-11-29 · **Commit:** `afb8c79`, on `main` through PR #39 (`ce50e45`, 0.30.2)
+- **Resolves:** [`TEST-06`](../FINDINGS.md#test-06)
+- **What changed:** three delivery-code tests check what "never stored in plaintext" means instead of searching a hash
+  for four digits that five codes of 10,000 always match.
+- **Files:** `apps/api/src/modules/deliveries/*.spec.ts`
+- **Verified by:** on the branch, sync S-062 — the failure reproduced on demand and gone, 5,000 runs pass. On `main`
+  (sync S-064): the merge commit's tree is the verified tip's (`c56b68d`) and `main`'s checks are green on `639e4ce`.
+- **Not verified:** —
+- **New issues found:** [`DLV-04`](../FINDINGS.md#dlv-04) (T-620)
+
+### T-617 · Let `verify --full` build the web apps with `.env` exported
+
+- **Completed:** 2026-11-29 · **Commit:** `619ab0f`, on `main` through PR #40 (`639e4ce`, 0.30.3)
+- **Resolves:** [`TEST-07`](../FINDINGS.md#test-07)
+- **What changed:** `verify.mjs` gives each step the `NODE_ENV` CI gives it, whatever the shell exports.
+- **Files:** `scripts/pipeline/verify.mjs`
+- **Verified by:** sync S-063 at `1844fa1`, and again in sync S-064 — `verify --full` with `.env` exported
+  (`NODE_ENV=development`) on a fresh database, in a clean worktree of `0be864d`: 12 of 12 checks pass.
+- **Not verified:** —
+- **New issues found:** none

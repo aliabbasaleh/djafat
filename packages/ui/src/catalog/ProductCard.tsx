@@ -1,5 +1,6 @@
 import Image from 'next/image';
 import Link from 'next/link';
+import { Icon } from '../icons/Icon.js';
 import { cx } from '../utils/cx.js';
 import styles from './Catalog.module.css';
 
@@ -44,7 +45,7 @@ export function ProductCard({
             />
           ) : (
             <div className={styles['imageFallbackIcon']} aria-hidden="true">
-              🍲
+              <Icon name="utensils" size={24} />
             </div>
           )}
         </div>
@@ -86,7 +87,7 @@ export function ProductCard({
           />
         ) : (
           <div className={styles['imageFallbackIcon']} aria-hidden="true">
-            🍲
+            <Icon name="utensils" size={24} />
           </div>
         )}
       </div>

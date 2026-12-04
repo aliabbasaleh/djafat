@@ -1,6 +1,7 @@
 'use client';
 
 import { useId, type InputHTMLAttributes } from 'react';
+import { Icon } from '../icons/Icon.js';
 import { cx } from '../utils/cx.js';
 import { VisuallyHidden } from '../foundations/VisuallyHidden.js';
 import styles from './Form.module.css';
@@ -20,7 +21,7 @@ export function SearchInput({ label, className, ...rest }: SearchInputProps) {
         <label htmlFor={id}>{label}</label>
       </VisuallyHidden>
       <span className={styles['searchIcon']} aria-hidden="true">
-        🔎
+        <Icon name="search" size={20} />
       </span>
       <input id={id} type="search" className={styles['searchField']} {...rest} />
     </div>

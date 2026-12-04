@@ -110,7 +110,7 @@ const styles = StyleSheet.create({
   brand: {
     fontSize: tokens.type.size.display,
     fontWeight: '700',
-    color: tokens.color.brand.primary,
+    color: tokens.color.text.brand,
   },
   title: {
     marginTop: tokens.space['2'],

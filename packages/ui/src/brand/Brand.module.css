@@ -1,0 +1,42 @@
+/* FEAT-025: the logo from djafat/ is always on white (its file has a white background). */
+/* Sized by its width and height attributes (BrandLogo's `height`); a class that changes the
+   height also sets `width: auto`, so the proportions stay those of the file. */
+.logo {
+  display: block;
+  max-width: none;
+}
+
+/* ---- Sign-in screens (SPEC-025-02 R7) ---- */
+.authCard {
+  width: 100%;
+  max-width: 440px;
+  margin-inline: auto;
+  background: var(--djafat-color-bg-surface);
+  border: 1px solid var(--djafat-color-border-default);
+  border-radius: calc(var(--djafat-radius-lg) * 1px);
+  box-shadow: var(--djafat-shadow-card);
+  padding: calc(var(--djafat-space-6) * 1px) calc(var(--djafat-space-5) * 1px);
+}
+.authBrand {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: calc(var(--djafat-space-2) * 1px);
+}
+.authBrand .logo {
+  width: auto;
+  height: 40px;
+  margin-bottom: calc(var(--djafat-space-2) * 1px);
+}
+.authTitle {
+  margin: 0;
+  font-size: calc(var(--djafat-type-size-h1) * 1px);
+  font-weight: var(--djafat-type-weight-bold);
+  line-height: var(--djafat-type-line-height-snug);
+  color: var(--djafat-color-text-primary);
+}
+.authIntro {
+  margin: 0;
+  font-size: calc(var(--djafat-type-size-small) * 1px);
+  color: var(--djafat-color-text-secondary);
+}

@@ -1,5 +1,6 @@
 'use client';
 
+import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { cx } from '../utils/cx.js';
@@ -7,7 +8,8 @@ import styles from './Navigation.module.css';
 
 export interface MobileNavItem {
   readonly label: string;
-  readonly icon: string;
+  /** A drawn icon (`<Icon name=… />` of `@djafat/ui`), decorative: the label names the tab. */
+  readonly icon: ReactNode;
   readonly href?: string;
   /** An item that isn't built yet — rendered inert with a "Bientôt" tag rather than a dead link (docs/21 §8). */
   readonly soon?: boolean;

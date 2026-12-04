@@ -1,4 +1,5 @@
-.main {
+/* Doubled class: wins over the kit's rule whatever the stylesheet order (SPEC-025-06 R8). */
+.main.main {
   /* side gutter: the page used to touch the screen edges on phones */
   padding: calc(var(--djafat-space-6) * 1px) 16px calc(var(--djafat-space-10) * 1px);
 }

@@ -6,6 +6,7 @@ import { Header, Container, cx } from '@djafat/ui';
 import { Button } from '@/components/ui-client';
 import { getStoredUser, hasRestaurantAccess } from '@/lib/auth-storage';
 import { signOut } from '@/lib/session';
+import { logo } from '@/components/brand';
 import styles from './layout.module.css';
 
 const NAV_ITEMS = [
@@ -51,7 +52,8 @@ export default function RestaurantLayout({ children }: { children: React.ReactNo
   return (
     <>
       <Header
-        wordmark="DJAFAT Restaurant"
+        logoSrc={logo}
+        appName="Restaurant"
         logoHref="/restaurant"
         navItems={NAV_ITEMS}
         actions={
