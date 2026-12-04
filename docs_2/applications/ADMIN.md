@@ -12,6 +12,8 @@ The back-office console for DJAFAT staff: support, finance and administrators. F
 | **Port**           | 3002                                                                                                         |
 | **Who can use it** | `admin`, `super_admin`, `support`, `finance` (a customer account is refused with a clear message — verified) |
 
+_(updated 2026-12-04, sync S-064)_ **FEAT-025, on `feat/refonte-ui-fondations` (0.31.0):** Logo and « Admin » in the header and on a white sign-in card, new colours, font and icons, links in the brand colour. The content has its side margins back in production builds ([`FE-10`](../FINDINGS.md#fe-10)). Still no menu under 905 px, and the header is still wider than the window from 905 to about 1440 px ([`FE-12`](../FINDINGS.md#fe-12), T-622).
+
 ## 1. Structure
 
 ```text

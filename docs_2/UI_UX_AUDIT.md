@@ -128,6 +128,13 @@ buttons are real buttons; colour is not the only status signal on badges (text i
 keyboard, screen-reader, contrast or slow-network test was run, and no Lighthouse report exists.
 Build output reports 105 kB of shared first-load JavaScript and 120–143 kB per route.
 
+_(updated 2026-12-04, sync S-064)_ **Measured with FEAT-025**, on the production builds of `feat/refonte-ui-fondations` in
+Chrome: contrast of every text, control and focus pair of the palette (a unit test; `main`'s values failed three times,
+[`FE-11`](FINDINGS.md#fe-11)); a navy 3 px focus ring on every element reached with Tab on three screens; no layout shift
+caused by the font on a slow network at 320, 360, 390 and 768 px; document width of 17 pages at seven sizes from 320 to
+1920 px. Still not done: Lighthouse, a screen reader, a real phone. New findings: [`FE-10`](FINDINGS.md#fe-10),
+[`FE-12`](FINDINGS.md#fe-12). The overhaul's phases are in `docs/ROADMAP.md`; phase 1 is T-622.
+
 ## 8. Language
 
 All user-facing text is French, written inline in pages; `@djafat/i18n` is used in five files.

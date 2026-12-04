@@ -11,6 +11,8 @@ The customer's phone app, built on the same API and SDK as the website.
 | **Build**    | ❌ `expo export` fails, same cause as the courier app; it is the failing step of the root build and of CI                |
 | **Evidence** | Read in source; **nothing was run on a device or simulator**                                                             |
 
+_(updated 2026-12-04, sync S-064)_ **FEAT-025, on `feat/refonte-ui-fondations` (0.31.0):** `djafat/icon.png` as the app icon and splash screen, the logo's colours, chosen options readable without the orange alone; button colours live in `lib/button-colours.ts` and a test measures each. The font stays the system's until the app's own phase. Not run on a phone.
+
 ## 1. Structure
 
 ```text

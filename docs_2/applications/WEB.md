@@ -12,6 +12,8 @@ phone-first. French.
 | **Build / run** | ✅ `next build`; served with `next start` and driven in headless Chrome on 2026-11-10                             |
 | **Port**        | 3000                                                                                                              |
 
+_(updated 2026-12-04, sync S-064)_ **FEAT-025, on `feat/refonte-ui-fondations` (0.31.0):** The site takes the new identity: the logo of `djafat/` in the header and the footer, the logo's colours, Plus Jakarta Sans (served by the site), drawn icons instead of emoji, `djafat/icon.png` in the tab; `/galerie` shows every component in development only. Pages, menus, texts and flows are unchanged. The order-tracking banner is readable again (navy on orange, [`FE-11`](../FINDINGS.md#fe-11)).
+
 ## 1. Structure
 
 ```text
@@ -65,7 +67,7 @@ behind login runs in the browser.
 - Every error on the login page shows the same sentence, blaming the phone number
   ([`FE-06`](../FINDINGS.md#fe-06)).
 - Seeded images fail through the image optimiser ([`FE-05`](../FINDINGS.md#fe-05)).
-- No `public/` directory: no favicon, no icons.
+- No `public/` directory: no favicon, no icons. _(2026-12-04, sync S-064: still no `public/`; the tab icon exists since 2026-11-17 and comes from `djafat/icon.png` with FEAT-025)_
 - The image configuration allows one remote host (`placehold.co`), used only by seed data; real
   images have no upload path ([`STOR-01`](../FINDINGS.md#stor-01)).
 - `next@15.1.3` carries published critical vulnerabilities ([`DEP-01`](../FINDINGS.md#dep-01)): five,

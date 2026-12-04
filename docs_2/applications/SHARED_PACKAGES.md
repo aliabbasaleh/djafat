@@ -17,6 +17,12 @@ workspace links.
 | `@djafat/testing`                           | Minimal                            | 55    | 0     |
 | `@djafat/tsconfig`, `@djafat/eslint-config` | Completed                          | —     | —     |
 
+_(updated 2026-12-04, sync S-064)_ **FEAT-025, on `feat/refonte-ui-fondations` (0.31.0):** `@djafat/tokens` holds the logo's
+palette and a second entry, `@djafat/tokens/scan` (contrast of every pair, source checks, the page-styles check), used by
+tests and by the development gallery only, so no application ships it. `@djafat/ui` gains `Icon` (twelve Lucide icons, copied with
+their licence), `BrandLogo`, `AuthBrand` and the tab icons, and holds the font file with its licence. No new runtime
+dependency. Tests: 27 in `tokens`, 105 in `ui`.
+
 ## `@djafat/types`
 
 The shared vocabulary: roles, permissions, order/delivery/payment statuses, domain event names and

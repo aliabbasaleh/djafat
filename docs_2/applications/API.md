@@ -74,7 +74,7 @@ realtime delivery; behaviour with Redis stopped. Full list:
 `TEST-02` · `SEC-02` · `ADM-01` · `ADM-02` · `DLV-01`
 **Medium:** `SEC-03` · `SEC-04` · `SEC-06` · `SEC-07` · `SEC-08` · `ORD-03` · `ORD-04` · `ORD-05` ·
 `DLV-02` · `DLV-03` · `OPS-03` · `ARCH-02` · `AUTH-02` · `NOTIF-01` · `STOR-01` · `OBS-01` ·
-`PAY-08` · `API-01`
+`PAY-08` · `API-01` · `RT-02` _(added 2026-12-04, sync S-064; fixed on `feat/refonte-ui-fondations`)_
 **Low:** `DB-01` · `RT-01` · `PAY-09`
 
 All in [`../FINDINGS.md`](../FINDINGS.md).
