@@ -7,9 +7,18 @@
  */
 const api = new URL(process.env.NEXT_PUBLIC_API_BASE_URL ?? 'http://localhost:3001/v1');
 
+/**
+ * FEAT-025 (SPEC-025-05 R2): `*.dev.tsx` files are routes in development only —
+ * the design gallery (`app/galerie/page.dev.tsx`) does not exist in a production
+ * build, which answers 404 like any unknown address. (A `notFound()` inside the
+ * page answers 200: the root `loading.tsx` has already sent the page shell.)
+ */
+const devOnlyPages = process.env.NODE_ENV === 'production' ? [] : ['dev.tsx'];
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  pageExtensions: [...devOnlyPages, 'tsx', 'ts', 'jsx', 'js'],
   poweredByHeader: false,
   // Shared workspace packages ship TS/CJS — let Next transpile them.
   transpilePackages: [

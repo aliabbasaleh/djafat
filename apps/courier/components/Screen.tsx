@@ -10,7 +10,16 @@ import { tokens } from '@djafat/tokens';
  * "gros boutons, une action principale par écran" (docs/04 §4.7) reads
  * worse inside a ScrollView that can hide the button below the fold.
  */
-export function Screen({ children, scroll = true }: { children: ReactNode; scroll?: boolean }) {
+export function Screen({
+  children,
+  scroll = true,
+  background = 'canvas',
+}: {
+  children: ReactNode;
+  scroll?: boolean;
+  /** `surface` (white) where the DJAFAT logo sits: its file has a white background (FEAT-025). */
+  background?: 'canvas' | 'surface';
+}) {
   const insets = useSafeAreaInsets();
   const padding = {
     paddingTop: insets.top + tokens.space['4'],
@@ -19,11 +28,15 @@ export function Screen({ children, scroll = true }: { children: ReactNode; scrol
   };
 
   if (!scroll) {
-    return <View style={[styles.root, padding]}>{children}</View>;
+    return (
+      <View style={[styles.root, background === 'surface' && styles.surface, padding]}>
+        {children}
+      </View>
+    );
   }
   return (
     <ScrollView
-      style={styles.root}
+      style={[styles.root, background === 'surface' && styles.surface]}
       contentContainerStyle={padding}
       keyboardShouldPersistTaps="handled"
     >
@@ -36,5 +49,8 @@ const styles = StyleSheet.create({
   root: {
     flex: 1,
     backgroundColor: tokens.color.bg.canvas,
+  },
+  surface: {
+    backgroundColor: tokens.color.bg.surface,
   },
 });

@@ -174,7 +174,7 @@ const styles = StyleSheet.create({
   productPrice: {
     fontSize: tokens.type.size.body,
     fontWeight: '700',
-    color: tokens.color.brand.primary,
+    color: tokens.color.text.brand,
   },
   unavailable: { fontSize: tokens.type.size.caption, color: tokens.color.state.warning },
 });

@@ -1,7 +1,8 @@
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import { tokens } from '@djafat/tokens';
+import { VARIANT_BG, VARIANT_TEXT, type BigButtonVariant } from '../lib/button-colours';
 
-export type BigButtonVariant = 'primary' | 'danger' | 'secondary' | 'ghost';
+export type { BigButtonVariant } from '../lib/button-colours';
 
 export interface BigButtonProps {
   readonly label: string;
@@ -19,19 +20,6 @@ export interface BigButtonProps {
    */
   readonly icon?: string;
 }
-
-const VARIANT_BG: Record<BigButtonVariant, string> = {
-  primary: tokens.color.brand.primary,
-  danger: tokens.color.state.danger,
-  secondary: tokens.color.bg.surface,
-  ghost: 'transparent',
-};
-const VARIANT_TEXT: Record<BigButtonVariant, string> = {
-  primary: tokens.color.brand.onPrimary,
-  danger: tokens.color.brand.onPrimary,
-  secondary: tokens.color.text.primary,
-  ghost: tokens.color.text.secondary,
-};
 
 /**
  * The ONE button component for the courier app (Bloc 11, docs/04 §4.7 "gros

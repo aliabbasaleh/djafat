@@ -1,0 +1,114 @@
+.main {
+  padding-block: calc(var(--djafat-space-6) * 1px) calc(var(--djafat-space-10) * 1px);
+}
+.section {
+  display: grid;
+  gap: calc(var(--djafat-space-4) * 1px);
+  margin-top: calc(var(--djafat-space-8) * 1px);
+}
+.section h2 {
+  margin: 0;
+  font-size: calc(var(--djafat-type-size-h2) * 1px);
+}
+.muted {
+  color: var(--djafat-color-text-muted);
+  font-size: calc(var(--djafat-type-size-small) * 1px);
+}
+.swatches {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: calc(var(--djafat-space-3) * 1px);
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+}
+.swatch {
+  display: grid;
+  gap: 2px;
+  padding: calc(var(--djafat-space-3) * 1px);
+  border: 1px solid var(--djafat-color-border-default);
+  border-radius: calc(var(--djafat-radius-md) * 1px);
+  background: var(--djafat-color-bg-surface);
+  min-width: 0;
+}
+.swatchName {
+  font-weight: var(--djafat-type-weight-semibold);
+  overflow-wrap: anywhere;
+}
+.chip {
+  display: block;
+  height: 40px;
+  border-radius: calc(var(--djafat-radius-sm) * 1px);
+  border: 1px solid var(--djafat-color-border-default);
+}
+.pairs {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: calc(var(--djafat-type-size-small) * 1px);
+  display: block;
+  overflow-x: auto;
+}
+.pairs caption {
+  text-align: start;
+  font-weight: var(--djafat-type-weight-semibold);
+  padding-bottom: calc(var(--djafat-space-2) * 1px);
+}
+.pairs th,
+.pairs td {
+  text-align: start;
+  padding: calc(var(--djafat-space-1) * 1px) calc(var(--djafat-space-3) * 1px);
+  border-bottom: 1px solid var(--djafat-color-border-default);
+}
+.sample {
+  margin: 0;
+  font-size: calc(var(--djafat-type-size-h3) * 1px);
+}
+.icons {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: calc(var(--djafat-space-3) * 1px);
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+}
+.iconCell {
+  display: grid;
+  gap: calc(var(--djafat-space-1) * 1px);
+}
+.iconRow {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--djafat-space-2) * 1px);
+}
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--djafat-space-3) * 1px);
+}
+.fields {
+  display: grid;
+  gap: calc(var(--djafat-space-4) * 1px);
+  max-width: 420px;
+}
+/* Shows the field's focus outline (SPEC-025-01 R5) without focusing it. */
+.focusDemo input {
+  outline: 3px solid var(--djafat-color-focus-ring);
+  outline-offset: 2px;
+  border-color: var(--djafat-color-text-primary);
+}
+.brand {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: calc(var(--djafat-space-6) * 1px);
+  padding: calc(var(--djafat-space-5) * 1px);
+  background: var(--djafat-color-bg-surface);
+  border: 1px solid var(--djafat-color-border-default);
+  border-radius: calc(var(--djafat-radius-lg) * 1px);
+}
+.figure {
+  margin: 0;
+  display: grid;
+  gap: calc(var(--djafat-space-1) * 1px);
+  justify-items: start;
+}

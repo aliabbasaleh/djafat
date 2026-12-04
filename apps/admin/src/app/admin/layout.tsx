@@ -8,6 +8,7 @@ import { Button } from '@/components/ui-client';
 import { StepUpProvider } from '@/components/StepUp';
 import { getStoredUser, hasAdminAccess, isFinance, isFullAdmin } from '@/lib/auth-storage';
 import { signOut } from '@/lib/session';
+import { logo } from '@/components/brand';
 import { isAllowedPath } from '@/lib/admin-nav';
 import styles from './layout.module.css';
 
@@ -76,7 +77,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   return (
     <>
       <Header
-        wordmark="DJAFAT Admin"
+        logoSrc={logo}
+        appName="Admin"
         logoHref="/admin"
         navItems={allowed.map(({ label, href }) => ({ label, href }))}
         actions={

@@ -22,4 +22,5 @@ export {
   Radio,
   Textarea,
   Tabs,
+  Icon,
 } from '@djafat/ui';

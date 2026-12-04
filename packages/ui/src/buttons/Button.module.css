@@ -5,13 +5,15 @@
   gap: calc(var(--djafat-space-2) * 1px);
   border: 1px solid transparent;
   border-radius: calc(var(--djafat-radius-md) * 1px);
-  font-family: var(--djafat-type-family);
+  /* The page's font (next/font's face), never a family name it may not have (SPEC-025-03 R3). */
+  font-family: inherit;
   font-size: calc(var(--djafat-type-size-button) * 1px);
   font-weight: var(--djafat-type-weight-semibold);
   cursor: pointer;
   text-decoration: none;
   transition:
-    background-color calc(var(--djafat-motion-duration-fast) * 1ms) var(--djafat-motion-easing-standard),
+    background-color calc(var(--djafat-motion-duration-fast) * 1ms)
+      var(--djafat-motion-easing-standard),
     border-color calc(var(--djafat-motion-duration-fast) * 1ms) var(--djafat-motion-easing-standard),
     color calc(var(--djafat-motion-duration-fast) * 1ms) var(--djafat-motion-easing-standard);
 }
@@ -22,7 +24,7 @@
 }
 
 .button:focus-visible {
-  outline: 2px solid var(--djafat-color-focus-ring);
+  outline: 3px solid var(--djafat-color-focus-ring);
   outline-offset: 2px;
 }
 
@@ -69,7 +71,7 @@
 }
 .variant-secondary:not([disabled]):not(.loading):hover {
   background: var(--djafat-color-bg-surface-hover);
-  border-color: var(--djafat-color-brand-primary);
+  border-color: var(--djafat-color-text-primary);
 }
 .variant-secondary:not([disabled]):not(.loading):active {
   background: var(--djafat-color-bg-surface-alt);
@@ -88,7 +90,7 @@
 
 .variant-danger {
   background: var(--djafat-color-state-danger);
-  color: #fff;
+  color: var(--djafat-color-text-inverse);
 }
 .variant-danger:not([disabled]):not(.loading):hover {
   opacity: 0.92;
@@ -111,7 +113,7 @@
   flex-shrink: 0;
 }
 .iconButton:focus-visible {
-  outline: 2px solid var(--djafat-color-focus-ring);
+  outline: 3px solid var(--djafat-color-focus-ring);
   outline-offset: 2px;
 }
 .iconButton[disabled] {

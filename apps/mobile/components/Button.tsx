@@ -1,7 +1,8 @@
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import { tokens } from '@djafat/tokens';
+import { VARIANT_BG, VARIANT_TEXT, type ButtonVariant } from '../lib/button-colours';
 
-export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger';
+export type { ButtonVariant } from '../lib/button-colours';
 
 export interface ButtonProps {
   readonly label: string;
@@ -16,19 +17,6 @@ export interface ButtonProps {
    */
   readonly icon?: string;
 }
-
-const VARIANT_BG: Record<ButtonVariant, string> = {
-  primary: tokens.color.brand.primary,
-  danger: tokens.color.state.danger,
-  secondary: tokens.color.bg.surfaceAlt,
-  ghost: 'transparent',
-};
-const VARIANT_TEXT: Record<ButtonVariant, string> = {
-  primary: tokens.color.brand.onPrimary,
-  danger: tokens.color.brand.onPrimary,
-  secondary: tokens.color.text.primary,
-  ghost: tokens.color.brand.primary,
-};
 
 /** The one button component for the customer app (Bloc 12) — same structure as `apps/courier`'s `BigButton`, standard (not oversized) density. */
 export function Button({

@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react';
 import Link from 'next/link';
+import { BrandLogo, type BrandImageSource } from '../brand/BrandLogo.js';
+import { Icon } from '../icons/Icon.js';
 import styles from './Navigation.module.css';
 
 export interface HeaderNavItem {
@@ -8,7 +10,10 @@ export interface HeaderNavItem {
 }
 
 export interface HeaderProps {
-  readonly wordmark: string;
+  /** `djafat/logo.png`, imported by the application (FEAT-025) — shown as is, on the header's white surface. */
+  readonly logoSrc: BrandImageSource;
+  /** The console's name after the logo (« Admin », « Restaurant ») ; none on the customer site. */
+  readonly appName?: string;
   readonly logoHref?: string;
   readonly locationLabel?: string;
   /** Rendered full-width below the logo row on mobile, inline on desktop — typically a `SearchInput` inside a `<form>`. */
@@ -19,31 +24,41 @@ export interface HeaderProps {
 }
 
 /**
- * The app shell header. A real layout change between mobile (3 stacked
- * rows) and desktop (1 row) — not the same markup shrunk down (docs/21 §6,
- * §10). No client state of its own; interactive children (a mobile menu
- * toggle, a search field) bring their own `'use client'` boundary.
+ * The app shell header. A real layout change between mobile (stacked rows)
+ * and desktop (one row) — not the same markup shrunk down (docs/21 §6, §10).
+ * No client state of its own; interactive children (a mobile menu toggle, a
+ * search field) bring their own `'use client'` boundary.
+ *
+ * FEAT-025: the logo from `djafat/` replaces the typed word (SPEC-025-02),
+ * and a header without a search no longer reserves a column for one
+ * (`data-search`, SPEC-025-06 R7).
  */
 export function Header({
-  wordmark,
+  logoSrc,
+  appName,
   logoHref = '/',
   locationLabel,
   search,
   navItems,
   actions,
 }: HeaderProps) {
+  const homeLabel = `${appName ? `DJAFAT ${appName}` : 'DJAFAT'} — accueil`;
   return (
-    <header className={styles['header']}>
+    <header className={styles['header']} data-search={search ? 'present' : 'absent'}>
       <div className={styles['headerInner']}>
         <div className={styles['headerLogo']}>
-          <Link href={logoHref} className={styles['wordmark']} aria-label={`${wordmark} — accueil`}>
-            {wordmark}
+          <Link href={logoHref} className={styles['brandLink']} aria-label={homeLabel}>
+            <BrandLogo src={logoSrc} height={32} priority className={styles['headerLogoImage']} />
+            {appName && <span className={styles['appName']}>{appName}</span>}
           </Link>
         </div>
 
         {locationLabel && (
           <div className={styles['headerLocation']}>
-            <span className={styles['locationPill']}>{locationLabel}</span>
+            <span className={styles['locationPill']}>
+              <Icon name="map-pin" size={16} />
+              {locationLabel}
+            </span>
           </div>
         )}
 

@@ -46,6 +46,6 @@ const styles = StyleSheet.create({
   actionText: {
     fontSize: tokens.type.size.label,
     fontWeight: '700',
-    color: tokens.color.brand.primary,
+    color: tokens.color.text.brand,
   },
 });

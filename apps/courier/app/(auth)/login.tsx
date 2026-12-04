@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'expo-router';
-import { Linking, Pressable, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
+import { Image, Linking, Pressable, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
 import {
   RESEND_COOLDOWN_SECONDS,
   accountErrorMessage,
@@ -15,6 +15,7 @@ import {
   type ChannelButton,
 } from '@djafat/sdk';
 import { tokens } from '@djafat/tokens';
+import logo from '../../../../djafat/logo.png';
 import { Screen } from '../../components/Screen';
 import { BigButton } from '../../components/BigButton';
 import { EmailSuggestion } from '../../components/EmailSuggestion';
@@ -309,9 +310,19 @@ export default function LoginScreen() {
   );
 
   return (
-    <Screen>
+    <Screen background="surface">
       <View style={styles.header}>
-        <Text style={styles.title}>DJAFAT Livreur</Text>
+        {/* FEAT-025 (SPEC-025-02 R12): the logo from djafat/, as it is, on white. */}
+        <Image
+          source={logo}
+          style={styles.logo}
+          resizeMode="contain"
+          accessible
+          accessibilityLabel="DJAFAT"
+        />
+        <Text style={styles.title} accessibilityRole="header">
+          Livreur
+        </Text>
         <Text style={styles.subtitle}>{subtitle}</Text>
       </View>
 
@@ -528,10 +539,16 @@ export default function LoginScreen() {
 
 const styles = StyleSheet.create({
   header: { marginTop: tokens.space['10'], marginBottom: tokens.space['6'] },
+  logo: {
+    // djafat/logo.png is 2023 × 777: 40 px tall keeps its proportions.
+    height: 40,
+    width: Math.round((40 * 2023) / 777),
+    marginBottom: tokens.space['3'],
+  },
   title: {
     fontSize: tokens.type.size.display,
     fontWeight: '700',
-    color: tokens.color.brand.primary,
+    color: tokens.color.text.primary,
   },
   subtitle: {
     marginTop: tokens.space['2'],
@@ -544,7 +561,7 @@ const styles = StyleSheet.create({
   toggle: {
     fontSize: tokens.type.size.label,
     fontWeight: '600',
-    color: tokens.color.brand.primary,
+    color: tokens.color.text.brand,
   },
   input: {
     minHeight: 56,
@@ -612,5 +629,5 @@ const styles = StyleSheet.create({
     fontSize: tokens.type.size.body,
     color: tokens.color.text.secondary,
   },
-  signupLink: { color: tokens.color.brand.primary, fontWeight: '700' },
+  signupLink: { color: tokens.color.text.brand, fontWeight: '700' },
 });

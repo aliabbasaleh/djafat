@@ -16,7 +16,7 @@ export const accountStyles = StyleSheet.create({
   reveal: {
     fontSize: tokens.type.size.caption,
     fontWeight: '700',
-    color: tokens.color.brand.primary,
+    color: tokens.color.text.brand,
   },
   input: {
     minHeight: 48,
@@ -65,7 +65,7 @@ export const accountStyles = StyleSheet.create({
   suggestionActionText: {
     fontSize: tokens.type.size.label,
     fontWeight: '700',
-    color: tokens.color.brand.primary,
+    color: tokens.color.text.brand,
   },
   fieldError: { fontSize: tokens.type.size.caption, color: tokens.color.state.danger },
   errorBox: {
@@ -74,7 +74,7 @@ export const accountStyles = StyleSheet.create({
     padding: tokens.space['3'],
   },
   errorText: { color: tokens.color.state.danger, fontSize: tokens.type.size.body },
-  link: { color: tokens.color.brand.primary, fontWeight: '700', fontSize: tokens.type.size.body },
+  link: { color: tokens.color.text.brand, fontWeight: '700', fontSize: tokens.type.size.body },
   linkDisabled: { color: tokens.color.text.disabled },
   separator: {
     textAlign: 'center',
@@ -95,7 +95,7 @@ export const accountStyles = StyleSheet.create({
     paddingVertical: tokens.space['2'],
   },
   channelDisabled: { backgroundColor: tokens.color.bg.surfaceAlt },
-  channelSelected: { borderColor: tokens.color.brand.primary },
+  channelSelected: { borderColor: tokens.color.text.brand },
   channelLabel: { fontWeight: '700', color: tokens.color.text.primary },
   channelLabelDisabled: { color: tokens.color.text.disabled },
   channelNote: { fontSize: 11, fontWeight: '600', color: tokens.color.text.disabled },
@@ -110,10 +110,10 @@ export const accountStyles = StyleSheet.create({
     justifyContent: 'center',
   },
   checkboxOn: {
-    backgroundColor: tokens.color.brand.primary,
-    borderColor: tokens.color.brand.primary,
+    backgroundColor: tokens.color.text.brand,
+    borderColor: tokens.color.text.brand,
   },
-  checkboxMark: { color: tokens.color.brand.onPrimary, fontWeight: '700' },
+  checkboxMark: { color: tokens.color.text.inverse, fontWeight: '700' },
   hint: { fontSize: tokens.type.size.caption, color: tokens.color.text.secondary },
   /** FEAT-023-VIS03: « ✅ Votre compte est créé. » */
   success: {
@@ -158,13 +158,13 @@ export const accountStyles = StyleSheet.create({
     backgroundColor: tokens.color.bg.surface,
   },
   chipSelected: {
-    backgroundColor: tokens.color.brand.primary,
-    borderColor: tokens.color.brand.primary,
+    backgroundColor: tokens.color.text.brand,
+    borderColor: tokens.color.text.brand,
   },
   chipLabel: {
     fontSize: tokens.type.size.label,
     fontWeight: '600',
     color: tokens.color.text.primary,
   },
-  chipLabelSelected: { color: tokens.color.brand.onPrimary },
+  chipLabelSelected: { color: tokens.color.text.inverse },
 });

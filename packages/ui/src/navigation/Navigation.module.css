@@ -22,12 +22,12 @@
   color: var(--djafat-color-text-primary);
 }
 .tab.active {
-  color: var(--djafat-color-brand-primary);
+  color: var(--djafat-color-text-brand);
   border-bottom-color: var(--djafat-color-brand-primary);
 }
 .tab:focus-visible {
-  outline: 2px solid var(--djafat-color-focus-ring);
-  outline-offset: -2px;
+  outline: 3px solid var(--djafat-color-focus-ring);
+  outline-offset: -3px;
 }
 
 /* ---- Breadcrumb ---- */
@@ -52,7 +52,7 @@
   font-weight: var(--djafat-type-weight-medium);
 }
 .breadcrumbLink:hover {
-  color: var(--djafat-color-brand-primary);
+  color: var(--djafat-color-text-brand);
   text-decoration: underline;
 }
 .breadcrumbCurrent {
@@ -120,14 +120,56 @@
     align-items: center;
     gap: calc(var(--djafat-space-4) * 1px);
   }
+  /* FEAT-025 (SPEC-025-06 R7): no search, no reserved column — the empty
+     minmax(240px, 480px) track made the consoles wider than the window. */
+  .header[data-search='absent'] .headerInner {
+    grid-template-areas: 'logo location nav actions';
+    grid-template-columns: auto auto 1fr auto;
+  }
+  .header[data-search='absent'] .headerNav {
+    justify-self: end;
+  }
 }
 
-.wordmark {
-  font-size: calc(var(--djafat-type-size-h1) * 1px);
-  font-weight: var(--djafat-type-weight-extrabold);
-  letter-spacing: 0.02em;
-  color: var(--djafat-color-brand-primary);
+/* FEAT-025 (SPEC-025-02): the logo from djafat/, 28 px tall on phones and
+   32 px from 905 px, then the console's name. The header stays white. */
+.brandLink {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--djafat-space-3) * 1px);
+  color: var(--djafat-color-text-primary);
   text-decoration: none;
+}
+.headerLogoImage {
+  width: auto;
+  height: 28px;
+}
+.appName {
+  padding-inline-start: calc(var(--djafat-space-3) * 1px);
+  border-inline-start: 1px solid var(--djafat-color-border-default);
+  font-size: calc(var(--djafat-type-size-body) * 1px);
+  font-weight: var(--djafat-type-weight-bold);
+  line-height: var(--djafat-type-line-height-snug);
+  white-space: nowrap;
+}
+/* The smallest phones (under 360 px): 24 px logo — the minimum — so the logo,
+   the console's name and « Déconnexion » fit on one line at 320 px. */
+@media (max-width: 359px) {
+  .brandLink {
+    gap: calc(var(--djafat-space-2) * 1px);
+  }
+  .headerLogoImage {
+    height: 24px;
+  }
+  .appName {
+    padding-inline-start: calc(var(--djafat-space-2) * 1px);
+    font-size: calc(var(--djafat-type-size-small) * 1px);
+  }
+}
+@media (min-width: 905px) {
+  .headerLogoImage {
+    height: 32px;
+  }
 }
 .locationPill {
   display: inline-flex;
@@ -148,7 +190,7 @@
   text-decoration: none;
 }
 .navLink:hover {
-  color: var(--djafat-color-brand-primary);
+  color: var(--djafat-color-text-brand);
 }
 
 /* ---- MobileNav (bottom tab bar, hidden at `lg`+) ---- */
@@ -182,29 +224,43 @@
   font-weight: var(--djafat-type-weight-semibold);
   border: none;
   background: transparent;
+  position: relative;
 }
+/* FEAT-025 (SPEC-025-04 R7): the active tab is navy, with an orange mark on top. */
 .mobileNavItem.active {
-  color: var(--djafat-color-brand-primary);
+  color: var(--djafat-color-text-primary);
+  /* Bold, so the orange mark is never the only sign of the active tab (SPEC-025-01 R2). */
+  font-weight: var(--djafat-type-weight-bold);
+}
+.mobileNavItem.active::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  inset-inline: 30%;
+  height: 3px;
+  border-radius: 0 0 3px 3px;
+  background: var(--djafat-color-brand-primary);
 }
 .mobileNavItem[disabled],
 .mobileNavItem.soon {
   color: var(--djafat-color-text-disabled);
 }
 .mobileNavIcon {
-  font-size: 20px;
+  display: inline-flex;
   line-height: 1;
 }
 
 /* ---- Footer ---- */
 .footer {
-  background: var(--djafat-color-bg-surface-alt);
+  background: var(--djafat-color-bg-surface);
   border-top: 1px solid var(--djafat-color-border-default);
   margin-top: calc(var(--djafat-space-10) * 1px);
 }
 .footerInner {
   max-width: 1180px;
   margin: 0 auto;
-  padding: calc(var(--djafat-space-8) * 1px) calc(var(--djafat-space-4) * 1px) calc(var(--djafat-space-14) * 1px);
+  padding: calc(var(--djafat-space-8) * 1px) calc(var(--djafat-space-4) * 1px)
+    calc(var(--djafat-space-14) * 1px);
 }
 .footerGrid {
   display: grid;
@@ -224,17 +280,18 @@
     padding-bottom: calc(var(--djafat-space-8) * 1px);
   }
 }
-.footerBrand {
-  font-size: calc(var(--djafat-type-size-h2) * 1px);
-  font-weight: var(--djafat-type-weight-extrabold);
-  color: var(--djafat-color-brand-primary);
-  margin: 0 0 calc(var(--djafat-space-2) * 1px);
+.footerLogo {
+  width: auto;
+  height: 26px;
+  margin: 0 0 calc(var(--djafat-space-3) * 1px);
 }
 .footerTagline {
   margin: 0;
   color: var(--djafat-color-text-secondary);
   font-size: calc(var(--djafat-type-size-small) * 1px);
-  max-width: 36ch;
+  /* 36ch in Plus Jakarta Sans (its zero is 0.732em), written in em so the line does not
+     re-wrap when the font arrives (SPEC-025-03 SC03). */
+  max-width: 26.352em;
 }
 .footerColTitle {
   margin: 0 0 calc(var(--djafat-space-3) * 1px);
@@ -258,7 +315,7 @@
   font-size: calc(var(--djafat-type-size-small) * 1px);
 }
 .footerLink:hover {
-  color: var(--djafat-color-brand-primary);
+  color: var(--djafat-color-text-brand);
   text-decoration: underline;
 }
 .footerSoon {

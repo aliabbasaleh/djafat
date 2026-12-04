@@ -289,7 +289,7 @@ const styles = StyleSheet.create({
     backgroundColor: tokens.color.border.default,
     marginVertical: tokens.space['2'],
   },
-  fee: { fontSize: tokens.type.size.h1, fontWeight: '700', color: tokens.color.brand.primary },
+  fee: { fontSize: tokens.type.size.h1, fontWeight: '700', color: tokens.color.text.brand },
   form: { gap: tokens.space['3'], marginVertical: tokens.space['4'] },
   input: {
     minHeight: 56,

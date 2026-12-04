@@ -19,15 +19,15 @@
   padding: 0 4px;
   border: 0;
   background: none;
-  color: var(--djafat-color-brand-primary);
+  color: var(--djafat-color-text-brand);
   font: inherit;
   font-size: calc(var(--djafat-type-size-caption) * 1px);
   font-weight: 700;
   cursor: pointer;
 }
 .reveal:focus-visible {
-  outline: 2px solid var(--djafat-color-focus-ring);
-  outline-offset: 1px;
+  outline: 3px solid var(--djafat-color-focus-ring);
+  outline-offset: 2px;
 }
 
 .linkButton {
@@ -35,7 +35,7 @@
   padding: 0;
   border: 0;
   background: none;
-  color: var(--djafat-color-brand-primary);
+  color: var(--djafat-color-text-brand);
   font: inherit;
   font-weight: 700;
   text-decoration: underline;
@@ -94,7 +94,7 @@
   gap: 6px;
 }
 .channelSelected {
-  border-color: var(--djafat-color-brand-primary);
+  border-color: var(--djafat-color-text-brand);
 }
 .channelNote {
   font-size: 11px;
@@ -115,7 +115,7 @@
   color: var(--djafat-color-text-primary);
 }
 .stepTitle:focus-visible {
-  outline: 2px solid var(--djafat-color-focus-ring);
+  outline: 3px solid var(--djafat-color-focus-ring);
   outline-offset: 2px;
 }
 .typeList {
@@ -141,7 +141,7 @@
   border-color: var(--djafat-color-brand-primary);
 }
 .typeCard:focus-visible {
-  outline: 2px solid var(--djafat-color-focus-ring);
+  outline: 3px solid var(--djafat-color-focus-ring);
   outline-offset: 2px;
 }
 .typeIcon {
@@ -201,7 +201,7 @@
   text-decoration: none;
 }
 .primaryLink:focus-visible {
-  outline: 2px solid var(--djafat-color-focus-ring);
+  outline: 3px solid var(--djafat-color-focus-ring);
   outline-offset: 2px;
 }
 

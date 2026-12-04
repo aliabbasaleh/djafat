@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { Button } from '@/components/ui-client';
+import { Button, Icon } from '@/components/ui-client';
 import { api } from '@/lib/api';
 import { isAuthenticated, getStoredUser } from '@/lib/auth-storage';
 import styles from './CartIndicator.module.css';
@@ -47,7 +47,7 @@ export function CartIndicator() {
     // FEAT-020 (SPEC-020-07): « Connexion » became « Compte » — log in or create an account.
     return (
       <Button href="/compte" variant="secondary" size="sm">
-        <span aria-hidden="true">👤</span> Compte
+        <Icon name="user" size={16} /> Compte
       </Button>
     );
   }
@@ -61,7 +61,7 @@ export function CartIndicator() {
       </Button>
       {/* Sign-out moved to "Mon profil": the header only shows who is signed in. */}
       <Button href="/profil" variant="ghost" size="sm" aria-label="Mon profil">
-        👤 {user?.fullName ? user.fullName.split(' ')[0] : 'Profil'}
+        <Icon name="user" size={16} /> {user?.fullName ? user.fullName.split(' ')[0] : 'Profil'}
       </Button>
     </div>
   );

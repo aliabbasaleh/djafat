@@ -250,7 +250,7 @@ const styles = StyleSheet.create({
   price: {
     fontSize: tokens.type.size.h1,
     fontWeight: '700',
-    color: tokens.color.brand.primary,
+    color: tokens.color.text.brand,
     marginTop: tokens.space['2'],
   },
   unavailable: {
@@ -285,8 +285,8 @@ const styles = StyleSheet.create({
     borderColor: tokens.color.border.strong,
   },
   optionMarkChecked: {
-    backgroundColor: tokens.color.brand.primary,
-    borderColor: tokens.color.brand.primary,
+    backgroundColor: tokens.color.text.brand,
+    borderColor: tokens.color.text.brand,
   },
   optionLabel: { fontSize: tokens.type.size.body, color: tokens.color.text.primary },
   quantityRow: {

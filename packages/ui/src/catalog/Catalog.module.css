@@ -8,13 +8,14 @@
   overflow: hidden;
   border: 1px solid var(--djafat-color-border-default);
   height: 100%;
-  transition: box-shadow calc(var(--djafat-motion-duration-fast) * 1ms) var(--djafat-motion-easing-standard);
+  transition: box-shadow calc(var(--djafat-motion-duration-fast) * 1ms)
+    var(--djafat-motion-easing-standard);
 }
 .restaurantCard:hover {
   box-shadow: var(--djafat-shadow-card);
 }
 .restaurantCard:focus-visible {
-  outline: 2px solid var(--djafat-color-focus-ring);
+  outline: 3px solid var(--djafat-color-focus-ring);
   outline-offset: 2px;
 }
 @media (prefers-reduced-motion: reduce) {
@@ -37,7 +38,7 @@
   height: 100%;
   display: grid;
   place-items: center;
-  color: #fff;
+  color: var(--djafat-color-text-inverse);
   font-weight: var(--djafat-type-weight-bold);
   text-align: center;
   padding: calc(var(--djafat-space-2) * 1px);
@@ -49,7 +50,8 @@
   left: calc(var(--djafat-space-2) * 1px);
 }
 .cardBody {
-  padding: calc(var(--djafat-space-3) * 1px) calc(var(--djafat-space-4) * 1px) calc(var(--djafat-space-4) * 1px);
+  padding: calc(var(--djafat-space-3) * 1px) calc(var(--djafat-space-4) * 1px)
+    calc(var(--djafat-space-4) * 1px);
 }
 .cardName {
   margin: 0 0 calc(var(--djafat-space-1) * 1px);
@@ -123,16 +125,18 @@
 }
 .chip:hover {
   border-color: var(--djafat-color-brand-primary);
-  color: var(--djafat-color-brand-primary);
+  color: var(--djafat-color-text-brand);
 }
 .chip:focus-visible {
-  outline: 2px solid var(--djafat-color-focus-ring);
+  outline: 3px solid var(--djafat-color-focus-ring);
   outline-offset: 2px;
 }
+/* A chosen control takes text.brand, with white on it: the logo's orange alone would be the
+   only sign of the choice (SPEC-025-01 R2, R13). */
 .chip.selected {
-  background: var(--djafat-color-brand-primary);
-  border-color: var(--djafat-color-brand-primary);
-  color: var(--djafat-color-brand-on-primary);
+  background: var(--djafat-color-text-brand);
+  border-color: var(--djafat-color-text-brand);
+  color: var(--djafat-color-text-inverse);
 }
 
 /* ---- ProductCard: row layout (a restaurant's menu list) ---- */
@@ -146,7 +150,7 @@
   color: inherit;
 }
 .productRow:focus-visible {
-  outline: 2px solid var(--djafat-color-focus-ring);
+  outline: 3px solid var(--djafat-color-focus-ring);
   outline-offset: 2px;
   border-radius: calc(var(--djafat-radius-sm) * 1px);
 }
@@ -177,7 +181,7 @@
   margin: 0;
   font-size: calc(var(--djafat-type-size-small) * 1px);
   font-weight: var(--djafat-type-weight-bold);
-  color: var(--djafat-color-brand-primary);
+  color: var(--djafat-color-text-brand);
 }
 .optionsHint {
   color: var(--djafat-color-text-muted);
@@ -209,7 +213,7 @@
   overflow: hidden;
 }
 .productGridCard:focus-visible {
-  outline: 2px solid var(--djafat-color-focus-ring);
+  outline: 3px solid var(--djafat-color-focus-ring);
   outline-offset: 2px;
 }
 .productImageGrid {
@@ -241,4 +245,10 @@
 }
 .cardClosed:hover {
   box-shadow: none;
+}
+
+/* FEAT-025: the rating star, drawn, in dark orange (4.85:1 on white). */
+.ratingStar {
+  color: var(--djafat-color-text-brand);
+  vertical-align: -2px;
 }

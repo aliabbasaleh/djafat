@@ -538,15 +538,15 @@ const styles = StyleSheet.create({
     backgroundColor: tokens.color.bg.surface,
   },
   choiceSelected: {
-    backgroundColor: tokens.color.brand.primary,
-    borderColor: tokens.color.brand.primary,
+    backgroundColor: tokens.color.text.brand,
+    borderColor: tokens.color.text.brand,
   },
   choiceLabel: {
     fontSize: tokens.type.size.body,
     fontWeight: '600',
     color: tokens.color.text.primary,
   },
-  choiceLabelSelected: { color: tokens.color.brand.onPrimary },
+  choiceLabelSelected: { color: tokens.color.text.inverse },
   label: { fontSize: tokens.type.size.label, color: tokens.color.text.secondary },
   input: {
     minHeight: 48,

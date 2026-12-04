@@ -110,6 +110,7 @@
 }
 .alert-icon {
   flex-shrink: 0;
+  display: inline-flex;
   font-size: calc(var(--djafat-type-size-h2) * 1px);
   line-height: 1;
 }
@@ -169,6 +170,8 @@
 .state-icon {
   font-size: calc(var(--djafat-type-size-display) * 1px);
   margin: 0 0 calc(var(--djafat-space-2) * 1px);
+  color: var(--djafat-color-text-muted);
+  line-height: 1;
 }
 .state-title {
   margin: 0 0 calc(var(--djafat-space-1) * 1px);
@@ -178,7 +181,9 @@
 }
 .state-message {
   margin: 0 auto;
-  max-width: 40ch;
+  /* 40ch in Plus Jakarta Sans (its zero is 0.732em), written in em so the line does not
+     re-wrap when the font arrives (SPEC-025-03 SC03). */
+  max-width: 29.28em;
   color: var(--djafat-color-text-secondary);
   font-size: calc(var(--djafat-type-size-body) * 1px);
 }

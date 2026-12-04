@@ -23,7 +23,8 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   .modal {
-    animation: modalIn calc(var(--djafat-motion-duration-base) * 1ms) var(--djafat-motion-easing-decelerate);
+    animation: modalIn calc(var(--djafat-motion-duration-base) * 1ms)
+      var(--djafat-motion-easing-decelerate);
   }
 }
 @keyframes modalIn {
@@ -67,7 +68,7 @@
   color: var(--djafat-color-text-primary);
 }
 .closeButton:focus-visible {
-  outline: 2px solid var(--djafat-color-focus-ring);
+  outline: 3px solid var(--djafat-color-focus-ring);
   outline-offset: 2px;
 }
 
@@ -88,7 +89,8 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   .drawer {
-    animation: drawerInRight calc(var(--djafat-motion-duration-base) * 1ms) var(--djafat-motion-easing-decelerate);
+    animation: drawerInRight calc(var(--djafat-motion-duration-base) * 1ms)
+      var(--djafat-motion-easing-decelerate);
   }
   .drawerBackdrop.left .drawer {
     animation-name: drawerInLeft;

@@ -1,3 +1,6 @@
+/* Vertical space only: the side margins are the Container's (16 px, 24 px from 600 px). The
+   former `padding: … 0 …` won over them in production builds only, and the console touched the
+   screen edges on phones (SPEC-025-06 R8, FEAT-025-Q29). */
 .main {
-  padding: calc(var(--djafat-space-6) * 1px) 0 calc(var(--djafat-space-10) * 1px);
+  padding-block: calc(var(--djafat-space-6) * 1px) calc(var(--djafat-space-10) * 1px);
 }

@@ -375,6 +375,6 @@ const styles = StyleSheet.create({
   summaryTotalValue: {
     fontSize: tokens.type.size.h3,
     fontWeight: '700',
-    color: tokens.color.brand.primary,
+    color: tokens.color.text.brand,
   },
 });

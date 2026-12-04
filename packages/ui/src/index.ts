@@ -34,6 +34,12 @@ export * from './feedback/Skeleton.js';
 export * from './feedback/Spinner.js';
 export * from './feedback/Toast.js';
 
+// Brand and icons (FEAT-025)
+export * from './brand/BrandLogo.js';
+export * from './brand/AuthBrand.js';
+export * from './brand/metadata.js';
+export * from './icons/Icon.js';
+
 // Navigation
 export * from './navigation/Breadcrumb.js';
 export * from './navigation/Footer.js';

@@ -1,5 +1,5 @@
 .main {
-  padding: calc(var(--djafat-space-6) * 1px) 0 calc(var(--djafat-space-10) * 1px);
+  padding-block: calc(var(--djafat-space-6) * 1px) calc(var(--djafat-space-10) * 1px);
 }
 
 .skeletonRow {
@@ -83,18 +83,13 @@
   gap: calc(var(--djafat-space-2) * 1px);
 }
 
-.addressList {
-  display: flex;
-  flex-direction: column;
-}
-
 /* FEAT-017 — order by message when the data connection is down */
 .offlinePanel {
   display: flex;
   flex-direction: column;
   gap: var(--space-3, 12px);
   padding: var(--space-4, 16px);
-  border: 1px dashed var(--color-border-strong, #c9bfb3);
+  border: 1px dashed var(--djafat-color-border-strong);
   border-radius: 12px;
 }
 

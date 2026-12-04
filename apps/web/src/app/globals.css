@@ -14,18 +14,29 @@ body {
   padding: 0;
 }
 
+/* FEAT-025: buttons and fields write in the page's font too (the browser gives them the
+   system font otherwise; SPEC-025-03 R3). Only the family: their sizes do not change. */
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+}
+
 body {
-  font-family: var(--djafat-type-family, system-ui, sans-serif);
+  /* FEAT-025: Plus Jakarta Sans served by the site (app/fonts.ts), digits aligned. */
+  font-family: var(--djafat-font-sans, var(--djafat-type-family, system-ui, sans-serif));
   /* `--djafat-type-size-body` is a UNITLESS numeric token (shared as-is with
      React Native — packages/ui/src/tokens.ts). A bare `var(...)` here is the
      exact bug fixed in apps/web/src/app/error.tsx at Bloc 2 (docs/20 §19.1):
      since the custom property IS set (to "15"), the `15px` fallback is never
      used — only `calc(... * 1px)` turns the unitless number into a real
      length. This instance was missed during that fix; caught now (docs/21). */
-  font-size: calc(var(--djafat-type-size-body, 15) * 1px);
+  font-size: calc(var(--djafat-type-size-body, 16) * 1px);
+  font-variant-numeric: tabular-nums;
   line-height: var(--djafat-type-line-height-normal, 1.5);
-  color: var(--djafat-color-text-primary, #1b1712);
-  background: var(--djafat-color-bg-canvas, #fbf7f2);
+  color: var(--djafat-color-text-primary, #051c3c);
+  background: var(--djafat-color-bg-canvas, #f6f7f9);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
   /* Reserve room for the fixed mobile bottom tab bar (`MobileNav`,
@@ -48,11 +59,11 @@ img {
 }
 
 a {
-  color: var(--djafat-color-brand-primary, #e8531b);
+  color: var(--djafat-color-text-brand, #c44a00);
 }
 
 :focus-visible {
-  outline: 2px solid var(--djafat-color-focus-ring, var(--djafat-color-brand-primary, #e8531b));
+  outline: 3px solid var(--djafat-color-focus-ring, #051c3c);
   outline-offset: 2px;
 }
 

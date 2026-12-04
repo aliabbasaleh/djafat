@@ -222,7 +222,7 @@ const styles = StyleSheet.create({
   subtle: { fontSize: tokens.type.size.body, color: tokens.color.text.secondary },
   hero: { marginBottom: tokens.space['4'], gap: tokens.space['1'] },
   heroLabel: { fontSize: tokens.type.size.label, color: tokens.color.text.secondary },
-  heroValue: { fontSize: 40, fontWeight: '800', color: tokens.color.brand.primary },
+  heroValue: { fontSize: 40, fontWeight: '800', color: tokens.color.text.brand },
   card: {
     backgroundColor: tokens.color.bg.surface,
     borderRadius: tokens.radius.lg,
@@ -249,7 +249,7 @@ const styles = StyleSheet.create({
     color: tokens.color.text.primary,
   },
   value: { fontSize: tokens.type.size.body, fontWeight: '700', color: tokens.color.text.primary },
-  net: { fontSize: tokens.type.size.h2, fontWeight: '800', color: tokens.color.brand.primary },
+  net: { fontSize: tokens.type.size.h2, fontWeight: '800', color: tokens.color.text.brand },
   note: { fontSize: tokens.type.size.label, color: tokens.color.text.secondary },
   section: {
     fontSize: tokens.type.size.h2,

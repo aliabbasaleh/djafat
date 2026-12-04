@@ -12,6 +12,10 @@ const config: ExpoConfig = {
   version: '0.0.0',
   orientation: 'portrait',
   userInterfaceStyle: 'automatic',
+  // FEAT-025 (SPEC-025-02 R11): djafat/icon.png as it is, on white; no Android
+  // adaptive icon, so round launchers show the whole « D » (check: FEAT-025-Q07).
+  icon: '../../djafat/icon.png',
+  splash: { image: '../../djafat/icon.png', resizeMode: 'contain', backgroundColor: '#FFFFFF' },
   newArchEnabled: true,
   ios: { supportsTablet: true, bundleIdentifier: 'com.djafat.app' },
   android: { package: 'com.djafat.app' },

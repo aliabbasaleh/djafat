@@ -11,19 +11,20 @@
   border-radius: calc(var(--djafat-radius-md) * 1px);
   background: var(--djafat-color-bg-surface);
   color: var(--djafat-color-text-primary);
-  font-family: var(--djafat-type-family);
+  /* The page's font (next/font's face), never a family name it may not have (SPEC-025-03 R3). */
+  font-family: inherit;
   font-size: calc(var(--djafat-type-size-body) * 1px);
 }
 .control::placeholder {
   color: var(--djafat-color-text-muted);
 }
 .control:hover:not(:disabled) {
-  border-color: var(--djafat-color-brand-primary);
+  border-color: var(--djafat-color-text-primary);
 }
 .control:focus-visible {
-  outline: 2px solid var(--djafat-color-focus-ring);
-  outline-offset: 1px;
-  border-color: var(--djafat-color-brand-primary);
+  outline: 3px solid var(--djafat-color-focus-ring);
+  outline-offset: 2px;
+  border-color: var(--djafat-color-text-primary);
 }
 .control:disabled {
   background: var(--djafat-color-bg-surface-alt);
@@ -76,7 +77,7 @@ select.control {
   border-radius: calc(var(--djafat-radius-md) * 1px) 0 0 calc(var(--djafat-radius-md) * 1px);
   background: var(--djafat-color-bg-surface-alt);
   color: var(--djafat-color-text-secondary);
-  font-family: var(--djafat-type-family);
+  font-family: inherit;
   font-size: calc(var(--djafat-type-size-body) * 1px);
   font-weight: 600;
   white-space: nowrap;
@@ -95,18 +96,18 @@ select.control {
 .suggestionAction {
   min-height: 44px;
   padding: 0 calc(var(--djafat-space-3) * 1px);
-  border: 1px solid var(--djafat-color-brand-primary);
+  border: 1px solid var(--djafat-color-text-brand);
   border-radius: calc(var(--djafat-radius-md) * 1px);
   background: var(--djafat-color-bg-surface);
-  color: var(--djafat-color-brand-primary);
-  font-family: var(--djafat-type-family);
+  color: var(--djafat-color-text-brand);
+  font-family: inherit;
   font-size: calc(var(--djafat-type-size-label) * 1px);
   font-weight: 600;
   cursor: pointer;
 }
 .suggestionAction:focus-visible {
-  outline: 2px solid var(--djafat-color-focus-ring);
-  outline-offset: 1px;
+  outline: 3px solid var(--djafat-color-focus-ring);
+  outline-offset: 2px;
 }
 
 .helpText {
@@ -132,9 +133,9 @@ select.control {
     calc(var(--djafat-space-1) * 1px) calc(var(--djafat-space-3) * 1px);
 }
 .searchRow:focus-within {
-  border-color: var(--djafat-color-brand-primary);
-  outline: 2px solid var(--djafat-color-focus-ring);
-  outline-offset: 1px;
+  border-color: var(--djafat-color-text-primary);
+  outline: 3px solid var(--djafat-color-focus-ring);
+  outline-offset: 2px;
 }
 .searchIcon {
   font-size: calc(var(--djafat-type-size-h2) * 1px);
@@ -146,6 +147,7 @@ select.control {
   min-width: 0;
   border: none;
   background: transparent;
+  font-family: inherit;
   font-size: calc(var(--djafat-type-size-body) * 1px);
   color: var(--djafat-color-text-primary);
   min-height: calc(var(--djafat-touch-target-min) * 1px);
@@ -175,10 +177,10 @@ select.control {
   width: 20px;
   height: 20px;
   flex-shrink: 0;
-  accent-color: var(--djafat-color-brand-primary);
+  accent-color: var(--djafat-color-text-brand);
 }
 .nativeInput:focus-visible {
-  outline: 2px solid var(--djafat-color-focus-ring);
+  outline: 3px solid var(--djafat-color-focus-ring);
   outline-offset: 2px;
 }
 
@@ -193,7 +195,7 @@ select.control {
     var(--djafat-motion-easing-standard);
 }
 .switchTrack.checked {
-  background: var(--djafat-color-brand-primary);
+  background: var(--djafat-color-text-brand);
 }
 .switchThumb {
   position: absolute;
@@ -224,7 +226,7 @@ select.control {
   cursor: pointer;
 }
 .switchInput:focus-visible + .switchTrack {
-  outline: 2px solid var(--djafat-color-focus-ring);
+  outline: 3px solid var(--djafat-color-focus-ring);
   outline-offset: 2px;
 }
 .switchWrap {

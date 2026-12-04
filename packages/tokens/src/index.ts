@@ -33,3 +33,6 @@ export function toCssRootBlock(prefix = 'djafat'): string {
 function kebab(s: string): string {
   return s.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase();
 }
+
+// FEAT-025: the contrast and source checks live in `@djafat/tokens/scan` (./scan.ts),
+// so no application ships them.
