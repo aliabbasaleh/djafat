@@ -45,7 +45,7 @@ Rooms and who may join them: [`../API_AND_INTEGRATIONS.md`](../API_AND_INTEGRATI
 | A stranger receives nothing                                                     | Completed           | LIVE                                                                         |
 | Disconnect on token expiry                                                      | Implemented         | CODE + unit tests                                                            |
 | Direct "new offer" push to a courier's room                                     | Implemented         | CODE; offers were read by polling in the live run                            |
-| Fan-out across several API instances                                            | Needs Verification  | Redis adapter attached; never run with two ([`RT-01`](../FINDINGS.md#rt-01)) |
+| Fan-out across several API instances                                            | Completed           | RUN: two instances, one Redis, integration tests. _(2026-12-04, sync S-064)_ |
 | Acknowledge or refuse a subscription to the client                              | Not Implemented     | A refused join is silent                                                     |
 | Notification rows created from events                                           | Completed           | LIVE (9 rows)                                                                |
 | List, unread count, mark read (API)                                             | Implemented         | CODE; no client calls them                                                   |
@@ -81,6 +81,6 @@ could drive those reactions.
 
 ## 4. Findings and tasks
 
-`NOTIF-01` → T-502 · `RT-01` → T-606 · `FE-02` → T-207 · `ARCH-01` → T-301 · `COUR-01` → T-211.
+`NOTIF-01` → T-502 · `RT-01` → T-606 · `RT-02` → T-105 _(added 2026-12-04, sync S-064)_ · `FE-02` → T-207 · `ARCH-01` → T-301 · `COUR-01` → T-211.
 
 Last updated: 2026-11-11 (evidence collected 2026-11-10)

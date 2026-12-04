@@ -65,6 +65,10 @@ Every known task, grouped by roadmap phase. Order of execution and the reasoning
 - **Note (updated 2026-11-11, sync S-003):** target `next` ≥ 15.5.28, the highest patched version
   among its 17 critical and high advisories in the hosted audit of pull request #2. Pull request
   #1's audit baseline accepts the critical ones in the meantime ([`DEP-01`](../FINDINGS.md#dep-01)).
+- **Progress (updated 2026-12-04, sync S-064):** the 29 advisories published after 2026-12-01 are dealt with on
+  `feat/refonte-ui-identite` (0.31.0, `0be864d`): nine fixed, the API's two among them, 20 accepted with their reason
+  (65 → 56 in all). Left: the upgrade of Expo (SDK 53 today), whose tool chain brings most of them and whose newest
+  command line no longer uses `tar`; `postcss` through `next`; `zod` 4.
 - **Progress (updated 2026-11-17, sync S-012):** the API step is done on `fix/api-nest11-fastify5`
   (0.20.11): NestJS 11 and Fastify 5; production advisories 73 → 36, none left in the API. Left: the
   Expo tool chain, `postcss` through `next`, `zod` 4.
@@ -404,7 +408,7 @@ Every known task, grouped by roadmap phase. Order of execution and the reasoning
 
 ### T-501 · Interface polish
 
-- **Area:** web apps, seed · **Priority:** Low · **Why:** [`FE-05`](../FINDINGS.md#fe-05), [`FE-06`](../FINDINGS.md#fe-06) · **Status:** Not started (the `FE-05` part is on `main`, `c804526`, unverified; _sync S-009_)
+- **Area:** web apps, seed · **Priority:** Low · **Why:** [`FE-05`](../FINDINGS.md#fe-05), [`FE-06`](../FINDINGS.md#fe-06) · **Status:** Not started (the `FE-05` part is on `main`, `c804526`, unverified; _sync S-009_) _(2026-12-04, sync S-064: the favicons are now `djafat/icon.png` on `feat/refonte-ui-identite`; the raw statuses of the admin order list are still there)_
 - **Test:** visual check at 390 px and 1280 px.
 
 ### T-502 · Notification inbox and real push
@@ -429,8 +433,22 @@ Every known task, grouped by roadmap phase. Order of execution and the reasoning
 
 ### T-506 · Accessibility and performance audit
 
-- **Area:** web apps · **Priority:** Low · **Why:** [`QA-01`](../FINDINGS.md#qa-01) · **Status:** Not started
+- **Area:** web apps · **Priority:** Low · **Why:** [`QA-01`](../FINDINGS.md#qa-01) · **Status:** Not started _(2026-12-04, sync S-064: contrast, keyboard focus and layout shift measured with T-621; Lighthouse and a screen reader not yet)_
 - **Test:** Lighthouse and keyboard/screen-reader pass recorded in `UI_UX_AUDIT.md`.
+
+### T-621 · Interface overhaul, phase 0: logo, colours, font, icons (FEAT-025) _(added 2026-12-04, sync S-064)_
+
+- **Area:** `packages/tokens`, `packages/ui`, the three web apps, both Expo apps · **Priority:** Medium · **Why:** the user's request of 2026-11-29; [`FE-10`](../FINDINGS.md#fe-10), [`FE-11`](../FINDINGS.md#fe-11), part of [`QA-01`](../FINDINGS.md#qa-01) · **Status:** Implemented on `feat/refonte-ui-identite` (0.31.0), verified locally — pull request to `main`
+- **Done when:** the pull request is merged on green checks and the server shows the new identity.
+- **Test:** `docs/features/FEAT-025-refonte-ui-fondations/` — six specs, `review.md`, `progress.md` (measurements in a real browser), before and after images in `assets/`.
+- **Left for real phones:** the round Android icon, the iPhone home-screen icon, a slow first visit on Android.
+
+### T-622 · Interface overhaul, phase 1: navigation of every application _(added 2026-12-04, sync S-064)_
+
+- **Area:** `packages/ui` navigation, the three web apps · **Priority:** High · **Why:** [`FE-12`](../FINDINGS.md#fe-12) · **Depends on:** T-621 · **Status:** Not started — taken by `mainoufils` (`docs/ROADMAP.md`, « Phase 1 »), so that nobody else starts it
+- **Done when:** both consoles have a menu on phones and tablets, the admin header fits from 905 px, and the site's top
+  bar carries the search, the notifications and the cart with its count (decisions of 2026-11-29).
+- **Test:** every page reachable by its menu and no page wider than the window at 320, 360, 390, 768, 1024, 1366 and 1920 px.
 
 ---
 
@@ -538,7 +556,7 @@ Every known task, grouped by roadmap phase. Order of execution and the reasoning
 
 ### T-617 · Let `verify --full` build the web apps with `.env` exported _(added 2026-11-27, sync S-055)_
 
-- **Area:** `scripts/pipeline/verify.mjs`, CLAUDE.md · **Priority:** Low · **Why:** [`TEST-07`](../FINDINGS.md#test-07) · **Status:** Implemented on `fix/verify-build-and-whatsapp-follow-ups` (0.30.3), verified locally — pull request to `main` _(updated 2026-11-29, sync S-063)_
+- **Area:** `scripts/pipeline/verify.mjs`, CLAUDE.md · **Priority:** Low · **Why:** [`TEST-07`](../FINDINGS.md#test-07) · **Status:** Completed, on `main` through PR #40 (`639e4ce`, 0.30.3) _(updated 2026-12-04, sync S-064)_; see [`COMPLETED_TASKS.md`](COMPLETED_TASKS.md)
 - **Done when:** the documented full verification (export `.env`, then `pnpm verify --full`) reports `build` 16/16.
 - **Test:** `set -a; . ./.env; set +a; pnpm verify --full` on a clean checkout.
 - **Progress** _(updated 2026-11-29, sync S-063)_: each step gets CI's `NODE_ENV` (none for the turbo steps, `test` for the
@@ -547,7 +565,7 @@ Every known task, grouped by roadmap phase. Order of execution and the reasoning
 
 ### T-618 · Make the delivery-code test independent of a chance digit match _(added 2026-11-28, sync S-055)_
 
-- **Area:** `apps/api/src/modules/deliveries/delivery-code-retrieval.spec.ts` · **Priority:** Medium · **Why:** [`TEST-06`](../FINDINGS.md#test-06), which failed PR #29's CI run on 2026-11-27 · **Status:** Implemented on `fix/delivery-code-test-flake` (0.30.2), verified locally — pull request to `main`, a test correction on its own _(updated 2026-11-28, sync S-062)_
+- **Area:** `apps/api/src/modules/deliveries/delivery-code-retrieval.spec.ts` · **Priority:** Medium · **Why:** [`TEST-06`](../FINDINGS.md#test-06), which failed PR #29's CI run on 2026-11-27 · **Status:** Completed, on `main` through PR #39 (`ce50e45`, 0.30.2) _(updated 2026-12-04, sync S-064)_; see [`COMPLETED_TASKS.md`](COMPLETED_TASKS.md)
 - **Done when:** the test asserts what it means (the stored value is a 64-character hash and the reference an
   encrypted triple, neither equal to the code) without searching the hash for the code's digits, reviewed as a test
   correction on its own pull request.
@@ -573,4 +591,4 @@ Every known task, grouped by roadmap phase. Order of execution and the reasoning
 - **Test:** a unit test that the stored hash is the keyed one and not the plain SHA-256; a code issued before the
   change still confirms a delivery until it expires.
 
-Last updated: 2026-11-23 (sync S-043)
+Last updated: 2026-12-04 (sync S-064)
