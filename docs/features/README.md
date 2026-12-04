@@ -45,7 +45,8 @@ Validation : `pnpm check:specs`. Matrice de traçabilité :
 | [FEAT-021](FEAT-021-equipe-connexion-email/feature.md)         | auth                           | implémentée et revue, PR à ouvrir — l'équipe (admin, restaurants, livreurs) se connecte par e-mail et mot de passe ; SMS coupé tant qu'il n'a pas d'API    |
 | [FEAT-022](FEAT-022-inscription-par-type-de-compte/feature.md) | auth, catalog, couriers, admin | confirmée, specs à écrire — inscription client, livreur ou restaurant, profil complété dans son application, validation par DJAFAT                         |
 | [FEAT-023](FEAT-023-whatsapp-gratuit/feature.md)               | auth                           | confirmée, specs à écrire — connexion WhatsApp gratuite : le client envoie le code, DJAFAT n'envoie rien                                                   |
-| [FEAT-025](FEAT-025-refonte-ui-fondations/feature.md)          | interface                      | implémentée et revue, pull request vers `main` (0.31.0) — phase 0 de la refonte UI : logo et icône de djafat/ tels quels, couleurs du logo, police, icônes |
+| [FEAT-025](FEAT-025-refonte-ui-fondations/feature.md)          | interface                      | done — en ligne depuis le 4 déc. 2026 (0.31.0, PR 42) — phase 0 de la refonte UI : logo et icône de djafat/ tels quels, couleurs du logo, police et icônes |
+| [FEAT-026](FEAT-026-navigation-consoles/feature.md)            | interface                      | dessinée, à confirmer avant les specs — phase 1, partie 1 : menus des consoles restaurant et admin, onglets de l'application livreur                       |
 
 ## Paiement — en pause (2026-11-06)
 
