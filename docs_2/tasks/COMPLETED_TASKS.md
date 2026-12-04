@@ -236,3 +236,17 @@ Last updated: 2026-11-11 (AUDIT-3)
   (`NODE_ENV=development`) on a fresh database, in a clean worktree of `0be864d`: 12 of 12 checks pass.
 - **Not verified:** —
 - **New issues found:** none
+
+### T-621 · Interface overhaul, phase 0: logo, colours, font, icons (FEAT-025)
+
+- **Completed:** 2026-12-04 · **Commit:** `f7ac130`, on `main` through PR #42 (`c054317`, 0.31.0)
+- **Resolves:** [`FE-10`](../FINDINGS.md#fe-10), [`FE-11`](../FINDINGS.md#fe-11), part of [`QA-01`](../FINDINGS.md#qa-01)
+- **What changed:** the logo and icon of `djafat/` in every application, the logo's colours with measured contrast, a real
+  font, drawn icons, the consoles' margins in production, a development gallery.
+- **Files:** `packages/tokens`, `packages/ui`, `apps/web`, `apps/admin`, `apps/restaurant`, `apps/mobile`, `apps/courier`
+- **Verified by:** `verify --full` at `0be864d` on a fresh database, 12 of 12 checks; GitHub's checks on PR #42 and on
+  `main`; Chrome on the production builds (`docs/features/FEAT-025-refonte-ui-fondations/progress.md`); LIVE, 2026-12-04:
+  seven public pages at 390 and 1366 px.
+- **Not verified:** a real phone (round Android icon, iPhone home screen, slow first visit); the consoles once signed in
+  on the live server.
+- **New issues found:** [`FE-12`](../FINDINGS.md#fe-12) (T-622), [`FE-13`](../FINDINGS.md#fe-13)

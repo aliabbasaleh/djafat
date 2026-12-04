@@ -66,7 +66,7 @@ Every known task, grouped by roadmap phase. Order of execution and the reasoning
   among its 17 critical and high advisories in the hosted audit of pull request #2. Pull request
   #1's audit baseline accepts the critical ones in the meantime ([`DEP-01`](../FINDINGS.md#dep-01)).
 - **Progress (updated 2026-12-04, sync S-064):** the 29 advisories published after 2026-12-01 are dealt with on
-  `feat/refonte-ui-identite` (0.31.0, `0be864d`): nine fixed, the API's two among them, 20 accepted with their reason
+  `main` since PR #42 (0.31.0, `0be864d`): nine fixed, the API's two among them, 20 accepted with their reason
   (65 → 56 in all). Left: the upgrade of Expo (SDK 53 today), whose tool chain brings most of them and whose newest
   command line no longer uses `tar`; `postcss` through `next`; `zod` 4.
 - **Progress (updated 2026-11-17, sync S-012):** the API step is done on `fix/api-nest11-fastify5`
@@ -438,14 +438,14 @@ Every known task, grouped by roadmap phase. Order of execution and the reasoning
 
 ### T-621 · Interface overhaul, phase 0: logo, colours, font, icons (FEAT-025) _(added 2026-12-04, sync S-064)_
 
-- **Area:** `packages/tokens`, `packages/ui`, the three web apps, both Expo apps · **Priority:** Medium · **Why:** the user's request of 2026-11-29; [`FE-10`](../FINDINGS.md#fe-10), [`FE-11`](../FINDINGS.md#fe-11), part of [`QA-01`](../FINDINGS.md#qa-01) · **Status:** Implemented on `feat/refonte-ui-identite` (0.31.0), verified locally — pull request to `main`
+- **Area:** `packages/tokens`, `packages/ui`, the three web apps, both Expo apps · **Priority:** Medium · **Why:** the user's request of 2026-11-29; [`FE-10`](../FINDINGS.md#fe-10), [`FE-11`](../FINDINGS.md#fe-11), part of [`QA-01`](../FINDINGS.md#qa-01) · **Status:** Completed, on `main` through PR #42 (`c054317`, 0.31.0) and on the server since 2026-12-04 _(updated 2026-12-04, sync S-065)_; see [`COMPLETED_TASKS.md`](COMPLETED_TASKS.md)
 - **Done when:** the pull request is merged on green checks and the server shows the new identity.
 - **Test:** `docs/features/FEAT-025-refonte-ui-fondations/` — six specs, `review.md`, `progress.md` (measurements in a real browser), before and after images in `assets/`.
 - **Left for real phones:** the round Android icon, the iPhone home-screen icon, a slow first visit on Android.
 
 ### T-622 · Interface overhaul, phase 1: navigation of every application _(added 2026-12-04, sync S-064)_
 
-- **Area:** `packages/ui` navigation, the three web apps · **Priority:** High · **Why:** [`FE-12`](../FINDINGS.md#fe-12) · **Depends on:** T-621 · **Status:** Not started — taken by `mainoufils` (`docs/ROADMAP.md`, « Phase 1 »), so that nobody else starts it
+- **Area:** `packages/ui` navigation, the three web apps · **Priority:** High · **Why:** [`FE-12`](../FINDINGS.md#fe-12) · **Depends on:** T-621 · **Status:** In progress — taken by `mainoufils` (`docs/ROADMAP.md`, « Phase 1 »), so that nobody else starts it. In two deliveries, frontends only: the consoles and the courier app (FEAT-026, drawn, waiting for confirmation), then the customer site _(updated 2026-12-04, sync S-065)_
 - **Done when:** both consoles have a menu on phones and tablets, the admin header fits from 905 px, and the site's top
   bar carries the search, the notifications and the cart with its count (decisions of 2026-11-29).
 - **Test:** every page reachable by its menu and no page wider than the window at 320, 360, 390, 768, 1024, 1366 and 1920 px.

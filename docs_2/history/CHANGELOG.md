@@ -8,6 +8,17 @@ Format: date · what changed · affected areas · verification · newly discover
 
 ---
 
+## 2026-12-04 — Sync S-065: the new identity and the security advisories are on `main` and on the server (0.31.0); the consoles' navigation drawn (0.31.1)
+
+PR #42 went in as `c054317` with every check green, and the user updated the server the same day, so `FE-10`, `FE-11` and
+`RT-02` are resolved. Verification: the live public pages in Chrome at 390 and 1366 px, the realtime connection, the API's
+uptime. Documents only since then: FEAT-026, the menus of the two consoles and the courier app's tabs, drawn on the real
+screens and waiting for confirmation, and the roadmap with who does what (the interfaces for `mainoufils`, the backend for
+the owner). New issues: `FE-13` (Low) — a restaurant's small logo is stretched on phones; `API-03` (Low) — the search finds
+« poulet » but not « pou ».
+
+---
+
 ## 2026-12-04 — Sync S-064: PR #39 and PR #40 merged; the new identity (FEAT-025) and the December security advisories in a pull request (0.31.0)
 
 `main` is 0.30.3, so `TEST-06` and `TEST-07` are resolved there. The pull request gives every application the logo and

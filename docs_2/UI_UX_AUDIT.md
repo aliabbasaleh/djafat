@@ -128,7 +128,7 @@ buttons are real buttons; colour is not the only status signal on badges (text i
 keyboard, screen-reader, contrast or slow-network test was run, and no Lighthouse report exists.
 Build output reports 105 kB of shared first-load JavaScript and 120–143 kB per route.
 
-_(updated 2026-12-04, sync S-064)_ **Measured with FEAT-025**, on the production builds of `feat/refonte-ui-identite` in
+_(updated 2026-12-04, sync S-064)_ **Measured with FEAT-025**, on the production builds of its branch (on `main` since PR #42) in
 Chrome: contrast of every text, control and focus pair of the palette (a unit test; `main`'s values failed three times,
 [`FE-11`](FINDINGS.md#fe-11)); a navy 3 px focus ring on every element reached with Tab on three screens; no layout shift
 caused by the font on a slow network at 320, 360, 390 and 768 px; document width of 17 pages at seven sizes from 320 to

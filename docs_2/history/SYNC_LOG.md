@@ -10,6 +10,27 @@ One entry per review of new commits against this documentation, newest first. Th
 
 ---
 
+## S-065 — 2026-12-04 — PR #42 merged and deployed (0.31.0); the consoles' navigation drawn (FEAT-026, 0.31.1), documents only
+
+**Trigger:** PR #42 merged at the user's request, then the server updated by the user; next, their choice of the overhaul's
+phase 1. **On `main` since S-064:** PR #42 as `c054317`, whose tree is the verified tip's (`e01b729`); every check green
+on the pull request (Linux, integration, Windows, gitleaks, audit) and on `main` (CI, Security). PR #41, the same work with
+one commit that the secret scan refused, is closed; both branches are deleted, so GitHub has only `main`. **Fixed on
+`main`:** `FE-10`, `FE-11`, `RT-02`; T-621 completed. **Deployed:** 2026-12-04, about 13:58 UTC, with `pg_dump` then
+`./install.sh`. **LIVE, read-only, public addresses only:** `theme-color` `#FFFFFF`, the logo and font served, `/galerie`
+404; in Chrome, seven pages at 390 and 1366 px without an error, no broken image and no page wider than the window; the
+realtime connection opens through Caddy and refuses a visitor without an account; the API not restarted. This network
+refused many connections that afternoon, to Google and GitHub as often as to djafat.com (measured side by side): the site
+itself answered each time it was reached. **Our commit:** `52882cf` — FEAT-026 written and drawn (draft), the roadmap in two
+deliveries for phase 1, who does what, version 0.31.1. **Decided by the user:** the consoles before the customer site; only
+the interfaces for us, the backend for the repository's owner. **New findings:** `FE-13` (Low, LIVE — a restaurant's small
+logo stretched on phones, already so before FEAT-025) and `API-03` (Low, LIVE — the search finds whole words only), the
+second for the owner. **Measured again:** `FE-12` on 0.31.0. **The owner's work:** nothing new (last activity on GitHub:
+2026-11-25). **Not verified:** signing in or ordering on the live server, the consoles there once signed in, a real phone.
+**Marker:** `HEAD` at `52882cf`, `origin/main` at `c054317`.
+
+---
+
 ## S-064 — 2026-12-04 — PR #39 and PR #40 merged (0.30.3); the interface overhaul's phase 0 (FEAT-025) and the December security advisories (0.31.0) on `feat/refonte-ui-identite`, pull request opened
 
 **Trigger:** the user's "commit, push and deploy" of FEAT-025, and the question whether the friend (the repository's

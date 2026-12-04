@@ -12,7 +12,7 @@ phone-first. French.
 | **Build / run** | ✅ `next build`; served with `next start` and driven in headless Chrome on 2026-11-10                             |
 | **Port**        | 3000                                                                                                              |
 
-_(updated 2026-12-04, sync S-064)_ **FEAT-025, on `feat/refonte-ui-identite` (0.31.0):** The site takes the new identity: the logo of `djafat/` in the header and the footer, the logo's colours, Plus Jakarta Sans (served by the site), drawn icons instead of emoji, `djafat/icon.png` in the tab; `/galerie` shows every component in development only. Pages, menus, texts and flows are unchanged. The order-tracking banner is readable again (navy on orange, [`FE-11`](../FINDINGS.md#fe-11)).
+_(updated 2026-12-04, sync S-065)_ **FEAT-025, on `main` and on the server since 0.31.0 (PR #42):** The site takes the new identity: the logo of `djafat/` in the header and the footer, the logo's colours, Plus Jakarta Sans (served by the site), drawn icons instead of emoji, `djafat/icon.png` in the tab; `/galerie` shows every component in development only. Pages, menus, texts and flows are unchanged. The order-tracking banner is readable again (navy on orange, [`FE-11`](../FINDINGS.md#fe-11)).
 
 ## 1. Structure
 
