@@ -8,6 +8,16 @@ Format: date · what changed · affected areas · verification · newly discover
 
 ---
 
+## 2026-12-05 — Sync S-067: the owner's new branch, a dish photo and five sign-up steps
+
+The owner pushed `feat/connexion-integration` (two commits, not a pull request yet): a photo for each dish in the
+restaurant's menu, and the restaurant's sign-up in five steps (« Horaires » and « Menu » apart). Read, not run: the menu
+page calls an upload the branch does not define, an API test still expects the old step, and FEAT-022's spec still says
+four steps. New issues: `FE-14`, `TEST-08` (Medium) and `DOC-04` (Low), all on that branch only; T-623 for the owner. No
+overlap with FEAT-026.
+
+---
+
 ## 2026-12-05 — Sync S-066: three advisories of the night (0.31.1)
 
 The audit check found three advisories published overnight. `minimatch`, which the API uses, moves to its fixed version

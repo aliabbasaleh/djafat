@@ -10,6 +10,7 @@ these IDs instead of repeating the detail.
   the hosted CI logs. Environment details: [`TESTING_AND_QUALITY_ASSURANCE.md`](TESTING_AND_QUALITY_ASSURANCE.md) §1.
 - **Vocabulary:** classification and evidence levels are defined in [`README.md`](README.md).
 - **Counts:** 3 Critical · 11 High · 22 Medium · 15 Low = 51 open findings, plus 34 resolved
+  _(updated 2026-12-05, sync S-067: new `FE-14`, `TEST-08` and `DOC-04`, on the owner's branch `feat/connexion-integration` only — never on `main`, not counted as open)_
   _(updated 2026-12-04, sync S-065: `FE-10`, `FE-11` and `RT-02` resolved on `main`, PR #42 merged; new `FE-13` and `API-03`, seen on the live server)_
   _(updated 2026-12-04, sync S-064: `TEST-06` and `TEST-07` resolved on `main`, PR #39 and PR #40 merged; new `FE-10`, `FE-11`, `FE-12` and `RT-02`, all on `main` — all but `FE-12` are fixed on `feat/refonte-ui-identite` (0.31.0) and stay open until that pull request is merged)_
   _(recounted 2026-11-29, sync S-063, from each entry's status line: the totals had not followed the syncs since S-055; `TEST-06` and `TEST-07`, fixed in the two open pull requests, still count as open)_
@@ -105,6 +106,8 @@ verified.
 | [FE-10](#fe-10)       | In production, the consoles' content touches the screen edges on phones                     | Broken              | Medium   | RUN      |
 | [FE-11](#fe-11)       | Text and field borders were below the accessibility contrast minimum                        | Needs Improvement   | Medium   | RUN      |
 | [RT-02](#rt-02)       | One dropped WebSocket request stops the API when it is reached directly                     | Broken              | Medium   | RUN      |
+| [FE-14](#fe-14)       | The owner's branch uploads a dish photo through a route that exists nowhere                 | Broken              | Medium   | BRANCH   |
+| [TEST-08](#test-08)   | The owner's branch drops a sign-up step's name but one API test still expects it            | Broken              | Medium   | BRANCH   |
 | [FE-05](#fe-05)       | Seeded restaurant and product images do not render                                          | Broken              | Low      | LIVE     |
 | [FE-06](#fe-06)       | Interface polish gaps                                                                       | Needs Improvement   | Low      | LIVE     |
 | [DB-01](#db-01)       | Schema hygiene: retention, indexes, a missing primary key, a reused column                  | Needs Improvement   | Low      | LIVE     |
@@ -125,6 +128,7 @@ verified.
 | [DLV-04](#dlv-04)     | The delivery code's hash has no key: a database copy gives back every live code             | Needs Improvement   | Low      | RUN      |
 | [FE-13](#fe-13)       | On phones, a restaurant's small logo is stretched into a tall strip                         | Broken              | Low      | LIVE     |
 | [API-03](#api-03)     | The restaurant search finds whole words only: « pou » finds nothing                         | Needs Improvement   | Low      | LIVE     |
+| [DOC-04](#doc-04)     | FEAT-022's spec still describes four restaurant steps; the owner's branch makes five        | Needs Improvement   | Low      | BRANCH   |
 
 ---
 
@@ -1494,6 +1498,37 @@ linux/arm64`). The stack started only with MinIO skipped and PostgreSQL forced t
 - **Left:** reached directly, a dropped request that had also sent data can keep its socket inside the API (3 of 300),
   which then has to be killed to stop. Through Caddy: none of 600, and the API stops in 3 s.
 
+### FE-14
+
+**The owner's branch uploads a dish photo through a route that exists nowhere** · Broken · Medium · BRANCH · Status: Open on `feat/connexion-integration` only — never on `main`, not counted as open _(added 2026-12-05, sync S-067)_
+
+- **Where:** commit `0c4f0f8` (kcerha, 2026-12-05): `apps/restaurant/src/app/restaurant/menu/page.tsx` (`uploadProductPhoto`)
+  calls `api.restaurant.products.uploadPhoto`, and `ProductFormModal.tsx` shows a « Photo du plat » picker. At the branch's
+  tip `1e9b297`, `packages/sdk/src/restaurant.ts` has no such method (`products` offers `create`, `update`,
+  `setAvailability` and the option groups) and no controller answers `POST /products/:id/photo`: only the body parser
+  (`apps/api/src/infra/storage/photo-upload.ts`, `isPhotoUploadRoute`) names that route, and the new audit action
+  `PRODUCT_PHOTO_UPLOADED` is written nowhere. `main` has neither.
+- **Consequence:** the restaurant app cannot typecheck on that branch, so its CI cannot pass, and the picker could not
+  upload anything. The commit message says the change was checked with screenshots: the SDK method and the controller
+  probably exist in work not pushed yet (its notes name « D1.3.2 », a plan this repository does not hold).
+- **Fix:** push the SDK method and the controller with the branch — the owner of the restaurant only, on its own product,
+  stored like the logo and the cover, with tests — or take the picker out until they exist. For the repository's owner.
+- **Verify:** on the branch, `pnpm --filter @djafat/restaurant typecheck` passes; an owner's photo is stored and shown in
+  the menu; another restaurant's owner gets 404.
+
+### TEST-08
+
+**The owner's branch drops a sign-up step's name but one API test still expects it** · Broken · Medium · BRANCH · Status: Open on `feat/connexion-integration` only — never on `main`, not counted as open _(added 2026-12-05, sync S-067)_
+
+- **Where:** commit `1e9b297` (kcerha, 2026-12-05) splits the restaurant's step « Horaires et menu » (`hours_menu`) into
+  `hours` and `menu` — `packages/core/src/onboarding/application-checklists.ts`, the SDK's texts, the restaurant's steps,
+  an integration test — but `apps/api/src/modules/catalog/restaurant-application.service.spec.ts` (lines 63, 94 and 237)
+  still looks for `hours_menu`.
+- **Consequence:** read, not run: line 63 compares a step with a value its type no longer holds (a typecheck error) and
+  the three expectations cannot match, so the API's typecheck and unit tests fail on the branch.
+- **Fix:** the same split in those three places, then the API's unit tests. For the repository's owner.
+- **Verify:** on the branch, `pnpm --filter @djafat/api typecheck` and `pnpm --filter @djafat/api test` pass.
+
 ## Low
 
 ### FE-05
@@ -1677,3 +1712,15 @@ Last updated: 2026-11-17 (sync S-014)
 - **Fix:** a prefix query (`to_tsquery('french', 'pou:*')`) or trigram matching; suggesting dishes too would help. For the
   repository's owner, who does the backend (`docs/ROADMAP.md`).
 - **Verify:** « pou » finds the restaurants that « poulet » finds, and the answers stay fast on the seeded catalogue.
+
+### DOC-04
+
+**FEAT-022's spec still describes four restaurant steps; the owner's branch makes five** · Needs Improvement · Low · BRANCH · Status: Open on `feat/connexion-integration` only — never on `main`, not counted as open _(added 2026-12-05, sync S-067)_
+
+- **Where:** `docs/features/FEAT-022-inscription-par-type-de-compte/specs/SPEC-022-05.md` (title and R1-R3: « quatre
+  étapes », « Horaires et menu » among them). Commit `1e9b297` changes that behaviour without a new version of the spec,
+  and its test titles cite « D1.3.3 », which no document of the repository describes.
+- **Why it matters:** the feature pipeline (`docs/pipeline/README.md`) makes the spec the oracle of the tests: read against
+  SPEC-022-05, five steps look like a regression, and the admin's review of an application changes with them.
+- **Fix:** a new version of SPEC-022-05 (five steps, the admin's review) pushed with the branch.
+- **Verify:** `pnpm check:specs` passes and SPEC-022-05 describes the five steps.

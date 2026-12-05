@@ -10,6 +10,27 @@ One entry per review of new commits against this documentation, newest first. Th
 
 ---
 
+## S-067 — 2026-12-05 — the owner's branch `feat/connexion-integration`: a dish photo and five sign-up steps, not yet buildable
+
+**Trigger:** the audit check at the user's « continue », after the owner pushed a new branch. **Range:** `1e9b297 --not
+105f052 c054317` — two commits by kcerha, 2026-12-05 15:28 and 15:29 (+01:00), on a branch that starts from `c12e590`
+(2026-11-25); 15 files outside `docs_2/`, every diff read. **Added:** a « Photo du plat » picker in the restaurant's
+product form and a local update of the menu after the upload (`0c4f0f8`); `POST /products/:id/photo` in the photo body
+parser; the audit action `PRODUCT_PHOTO_UPLOADED`; the API's host in the customer site's `next/image` patterns.
+**Changed:** the restaurant's sign-up goes from four steps to five, `hours_menu` split into `hours` and `menu` (`1e9b297`:
+core, SDK texts, the steps' pages, one integration test). **Removed:** nothing. **Fixed:** none of this audit's findings.
+**New findings (BRANCH, read with `git show`, not checked out or run):** `FE-14` (Medium — the menu page calls
+`api.restaurant.products.uploadPhoto`, which neither the branch nor `main` defines, and no controller answers the route),
+`TEST-08` (Medium — `restaurant-application.service.spec.ts` still expects `hours_menu` in three places), `DOC-04` (Low —
+SPEC-022-05 still says four steps); none counted as open, the branch is not merged; T-623 for the owner. **Overlap with
+our work:** none — FEAT-026 changes the restaurant console's layout, four lines of its Profil page and new files, the
+branch the sign-up pages, the product form and the menu page. **Also on `main` since S-066:** `893c33c` (documents only)
+and PR #43 merged as `54e03fb`. **Not verified:** the branch's build and tests (a checkout and an install were not run),
+whether the missing route exists in the owner's unpushed work. **Marker:** `HEAD` and `origin/main` at `54e03fb`,
+`origin/feat/connexion-integration` at `1e9b297`.
+
+---
+
 ## S-066 — 2026-12-05 — three advisories of the night: `minimatch` fixed for the API, two accepted (0.31.1, same push)
 
 **Trigger:** our own commit, made before pushing S-065's branch because the audit check found three advisories published
