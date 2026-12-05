@@ -10,6 +10,19 @@ One entry per review of new commits against this documentation, newest first. Th
 
 ---
 
+## S-066 — 2026-12-05 — three advisories of the night: `minimatch` fixed for the API, two accepted (0.31.1, same push)
+
+**Trigger:** our own commit, made before pushing S-065's branch because the audit check found three advisories published
+overnight. **Our commit:** `105f052` — `minimatch` 11.0.9 → 11.0.10, the only package that moves in the lock file (the API
+reaches it through `@fastify/static`; the change is a prototype-free copy of the options, read in the two packages); `tar`
+and `glob` accepted in the baseline (fixed only in new major versions, reached only through the Expo and React Native
+tools); a clause in 0.31.1's journal line. **Fixed:** none of this audit's findings by itself; `DEP-01` and T-105 noted.
+**Verification:** `pnpm check:audit` — 58 advisories, none new; `verify:fast` passes; the secret scan of the commits to push
+(gitleaks 8.24.3) finds nothing. Not run here: the API's integration tests with the new `minimatch` (they run on the pull
+request). **New findings:** none. **Marker:** `HEAD` at `105f052`, `origin/main` at `c054317`.
+
+---
+
 ## S-065 — 2026-12-04 — PR #42 merged and deployed (0.31.0); the consoles' navigation drawn (FEAT-026, 0.31.1), documents only
 
 **Trigger:** PR #42 merged at the user's request, then the server updated by the user; next, their choice of the overhaul's

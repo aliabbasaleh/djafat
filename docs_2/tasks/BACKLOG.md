@@ -65,6 +65,8 @@ Every known task, grouped by roadmap phase. Order of execution and the reasoning
 - **Note (updated 2026-11-11, sync S-003):** target `next` ≥ 15.5.28, the highest patched version
   among its 17 critical and high advisories in the hosted audit of pull request #2. Pull request
   #1's audit baseline accepts the critical ones in the meantime ([`DEP-01`](../FINDINGS.md#dep-01)).
+- **Progress (updated 2026-12-05, sync S-066):** three more overnight: `minimatch` fixed for the API, `tar` and `glob` (Expo
+  tools) accepted with their reason (`105f052`, 0.31.1).
 - **Progress (updated 2026-12-04, sync S-064):** the 29 advisories published after 2026-12-01 are dealt with on
   `main` since PR #42 (0.31.0, `0be864d`): nine fixed, the API's two among them, 20 accepted with their reason
   (65 → 56 in all). Left: the upgrade of Expo (SDK 53 today), whose tool chain brings most of them and whose newest

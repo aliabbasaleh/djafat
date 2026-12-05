@@ -424,6 +424,11 @@ verified.
     installed packages that use it or `glob` calls it.
   - Removed from the baseline: `picomatch` (S-020), no longer reported.
   - On `main` since PR #42 (`c054317`, 0.31.0), and on the server since 2026-12-04 _(sync S-065)_.
+- **Sync S-066 note (2026-12-05), RUN:** three more advisories published overnight against the same lock file, so the audit
+  job would fail again. `minimatch` 11.0.9, which the API reaches through `@fastify/static` (GHSA-3924-r96c-gp9w, low),
+  moves to 11.0.10 in the same range (`105f052`); `tar` (GHSA-9239-v992-p74f, high) and `glob` (GHSA-c6wh-w8c3-cv3g,
+  moderate) are fixed only in new major versions and come only with the Expo and React Native tools: accepted in the
+  baseline with that reason. `pnpm check:audit`: 58 advisories, none new.
 
 ### MOB-01
 

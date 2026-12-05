@@ -8,6 +8,14 @@ Format: date · what changed · affected areas · verification · newly discover
 
 ---
 
+## 2026-12-05 — Sync S-066: three advisories of the night (0.31.1)
+
+The audit check found three advisories published overnight. `minimatch`, which the API uses, moves to its fixed version
+in the same range; `tar` and `glob`, fixed only in new major versions and used only by the Expo build tools, are accepted
+with that reason. Verification: `pnpm check:audit` passes, `verify:fast` passes.
+
+---
+
 ## 2026-12-04 — Sync S-065: the new identity and the security advisories are on `main` and on the server (0.31.0); the consoles' navigation drawn (0.31.1)
 
 PR #42 went in as `c054317` with every check green, and the user updated the server the same day, so `FE-10`, `FE-11` and
