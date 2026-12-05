@@ -18,6 +18,7 @@ import { api } from '@/lib/api';
 import { errorText, underReview, useRestaurantApplication } from '@/lib/application';
 import { clearSession, getStoredUser, isOwner } from '@/lib/auth-storage';
 import { formatMoney, toMinorString } from '@/lib/format';
+import { useRefreshRestaurantShell } from '@/lib/restaurant-shell';
 import styles from './page.module.css';
 
 type LoadState = 'loading' | 'ready' | 'error';
@@ -70,6 +71,8 @@ export default function ProfilePage() {
   const [uploading, setUploading] = useState<'logo' | 'cover' | null>(null);
   const [photoError, setPhotoError] = useState<{ logo?: string; cover?: string }>({});
   const canWrite = isOwner(getStoredUser());
+  // FEAT-026 (SPEC-026-02 R2): the menu shows the name and the state; it reads them again after a change.
+  const refreshShell = useRefreshRestaurantShell();
   // FEAT-022 (SPEC-022-05 R5): steps 1 and 3 read only while DJAFAT checks the application.
   const { application } = useRestaurantApplication();
   const locked = underReview(application);
@@ -129,6 +132,7 @@ export default function ProfilePage() {
       if (Object.keys(changes).length > 0) await api.restaurant.update(profile.id, changes);
       setSuccess('Profil mis à jour.');
       await load();
+      refreshShell();
     } catch (err) {
       setError(errorText(err, 'Échec de la mise à jour.'));
     } finally {
@@ -145,6 +149,7 @@ export default function ProfilePage() {
         status: profile.status === 'paused' ? 'active' : 'paused',
       });
       await load();
+      refreshShell();
     } catch {
       setError('Échec du changement de statut.');
     } finally {

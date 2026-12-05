@@ -83,7 +83,8 @@ export default function DeliveryScreen() {
     setError(null);
     try {
       await api.courier.deliveries.deliver(delivery.id, code, newIdempotencyKey());
-      router.replace('/(app)/home');
+      // FEAT-026: back to the tabs left open below (the Accueil), or to them when opened directly.
+      router.dismissTo('/home');
     } catch {
       setError('Code invalide — vérifiez-le auprès du client.');
     } finally {
@@ -126,7 +127,7 @@ export default function DeliveryScreen() {
     setError(null);
     try {
       await api.courier.deliveries.fail(delivery.id, failReason.trim(), newIdempotencyKey());
-      router.replace('/(app)/home');
+      router.dismissTo('/home');
     } catch {
       setError('Échec du signalement — réessayez.');
     } finally {
@@ -145,7 +146,7 @@ export default function DeliveryScreen() {
     return (
       <Screen scroll={false}>
         <Text style={styles.subtle}>Aucune livraison en cours.</Text>
-        <BigButton label="Retour" onPress={() => router.replace('/(app)/home')} />
+        <BigButton label="Retour" onPress={() => router.dismissTo('/home')} />
       </Screen>
     );
   }

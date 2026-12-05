@@ -14,16 +14,19 @@ export function Screen({
   children,
   scroll = true,
   background = 'canvas',
+  tabbed = false,
 }: {
   children: ReactNode;
   scroll?: boolean;
   /** `surface` (white) where the DJAFAT logo sits: its file has a white background (FEAT-025). */
   background?: 'canvas' | 'surface';
+  /** A tab's screen (FEAT-026): the tab bar below already keeps the phone's bottom safe area. */
+  tabbed?: boolean;
 }) {
   const insets = useSafeAreaInsets();
   const padding = {
     paddingTop: insets.top + tokens.space['4'],
-    paddingBottom: insets.bottom + tokens.space['4'],
+    paddingBottom: (tabbed ? 0 : insets.bottom) + tokens.space['4'],
     paddingHorizontal: tokens.space['4'],
   };
 

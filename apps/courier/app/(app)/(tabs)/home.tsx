@@ -1,33 +1,15 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { useRouter } from 'expo-router';
 import { StyleSheet, Text, View } from 'react-native';
 import { tokens } from '@djafat/tokens';
-import type { CourierApplication, CourierProfile, Delivery, DeliveryOffer } from '@djafat/sdk';
-import { ApiClientError } from '@djafat/sdk';
-import { Screen } from '../../components/Screen';
-import { BigButton } from '../../components/BigButton';
-import { Badge } from '../../components/Badge';
-import { api } from '../../lib/api';
-import { useAuth } from '../../lib/auth-context';
-import { useCourierRealtime } from '../../lib/realtime';
-import { useForegroundLocationReporting } from '../../lib/location';
-import { newIdempotencyKey } from '../../lib/idempotency';
-import { secondsRemaining, formatCountdown, formatMoney } from '../../lib/format';
-
-type LoadState = 'loading' | 'ready' | 'error';
-
-/**
- * FEAT-022 (SPEC-022-06 R5): a courier who signed up has an application and
- * waits for DJAFAT; one created by the team has none and works as before.
- */
-async function applicationOrNone(): Promise<CourierApplication | null> {
-  try {
-    return await api.courier.application.get();
-  } catch (err) {
-    if (err instanceof ApiClientError && err.code === 'APPLICATION_NOT_FOUND') return null;
-    throw err;
-  }
-}
+import { Screen } from '../../../components/Screen';
+import { BigButton } from '../../../components/BigButton';
+import { Badge } from '../../../components/Badge';
+import { api } from '../../../lib/api';
+import { useAuth } from '../../../lib/auth-context';
+import { useCourierLive } from '../../../lib/courier-live';
+import { newIdempotencyKey } from '../../../lib/idempotency';
+import { secondsRemaining, formatCountdown, formatMoney } from '../../../lib/format';
 
 function salutation(): string {
   const hour = new Date().getHours();
@@ -43,63 +25,17 @@ function salutation(): string {
  * countdown; an active delivery exists → a single button to resume it.
  * Realtime (`courier:{id}`) is a hint to refetch, never applied directly —
  * same discipline as every other realtime screen in this repo.
+ *
+ * FEAT-026 (SPEC-026-04 R2, R8): the first tab. Its data (profile, offer,
+ * delivery in progress, the sign-up's state, the countdown's clock) is shared
+ * with the bar above the tabs (`CourierLiveProvider`); « Déconnexion » moved
+ * to Profil, « Gains » and « Mes papiers » to the tabs.
  */
 export default function HomeScreen() {
   const router = useRouter();
-  const { user, signOut } = useAuth();
-  const [state, setState] = useState<LoadState>('loading');
-  const [profile, setProfile] = useState<CourierProfile | null>(null);
-  // Dispatch only offers a course to a courier whose position is fresh: report it while online.
-  useForegroundLocationReporting(profile?.status === 'online');
-  const [offer, setOffer] = useState<DeliveryOffer | null>(null);
-  const [activeDelivery, setActiveDelivery] = useState<Delivery | null>(null);
+  const { user } = useAuth();
+  const { state, profile, offer, activeDelivery, now, reload: load } = useCourierLive();
   const [busy, setBusy] = useState(false);
-  const [now, setNow] = useState(() => Date.now());
-
-  const load = useCallback(async () => {
-    try {
-      const [p, offers, active, application] = await Promise.all([
-        api.courier.getProfile(),
-        api.courier.offers.list(),
-        api.courier.deliveries.listActive(),
-        applicationOrNone(),
-      ]);
-      if (application && application.status !== 'approved') {
-        router.replace('/(app)/onboarding');
-        return;
-      }
-      setProfile(p);
-      setOffer(offers[0] ?? null);
-      setActiveDelivery(active[0] ?? null);
-      setState('ready');
-    } catch (err) {
-      if (err instanceof ApiClientError && err.status === 401) {
-        await signOut();
-        return;
-      }
-      setState('error');
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- PRE-EXISTING (FU-REACT-01): `signOut` is read stale; adding it changes the callback identity, review separately.
-  }, [router]);
-
-  useEffect(() => {
-    void load();
-  }, [load]);
-
-  useCourierRealtime(load);
-
-  // Countdown tick, only while an offer is showing.
-  const tickRef = useRef<ReturnType<typeof setInterval> | null>(null);
-  useEffect(() => {
-    if (!offer) {
-      if (tickRef.current) clearInterval(tickRef.current);
-      return;
-    }
-    tickRef.current = setInterval(() => setNow(Date.now()), 1000);
-    return () => {
-      if (tickRef.current) clearInterval(tickRef.current);
-    };
-  }, [offer]);
 
   async function toggleOnline() {
     if (!profile) return;
@@ -122,7 +58,7 @@ export default function HomeScreen() {
       const action = accept ? api.courier.offers.accept : api.courier.offers.reject;
       await action(offer.deliveryId, newIdempotencyKey());
       await load();
-      if (accept) router.push('/(app)/delivery');
+      if (accept) router.push('/delivery');
     } catch {
       await load();
     } finally {
@@ -132,14 +68,14 @@ export default function HomeScreen() {
 
   if (state === 'loading') {
     return (
-      <Screen scroll={false}>
+      <Screen scroll={false} tabbed>
         <Text style={styles.subtle}>Chargement…</Text>
       </Screen>
     );
   }
   if (state === 'error' || !profile) {
     return (
-      <Screen scroll={false}>
+      <Screen scroll={false} tabbed>
         <Text style={styles.subtle}>Connexion au serveur impossible.</Text>
         <BigButton label="Réessayer" onPress={() => void load()} />
       </Screen>
@@ -149,13 +85,12 @@ export default function HomeScreen() {
   const remaining = offer ? secondsRemaining(offer.expiresAt, now) : 0;
 
   return (
-    <Screen scroll={false}>
+    <Screen scroll={false} tabbed>
       <View style={styles.header}>
         <Text style={styles.greeting}>
           {salutation()}
           {user?.fullName ? `, ${user.fullName}` : ''} 👋
         </Text>
-        <BigButton label="Déconnexion" variant="ghost" onPress={() => void signOut()} />
       </View>
 
       {offer ? (
@@ -199,10 +134,7 @@ export default function HomeScreen() {
         <View style={styles.centered}>
           <Badge tone="info" label="Livraison en cours" />
           <Text style={styles.offerTitle}>{activeDelivery.context?.restaurantName}</Text>
-          <BigButton
-            label="Reprendre la livraison"
-            onPress={() => router.push('/(app)/delivery')}
-          />
+          <BigButton label="Reprendre la livraison" onPress={() => router.push('/delivery')} />
         </View>
       ) : (
         <View style={styles.centered}>
@@ -221,16 +153,6 @@ export default function HomeScreen() {
           />
         </View>
       )}
-
-      <View style={styles.footerLinks}>
-        <BigButton label="Gains" variant="ghost" onPress={() => router.push('/(app)/earnings')} />
-        {/* FEAT-022 (SPEC-022-07 R6): replace a paper once validated. */}
-        <BigButton
-          label="Mes papiers"
-          variant="ghost"
-          onPress={() => router.push('/(app)/papers')}
-        />
-      </View>
     </Screen>
   );
 }
@@ -280,5 +202,4 @@ const styles = StyleSheet.create({
   offerFee: { fontSize: tokens.type.size.h1, fontWeight: '700', color: tokens.color.text.brand },
   offerActions: { flexDirection: 'row', gap: tokens.space['3'], marginTop: tokens.space['4'] },
   offerActionButton: { flex: 1 },
-  footerLinks: { marginTop: tokens.space['4'] },
 });

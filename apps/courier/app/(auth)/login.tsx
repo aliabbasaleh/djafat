@@ -35,7 +35,7 @@ type Step =
   /** FEAT-023 (SPEC-023-07): the code to send on WhatsApp. */
   | { readonly kind: 'whatsapp' };
 
-const HOME = '/(app)/home';
+const HOME = '/home';
 const FALLBACK = 'Connexion impossible pour le moment.';
 
 /**

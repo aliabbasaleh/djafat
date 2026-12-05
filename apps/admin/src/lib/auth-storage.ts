@@ -106,7 +106,7 @@ export function isAuthenticated(): boolean {
  * (the DJAFAT operator, FEAT-011) gets in too, but only sees the screens of its
  * job; the API checks every route's roles anyway.
  */
-export function hasAdminAccess(user: StoredAdminUser | null): boolean {
+export function hasAdminAccess(user: Pick<StoredAdminUser, 'roles'> | null): boolean {
   return (
     !!user &&
     (isFullAdmin(user) || user.roles.includes('support') || user.roles.includes('finance'))
@@ -118,11 +118,11 @@ export function hasAdminAccess(user: StoredAdminUser | null): boolean {
  * console's finance, refund and security pages (the API still decides every
  * action).
  */
-export function isFinance(user: StoredAdminUser | null): boolean {
+export function isFinance(user: Pick<StoredAdminUser, 'roles'> | null): boolean {
   return !!user && user.roles.includes('finance');
 }
 
-export function isFullAdmin(user: StoredAdminUser | null): boolean {
+export function isFullAdmin(user: Pick<StoredAdminUser, 'roles'> | null): boolean {
   return !!user && (user.roles.includes('admin') || user.roles.includes('super_admin'));
 }
 

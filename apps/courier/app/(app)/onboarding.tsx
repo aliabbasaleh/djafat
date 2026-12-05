@@ -63,7 +63,7 @@ export default function OnboardingScreen() {
       const mine = await api.courier.application.get();
       setFailed(false);
       if (mine.status === 'approved') {
-        router.replace('/(app)/home');
+        router.replace('/home');
         return;
       }
       setApplication(mine);
@@ -74,7 +74,7 @@ export default function OnboardingScreen() {
       }
       // No application: a courier created by the team works as before (SPEC-022-06 R5).
       if (err instanceof ApiClientError && err.code === 'APPLICATION_NOT_FOUND') {
-        router.replace('/(app)/home');
+        router.replace('/home');
         return;
       }
       setFailed(true);

@@ -451,6 +451,19 @@ Every known task, grouped by roadmap phase. Order of execution and the reasoning
 - **Done when:** both consoles have a menu on phones and tablets, the admin header fits from 905 px, and the site's top
   bar carries the search, the notifications and the cart with its count (decisions of 2026-11-29).
 - **Test:** every page reachable by its menu and no page wider than the window at 320, 360, 390, 768, 1024, 1366 and 1920 px.
+- **First delivery** _(2026-12-05, syncs S-067 and S-068)_: FEAT-026 confirmed by the user and built on
+  `feat/navigation-consoles-build` (`2ff034a`, 0.32.0), pushed in a pull request — measured in Chrome on production builds
+  at the seven widths (no page wider than the window, every page within two gestures), `verify --full` without a new
+  failure. Second delivery: the customer site (FEAT-027).
+
+### T-623 · The owner's branch `feat/connexion-integration` builds before its pull request _(added 2026-12-05, sync S-067)_
+
+- **Area:** restaurant app, `packages/sdk`, API (catalog), FEAT-022's spec · **Priority:** Medium · **Why:**
+  [`FE-14`](../FINDINGS.md#fe-14), [`TEST-08`](../FINDINGS.md#test-08), [`DOC-04`](../FINDINGS.md#doc-04) · **Owner:** the
+  repository's owner (`kcerha`) · **Status:** Not started
+- **Done when:** the branch carries the product-photo route and SDK method its menu page calls, the API test expects the
+  five steps, SPEC-022-05 describes them, and its pull request passes on Linux and Windows. The branch starts from
+  `c12e590` (2026-11-25): bring it up to `main` first.
 
 ---
 

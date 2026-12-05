@@ -7,6 +7,7 @@
  * statically prerendered).
  */
 export {
+  AppShell,
   Button,
   Input,
   FieldSuggestion,

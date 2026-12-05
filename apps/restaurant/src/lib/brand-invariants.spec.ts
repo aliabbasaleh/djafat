@@ -51,7 +51,8 @@ describe('FEAT-025 — brand invariants of the restaurant console', () => {
     const layout = read(at('app', 'restaurant', 'layout.tsx'));
     expect(layout).toMatch(/logoSrc=\{logo\}/);
     expect(layout).toMatch(/appName="Restaurant"/);
-    expect(layout).toContain('logoHref="/restaurant"');
+    // FEAT-026: the header is now the kit's `AppShell`; the logo's link to the home page is `homeHref`.
+    expect(layout).toContain('homeHref="/restaurant"');
     expect(layout).not.toMatch(/wordmark=/);
   });
 
