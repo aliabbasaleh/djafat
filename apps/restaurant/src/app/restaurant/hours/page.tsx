@@ -134,7 +134,7 @@ export default function HoursPage() {
 
   return (
     <Stack gap="lg">
-      <StepBackLink next={{ href: '/restaurant/menu?etape=2', label: 'Ensuite : le menu' }} />
+      <StepBackLink next={{ href: '/restaurant/menu?etape=3', label: 'Ensuite : le menu' }} />
       <Heading level={1}>Horaires</Heading>
       <Text size="small" tone="secondary">
         Fuseau horaire de la ville : {timezone}

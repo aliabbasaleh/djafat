@@ -16,9 +16,10 @@ import styles from './ApplicationSteps.module.css';
 /** Where each step is filled (SPEC-022-05 R2): two new pages, and the console's own. */
 const STEP_PAGE = {
   location: '/restaurant/location?etape=1',
-  hours_menu: '/restaurant/hours?etape=2',
-  photos: '/restaurant/profile?etape=3',
-  papers: '/restaurant/papers?etape=4',
+  hours: '/restaurant/hours?etape=2',
+  menu: '/restaurant/menu?etape=3',
+  photos: '/restaurant/profile?etape=4',
+  papers: '/restaurant/papers?etape=5',
 } as const;
 
 /**
@@ -57,13 +58,13 @@ export function ApplicationSteps({
       <Heading level={1}>{application.name}</Heading>
       <div className={cx(styles['intro'])}>
         <Text>Votre restaurant n&apos;est pas encore visible des clients.</Text>
-        {editable && <Text>Complétez les 4 étapes, puis envoyez-le à DJAFAT pour validation.</Text>}
+        {editable && <Text>Complétez les 5 étapes, puis envoyez-le à DJAFAT pour validation.</Text>}
       </div>
       {statusLine && (
         <Alert tone={application.status === 'rejected' ? 'warning' : 'info'}>{statusLine}</Alert>
       )}
 
-      <ol className={cx(styles['steps'])} aria-label="Les 4 étapes">
+      <ol className={cx(styles['steps'])} aria-label="Les 5 étapes">
         {application.steps.map(({ step, done }, index) => {
           const text = RESTAURANT_STEP_TEXT[step];
           const action = editable ? (done ? 'Modifier' : 'Compléter') : 'Voir';
