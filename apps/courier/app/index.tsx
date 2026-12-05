@@ -22,5 +22,5 @@ export default function Index() {
     );
   }
 
-  return <Redirect href={state === 'signed-in' ? '/(app)/home' : '/(auth)/login'} />;
+  return <Redirect href={state === 'signed-in' ? '/home' : '/(auth)/login'} />;
 }

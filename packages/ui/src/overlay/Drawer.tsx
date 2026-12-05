@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
+import { Icon } from '../icons/Icon.js';
 import { cx } from '../utils/cx.js';
 import { useOverlay } from './useOverlay.js';
 import styles from './Overlay.module.css';
@@ -11,11 +12,12 @@ export interface DrawerProps {
   readonly onClose: () => void;
   readonly title: string;
   readonly children: ReactNode;
-  readonly side?: 'left' | 'right';
-  readonly className?: string;
+  /** `bottom`: a panel that rises from the bottom of the screen, full width (FEAT-026). */
+  readonly side?: 'left' | 'right' | 'bottom';
+  readonly className?: string | undefined;
 }
 
-/** A slide-in panel — the mobile menu, a filter sheet. Same focus-trap/Escape behaviour as `Modal`. */
+/** A slide-in panel — the mobile menu, a filter sheet, the « Plus » sheet. Same focus-trap/Escape behaviour as `Modal`. */
 export function Drawer({ open, onClose, title, children, side = 'right', className }: DrawerProps) {
   const panelRef = useRef<HTMLDivElement>(null);
   const titleId = useId();
@@ -31,6 +33,7 @@ export function Drawer({ open, onClose, title, children, side = 'right', classNa
         styles['backdrop'],
         styles['drawerBackdrop'],
         side === 'left' && styles['left'],
+        side === 'bottom' && styles['bottom'],
       )}
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose();
@@ -54,7 +57,7 @@ export function Drawer({ open, onClose, title, children, side = 'right', classNa
             aria-label="Fermer"
             onClick={onClose}
           >
-            ×
+            <Icon name="x" size={24} />
           </button>
         </div>
         {children}

@@ -1,16 +1,16 @@
-import { useCallback, useEffect, useState } from 'react';
-import { useRouter } from 'expo-router';
+import { useCallback, useState } from 'react';
+import { useFocusEffect } from 'expo-router';
 import { StyleSheet, Text, View } from 'react-native';
 import { tokens } from '@djafat/tokens';
 import type { CourierEarnings, CourierPayout } from '@djafat/sdk';
 import { ApiClientError } from '@djafat/sdk';
-import { Screen } from '../../components/Screen';
-import { BigButton } from '../../components/BigButton';
-import { Badge } from '../../components/Badge';
-import { MobileMoneyCard } from '../../components/MobileMoneyCard';
-import { api } from '../../lib/api';
-import { useAuth } from '../../lib/auth-context';
-import { formatMoney } from '../../lib/format';
+import { Screen } from '../../../components/Screen';
+import { BigButton } from '../../../components/BigButton';
+import { Badge } from '../../../components/Badge';
+import { MobileMoneyCard } from '../../../components/MobileMoneyCard';
+import { api } from '../../../lib/api';
+import { useAuth } from '../../../lib/auth-context';
+import { formatMoney } from '../../../lib/format';
 
 type LoadState = 'loading' | 'ready' | 'error';
 
@@ -18,8 +18,6 @@ const MIN_WITHDRAWAL = 2000n; // FEAT-014 — the server enforces it; shown here
 
 const dayLabel = (iso: string) =>
   new Date(iso).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
-const timeLabel = (iso: string) =>
-  new Date(iso).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
 
 const PAYOUT_STATUS: Record<
   CourierPayout['status'],
@@ -35,9 +33,12 @@ const PAYOUT_STATUS: Record<
  * today, each delivered course with its fee (never an order amount), the
  * balance to receive (earnings minus cash still owed), "Retirer maintenant"
  * to Airtel Money, and the payouts already made.
+ *
+ * FEAT-026 (SPEC-026-04 R4): a tab now — no « Retour » — and the delivered
+ * courses moved to the « Courses » tab, so they are not repeated here. Read
+ * each time the tab opens, as when it was a screen of its own.
  */
 export default function EarningsScreen() {
-  const router = useRouter();
   const { signOut } = useAuth();
   const [state, setState] = useState<LoadState>('loading');
   const [earnings, setEarnings] = useState<CourierEarnings | null>(null);
@@ -60,9 +61,11 @@ export default function EarningsScreen() {
     }
   }, [signOut]);
 
-  useEffect(() => {
-    void load();
-  }, [load]);
+  useFocusEffect(
+    useCallback(() => {
+      void load();
+    }, [load]),
+  );
 
   async function withdraw() {
     setBusy(true);
@@ -86,20 +89,10 @@ export default function EarningsScreen() {
   const net = earnings ? BigInt(earnings.balance.net.minor) : 0n;
   const owesCash = earnings ? BigInt(earnings.balance.cashHeld.minor) > 0n : false;
 
-  // the history grouped by day, newest first
-  const days: Array<{ day: string; items: CourierEarnings['items'][number][] }> = [];
-  for (const item of earnings?.items ?? []) {
-    const day = dayLabel(item.deliveredAt);
-    const last = days.at(-1);
-    if (last && last.day === day) last.items.push(item);
-    else days.push({ day, items: [item] });
-  }
-
   return (
-    <Screen>
+    <Screen tabbed>
       <View style={styles.header}>
         <Text style={styles.title}>Mes gains</Text>
-        <BigButton label="Retour" variant="ghost" onPress={() => router.back()} />
       </View>
 
       {state === 'loading' && <Text style={styles.subtle}>Chargement…</Text>}
@@ -160,25 +153,6 @@ export default function EarningsScreen() {
 
           {/* FEAT-022 (SPEC-022-07 R6): where the earnings go, and a new number for DJAFAT. */}
           <MobileMoneyCard />
-
-          <Text style={styles.section}>Mes courses</Text>
-          {days.length === 0 && (
-            <Text style={styles.subtle}>Aucune course livrée pour le moment.</Text>
-          )}
-          {days.map((d) => (
-            <View key={d.day} style={styles.card}>
-              <Text style={styles.dayTitle}>{d.day}</Text>
-              {d.items.map((i) => (
-                <View key={i.deliveryId} style={styles.row}>
-                  <Text style={styles.label}>
-                    {timeLabel(i.deliveredAt)} · {i.restaurantName}
-                    {i.quartier ? ` → ${i.quartier}` : ''}
-                  </Text>
-                  <Text style={styles.fee}>{formatMoney(i.fee)}</Text>
-                </View>
-              ))}
-            </View>
-          ))}
 
           {payouts.length > 0 && (
             <>
@@ -258,10 +232,4 @@ const styles = StyleSheet.create({
     marginTop: tokens.space['4'],
     marginBottom: tokens.space['2'],
   },
-  dayTitle: {
-    fontSize: tokens.type.size.body,
-    fontWeight: '700',
-    color: tokens.color.text.primary,
-  },
-  fee: { fontSize: tokens.type.size.body, fontWeight: '700', color: tokens.color.text.primary },
 });

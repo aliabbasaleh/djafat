@@ -1,0 +1,608 @@
+/* FEAT-026 (SPEC-026-01): the frame of a console's signed-in pages.
+   Under 905 px: a top bar, and tabs (fixed at the bottom) or a « Menu » button.
+   905 to 1239 px: a narrow column (data-mid='rail') or the side menu (data-mid='sidebar').
+   From 1240 px: the side menu. Sizes come from the confirmed mock-ups (FEAT-026-VIS03 to VIS05). */
+
+.shell {
+  min-height: 100dvh;
+  background: var(--djafat-color-bg-canvas);
+}
+
+.skip {
+  position: absolute;
+  inset-inline-start: calc(var(--djafat-space-3) * 1px);
+  top: calc(var(--djafat-space-3) * 1px);
+  z-index: var(--djafat-z-toast);
+  padding: calc(var(--djafat-space-2) * 1px) calc(var(--djafat-space-4) * 1px);
+  border-radius: calc(var(--djafat-radius-md) * 1px);
+  background: var(--djafat-color-bg-surface);
+  color: var(--djafat-color-text-primary);
+  font-weight: var(--djafat-type-weight-bold);
+  transform: translateY(-200%);
+}
+.skip:focus {
+  transform: none;
+  box-shadow: var(--djafat-shadow-elevated);
+  outline: 3px solid var(--djafat-color-focus-ring);
+  outline-offset: 2px;
+}
+
+/* ---- top bar, under 905 px ---- */
+.topBar {
+  position: sticky;
+  top: 0;
+  z-index: var(--djafat-z-header);
+  display: flex;
+  align-items: center;
+  gap: calc(var(--djafat-space-3) * 1px);
+  min-height: 56px;
+  padding: 0 calc(var(--djafat-space-4) * 1px);
+  background: var(--djafat-color-bg-surface);
+  border-bottom: 1px solid var(--djafat-color-border-default);
+  color: var(--djafat-color-text-primary);
+}
+.menuButton {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  margin-inline-start: calc(var(--djafat-space-2) * -1px);
+  border: none;
+  border-radius: calc(var(--djafat-radius-md) * 1px);
+  background: transparent;
+  color: var(--djafat-color-text-primary);
+  cursor: pointer;
+}
+.menuButton:hover {
+  background: var(--djafat-color-bg-surface-hover);
+}
+.topBrand,
+.sideBrand {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  color: var(--djafat-color-text-primary);
+  text-decoration: none;
+}
+.topLogo {
+  width: auto;
+  height: 28px;
+}
+.separator {
+  flex: none;
+  width: 1px;
+  height: 24px;
+  background: var(--djafat-color-border-default);
+}
+.topTitle {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: calc(var(--djafat-type-size-body) * 1px);
+  font-weight: var(--djafat-type-weight-bold);
+}
+@media (max-width: 359px) {
+  .topBar {
+    gap: calc(var(--djafat-space-2) * 1px);
+  }
+  .topLogo {
+    height: 24px;
+  }
+  .topTitle {
+    font-size: calc(var(--djafat-type-size-small) * 1px);
+  }
+}
+
+/* ---- the restaurant's state ---- */
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  max-width: 100%;
+  border-radius: calc(var(--djafat-radius-pill) * 1px);
+  padding: 5px 11px;
+  font-size: calc(var(--djafat-type-size-small) * 1px);
+  font-weight: var(--djafat-type-weight-bold);
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.status::before {
+  content: '';
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.status.success {
+  color: var(--djafat-color-state-success);
+  background: var(--djafat-color-state-success-bg);
+}
+.status.neutral {
+  color: var(--djafat-color-text-secondary);
+  background: var(--djafat-color-bg-surface-alt);
+}
+
+/* ---- the side column, from 905 px ---- */
+.side {
+  display: none;
+}
+
+/* ---- entries ---- */
+.groupTitle {
+  margin: 0;
+  padding: 8px calc(var(--djafat-space-3) * 1px) 2px;
+  font-size: calc(var(--djafat-type-size-caption) * 1px);
+  font-weight: var(--djafat-type-weight-bold);
+  line-height: 16px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--djafat-color-text-muted);
+}
+.item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: calc(var(--djafat-space-3) * 1px);
+  min-height: 44px;
+  padding: 0 calc(var(--djafat-space-3) * 1px);
+  border-radius: calc(var(--djafat-radius-md) * 1px);
+  color: var(--djafat-color-text-primary);
+  font-size: calc(var(--djafat-type-size-body) * 1px);
+  font-weight: var(--djafat-type-weight-semibold);
+  text-decoration: none;
+}
+.item:hover {
+  background: var(--djafat-color-bg-surface-hover);
+}
+.item.active {
+  background: var(--djafat-color-brand-soft);
+  font-weight: var(--djafat-type-weight-bold);
+}
+.item.active::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: 0;
+  top: 8px;
+  bottom: 8px;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: var(--djafat-color-brand-primary);
+}
+.item:focus-visible,
+.tab:focus-visible,
+.signOut:focus-visible,
+.menuButton:focus-visible,
+.topBrand:focus-visible,
+.sideBrand:focus-visible,
+a.status:focus-visible {
+  outline: 3px solid var(--djafat-color-focus-ring);
+  outline-offset: 2px;
+}
+.itemIcon {
+  display: inline-flex;
+  flex: none;
+  color: var(--djafat-color-text-secondary);
+}
+.active .itemIcon {
+  color: var(--djafat-color-text-brand);
+}
+.label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.shortLabel {
+  display: none;
+}
+.badge {
+  flex: none;
+  min-width: 20px;
+  padding: 0 6px;
+  border-radius: calc(var(--djafat-radius-pill) * 1px);
+  background: var(--djafat-color-brand-primary);
+  color: var(--djafat-color-brand-on-primary);
+  font-size: calc(var(--djafat-type-size-caption) * 1px);
+  font-weight: var(--djafat-type-weight-extrabold);
+  line-height: 20px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+/* In a list the counter closes the line. */
+.item .badge {
+  margin-inline-start: auto;
+}
+
+/* ---- account ---- */
+.account {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--djafat-space-3) * 1px);
+  padding: 4px calc(var(--djafat-space-3) * 1px);
+}
+.avatar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--djafat-color-brand-soft);
+  color: var(--djafat-color-text-primary);
+  font-size: calc(var(--djafat-type-size-small) * 1px);
+  font-weight: var(--djafat-type-weight-extrabold);
+}
+.accountText {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+}
+.accountName {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: calc(var(--djafat-type-size-small) * 1px);
+  font-weight: var(--djafat-type-weight-bold);
+  line-height: 18px;
+  color: var(--djafat-color-text-primary);
+}
+/* A 44 px target that takes the height of one text line (the negative margins). */
+.signOut {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  margin: -13px 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--djafat-color-text-secondary);
+  font: inherit;
+  font-size: calc(var(--djafat-type-size-small) * 1px);
+  font-weight: var(--djafat-type-weight-semibold);
+  cursor: pointer;
+}
+.signOut:hover {
+  color: var(--djafat-color-text-primary);
+  text-decoration: underline;
+}
+.quit {
+  display: none;
+}
+.accountRole {
+  font-size: calc(var(--djafat-type-size-small) * 1px);
+  line-height: 18px;
+  color: var(--djafat-color-text-secondary);
+}
+.panelSignOut {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--djafat-space-3) * 1px);
+  width: 100%;
+  min-height: 48px;
+  margin-top: calc(var(--djafat-space-1) * 1px);
+  padding: 0 calc(var(--djafat-space-3) * 1px);
+  border: none;
+  border-radius: calc(var(--djafat-radius-md) * 1px);
+  background: transparent;
+  color: var(--djafat-color-text-primary);
+  font: inherit;
+  font-size: calc(var(--djafat-type-size-body) * 1px);
+  font-weight: var(--djafat-type-weight-semibold);
+  text-align: start;
+  cursor: pointer;
+}
+.panelSignOut:hover {
+  background: var(--djafat-color-bg-surface-hover);
+}
+.panelSignOut:focus-visible {
+  outline: 3px solid var(--djafat-color-focus-ring);
+  outline-offset: 2px;
+}
+.panelSignOut svg {
+  flex: none;
+  color: var(--djafat-color-text-secondary);
+}
+.signOutText {
+  white-space: nowrap;
+}
+
+/* ---- main ---- */
+.main {
+  display: block;
+  min-width: 0;
+}
+.main:focus {
+  outline: none;
+}
+
+/* ---- tabs, under 905 px ---- */
+.tabBar {
+  position: fixed;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: var(--djafat-z-sticky);
+  display: flex;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  background: var(--djafat-color-bg-surface);
+  border-top: 1px solid var(--djafat-color-border-default);
+}
+.tab {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-width: 0;
+  min-height: 64px;
+  padding: 12px 2px 8px;
+  border: none;
+  background: transparent;
+  color: var(--djafat-color-text-muted);
+  font: inherit;
+  font-size: calc(var(--djafat-type-size-caption) * 1px);
+  font-weight: var(--djafat-type-weight-semibold);
+  text-decoration: none;
+  cursor: pointer;
+}
+.tab.active {
+  color: var(--djafat-color-text-primary);
+  font-weight: var(--djafat-type-weight-bold);
+}
+.tab.active::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  inset-inline: 30%;
+  height: 3px;
+  border-radius: 0 0 3px 3px;
+  background: var(--djafat-color-brand-primary);
+}
+.tab .itemIcon {
+  color: inherit;
+}
+/* On the icon's corner, below the orange mark of the active tab, with a white ring. */
+.tab .badge {
+  position: absolute;
+  top: 4px;
+  inset-inline-start: calc(50% + 4px);
+  padding: 0 5px;
+  border: 2px solid var(--djafat-color-bg-surface);
+  line-height: 16px;
+}
+.tab .label {
+  max-width: 100%;
+}
+.shell[data-tabs='yes'] .main {
+  padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px));
+}
+
+/* ---- panels (entries keep the 44 px of `.item`: the admin's twelve pages fit a 390×844 phone) ---- */
+.panelRule {
+  height: 1px;
+  margin: calc(var(--djafat-space-2) * 1px) 0;
+  background: var(--djafat-color-border-default);
+}
+
+/* ---- from 905 px: no top bar, no tabs, the side menu ---- */
+@media (min-width: 905px) {
+  .shell {
+    display: grid;
+    grid-template-columns: 256px minmax(0, 1fr);
+    align-items: start;
+  }
+  .topBar,
+  .tabBar {
+    display: none;
+  }
+  .shell[data-tabs='yes'] .main {
+    padding-bottom: 0;
+  }
+  .side {
+    position: sticky;
+    top: 0;
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+    background: var(--djafat-color-bg-surface);
+    border-inline-end: 1px solid var(--djafat-color-border-default);
+    color: var(--djafat-color-text-primary);
+  }
+  .sideBrand {
+    gap: calc(var(--djafat-space-3) * 1px);
+    padding: 12px 18px 8px;
+  }
+  .sideLogo {
+    width: auto;
+    height: 32px;
+  }
+  .sideIcon {
+    display: none;
+  }
+  .sideAppName {
+    font-weight: var(--djafat-type-weight-bold);
+  }
+  .place {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: calc(var(--djafat-space-2) * 1px);
+    margin: 0 calc(var(--djafat-space-3) * 1px) calc(var(--djafat-space-2) * 1px);
+    padding: 10px 12px;
+    border: 1px solid var(--djafat-color-border-default);
+    border-radius: 14px;
+  }
+  .placeName {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-weight: var(--djafat-type-weight-bold);
+  }
+  .sideNav {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 2px calc(var(--djafat-space-2) * 1px) 6px;
+  }
+  .side .item {
+    min-height: 34px;
+    gap: 10px;
+    font-size: calc(var(--djafat-type-size-small) * 1px + 1px);
+  }
+  .sideFoot {
+    border-top: 1px solid var(--djafat-color-border-default);
+    padding: 4px calc(var(--djafat-space-2) * 1px) 6px;
+  }
+  .sideFoot .signOut {
+    min-height: 34px;
+    margin: -8px 0;
+  }
+}
+
+/* ---- 905 to 1239 px, the narrow column: the icon of djafat/, the state, short names ---- */
+@media (min-width: 905px) and (max-width: 1239px) {
+  .shell[data-mid='rail'] {
+    grid-template-columns: 96px minmax(0, 1fr);
+  }
+  .side[data-mid='rail'] .sideBrand {
+    justify-content: center;
+    padding: 12px 0 8px;
+  }
+  .side[data-mid='rail'] .sideLogo,
+  .side[data-mid='rail'] .separator,
+  .side[data-mid='rail'] .sideAppName,
+  .side[data-mid='rail'] .placeName,
+  .side[data-mid='rail'] .groupTitle,
+  .side[data-mid='rail'] .avatar,
+  .side[data-mid='rail'] .accountName {
+    display: none;
+  }
+  .side[data-mid='rail'] .sideIcon {
+    display: block;
+    width: 40px;
+    height: 40px;
+  }
+  .side[data-mid='rail'] .place {
+    justify-content: center;
+    margin: 0 4px 6px;
+    padding: 0;
+    border: none;
+  }
+  .side[data-mid='rail'] .status {
+    gap: 4px;
+    padding: 3px 6px;
+    overflow: hidden;
+    font-size: 11px;
+  }
+  .side[data-mid='rail'] .status::before {
+    width: 6px;
+    height: 6px;
+  }
+  .side[data-mid='rail'] .sideNav {
+    padding: 4px 0;
+  }
+  .side[data-mid='rail'] .item {
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+    min-height: 60px;
+    margin: 0 6px 2px;
+    padding: 0 2px;
+    border-radius: 14px;
+    font-size: calc(var(--djafat-type-size-caption) * 1px);
+    text-align: center;
+  }
+  .side[data-mid='rail'] .item.active::before {
+    display: none;
+  }
+  .side[data-mid='rail'] .label,
+  .side[data-mid='rail'] .shortLabel {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  /* The short name is shown; the full name stays the entry's accessible name. */
+  .side[data-mid='rail'] .item[data-short] .label,
+  .side[data-mid='rail'] .signOutText {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .side[data-mid='rail'] .item[data-short] .shortLabel {
+    display: block;
+  }
+  .side[data-mid='rail'] .item .badge {
+    position: absolute;
+    top: 3px;
+    inset-inline-start: calc(50% + 3px);
+    margin: 0;
+    padding: 0 5px;
+    border: 2px solid var(--djafat-color-bg-surface);
+    line-height: 16px;
+  }
+  .side[data-mid='rail'] .sideFoot {
+    padding: 6px 0;
+  }
+  .side[data-mid='rail'] .account {
+    padding: 0 8px;
+  }
+  .side[data-mid='rail'] .accountText {
+    flex: 1;
+    align-items: stretch;
+  }
+  .side[data-mid='rail'] .signOut {
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+    min-height: 60px;
+    margin: 0;
+    border-radius: 14px;
+    font-size: calc(var(--djafat-type-size-caption) * 1px);
+  }
+  .side[data-mid='rail'] .signOut:hover {
+    background: var(--djafat-color-bg-surface-hover);
+    text-decoration: none;
+  }
+  .side[data-mid='rail'] .signOut svg {
+    width: 24px;
+    height: 24px;
+  }
+  .side[data-mid='rail'] .quit {
+    display: block;
+  }
+}
+
+/* On a touch screen every target is at least 44 px (R8). */
+@media (min-width: 905px) and (pointer: coarse) {
+  .side .item {
+    min-height: 44px;
+  }
+  .sideFoot .signOut {
+    min-height: 44px;
+    margin: -13px 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .skip {
+    transition: transform calc(var(--djafat-motion-duration-fast) * 1ms)
+      var(--djafat-motion-easing-standard);
+  }
+}

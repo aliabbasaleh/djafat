@@ -95,6 +95,9 @@
   .drawerBackdrop.left .drawer {
     animation-name: drawerInLeft;
   }
+  .drawerBackdrop.bottom .drawer {
+    animation-name: drawerInBottom;
+  }
 }
 @keyframes drawerInRight {
   from {
@@ -114,6 +117,54 @@
   to {
     transform: none;
     opacity: 1;
+  }
+}
+
+@keyframes drawerInBottom {
+  from {
+    transform: translateY(32px);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+/* The sheet that rises from the bottom (FEAT-026, the « Plus » panel): full width, above the phone's safe area. */
+.drawerBackdrop.bottom {
+  flex-direction: column;
+  justify-content: flex-end;
+}
+.drawerBackdrop.bottom .drawer {
+  position: relative;
+  width: 100%;
+  height: auto;
+  max-height: 85dvh;
+  border-radius: 20px 20px 0 0;
+  padding-bottom: calc(var(--djafat-space-6) * 1px + env(safe-area-inset-bottom, 0px));
+}
+/* The sheet's grab handle (FEAT-026-VIS03), drawn only. */
+.drawerBackdrop.bottom .drawer::before {
+  content: '';
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  width: 36px;
+  height: 4px;
+  margin-left: -18px;
+  border-radius: 2px;
+  background: var(--djafat-color-border-strong);
+}
+.drawer .closeButton {
+  display: inline-grid;
+  place-items: center;
+}
+/* On a touch screen the close button of a panel is a 44 px target (FEAT-026 R8). */
+@media (pointer: coarse) {
+  .drawer .closeButton {
+    width: 44px;
+    height: 44px;
+    margin: -6px -6px 0 0;
   }
 }
 

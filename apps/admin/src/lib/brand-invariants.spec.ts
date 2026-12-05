@@ -51,7 +51,8 @@ describe('FEAT-025 — brand invariants of the admin console', () => {
     const layout = read(at('app', 'admin', 'layout.tsx'));
     expect(layout).toMatch(/logoSrc=\{logo\}/);
     expect(layout).toMatch(/appName="Admin"/);
-    expect(layout).toContain('logoHref="/admin"');
+    // FEAT-026: the header is now the kit's `AppShell`; the logo's link to the home page is `homeHref`.
+    expect(layout).toContain('homeHref="/admin"');
     expect(layout).not.toMatch(/wordmark=/);
   });
 

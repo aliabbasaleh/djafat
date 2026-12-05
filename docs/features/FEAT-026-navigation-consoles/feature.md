@@ -1,7 +1,7 @@
 ---
 id: FEAT-026
 title: Navigation, partie 1 — un vrai menu dans les consoles restaurant et admin et des onglets dans l'application livreur, sur téléphone, tablette et ordinateur
-status: draft
+status: done
 type: change
 ui: yes
 ---
@@ -24,6 +24,10 @@ Messages d'origine :
 
 Réponse du 2026-12-04 à la question « In which order should they go online? » :
 « Consoles first, then the site (Recommended) ».
+
+Confirmation (2026-12-05) : « build it », après les maquettes de la page privée
+« Menus for the consoles and the courier app » (les références FEAT-026-VIS03
+à VIS06 de ce fichier).
 -->
 
 # FEAT-026 — Navigation, partie 1 : consoles et application livreur

@@ -41,6 +41,7 @@ export * from './brand/metadata.js';
 export * from './icons/Icon.js';
 
 // Navigation
+export * from './navigation/AppShell.js';
 export * from './navigation/Breadcrumb.js';
 export * from './navigation/Footer.js';
 export * from './navigation/Header.js';
