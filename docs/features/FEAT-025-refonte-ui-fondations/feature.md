@@ -1,7 +1,7 @@
 ---
 id: FEAT-025
 title: Refonte de l'interface, phase 0 — le logo et l'icône de djafat/ partout, les couleurs du logo, une vraie police et des icônes dessinées
-status: in-progress
+status: done
 type: change
 ui: yes
 ---

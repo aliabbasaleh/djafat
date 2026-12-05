@@ -17,7 +17,7 @@ workspace links.
 | `@djafat/testing`                           | Minimal                            | 55    | 0     |
 | `@djafat/tsconfig`, `@djafat/eslint-config` | Completed                          | —     | —     |
 
-_(updated 2026-12-04, sync S-064)_ **FEAT-025, on `feat/refonte-ui-identite` (0.31.0):** `@djafat/tokens` holds the logo's
+_(updated 2026-12-04, sync S-065)_ **FEAT-025, on `main` and on the server since 0.31.0 (PR #42):** `@djafat/tokens` holds the logo's
 palette and a second entry, `@djafat/tokens/scan` (contrast of every pair, source checks, the page-styles check), used by
 tests and by the development gallery only, so no application ships it. `@djafat/ui` gains `Icon` (twelve Lucide icons, copied with
 their licence), `BrandLogo`, `AuthBrand` and the tab icons, and holds the font file with its licence. No new runtime

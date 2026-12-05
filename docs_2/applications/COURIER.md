@@ -12,7 +12,7 @@ customer's code, see earnings. It is the **only** interface a courier has.
 | **Build**    | ❌ `expo export` fails: `Unable to resolve module regenerator-runtime/runtime`                                     |
 | **Evidence** | Screens and logic read in source; **nothing was run on a device or simulator**                                     |
 
-_(updated 2026-12-04, sync S-064)_ **FEAT-025, on `feat/refonte-ui-identite` (0.31.0):** Logo above « Livreur » on a white sign-in screen, `djafat/icon.png` as the app icon, splash screen and browser tab, the logo's colours; button colours live in `lib/button-colours.ts` and a test measures each. The font stays the system's until the courier phase of the overhaul. Not seen on a phone: the round Android icon.
+_(updated 2026-12-04, sync S-065)_ **FEAT-025, on `main` and on the server since 0.31.0 (PR #42):** Logo above « Livreur » on a white sign-in screen, `djafat/icon.png` as the app icon, splash screen and browser tab, the logo's colours; button colours live in `lib/button-colours.ts` and a test measures each. The font stays the system's until the courier phase of the overhaul. Not seen on a phone: the round Android icon.
 
 ## 1. Structure
 

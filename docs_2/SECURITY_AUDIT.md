@@ -93,7 +93,7 @@ that branch lists no `next` advisory and 3 critical instead of 8. The remaining 
 `@fastify/middie` and `proxy-addr` in the API and `shell-quote` in the React Native tool chain.
 
 _(updated 2026-12-04, sync S-064)_ One critical advisory is left, `shell-quote`, in the React Native tool chain. The
-December advisories that touched the API (`engine.io`, `ws`) are fixed on `feat/refonte-ui-identite`
+December advisories that touched the API (`engine.io`, `ws`) are fixed on `main` since 0.31.0, PR #42
 ([`RT-02`](FINDINGS.md#rt-02)). The accepted exceptions are listed one by one, with their reason, in
 `scripts/pipeline/baselines/audit.json`; the two added that day (`tar`, `minimatch`) run on a developer's machine only.
 

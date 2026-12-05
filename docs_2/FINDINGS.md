@@ -9,7 +9,8 @@ these IDs instead of repeating the detail.
   their production builds, HTTP scenarios with `curl`, the three web apps in headless Chrome, and
   the hosted CI logs. Environment details: [`TESTING_AND_QUALITY_ASSURANCE.md`](TESTING_AND_QUALITY_ASSURANCE.md) §1.
 - **Vocabulary:** classification and evidence levels are defined in [`README.md`](README.md).
-- **Counts:** 3 Critical · 11 High · 25 Medium · 13 Low = 52 open findings, plus 31 resolved
+- **Counts:** 3 Critical · 11 High · 22 Medium · 15 Low = 51 open findings, plus 34 resolved
+  _(updated 2026-12-04, sync S-065: `FE-10`, `FE-11` and `RT-02` resolved on `main`, PR #42 merged; new `FE-13` and `API-03`, seen on the live server)_
   _(updated 2026-12-04, sync S-064: `TEST-06` and `TEST-07` resolved on `main`, PR #39 and PR #40 merged; new `FE-10`, `FE-11`, `FE-12` and `RT-02`, all on `main` — all but `FE-12` are fixed on `feat/refonte-ui-identite` (0.31.0) and stay open until that pull request is merged)_
   _(recounted 2026-11-29, sync S-063, from each entry's status line: the totals had not followed the syncs since S-055; `TEST-06` and `TEST-07`, fixed in the two open pull requests, still count as open)_
   _(updated 2026-11-29, sync S-063: `API-02`, `GOV-01`, `AUTH-03`, `SEC-09` and `SEC-10` resolved — all on `main`, each checked; `TEST-07` fixed on `fix/verify-build-and-whatsapp-follow-ups`)_
@@ -122,6 +123,8 @@ verified.
 | [TEST-06](#test-06)   | A delivery-code unit test fails about once in a thousand runs                               | Needs Improvement   | Low      | RUN      |
 | [TEST-07](#test-07)   | `verify --full` fails the web builds when `.env` is exported                                | Broken              | Low      | RUN      |
 | [DLV-04](#dlv-04)     | The delivery code's hash has no key: a database copy gives back every live code             | Needs Improvement   | Low      | RUN      |
+| [FE-13](#fe-13)       | On phones, a restaurant's small logo is stretched into a tall strip                         | Broken              | Low      | LIVE     |
+| [API-03](#api-03)     | The restaurant search finds whole words only: « pou » finds nothing                         | Needs Improvement   | Low      | LIVE     |
 
 ---
 
@@ -420,6 +423,12 @@ verified.
     line of Expo SDK 58 no longer uses `tar`. `minimatch`: only `minimatch.escape()` is affected, and none of the 18
     installed packages that use it or `glob` calls it.
   - Removed from the baseline: `picomatch` (S-020), no longer reported.
+  - On `main` since PR #42 (`c054317`, 0.31.0), and on the server since 2026-12-04 _(sync S-065)_.
+- **Sync S-066 note (2026-12-05), RUN:** three more advisories published overnight against the same lock file, so the audit
+  job would fail again. `minimatch` 11.0.9, which the API reaches through `@fastify/static` (GHSA-3924-r96c-gp9w, low),
+  moves to 11.0.10 in the same range (`105f052`); `tar` (GHSA-9239-v992-p74f, high) and `glob` (GHSA-c6wh-w8c3-cv3g,
+  moderate) are fixed only in new major versions and come only with the Expo and React Native tools: accepted in the
+  baseline with that reason. `pnpm check:audit`: 58 advisories, none new.
 
 ### MOB-01
 
@@ -1078,6 +1087,10 @@ linux/arm64`). The stack started only with MinIO skipped and PostgreSQL forced t
 - **Fix:** phase 1 of the interface overhaul, T-622: a menu for small screens in both consoles and a grouped admin menu.
 - **Verify:** at 360, 390, 768, 1024 and 1366 px, every page of both consoles can be reached by its menu and the
   document is not wider than the window.
+- **Sync S-065 note (2026-12-04), RUN on 0.31.0 (`c054317`, production builds):** the links visible in the header or a menu,
+  the logo included, on eight restaurant pages and five admin pages. At 320, 390 and 768 px: one link. From 1024 px: nine
+  for a restaurant, thirteen for an admin. The admin pages are 1334 px wide in 1024 px and 1427 px in 1366 px. The menus are
+  drawn (FEAT-026, mock-ups in `docs/features/FEAT-026-navigation-consoles/assets/`), not built.
 
 ---
 
@@ -1428,7 +1441,7 @@ linux/arm64`). The stack started only with MinIO skipped and PostgreSQL forced t
 
 ### FE-10
 
-**In production, the consoles' content touches the screen edges on phones** · Broken · Medium · RUN · Status: Open on `main`, fixed on `feat/refonte-ui-identite` (`f7ac130`, 0.31.0), pull request to `main` _(added 2026-12-04, sync S-064)_
+**In production, the consoles' content touches the screen edges on phones** · Broken · Medium · RUN · Status: Resolved on `main` — PR #42 merged as `c054317` (tree identical to the verified tip `e01b729`; `main`'s checks green), on the server since 2026-12-04 _(updated 2026-12-04, sync S-065)_; was fixed on `feat/refonte-ui-identite` (`f7ac130`, 0.31.0) _(added 2026-12-04, sync S-064)_
 
 - **Where:** `apps/admin/src/app/admin/layout.module.css` and `apps/restaurant/src/app/restaurant/layout.module.css`:
   `.main { padding: … 0 … }` on the kit's `Container`, whose own class sets the side padding. Same two root layouts: no
@@ -1447,7 +1460,7 @@ linux/arm64`). The stack started only with MinIO skipped and PostgreSQL forced t
 
 ### FE-11
 
-**Text and field borders were below the accessibility contrast minimum** · Needs Improvement · Medium · RUN · Status: Open on `main`, fixed on `feat/refonte-ui-identite` (`f7ac130`, 0.31.0), pull request to `main` _(added 2026-12-04, sync S-064)_
+**Text and field borders were below the accessibility contrast minimum** · Needs Improvement · Medium · RUN · Status: Resolved on `main` — PR #42 merged as `c054317` (tree identical to the verified tip `e01b729`; `main`'s checks green), on the server since 2026-12-04 _(updated 2026-12-04, sync S-065)_; was fixed on `feat/refonte-ui-identite` (`f7ac130`, 0.31.0) _(added 2026-12-04, sync S-064)_
 
 - **Where:** the palette of `packages/tokens/src/tokens.json` and its uses in `@djafat/ui`, the order-tracking banner
   (`apps/web/src/components/OrderTracker.module.css`) and both Expo apps.
@@ -1463,7 +1476,7 @@ linux/arm64`). The stack started only with MinIO skipped and PostgreSQL forced t
 
 ### RT-02
 
-**One dropped WebSocket request stops the API when it is reached directly** · Broken · Medium · RUN · Status: Open on `main`, fixed on `feat/refonte-ui-identite` (`0be864d`, 0.31.0), pull request to `main` _(added 2026-12-04, sync S-064)_
+**One dropped WebSocket request stops the API when it is reached directly** · Broken · Medium · RUN · Status: Resolved on `main` — PR #42 merged as `c054317` (tree identical to the verified tip `e01b729`; `main`'s checks green), on the server since 2026-12-04 _(updated 2026-12-04, sync S-065)_; was fixed on `feat/refonte-ui-identite` (`0be864d`, 0.31.0) _(added 2026-12-04, sync S-064)_
 
 - **Where:** `engine.io` 6.6.10, through `socket.io` 4.8.3 (`apps/api`): advisory GHSA-v775-f652-7rv6, fixed in 6.6.12.
 - **Observed:** RUN, 2026-12-04, on a private copy of the API at `034eaa2` (same lock file as `main`): a WebSocket
@@ -1639,3 +1652,28 @@ hook in a fresh worktree, with no extra `PATH` (9 ESLint batches of `lint-staged
 ---
 
 Last updated: 2026-11-17 (sync S-014)
+
+### FE-13
+
+**On phones, a restaurant's small logo is stretched into a tall strip** · Broken · Low · LIVE · Status: Open _(added 2026-12-04, sync S-065)_
+
+- **Where:** `apps/web/src/app/restaurants/[slug]/page.module.css`, `.headerCard` and `.logo`: a 72 px image in a flex row
+  with no `align-self`, so it takes the height of the text beside it, and `object-fit: cover` crops it.
+- **Observed:** LIVE, 2026-12-04, djafat.com at 390 px: the logo of « Chez Fatimé » is about 70 px wide and 190 px tall.
+  Already so before FEAT-025 (137 px tall in its « avant » image): the longer text only makes it taller.
+- **Fix:** `align-self: flex-start` on `.logo`. One line; to go with the customer site's next change (T-622).
+- **Verify:** the logo is square at 320, 390 and 1366 px, with a short and a long description.
+
+### API-03
+
+**The restaurant search finds whole words only: « pou » finds nothing** · Needs Improvement · Low · LIVE · Status: Open _(added 2026-12-04, sync S-065)_
+
+- **Where:** `apps/api/src/modules/catalog/catalog.service.ts` (`websearch_to_tsquery('french', …)` on restaurants and
+  products, lines 320 and 326): full-text search without a prefix match. Category names match in part (`ILIKE`).
+- **Observed:** LIVE, 2026-12-04, public `GET /v1/restaurants?search=`: « po », « pou », « poul » and « fat » find nothing;
+  « poulet » finds two restaurants, « fatime » and « Fatimé » one, « grill » two.
+- **Why it matters:** a search that suggests while the customer types cannot use it. The customer site's next top bar will
+  filter the names of the restaurants and categories in the browser meanwhile.
+- **Fix:** a prefix query (`to_tsquery('french', 'pou:*')`) or trigram matching; suggesting dishes too would help. For the
+  repository's owner, who does the backend (`docs/ROADMAP.md`).
+- **Verify:** « pou » finds the restaurants that « poulet » finds, and the answers stay fast on the seeded catalogue.

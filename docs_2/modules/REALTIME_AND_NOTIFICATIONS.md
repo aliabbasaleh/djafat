@@ -81,6 +81,6 @@ could drive those reactions.
 
 ## 4. Findings and tasks
 
-`NOTIF-01` → T-502 · `RT-01` → T-606 · `RT-02` → T-105 _(added 2026-12-04, sync S-064)_ · `FE-02` → T-207 · `ARCH-01` → T-301 · `COUR-01` → T-211.
+`NOTIF-01` → T-502 · `RT-01` → T-606 · `RT-02` → T-105 _(resolved on `main`, 0.31.0, sync S-065)_ · `FE-02` → T-207 · `ARCH-01` → T-301 · `COUR-01` → T-211.
 
 Last updated: 2026-11-11 (evidence collected 2026-11-10)

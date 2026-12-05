@@ -13,7 +13,7 @@ see the balance. Meant to stay open on a tablet or computer in the kitchen. Fren
 | **Port**           | 3003                                                                                       |
 | **Who can use it** | `restaurant_owner` and `restaurant_staff`, each scoped to exactly one restaurant           |
 
-_(updated 2026-12-04, sync S-064)_ **FEAT-025, on `feat/refonte-ui-identite` (0.31.0):** Logo and « Restaurant » in the header and on a white sign-in card, new colours, font and icons, links in the brand colour. The content has its side margins back in production builds ([`FE-10`](../FINDINGS.md#fe-10)), and the header no longer overflows. Still no menu under 905 px ([`FE-12`](../FINDINGS.md#fe-12), T-622).
+_(updated 2026-12-04, sync S-065)_ **FEAT-025, on `main` and on the server since 0.31.0 (PR #42):** Logo and « Restaurant » in the header and on a white sign-in card, new colours, font and icons, links in the brand colour. The content has its side margins back in production builds ([`FE-10`](../FINDINGS.md#fe-10)), and the header no longer overflows. Still no menu under 905 px ([`FE-12`](../FINDINGS.md#fe-12), T-622).
 
 ## 1. Structure
 

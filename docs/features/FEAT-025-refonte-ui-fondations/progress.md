@@ -200,8 +200,9 @@ réécrit, pour que la ligne n'entre jamais dans l'historique de `main` ; les co
 
 ## Reste à faire
 
-- Fusion de la pull request quand les vérifications Linux et Windows sont au vert, puis mise à jour du
-  serveur (aucune migration, aucune nouvelle variable).
+- Fait le 2026-12-04 : PR #42 fusionnée dans `main` (`c054317`), toutes les vérifications au vert ; serveur mis
+  à jour le même jour par l'utilisateur, base sauvegardée avant. Vérifié de l'extérieur à 390 et 1366 px :
+  accueil, restaurants, une fiche, « Mon compte » et les connexions admin, restaurant et livreur, sans erreur.
 - Sur de vrais téléphones : masque rond de l'icône sur Android (SPEC-025-02-SC09), icône d'écran
   d'accueil sur iOS, première visite lente sur Android.
 - Phases suivantes du plan de refonte : menu de la console admin (phase 1), écrans de
