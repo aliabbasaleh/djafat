@@ -10,6 +10,7 @@ these IDs instead of repeating the detail.
   the hosted CI logs. Environment details: [`TESTING_AND_QUALITY_ASSURANCE.md`](TESTING_AND_QUALITY_ASSURANCE.md) §1.
 - **Vocabulary:** classification and evidence levels are defined in [`README.md`](README.md).
 - **Counts:** 3 Critical · 11 High · 22 Medium · 15 Low = 51 open findings, plus 34 resolved
+  _(updated 2026-12-05, sync S-068: `FE-12` fixed on `feat/navigation-consoles-build` (0.32.0), checked in Chrome on the production builds — open on `main` until that pull request is merged)_
   _(updated 2026-12-05, sync S-067: new `FE-14`, `TEST-08` and `DOC-04`, on the owner's branch `feat/connexion-integration` only — never on `main`, not counted as open)_
   _(updated 2026-12-04, sync S-065: `FE-10`, `FE-11` and `RT-02` resolved on `main`, PR #42 merged; new `FE-13` and `API-03`, seen on the live server)_
   _(updated 2026-12-04, sync S-064: `TEST-06` and `TEST-07` resolved on `main`, PR #39 and PR #40 merged; new `FE-10`, `FE-11`, `FE-12` and `RT-02`, all on `main` — all but `FE-12` are fixed on `feat/refonte-ui-identite` (0.31.0) and stay open until that pull request is merged)_
@@ -1076,7 +1077,7 @@ linux/arm64`). The stack started only with MinIO skipped and PostgreSQL forced t
 
 ### FE-12
 
-**The two consoles have no menu under 905 px, and the admin header is wider than the window up to about 1440 px** · Broken · High · RUN · Status: Open _(added 2026-12-04, sync S-064)_
+**The two consoles have no menu under 905 px, and the admin header is wider than the window up to about 1440 px** · Broken · High · RUN · Status: Open on `main` — fixed on `feat/navigation-consoles-build` (`2ff034a`, 0.32.0), checked; open until that pull request is merged _(added 2026-12-04, sync S-064; updated 2026-12-05, sync S-068)_
 
 - **Where:** `packages/ui/src/navigation/Navigation.module.css` (`.headerNav { display: none }` below 905 px);
   `apps/admin/src/app/admin/layout.tsx` and `apps/restaurant/src/app/restaurant/layout.tsx` pass their links to that
@@ -1095,6 +1096,12 @@ linux/arm64`). The stack started only with MinIO skipped and PostgreSQL forced t
   the logo included, on eight restaurant pages and five admin pages. At 320, 390 and 768 px: one link. From 1024 px: nine
   for a restaurant, thirteen for an admin. The admin pages are 1334 px wide in 1024 px and 1427 px in 1366 px. The menus are
   drawn (FEAT-026, mock-ups in `docs/features/FEAT-026-navigation-consoles/assets/`), not built.
+- **Sync S-068 note (2026-12-05), RUN on `2ff034a` (production builds of the branch, private environment):** both consoles
+  use the kit's `AppShell` (FEAT-026). Twenty pages (eight restaurant, twelve admin) at 320, 360, 390, 768, 1024, 1366 and
+  1920 px: the document is never wider than the window; the restaurant has tabs and « Plus » up to 768 px, a 96 px column at
+  1024 px and the side menu from 1366 px; the admin a « Menu » button up to 768 px and the side menu from 1024 px; every page
+  within two gestures; at 1366 × 650 the admin's twelve pages fit without scrolling. Evidence:
+  `docs/features/FEAT-026-navigation-consoles/progress.md` and `assets/exec-*`. Resolved once merged and checked on `main`.
 
 ---
 

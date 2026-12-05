@@ -10,6 +10,22 @@ One entry per review of new commits against this documentation, newest first. Th
 
 ---
 
+## S-068 — 2026-12-05 — FEAT-026 built: the consoles' menus and the courier app's tabs (0.32.0, same push)
+
+**Trigger:** our own commit, at the user's « commit, push and merge mine ». **Our commit:** `2ff034a` — FEAT-026 (phase 1,
+part 1 of the interface overhaul), frontends only: the kit's `AppShell` (top bar, tabs and « Plus » or a « Menu » button
+under 905 px, a narrow column or the side menu from 905 px, panels, « Aller au contenu », counters), the restaurant and
+admin layouts on it, the courier app's tabs, `react-native-svg` 15.11.2, version 0.32.0. No file of `apps/api`,
+`apps/worker`, `packages/core`, `packages/sdk`, no migration. **Fixed (on the branch):** `FE-12`, RUN — twenty pages at the
+seven widths in Chrome on the production builds; it stays open until the pull request is merged. **Verification:**
+`verify --full` on an isolated database (`djafat_s067`, Redis 11, mock providers), no new failure, E2E unavailable;
+`pnpm check:audit` on the day (58 advisories, all baselined); review in `docs/features/FEAT-026-navigation-consoles/review.md`
+(the independent reviewer stopped before reporting — the usage limit, then the user — so the judgment part is ours).
+**New findings:** none. **Not verified:** the courier app on a real phone, its VoiceOver announcement. **Marker:** `HEAD`
+at `2ff034a`, `origin/main` at `54e03fb`, `origin/feat/connexion-integration` at `1e9b297`.
+
+---
+
 ## S-067 — 2026-12-05 — the owner's branch `feat/connexion-integration`: a dish photo and five sign-up steps, not yet buildable
 
 **Trigger:** the audit check at the user's « continue », after the owner pushed a new branch. **Range:** `1e9b297 --not
