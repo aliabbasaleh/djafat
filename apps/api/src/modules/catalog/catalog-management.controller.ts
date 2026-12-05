@@ -1,7 +1,20 @@
-import { Body, Controller, Get, NotFoundException, Param, Patch, Post, Put } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  HttpCode,
+  NotFoundException,
+  Param,
+  Patch,
+  Post,
+  Put,
+  Req,
+} from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
+import type { FastifyRequest } from 'fastify';
 import type { AuthenticatedActor } from '@djafat/types';
 import { ZodValidationPipe } from '../../common/validation/zod-validation.pipe';
+import { uploadedPhoto } from '../../infra/storage/photo-upload';
 import { CurrentActor } from '../auth/current-actor.decorator';
 import { RequireAuth, RequirePermission, RequireRole } from '../auth/decorators';
 import { UsersService } from '../users/users.service';
@@ -233,6 +246,24 @@ export class CatalogManagementController {
       actor.userId,
       id,
       body.isAvailable,
+      actor.permissions.includes('admin:write'),
+    );
+  }
+
+  /** D1.3.2: the product's own photo, sent as the request's body (`image/jpeg`, `image/png`, `image/webp`), 5 MB at most. */
+  @Post('products/:id/photo')
+  @HttpCode(200)
+  @RequireAuth()
+  @RequirePermission('menus:write')
+  uploadProductPhoto(
+    @CurrentActor() actor: AuthenticatedActor,
+    @Param('id') id: string,
+    @Req() req: FastifyRequest,
+  ) {
+    return this.products.uploadPhoto(
+      actor.userId,
+      id,
+      uploadedPhoto(req),
       actor.permissions.includes('admin:write'),
     );
   }
