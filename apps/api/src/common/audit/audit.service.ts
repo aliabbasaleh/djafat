@@ -47,6 +47,7 @@ export type AuditAction =
   | 'PRODUCT_AVAILABILITY_CHANGED'
   | 'PRODUCT_OPTION_GROUP_CREATED'
   | 'PRODUCT_OPTION_GROUP_UPDATED'
+  | 'PRODUCT_PHOTO_UPLOADED'
   // Bloc 10 — Restaurant app (docs/33 §hours).
   | 'RESTAURANT_HOURS_REPLACED'
   // FEAT-011 — order taken on the phone by an operator.

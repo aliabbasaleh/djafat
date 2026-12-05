@@ -114,6 +114,27 @@ export default function MenuPage() {
     }
   }
 
+  /**
+   * D1.3.2.V.C: patches the new photo straight into `categories` — never
+   * `load()`, which flips `state` to 'loading' and (line 226) early-returns
+   * the skeleton, unmounting `ProductFormModal` (and its own `imageUrl`
+   * state) out from under the still-open edit form; it remounted afterwards
+   * from this page's own stale `productModal.product`, showing the OLD
+   * photo (or none) until a full page refresh re-derived everything fresh.
+   */
+  async function uploadProductPhoto(productId: string, file: Blob) {
+    const result = await api.restaurant.products.uploadPhoto(productId, file);
+    setCategories((prev) =>
+      prev.map((category) => ({
+        ...category,
+        products: category.products.map((product) =>
+          product.id === productId ? { ...product, imageUrl: result.imageUrl } : product,
+        ),
+      })),
+    );
+    return result;
+  }
+
   async function toggleAvailability(product: ManagementProduct) {
     try {
       await api.restaurant.products.setAvailability(product.id, !product.isAvailable);
@@ -255,6 +276,7 @@ export default function MenuPage() {
         currency={currency}
         onClose={() => setProductModal({ open: false, product: null })}
         onSubmit={submitProduct}
+        onUploadPhoto={uploadProductPhoto}
       />
     </Stack>
   );

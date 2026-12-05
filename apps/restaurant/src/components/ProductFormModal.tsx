@@ -4,6 +4,8 @@ import { useEffect, useState } from 'react';
 import { Stack } from '@djafat/ui';
 import type { ManagementCategory, ManagementProduct } from '@djafat/sdk';
 import { Modal, Button, Input, Textarea, Select, Switch, Alert } from '@/components/ui-client';
+import { PhotoPicker } from '@/components/PhotoPicker';
+import { errorText } from '@/lib/application';
 import { toMinorString } from '@/lib/format';
 
 export interface ProductFormValues {
@@ -23,6 +25,8 @@ export interface ProductFormModalProps {
   readonly defaultCategoryId?: string | undefined;
   readonly currency: string;
   readonly onSubmit: (values: ProductFormValues) => Promise<void>;
+  /** D1.3.2: sends the photo, returns its stored public URL — only available once the product exists. */
+  readonly onUploadPhoto: (productId: string, photo: Blob) => Promise<{ imageUrl: string }>;
 }
 
 /**
@@ -44,6 +48,7 @@ export function ProductFormModal({
   defaultCategoryId,
   currency,
   onSubmit,
+  onUploadPhoto,
 }: ProductFormModalProps) {
   const [categoryId, setCategoryId] = useState('');
   const [name, setName] = useState('');
@@ -53,6 +58,8 @@ export function ProductFormModal({
   const [isActive, setIsActive] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [uploadingPhoto, setUploadingPhoto] = useState(false);
+  const [photoError, setPhotoError] = useState<string | null>(null);
 
   useEffect(() => {
     if (open) {
@@ -63,8 +70,23 @@ export function ProductFormModal({
       setPrice(product ? Number(product.price.minor) : 0);
       setIsActive(product?.isActive ?? true);
       setError(null);
+      setPhotoError(null);
     }
   }, [open, product, defaultCategoryId]);
+
+  async function uploadPhoto(file: Blob) {
+    if (!product) return;
+    setPhotoError(null);
+    setUploadingPhoto(true);
+    try {
+      const result = await onUploadPhoto(product.id, file);
+      setImageUrl(result.imageUrl);
+    } catch (err) {
+      setPhotoError(errorText(err, "La photo n'a pas pu être envoyée."));
+    } finally {
+      setUploadingPhoto(false);
+    }
+  }
 
   async function submit() {
     setSaving(true);
@@ -133,6 +155,16 @@ export function ProductFormModal({
             onChange={(e) => setDescription(e.target.value)}
             rows={2}
           />
+          {product && (
+            <PhotoPicker
+              label="Photo du plat"
+              actionLabel={imageUrl ? 'Remplacer la photo' : 'Choisir une photo'}
+              preview={imageUrl ? { url: imageUrl, alt: `Photo de ${product.name}` } : null}
+              busy={uploadingPhoto}
+              error={photoError}
+              onPick={(file) => void uploadPhoto(file)}
+            />
+          )}
           <Input
             label="URL de l’image"
             type="url"
