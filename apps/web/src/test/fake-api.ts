@@ -11,9 +11,17 @@ import { clearSession, setSession } from '@/lib/auth-storage';
  */
 export const fakeApi = {
   addresses: { list: vi.fn(), setDefault: vi.fn() },
-  cart: { getCart: vi.fn(), clear: vi.fn(), addItem: vi.fn() },
+  cart: {
+    getCart: vi.fn(),
+    clear: vi.fn(),
+    addItem: vi.fn(),
+    quote: vi.fn(),
+    updateItem: vi.fn(),
+    removeItem: vi.fn(),
+  },
   notifications: { unreadCount: vi.fn(), list: vi.fn(), markRead: vi.fn() },
-  orders: { listMine: vi.fn(), get: vi.fn() },
+  orders: { listMine: vi.fn(), get: vi.fn(), create: vi.fn() },
+  payments: { methodsForOrder: vi.fn(), create: vi.fn(), claimTransfer: vi.fn() },
   catalog: { listRestaurants: vi.fn(), listCategories: vi.fn() },
   auth: { methods: vi.fn(), signOut: vi.fn(), neighbourhoods: vi.fn() },
 };
@@ -39,10 +47,17 @@ export function resetFakeApi(): void {
   fakeApi.cart.getCart.mockResolvedValue({ cart: null });
   fakeApi.cart.clear.mockResolvedValue({ cart: null });
   fakeApi.cart.addItem.mockResolvedValue({});
+  fakeApi.cart.updateItem.mockResolvedValue({});
+  fakeApi.cart.removeItem.mockResolvedValue({});
+  fakeApi.cart.quote.mockRejectedValue(new Error('no quote in this test'));
   fakeApi.notifications.unreadCount.mockResolvedValue({ unread: 0 });
   fakeApi.notifications.list.mockResolvedValue({ items: [], page: 1, limit: 10, total: 0 });
   fakeApi.notifications.markRead.mockResolvedValue({});
   fakeApi.orders.listMine.mockResolvedValue({ items: [], page: 1, limit: 20, total: 0 });
+  fakeApi.orders.create.mockRejectedValue(new Error('no order in this test'));
+  fakeApi.payments.methodsForOrder.mockResolvedValue([]);
+  fakeApi.payments.create.mockRejectedValue(new Error('no payment in this test'));
+  fakeApi.payments.claimTransfer.mockRejectedValue(new Error('no claim in this test'));
   fakeApi.catalog.listRestaurants.mockResolvedValue({
     items: CATALOG,
     page: 1,
@@ -96,6 +111,115 @@ export function accountCart(count: number, unitMinor: number) {
           options: [],
         },
       ],
+    },
+  };
+}
+
+/** The quote of `accountCart(count, unitMinor)`, with a delivery fee (SPEC-028-01 R5). */
+export function quoteFor(count: number, unitMinor: number, feeMinor = 1000) {
+  const subtotal = count * unitMinor;
+  const money = (minor: number) => ({ minor: String(minor), currency: 'XAF' });
+  return {
+    cartId: 'c-1',
+    restaurantId: 'r-fatime',
+    currency: 'XAF',
+    lines: [
+      {
+        cartItemId: 'i-1',
+        productId: 'p-poulet',
+        name: 'Poulet braisé',
+        quantity: count,
+        lineTotal: money(subtotal),
+      },
+    ],
+    subtotal: money(subtotal),
+    deliveryFee: money(feeMinor),
+    serviceFee: money(0),
+    discount: money(0),
+    tax: money(0),
+    total: money(subtotal + feeMinor),
+    computedAt: '2026-12-06T12:00:00.000Z',
+    validUntil: '2026-12-06T12:15:00.000Z',
+  };
+}
+
+/** Hawa's default address and a second one (SPEC-028-01-SC01, SC04). */
+export const MAISON = {
+  id: 'a-maison',
+  label: 'Maison',
+  quartier: 'Moursal',
+  landmark: 'Près du marché',
+  street: null,
+  isDefault: true,
+} as const;
+export const BUREAU = {
+  id: 'a-bureau',
+  label: 'Bureau',
+  quartier: 'Chagoua',
+  landmark: null,
+  street: 'Avenue Charles de Gaulle',
+  isDefault: false,
+} as const;
+
+/** An order just created, « à payer », expiring in 15 minutes (SPEC-028-02). */
+export function newOrder(nowMs: number, id = 'o-1', code = 'DJF-1001') {
+  return {
+    id,
+    code,
+    status: 'awaiting_payment',
+    currency: 'XAF',
+    restaurantId: 'r-fatime',
+    courierId: null,
+    subtotal: { minor: '4000', currency: 'XAF' },
+    deliveryFee: { minor: '1000', currency: 'XAF' },
+    commission: { minor: '0', currency: 'XAF' },
+    courierFee: { minor: '0', currency: 'XAF' },
+    total: { minor: '5000', currency: 'XAF' },
+    expiresAt: new Date(nowMs + 900_000).toISOString(),
+    placedAt: null,
+    deliveredAt: null,
+    items: [],
+    createdAt: new Date(nowMs).toISOString(),
+    updatedAt: new Date(nowMs).toISOString(),
+  };
+}
+
+/** The payment methods of an order (FEAT-015 removes cash when it is not allowed). */
+export const METHOD_CASH = {
+  providerCode: 'cash',
+  methodCode: 'cash_on_delivery',
+  displayName: 'Espèces',
+  capabilities: { collectedOnDelivery: true },
+};
+export const METHOD_AIRTEL = {
+  providerCode: 'airtel_money',
+  methodCode: 'mobile_money',
+  displayName: 'Airtel Money',
+  capabilities: { matchedByTransferReceipt: true },
+};
+export const METHOD_TIGO = {
+  providerCode: 'tigo_cash',
+  methodCode: 'mobile_money',
+  displayName: 'Tigo Cash',
+  capabilities: { matchedByTransferReceipt: true },
+};
+
+/** What `POST /payments` answers for a merchant wallet: its instructions (FEAT-009). */
+export function walletPayment(id: string, operator: string) {
+  return {
+    status: 'created',
+    payment: {
+      id,
+      orderId: 'o-1',
+      providerCode: operator === 'Airtel Money' ? 'airtel_money' : 'tigo_cash',
+      methodCode: 'mobile_money',
+      status: 'pending',
+      amount: { minor: '5000', currency: 'XAF' },
+      providerRef: null,
+      action: {
+        type: 'none',
+        instructions: `Envoyez 5 000 FCFA au +235 60 00 00 10 (DJAFAT) avec ${operator}, puis indiquez le numéro de transaction reçu par SMS.`,
+      },
     },
   };
 }

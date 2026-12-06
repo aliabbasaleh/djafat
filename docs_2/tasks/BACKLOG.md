@@ -136,12 +136,17 @@ Every known task, grouped by roadmap phase. Order of execution and the reasoning
 
 ### T-201 · Payment step in the SDK, web and mobile checkout
 
-- **Area:** `packages/sdk`, `apps/web`, `apps/mobile` · **Priority:** Critical · **Status:** Not started
+- **Area:** `packages/sdk`, `apps/web`, `apps/mobile` · **Priority:** Critical · **Status:** In progress — web done (cash since
+  PR #1; every method with FEAT-028, `ffcdd5f`), the Expo app not started _(updated 2026-12-06, sync S-072)_
 - **Why:** [`FE-01`](../FINDINGS.md#fe-01) · **Depends on:** T-101, T-102
 - **Done when:** a customer chooses a method, pays, sees the result, and can retry a failed payment.
 - **Test:** browser test: cart → pay → `placed`.
 - **Progress (updated 2026-11-13, sync S-006):** done on pull request #1's branch for cash on
   delivery and verified there in a browser (`placed`); no other method was offered or tried.
+- **Progress (updated 2026-12-06, sync S-072):** web — FEAT-028 (`ffcdd5f`, on its branch): the method is chosen before
+  « Commander » and mobile money is paid on the same page (the order's operators, the transaction number, a pending
+  state, « Réessayer » and another way to pay); checked in Chrome on the private environment — cash → `placed`, mobile
+  money → pending (no operator SMS there). The Expo customer app is not touched (phase 7).
 
 ### T-202 · Cash on delivery
 
@@ -471,6 +476,15 @@ Every known task, grouped by roadmap phase. Order of execution and the reasoning
   five steps, the product service's unit test passes its photo storage and `uploadPhoto` has tests, SPEC-022-05
   describes the five steps, and its pull request passes on Linux and Windows. The branch starts from
   `c12e590` (2026-11-25): bring it up to `main` first.
+
+### T-624 · Interface overhaul, phase 2: the one-page checkout (FEAT-028) _(added 2026-12-06, sync S-072)_
+
+- **Area:** `apps/web` (`/panier`, the order page's payment), `packages/tokens` icons · **Priority:** High · **Why:** the
+  user's request (« phase 2, the ordering journey ») and decision D2 of 2026-11-29; T-201 for the web · **Owner:**
+  `mainoufils` · **Status:** In progress — built on `feat/commande-en-une-page` (`ffcdd5f`, 0.34.0), pushed in a pull request
+- **Done when:** the pull request is merged on green checks; then tried on a real phone with a real transfer.
+- **Test:** `docs/features/FEAT-028-commande-en-une-page/` — three specs, 29 tests, `review.md`, `progress.md`
+  (measurements in Chrome at the seven widths, every flow end to end), `verify --full` without a new failure.
 
 ---
 

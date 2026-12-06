@@ -48,7 +48,7 @@ Validation : `pnpm check:specs`. Matrice de traçabilité :
 | [FEAT-025](FEAT-025-refonte-ui-fondations/feature.md)          | interface                      | done — en ligne depuis le 4 déc. 2026 (0.31.0, PR 42) — phase 0 de la refonte UI : logo et icône de djafat/ tels quels, couleurs du logo, police et icônes |
 | [FEAT-026](FEAT-026-navigation-consoles/feature.md)            | interface                      | done — sur `main` depuis le 5 déc. 2026 (0.32.0, PR 44) — phase 1, partie 1 : menus des consoles, onglets de l'application livreur                         |
 | [FEAT-027](FEAT-027-navigation-site/feature.md)                | interface                      | done — sur `main` depuis le 6 déc. 2026 (0.33.0, PR 45) — phase 1, partie 2 : barre du site, panier sans compte, « Mes commandes »                         |
-| [FEAT-028](FEAT-028-commande-en-une-page/feature.md)           | interface, commande, paiement  | dessinée, à confirmer avant les specs — phase 2 : commande en une page, paiement choisi avant « Commander », mobile money sur la page                      |
+| [FEAT-028](FEAT-028-commande-en-une-page/feature.md)           | interface, commande, paiement  | done — construite (0.34.0) — phase 2 : commande en une page, paiement choisi avant « Commander », mobile money sur la même page                            |
 
 ## Paiement — en pause (2026-11-06)
 

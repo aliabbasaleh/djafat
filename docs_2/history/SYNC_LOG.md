@@ -10,6 +10,28 @@ One entry per review of new commits against this documentation, newest first. Th
 
 ---
 
+## S-072 — 2026-12-06 — FEAT-028 built: the one-page checkout (0.34.0, same push)
+
+**Trigger:** our own commit, at the user's « commit, push and merge ». **On `main` since S-071:** PR #46 merged as
+`1917a63` — FEAT-028's documents and mock-ups (0.33.1), described in S-071. **Our commit:** `ffcdd5f` — FEAT-028 (phase 2 of
+the interface overhaul), frontends only: `/panier` becomes the checkout (« Livrer à » with « Changer », the payment chosen
+before « Commander », the server's summary, a bar fixed above the tabs on phones, two columns on computers); after
+« Commander », cash is paid at once, or mobile money on the same page (the time left on the order's 15 minutes, the
+order's operators, the server's instructions, « J'ai payé », another way to pay); cash refused → mobile money; time's up →
+« Recommander »; the order page's payment choices without emojis (two Lucide icons added to the kit); SPEC-027-04 v4 (the
+quote is a `POST`); version 0.34.0. No file of `apps/api`, `apps/worker`, `packages/core`, no migration, existing routes
+only. **Fixed:** none of this audit's findings (`FE-01` was resolved in S-007); T-201 progress for the web, T-624 added.
+**Verification:** `verify --full` on an isolated database (`djafat_s067`, Redis 11, mock providers), no new failure, E2E
+unavailable; Chrome on the production build (private environment with Airtel Money and Tigo Cash enabled and test merchant
+numbers): `/panier` and the payment step at the seven widths, every flow end to end (cash refusal and time-out with
+platform settings lowered for the test, then restored); `pnpm check:audit` on the day (58 advisories, all baselined);
+secret scan of the commits to push (gitleaks 8.24.3): nothing found; review in
+`docs/features/FEAT-028-commande-en-une-page/review.md` (ours). **New findings:** none. **Not verified:** a real phone, a
+screen reader, a transfer actually received by DJAFAT (the private environment receives no operator SMS), the deploys.
+**Marker:** `HEAD` at `ffcdd5f`, `origin/main` at `1917a63`, `origin/feat/connexion-integration` at `081c6e0`.
+
+---
+
 ## S-071 — 2026-12-06 — PR #45 merged, `FE-13` resolved on `main`; the one-page checkout drawn (0.33.1, same push)
 
 **Trigger:** the audit check at the user's « build it », after « Commit push and merge » for the FEAT-028 documents. **On
