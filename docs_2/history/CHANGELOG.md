@@ -8,6 +8,14 @@ Format: date · what changed · affected areas · verification · newly discover
 
 ---
 
+## 2026-12-06 — Sync S-071: the customer site's navigation on `main`, the checkout drawn (0.33.1)
+
+PR #45 merged: the customer site's navigation (FEAT-027) is on `main`, `FE-13` resolved, T-622 done. Phase 2 is drawn
+and written (FEAT-028): the cart page becomes the checkout, the payment is chosen before « Commander », mobile money is
+paid on the same page. Documents only. Not verified: the deploy.
+
+---
+
 ## 2026-12-06 — Sync S-070: the customer site's navigation built (0.33.0)
 
 FEAT-027 in a pull request: the customer site gets a real bar (where to deliver, search suggestions as you type,

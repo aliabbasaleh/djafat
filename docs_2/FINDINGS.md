@@ -9,7 +9,8 @@ these IDs instead of repeating the detail.
   their production builds, HTTP scenarios with `curl`, the three web apps in headless Chrome, and
   the hosted CI logs. Environment details: [`TESTING_AND_QUALITY_ASSURANCE.md`](TESTING_AND_QUALITY_ASSURANCE.md) §1.
 - **Vocabulary:** classification and evidence levels are defined in [`README.md`](README.md).
-- **Counts:** 3 Critical · 10 High · 22 Medium · 15 Low = 50 open findings, plus 35 resolved
+- **Counts:** 3 Critical · 10 High · 22 Medium · 14 Low = 49 open findings, plus 36 resolved
+  _(updated 2026-12-06, sync S-071: `FE-13` resolved on `main`, PR #45 merged as `ac94f9d`)_
   _(updated 2026-12-06, sync S-070: `FE-13` fixed on `feat/site-client-navigation` (0.33.0), checked in Chrome on the production build — open on `main` until that pull request is merged)_
   _(updated 2026-12-06, sync S-069: `FE-12` resolved on `main`, PR #44 merged as `a2d2431`; on the owner's branch `feat/connexion-integration`, `FE-14` and `TEST-08` fixed (fix present, unverified) and new `TEST-09` — branch findings are not counted as open)_
   _(updated 2026-12-05, sync S-068: `FE-12` fixed on `feat/navigation-consoles-build` (0.32.0), checked in Chrome on the production builds — open on `main` until that pull request is merged)_
@@ -1731,7 +1732,7 @@ Last updated: 2026-11-17 (sync S-014)
 
 ### FE-13
 
-**On phones, a restaurant's small logo is stretched into a tall strip** · Broken · Low · LIVE · Status: Open on `main` — fixed on `feat/site-client-navigation` (`f9e79a6`, 0.33.0), checked; open until that pull request is merged _(added 2026-12-04, sync S-065; updated 2026-12-06, sync S-070)_
+**On phones, a restaurant's small logo is stretched into a tall strip** · Broken · Low · LIVE · Status: Resolved on `main` — PR #45 merged as `ac94f9d` (the same code as the checked `f9e79a6`, 0.33.0; `main`'s checks green); the server not checked _(added 2026-12-04, sync S-065; updated 2026-12-06, syncs S-070 and S-071)_
 
 - **Where:** `apps/web/src/app/restaurants/[slug]/page.module.css`, `.headerCard` and `.logo`: a 72 px image in a flex row
   with no `align-self`, so it takes the height of the text beside it, and `object-fit: cover` crops it.
