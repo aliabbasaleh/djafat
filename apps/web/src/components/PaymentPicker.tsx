@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { ApiClientError, type PaymentMethodOption, type Payment } from '@djafat/sdk';
 import { cx } from '@djafat/ui';
-import { Alert, Button, Input } from '@/components/ui-client';
+import { Alert, Button, Icon, Input } from '@/components/ui-client';
 import { api } from '@/lib/api';
 import { getStoredUser } from '@/lib/auth-storage';
 import styles from './PaymentPicker.module.css';
@@ -16,12 +16,10 @@ import styles from './PaymentPicker.module.css';
  *   the operator SMS, and the payment is checked against what DJAFAT really
  *   received — never a screenshot.
  */
-const ICONS: Record<string, string> = {
-  cash: '💵',
-  airtel_money: '📱',
-  tigo_cash: '📱',
-  mock: '🧪',
-};
+/** FEAT-028 (SPEC-028-03 R1): drawn icons, as on the rest of the site (FEAT-025). */
+function MethodIcon({ method }: { method: PaymentMethodOption }) {
+  return <Icon name={method.capabilities.collectedOnDelivery ? 'banknote' : 'smartphone'} />;
+}
 
 export function PaymentPicker({ orderId, onChanged }: { orderId: string; onChanged: () => void }) {
   const [methods, setMethods] = useState<PaymentMethodOption[] | null>(null);
@@ -110,7 +108,7 @@ export function PaymentPicker({ orderId, onChanged }: { orderId: string; onChang
   if (payment) {
     return (
       <section className={cx(styles['card'])}>
-        <p className={cx(styles['heading'])}>📱 Payer avec {selected?.displayName}</p>
+        <p className={cx(styles['heading'])}>Payer avec {selected?.displayName}</p>
         <div className={cx(styles['instructions'])}>{payment.action?.instructions}</div>
         <Input
           label="Numéro de transaction (dans le SMS de l'opérateur)"
@@ -147,7 +145,7 @@ export function PaymentPicker({ orderId, onChanged }: { orderId: string; onChang
             onClick={() => setChoice(m.providerCode)}
           >
             <span className={cx(styles['optionIcon'])} aria-hidden="true">
-              {ICONS[m.providerCode] ?? '💳'}
+              <MethodIcon method={m} />
             </span>
             <span>
               <span className={cx(styles['optionName'])}>

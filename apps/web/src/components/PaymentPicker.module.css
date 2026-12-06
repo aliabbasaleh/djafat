@@ -38,8 +38,16 @@
   border-color: var(--djafat-color-text-brand);
   background: var(--djafat-color-bg-surface-alt);
 }
+/* FEAT-028 (SPEC-028-03 R1): a drawn icon on a soft tile, as on the checkout. */
 .optionIcon {
-  font-size: 30px;
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--djafat-color-brand-soft);
+  color: var(--djafat-color-text-primary);
 }
 .optionName {
   display: block;

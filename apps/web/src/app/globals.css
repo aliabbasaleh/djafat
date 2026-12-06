@@ -53,6 +53,16 @@ body {
   }
 }
 
+/* FEAT-028 (SPEC-028-01 R7): the checkout's fixed bar sits above the tabs; the page keeps room for
+   both, so its end stays visible (the bar is about 72 px tall). */
+@media (max-width: 904.98px) {
+  body[data-checkout-bar='on'] {
+    padding-bottom: calc(
+      var(--djafat-touch-target-primary, 48) * 1px + 84px + env(safe-area-inset-bottom, 0px)
+    );
+  }
+}
+
 img {
   max-width: 100%;
   height: auto;

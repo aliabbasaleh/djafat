@@ -1,7 +1,7 @@
 ---
 id: FEAT-028
 title: Commande en une page — le panier devient la page de commande, le paiement choisi avant « Commander »
-status: draft
+status: done
 type: change
 ui: yes
 ---
@@ -34,7 +34,10 @@ Réponses du 2026-12-06 (toutes les options recommandées) :
   existe, l'API ne dit pas quels opérateurs sont proposés) : « Cash or mobile
   money first ».
 
-Confirmation : à venir, après les maquettes FEAT-028-VIS03 à VIS05.
+Confirmation (2026-12-06) : « build it », après les maquettes FEAT-028-VIS03 à VIS05
+et les quatre propositions annoncées (voir « Questions ouvertes »), qui valent
+donc décision faute d'objection. Les documents sont sur `main` depuis la 0.33.1
+(PR 46).
 -->
 
 # FEAT-028 — Commande en une page
@@ -164,7 +167,8 @@ privé avec Airtel Money et Tigo Cash actifs) :
 
 ## Questions ouvertes
 
-Aucune bloquante. Propositions faites avec les maquettes, à confirmer ou corriger :
+Aucune. Les quatre propositions faites avec les maquettes valent décision, faute d'objection à la
+confirmation (2026-12-06) :
 
 - Pendant l'étape du mobile money, « Choisir un autre moyen de paiement » montre les moyens de cette
   commande, espèces comprises si elles sont permises.

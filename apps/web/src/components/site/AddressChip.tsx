@@ -75,6 +75,14 @@ export function AddressChip({ authed }: { readonly authed: boolean }) {
     setFailed(false);
   }, []);
 
+  // FEAT-028 (SPEC-028-01 R2, FEAT-028-Q02): « Changer » on the checkout opens this same panel.
+  useEffect(() => {
+    if (!authed || addresses === null) return;
+    const openPanel = () => setOpen(true);
+    window.addEventListener('djafat:open-address-panel', openPanel);
+    return () => window.removeEventListener('djafat:open-address-panel', openPanel);
+  }, [authed, addresses]);
+
   async function choose(address: Address) {
     if (address.isDefault) {
       close();
@@ -86,6 +94,8 @@ export function AddressChip({ authed }: { readonly authed: boolean }) {
       await api.addresses.setDefault(address.id);
       setAddresses((list) => list?.map((a) => ({ ...a, isDefault: a.id === address.id })) ?? null);
       close();
+      // FEAT-028: the checkout follows the new default address.
+      window.dispatchEvent(new Event('djafat:addresses-changed'));
     } catch {
       setFailed(true);
     } finally {
