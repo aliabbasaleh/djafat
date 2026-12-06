@@ -10,6 +10,21 @@ One entry per review of new commits against this documentation, newest first. Th
 
 ---
 
+## S-071 — 2026-12-06 — PR #45 merged, `FE-13` resolved on `main`; the one-page checkout drawn (0.33.1, same push)
+
+**Trigger:** the audit check at the user's « build it », after « Commit push and merge » for the FEAT-028 documents. **On
+`main` since S-070:** PR #45 merged as `ac94f9d` (2026-12-06 11:16 UTC), the same code as the checked `f9e79a6`; `main`'s CI
+and Security runs green — `FE-13` resolved on `main` (49 open findings, 36 resolved), T-622 done. **Our commit:** `f1190ef` —
+documents only: FEAT-028 (phase 2 of the interface overhaul, the one-page checkout: `/panier` becomes the checkout, the
+payment chosen before « Commander », mobile money paid on the same page with the time left on the order's 15 minutes),
+its mock-ups drawn on the real pages, the features index brought up to FEAT-028, four API needs on the owner's list
+(`docs/ROADMAP.md`), version 0.33.1. No code. **Noticed:** SPEC-027-04 names `GET /v1/carts/quote`; the route is `POST`
+(the SDK and the code agree) — a wording slip in a merged spec, to correct with FEAT-028's specs. **New findings:** none.
+**Not verified:** the deploy of 0.32.0 and 0.33.0. **Marker:** `HEAD` at `f1190ef`, `origin/main` at `ac94f9d`,
+`origin/feat/connexion-integration` at `081c6e0`.
+
+---
+
 ## S-070 — 2026-12-06 — FEAT-027 built: the customer site's bar, the visitor's cart and « Mes commandes » (0.33.0, same push)
 
 **Trigger:** our own commit, at the user's « Commit, push and merge ». **Our commit:** `f9e79a6` — FEAT-027 (phase 1, part 2 of

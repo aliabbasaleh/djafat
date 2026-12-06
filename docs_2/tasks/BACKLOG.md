@@ -447,7 +447,7 @@ Every known task, grouped by roadmap phase. Order of execution and the reasoning
 
 ### T-622 · Interface overhaul, phase 1: navigation of every application _(added 2026-12-04, sync S-064)_
 
-- **Area:** `packages/ui` navigation, the three web apps · **Priority:** High · **Why:** [`FE-12`](../FINDINGS.md#fe-12) · **Depends on:** T-621 · **Status:** In progress — taken by `mainoufils` (`docs/ROADMAP.md`, « Phase 1 »), so that nobody else starts it. In two deliveries, frontends only: the consoles and the courier app (FEAT-026, drawn, waiting for confirmation), then the customer site _(updated 2026-12-04, sync S-065)_
+- **Area:** `packages/ui` navigation, the three web apps · **Priority:** High · **Why:** [`FE-12`](../FINDINGS.md#fe-12) · **Depends on:** T-621 · **Status:** Done — both deliveries merged, frontends only: the consoles and the courier app (FEAT-026, PR #44, 0.32.0), then the customer site (FEAT-027, PR #45 as `ac94f9d`, 0.33.0) _(updated 2026-12-06, sync S-071)_
 - **Done when:** both consoles have a menu on phones and tablets, the admin header fits from 905 px, and the site's top
   bar carries the search, the notifications and the cart with its count (decisions of 2026-11-29).
 - **Test:** every page reachable by its menu and no page wider than the window at 320, 360, 390, 768, 1024, 1366 and 1920 px.
@@ -457,8 +457,8 @@ Every known task, grouped by roadmap phase. Order of execution and the reasoning
   failure. Merged on 2026-12-05 as PR #44 (`a2d2431`), `FE-12` resolved on `main` _(updated 2026-12-06, sync S-069)_.
 - **Second delivery** _(2026-12-06, sync S-070)_: FEAT-027 built on `feat/site-client-navigation` (`f9e79a6`, 0.33.0), pushed
   in a pull request — 19 pages at the seven widths in Chrome on the production build (no page wider than the window, the
-  end of every page visible), `verify --full` without a new failure; `FE-13` fixed with it. T-622 is done once that pull
-  request is merged.
+  end of every page visible), `verify --full` without a new failure; `FE-13` fixed with it. Merged on 2026-12-06 as PR #45
+  (`ac94f9d`), `FE-13` resolved on `main` _(updated 2026-12-06, sync S-071)_.
 
 ### T-623 · The owner's branch `feat/connexion-integration` builds before its pull request _(added 2026-12-05, sync S-067)_
 
