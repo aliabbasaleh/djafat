@@ -23,7 +23,20 @@ export const fakeApi = {
   orders: { listMine: vi.fn(), get: vi.fn(), create: vi.fn() },
   payments: { methodsForOrder: vi.fn(), create: vi.fn(), claimTransfer: vi.fn() },
   catalog: { listRestaurants: vi.fn(), listCategories: vi.fn() },
-  auth: { methods: vi.fn(), signOut: vi.fn(), neighbourhoods: vi.fn() },
+  auth: {
+    methods: vi.fn(),
+    signOut: vi.fn(),
+    neighbourhoods: vi.fn(),
+    // FEAT-029: the sign-in and sign-up calls.
+    passwordLogin: vi.fn(),
+    requestEmailCode: vi.fn(),
+    verifyEmailCode: vi.fn(),
+    forgotPassword: vi.fn(),
+    resetPassword: vi.fn(),
+    register: vi.fn(),
+    verifyRegistration: vi.fn(),
+    resendRegistration: vi.fn(),
+  },
 };
 
 /** The public catalogue of the tests: three restaurants, three categories. */
@@ -69,6 +82,14 @@ export function resetFakeApi(): void {
   fakeApi.auth.methods.mockResolvedValue({ methods: null });
   fakeApi.auth.signOut.mockResolvedValue({ revoked: true });
   fakeApi.auth.neighbourhoods.mockResolvedValue({ neighbourhoods: [] });
+  fakeApi.auth.passwordLogin.mockRejectedValue(new Error('no sign-in in this test'));
+  fakeApi.auth.requestEmailCode.mockResolvedValue({ status: 'sent' });
+  fakeApi.auth.verifyEmailCode.mockRejectedValue(new Error('no code in this test'));
+  fakeApi.auth.forgotPassword.mockResolvedValue({ status: 'sent' });
+  fakeApi.auth.resetPassword.mockRejectedValue(new Error('no reset in this test'));
+  fakeApi.auth.register.mockResolvedValue({ registrationId: 'reg-1' });
+  fakeApi.auth.verifyRegistration.mockRejectedValue(new Error('no code in this test'));
+  fakeApi.auth.resendRegistration.mockResolvedValue({});
 }
 
 /** The test customer of the private environment. */

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 import Link from 'next/link';
-import { Text } from '@djafat/ui';
+import { SuccessCheck, Text } from '@djafat/ui';
 import { appUrl } from '@/lib/api';
 import { signupDoneText } from '@/lib/account';
 import styles from './account.module.css';
@@ -11,6 +11,8 @@ import styles from './account.module.css';
  * After the right code, for a courier or a restaurant (SPEC-022-02 R6,
  * SPEC-022-03 R4, FEAT-022-VIS02, VIS03): what to complete, and where. The
  * session is already open on the site; the welcome e-mail says it again.
+ * FEAT-029 (SPEC-029-04 R8): the green check first, the title without its
+ * emoji (the Expo app still shows `signupDoneText` as it is).
  */
 export function SignupDone({
   type,
@@ -26,8 +28,9 @@ export function SignupDone({
 
   return (
     <div className={styles['panel']}>
+      <SuccessCheck text="Compte créé" />
       <h2 ref={title} tabIndex={-1} className={styles['stepTitle']}>
-        {done.title}
+        {done.title.replace(/^\u2705\s*/, '')}
       </h2>
       <Text>{done.text}</Text>
       <Text tone="secondary">Un e-mail « Bienvenue sur DJAFAT » vous rappelle ces étapes.</Text>

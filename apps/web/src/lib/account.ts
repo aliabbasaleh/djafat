@@ -47,6 +47,23 @@ export {
   type PhoneSectionState,
   type RegisterField,
   type RegisterFormValues,
+  // FEAT-029 (SPEC-029-01 to 04): the sign-in and sign-up helpers, and when messages show.
+  SIGNUP_STEP_FIELDS,
+  SUMMARY_MIN_FIELDS,
+  checkOnBlur,
+  checkOnChange,
+  checkOnSubmit,
+  codeFromInput,
+  groupPhoneInput,
+  loginEmailError,
+  loginPasswordError,
+  messageOf,
+  passwordChecklist,
+  problemsTitle,
+  whatsappHelpHref,
+  withServerErrors,
+  type FieldChecks,
+  type PasswordRule,
 } from '@djafat/sdk';
 
 /** The account page (FEAT-020-Q04). */

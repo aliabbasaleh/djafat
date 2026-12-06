@@ -130,6 +130,15 @@ async function main(): Promise<void> {
   await ensureRole(superAdminId, 'super_admin');
 
   // --- Bloc 2 — Catalog & Restaurant Discovery (docs/20 §47-§48) -------------
+  /**
+   * FEAT-031 (SPEC-031-01): the demo's photos — free dish photos (CC0, WordPress
+   * Photo Directory, https://wordpress.org/photos/) served by its CDN, chosen
+   * on 2026-12-06. A database seeded before keeps any real upload: only a
+   * `placehold.co` placeholder is replaced (R3).
+   */
+  const isPlaceholder = (url: string | null): boolean =>
+    url === null || url.startsWith('https://placehold.co/');
+
   function slugify(name: string): string {
     return name
       .toLowerCase()
@@ -155,7 +164,21 @@ async function main(): Promise<void> {
     minOrderMinor: bigint;
   }): Promise<string> {
     const existing = await prisma.restaurant.findFirst({ where: { slug: input.slug } });
-    if (existing) return existing.id;
+    if (existing) {
+      // FEAT-031 (SPEC-031-01 R3): the placeholder of an older seed takes the photo; an upload stays.
+      const photos = {
+        ...(isPlaceholder(existing.logoUrl) && existing.logoUrl !== input.logoUrl
+          ? { logoUrl: input.logoUrl }
+          : {}),
+        ...(isPlaceholder(existing.coverUrl) && existing.coverUrl !== input.coverUrl
+          ? { coverUrl: input.coverUrl }
+          : {}),
+      };
+      if (Object.keys(photos).length > 0) {
+        await prisma.restaurant.update({ where: { id: existing.id }, data: photos });
+      }
+      return existing.id;
+    }
     const created = await prisma.restaurant.create({
       data: {
         countryId: country.id,
@@ -205,7 +228,16 @@ async function main(): Promise<void> {
     const existing = await prisma.product.findFirst({
       where: { restaurantId: input.restaurantId, name: input.name },
     });
-    if (existing) return existing.id;
+    if (existing) {
+      // FEAT-031 (SPEC-031-01 R3): same rule as the restaurants' photos.
+      if (isPlaceholder(existing.imageUrl) && existing.imageUrl !== input.imageUrl) {
+        await prisma.product.update({
+          where: { id: existing.id },
+          data: { imageUrl: input.imageUrl },
+        });
+      }
+      return existing.id;
+    }
     const created = await prisma.product.create({
       data: {
         restaurantId: input.restaurantId,
@@ -295,8 +327,8 @@ async function main(): Promise<void> {
     description: 'Cuisine tchadienne familiale — poulet braisé, grillades et plats mijotés.',
     phone: '+23566100001',
     addressText: 'Avenue Charles de Gaulle, N’Djamena',
-    logoUrl: 'https://placehold.co/128x128/E8531B/FFFFFF.png?text=CF',
-    coverUrl: 'https://placehold.co/800x400/E8531B/FFFFFF.png?text=Chez+Fatim%C3%A9',
+    logoUrl: 'https://pd.w.org/2026/06/5506a3049c8c21570.34373451-226x300.jpg',
+    coverUrl: 'https://pd.w.org/2026/10/7946aceb842530d92.25888484-1536x1152.jpg',
     status: 'active',
     ownerUserId: restaurantOwnerId,
     ratingAvg: 4.6,
@@ -325,7 +357,7 @@ async function main(): Promise<void> {
     categoryId: fatimePlats,
     name: 'Poulet braisé',
     description: 'Poulet mariné et braisé au feu de bois, servi avec attiéké.',
-    imageUrl: 'https://placehold.co/400x300/E8531B/FFFFFF.png?text=Poulet+Brais%C3%A9',
+    imageUrl: 'https://pd.w.org/2026/12/676b10fdf8af16f6.88948426-768x1024.jpeg',
     priceMinor: 3500n,
     sortOrder: 0,
   });
@@ -347,7 +379,7 @@ async function main(): Promise<void> {
     categoryId: fatimePlats,
     name: 'Frites',
     description: 'Frites maison croustillantes.',
-    imageUrl: 'https://placehold.co/400x300/E8531B/FFFFFF.png?text=Frites',
+    imageUrl: 'https://pd.w.org/2026/10/7236ad22608e7af12.86994073-768x576.jpg',
     priceMinor: 1000n,
     sortOrder: 1,
   });
@@ -369,9 +401,19 @@ async function main(): Promise<void> {
     categoryId: fatimeBoissons,
     name: 'Jus de bissap',
     description: 'Jus d’hibiscus frais, légèrement sucré.',
-    imageUrl: 'https://placehold.co/400x300/0E7C66/FFFFFF.png?text=Bissap',
+    imageUrl: 'https://pd.w.org/2026/06/9306a26a0625b97a8.13874154-768x749.jpg',
     priceMinor: 800n,
     sortOrder: 0,
+  });
+  // FEAT-031 (SPEC-031-01 R2): a third dish, so the restaurant reads like a real one.
+  await ensureProduct({
+    restaurantId,
+    categoryId: fatimePlats,
+    name: 'Poisson braisé',
+    description: 'Capitaine du Chari braisé, oignons et poivrons, avec frites ou riz.',
+    imageUrl: 'https://pd.w.org/2026/04/97569de5cec52d1f3.80238147-768x500.jpg',
+    priceMinor: 4500n,
+    sortOrder: 2,
   });
 
   // Le Sahel Grill — active, exceptional closure fixture (docs/20 §22, §48).
@@ -381,8 +423,8 @@ async function main(): Promise<void> {
     description: 'Grillades, burgers maison et jus frais.',
     phone: '+23566100002',
     addressText: 'Quartier Klemat, N’Djamena',
-    logoUrl: 'https://placehold.co/128x128/0E7C66/FFFFFF.png?text=SG',
-    coverUrl: 'https://placehold.co/800x400/0E7C66/FFFFFF.png?text=Le+Sahel+Grill',
+    logoUrl: 'https://pd.w.org/2026/10/3956ac62f2a444092.27322975-300x169.jpg',
+    coverUrl: 'https://pd.w.org/2026/11/1036aeaaa3ac1a9e3.62889406-1536x1150.jpg',
     status: 'active',
     ratingAvg: 4.3,
     ratingCount: 64,
@@ -397,7 +439,7 @@ async function main(): Promise<void> {
     categoryId: sahelBurgers,
     name: 'Burger Sahel',
     description: 'Steak grillé, cheddar, salade, sauce maison.',
-    imageUrl: 'https://placehold.co/400x300/0E7C66/FFFFFF.png?text=Burger',
+    imageUrl: 'https://pd.w.org/2026/10/3956ac62f2a444092.27322975-768x432.jpg',
     priceMinor: 2800n,
     sortOrder: 0,
   });
@@ -419,7 +461,7 @@ async function main(): Promise<void> {
     categoryId: sahelBurgers,
     name: 'Brochettes de bœuf',
     description: 'Brochettes marinées, servies avec oignons grillés.',
-    imageUrl: 'https://placehold.co/400x300/0E7C66/FFFFFF.png?text=Brochettes',
+    imageUrl: 'https://pd.w.org/2026/11/2846ae9912e8cbb42.76995379-768x792.jpeg',
     priceMinor: 3000n,
     sortOrder: 1,
   });
@@ -428,7 +470,7 @@ async function main(): Promise<void> {
     categoryId: sahelBoissons,
     name: 'Jus de gingembre',
     description: 'Jus de gingembre frais, servi glacé.',
-    imageUrl: 'https://placehold.co/400x300/0E7C66/FFFFFF.png?text=Gingembre',
+    imageUrl: 'https://pd.w.org/2026/05/5469f7661614b724.41577373-768x1024.jpeg',
     priceMinor: 700n,
     sortOrder: 0,
   });
@@ -453,8 +495,8 @@ async function main(): Promise<void> {
     description: 'Pizzas au feu de bois, ouvert tard le soir.',
     phone: '+23566100003',
     addressText: 'Avenue Mobutu, N’Djamena',
-    logoUrl: 'https://placehold.co/128x128/C43D0C/FFFFFF.png?text=PN',
-    coverUrl: 'https://placehold.co/800x400/C43D0C/FFFFFF.png?text=Pizza+NDjam',
+    logoUrl: 'https://pd.w.org/2026/12/5626b11b0bc3f4ec0.65259938-262x300.jpg',
+    coverUrl: 'https://pd.w.org/2026/10/4526ac74e74675a65.09215671-1536x1152.jpeg',
     status: 'active',
     ratingAvg: 4.8,
     ratingCount: 201,
@@ -469,7 +511,7 @@ async function main(): Promise<void> {
     categoryId: pizzaCat,
     name: 'Pizza Margherita',
     description: 'Tomate, mozzarella, basilic frais.',
-    imageUrl: 'https://placehold.co/400x300/C43D0C/FFFFFF.png?text=Margherita',
+    imageUrl: 'https://pd.w.org/2026/12/5626b11b0bc3f4ec0.65259938-768x880.jpg',
     priceMinor: 4500n,
     sortOrder: 0,
   });
@@ -478,7 +520,7 @@ async function main(): Promise<void> {
     categoryId: pizzaCat,
     name: 'Pizza 4 Fromages',
     description: 'Mozzarella, chèvre, gorgonzola, emmental.',
-    imageUrl: 'https://placehold.co/400x300/C43D0C/FFFFFF.png?text=4+Fromages',
+    imageUrl: 'https://pd.w.org/2026/12/6126b0f2ee9dca173.06492936-768x1024.jpg',
     priceMinor: 5500n,
     sortOrder: 1,
   });
@@ -487,7 +529,7 @@ async function main(): Promise<void> {
     categoryId: pizzaDesserts,
     name: 'Tiramisu',
     description: 'Tiramisu classique au café.',
-    imageUrl: 'https://placehold.co/400x300/C43D0C/FFFFFF.png?text=Tiramisu',
+    imageUrl: 'https://pd.w.org/2026/06/9176a28f64b16c556.84065501-768x512.jpg',
     priceMinor: 2000n,
     sortOrder: 0,
     isAvailable: false, // deliberately unavailable — docs/20 §48 test fixture
@@ -500,8 +542,8 @@ async function main(): Promise<void> {
     description: 'Sandwichs et snacks à emporter.',
     phone: '+23566100004',
     addressText: 'Marché Central, N’Djamena',
-    logoUrl: 'https://placehold.co/128x128/8A8078/FFFFFF.png?text=SR',
-    coverUrl: 'https://placehold.co/800x400/8A8078/FFFFFF.png?text=Snack+Rapide',
+    logoUrl: 'https://pd.w.org/2026/11/1526afdee29d55ff3.53679204-300x225.jpeg',
+    coverUrl: 'https://pd.w.org/2026/04/24369e2fe70c2a9a7.61143656-1536x864.jpeg',
     status: 'paused',
     ratingAvg: 4.0,
     ratingCount: 22,
@@ -514,8 +556,28 @@ async function main(): Promise<void> {
     categoryId: snackCat,
     name: 'Sandwich Poulet',
     description: 'Sandwich au poulet grillé, crudités.',
-    imageUrl: 'https://placehold.co/400x300/8A8078/FFFFFF.png?text=Sandwich',
+    imageUrl: 'https://pd.w.org/2026/11/1526afdee29d55ff3.53679204-768x576.jpeg',
     priceMinor: 1500n,
+    sortOrder: 0,
+  });
+  // FEAT-031 (SPEC-031-01 R2): a second dish and a second category.
+  await ensureProduct({
+    restaurantId: snackId,
+    categoryId: snackCat,
+    name: 'Shawarma poulet',
+    description: 'Galette roulée au poulet grillé, crudités et sauce blanche, avec frites.',
+    imageUrl: 'https://pd.w.org/2026/07/8636a6d0de1bdd797.99183133-768x576.jpg',
+    priceMinor: 2000n,
+    sortOrder: 1,
+  });
+  const snackBoissons = await ensureCategory(snackId, 'Boissons', 1);
+  await ensureProduct({
+    restaurantId: snackId,
+    categoryId: snackBoissons,
+    name: 'Jus d’orange',
+    description: 'Oranges pressées, servi frais.',
+    imageUrl: 'https://pd.w.org/2026/07/66a53da515db423.89046084-768x1024.jpeg',
+    priceMinor: 700n,
     sortOrder: 0,
   });
 

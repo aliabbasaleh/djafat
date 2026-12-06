@@ -39,6 +39,8 @@ const nextConfig = {
     // explicitly asks for.
     remotePatterns: [
       { protocol: 'https', hostname: 'placehold.co' },
+      // FEAT-031 (SPEC-031-01 R1): the demo's dish photos, free (CC0), on the WordPress Photo Directory's CDN.
+      { protocol: 'https', hostname: 'pd.w.org', pathname: '/**' },
       {
         protocol: api.protocol === 'https:' ? 'https' : 'http',
         hostname: api.hostname,

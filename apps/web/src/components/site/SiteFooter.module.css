@@ -1,0 +1,35 @@
+/* FEAT-031 (SPEC-031-03 R1, R2): five links, centred, on one or two lines; nothing else. */
+.footer {
+  margin-top: calc(var(--djafat-space-10) * 1px);
+  padding: calc(var(--djafat-space-6) * 1px) calc(var(--djafat-space-4) * 1px);
+  border-top: 1px solid var(--djafat-color-border-default);
+  background: var(--djafat-color-bg-surface);
+}
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: calc(var(--djafat-space-2) * 1px) calc(var(--djafat-space-6) * 1px);
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0;
+  list-style: none;
+}
+.link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--djafat-color-text-secondary);
+  font-size: calc(var(--djafat-type-size-label) * 1px);
+  text-decoration: none;
+}
+.link:hover {
+  color: var(--djafat-color-text-primary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.link:focus-visible {
+  outline: 3px solid var(--djafat-color-focus-ring);
+  outline-offset: 2px;
+  border-radius: 4px;
+}

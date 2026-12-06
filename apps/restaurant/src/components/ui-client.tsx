@@ -17,4 +17,6 @@ export {
   Textarea,
   Switch,
   Modal,
+  CodeInput,
+  PasswordInput,
 } from '@djafat/ui';

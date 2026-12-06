@@ -80,28 +80,50 @@
   overflow: hidden;
 }
 
-/* Restaurant card grid — breakpoints mirror packages/tokens breakpoint scale. */
+/* FEAT-031 (SPEC-031-02 R2): two cards per row on a phone — tighter, the name a size smaller. */
+@media (max-width: 599px) {
+  .cardBody {
+    padding: calc(var(--djafat-space-2) * 1px) calc(var(--djafat-space-3) * 1px)
+      calc(var(--djafat-space-3) * 1px);
+  }
+  .cardName {
+    font-size: calc(var(--djafat-type-size-body) * 1px);
+    line-height: var(--djafat-type-line-height-snug);
+  }
+  .cardMeta {
+    flex-wrap: wrap;
+    gap: 2px calc(var(--djafat-space-1) * 1px);
+  }
+}
+
+/*
+ * Restaurant card grid — breakpoints mirror packages/tokens breakpoint scale.
+ * FEAT-031 (SPEC-031-02 R2): four per row on a laptop (from 905 px), three on
+ * a tablet (600 px), two on a phone (360 px); one on the narrowest phones.
+ */
 .restaurantGrid {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: calc(var(--djafat-space-4) * 1px);
   list-style: none;
   margin: 0;
   padding: 0;
 }
+@media (min-width: 360px) {
+  .restaurantGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: calc(var(--djafat-space-3) * 1px);
+  }
+}
 @media (min-width: 600px) {
   .restaurantGrid {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: calc(var(--djafat-space-4) * 1px);
   }
 }
 @media (min-width: 905px) {
   .restaurantGrid {
-    grid-template-columns: repeat(3, 1fr);
-  }
-}
-@media (min-width: 1240px) {
-  .restaurantGrid {
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 .restaurantGridItem {

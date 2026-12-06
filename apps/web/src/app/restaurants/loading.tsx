@@ -12,7 +12,7 @@ export default function Loading() {
       <Skeleton width={160} height={28} className={cx(styles['skeletonTitle'])} />
       <Skeleton height={56} radius="16px" className={cx(styles['skeletonSearch'])} />
       <div className={cx(styles['grid'])}>
-        {Array.from({ length: 6 }).map((_, i) => (
+        {Array.from({ length: 8 }).map((_, i) => (
           <Skeleton key={i} height={260} radius="16px" />
         ))}
       </div>

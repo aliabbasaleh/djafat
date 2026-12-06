@@ -1,13 +1,22 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
+import type { IconName } from '@djafat/ui';
+import { Icon } from '@/components/ui-client';
 import { ACCOUNT_TYPES, type AccountType } from '@/lib/account';
 import styles from './account.module.css';
 
+/** FEAT-029 (SPEC-029-01 R5, SPEC-029-04 R1): drawn icons, no emoji on the site. */
+const TYPE_ICONS: Readonly<Record<AccountType, IconName>> = {
+  customer: 'utensils',
+  courier: 'bike',
+  restaurant: 'store',
+};
+
 /**
  * Step 1 of « Créer un compte » (FEAT-022-VIS01, SPEC-022-01 R1): three
- * buttons, Client, Livreur, Restaurant. Back from a form (« ← Changer de
- * type »), the question takes the focus again.
+ * cards, Client, Livreur, Restaurant, each with its drawn icon (FEAT-029).
+ * Back from a form (« Retour »), the question takes the focus again.
  */
 export function AccountTypeChoice({
   onChoose,
@@ -35,7 +44,7 @@ export function AccountTypeChoice({
             onClick={() => onChoose(type.id)}
           >
             <span className={styles['typeIcon']} aria-hidden="true">
-              {type.icon}
+              <Icon name={TYPE_ICONS[type.id]} size={24} />
             </span>
             <span className={styles['typeText']}>
               <span className={styles['typeTitle']}>{type.title}</span>

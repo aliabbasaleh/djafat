@@ -1,8 +1,9 @@
 import type { Metadata, Viewport } from 'next';
 import { toCssRootBlock } from '@djafat/tokens';
-import { Footer, brandIcons } from '@djafat/ui';
+import { brandIcons } from '@djafat/ui';
 import { MobileNav } from '@/components/ui-client';
 import { CartBar } from '@/components/site/CartBar';
+import { SiteFooter } from '@/components/site/SiteFooter';
 import { SiteHeader } from '@/components/site/SiteHeader';
 import { SITE_TABS } from '@/components/site/site-tabs';
 import { icon, logo } from '@/components/brand';
@@ -33,6 +34,7 @@ export const viewport: Viewport = {
  * suggestions, the bell, the counted cart, the account menu) and four tabs;
  * « Aller au contenu » lands on the page; « Voir le panier » (SPEC-027-04 R6)
  * comes after the footer, so the room it keeps is the end of the document.
+ * FEAT-031 (SPEC-031-03): the footer is five links, nothing else.
  */
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -45,37 +47,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <div id="contenu" tabIndex={-1}>
           {children}
         </div>
-        <Footer
-          logoSrc={logo}
-          tagline="Livraison de repas à N’Djamena, pensée pour l’Afrique."
-          columns={[
-            {
-              title: 'Découvrir',
-              items: [
-                { label: 'Restaurants', href: '/restaurants' },
-                { label: 'À propos', soon: true },
-                { label: 'Aide', soon: true },
-              ],
-            },
-            {
-              title: 'Partenaires',
-              items: [
-                // FEAT-022 (SPEC-022-01 R4): straight to the right sign-up form.
-                { label: 'Devenir livreur', href: '/compte?inscription=livreur' },
-                { label: 'Devenir restaurant', href: '/compte?inscription=restaurant' },
-              ],
-            },
-            {
-              title: 'Légal',
-              items: [
-                { label: "Conditions d'utilisation", href: '/conditions' },
-                { label: 'Confidentialité', soon: true },
-                { label: 'Contact', soon: true },
-              ],
-            },
-          ]}
-          bottomNote="© 2026 DJAFAT — N’Djamena, Tchad."
-        />
+        {/* FEAT-031 (SPEC-031-03): five links, nothing else. */}
+        <SiteFooter />
         <CartBar />
         <MobileNav items={SITE_TABS} />
       </body>

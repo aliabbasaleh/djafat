@@ -9,6 +9,7 @@ import {
   RestaurantCardGrid,
   RestaurantCardGridItem,
   cx,
+  Text,
 } from '@djafat/ui';
 import { Button } from '@/components/ui-client';
 import { api } from '@/lib/api';
@@ -78,12 +79,10 @@ export default async function HomePage() {
       )}
 
       {/*
-        Open and closed are shown as two separate sections rather than one
-        mixed grid: a customer cannot order from a closed restaurant, so
-        burying that fact in a corner badge sells something unbuyable. When
-        nothing is open (the seeded market closes at night) the empty state
-        says so explicitly instead of leaving a silent wall of cards nobody
-        can use.
+        FEAT-031 (SPEC-031-02 R1): one grid, so four restaurants fill a laptop's
+        row instead of two half rows. The open ones come first; a closed one
+        keeps its badge (« Fermé », « Fermé temporairement ») — never sold as
+        orderable — and, when nothing is open, a sentence says so above them.
       */}
       {!data && (
         <ErrorState
@@ -103,65 +102,35 @@ export default async function HomePage() {
           <Stack
             as="section"
             gap="sm"
-            aria-labelledby="open-restaurants-heading"
+            aria-labelledby="restaurants-heading"
             className={cx(styles['section'])}
           >
-            <Heading level={2} id="open-restaurants-heading">
-              Ouverts maintenant
+            <Heading level={2} id="restaurants-heading">
+              Restaurants
             </Heading>
-            {openNow.length === 0 ? (
-              <EmptyState
-                title="Aucun restaurant ouvert à cette heure"
-                message="Les restaurants ci-dessous rouvriront plus tard dans la journée."
-              />
-            ) : (
-              <RestaurantCardGrid>
-                {openNow.map((r) => (
-                  <RestaurantCardGridItem key={r.id}>
-                    <RestaurantCard
-                      href={`/restaurants/${r.slug}`}
-                      name={r.name}
-                      imageUrl={r.coverUrl}
-                      status={r.availability}
-                      ratingAvg={r.ratingAvg}
-                      ratingCount={r.ratingCount}
-                      etaMinutes={r.prepTimeMin}
-                      description={r.description}
-                    />
-                  </RestaurantCardGridItem>
-                ))}
-              </RestaurantCardGrid>
+            {openNow.length === 0 && (
+              <Text tone="secondary">
+                Aucun restaurant n’est ouvert à cette heure : ils rouvriront plus tard dans la
+                journée.
+              </Text>
             )}
+            <RestaurantCardGrid>
+              {[...openNow, ...closedNow].map((r) => (
+                <RestaurantCardGridItem key={r.id}>
+                  <RestaurantCard
+                    href={`/restaurants/${r.slug}`}
+                    name={r.name}
+                    imageUrl={r.coverUrl}
+                    status={r.availability}
+                    ratingAvg={r.ratingAvg}
+                    ratingCount={r.ratingCount}
+                    etaMinutes={r.prepTimeMin}
+                    description={r.description}
+                  />
+                </RestaurantCardGridItem>
+              ))}
+            </RestaurantCardGrid>
           </Stack>
-
-          {closedNow.length > 0 && (
-            <Stack
-              as="section"
-              gap="sm"
-              aria-labelledby="closed-restaurants-heading"
-              className={cx(styles['section'])}
-            >
-              <Heading level={2} id="closed-restaurants-heading">
-                Fermés pour le moment
-              </Heading>
-              <RestaurantCardGrid>
-                {closedNow.map((r) => (
-                  <RestaurantCardGridItem key={r.id}>
-                    <RestaurantCard
-                      href={`/restaurants/${r.slug}`}
-                      name={r.name}
-                      imageUrl={r.coverUrl}
-                      status={r.availability}
-                      ratingAvg={r.ratingAvg}
-                      ratingCount={r.ratingCount}
-                      etaMinutes={r.prepTimeMin}
-                      description={r.description}
-                    />
-                  </RestaurantCardGridItem>
-                ))}
-              </RestaurantCardGrid>
-            </Stack>
-          )}
 
           <p className={cx(styles['seeMore'])}>
             <Button href="/restaurants" variant="secondary">

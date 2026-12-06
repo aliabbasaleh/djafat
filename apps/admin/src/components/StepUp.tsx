@@ -3,7 +3,8 @@
 import { createContext, useCallback, useContext, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { Inline, Stack, Text } from '@djafat/ui';
-import { Alert, Button, Input, Modal } from '@/components/ui-client';
+import { codeFromInput } from '@djafat/sdk';
+import { Alert, Button, CodeInput, Modal } from '@/components/ui-client';
 import { api } from '@/lib/api';
 import { runWithStepUp, type AskCode, type StepUpProblem } from '@/lib/step-up-flow';
 
@@ -23,7 +24,8 @@ const PROBLEM_TEXT: Record<StepUpProblem, string> = {
  * cancellation) need a recent second factor and answered 428 with no way out
  * of the console. Wrapped in `useStepUp()`, an action that gets 428 opens this
  * prompt; the TOTP code opens the step-up window (10 min) and the action runs
- * once more.
+ * once more. FEAT-029 (SPEC-029-03 R5): the code in six boxes, confirmed at its
+ * sixth digit.
  */
 export function StepUpProvider({ children }: { children: ReactNode }) {
   const [prompt, setPrompt] = useState<{
@@ -73,12 +75,11 @@ export function StepUpProvider({ children }: { children: ReactNode }) {
                 Activer la double authentification
               </Link>
             ) : (
-              <Input
+              <CodeInput
                 label="Code à 6 chiffres"
                 value={code}
-                onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
-                inputMode="numeric"
-                autoComplete="one-time-code"
+                onChange={(typed) => setCode(codeFromInput(typed))}
+                onComplete={(full) => answer(full)}
                 autoFocus
               />
             )}

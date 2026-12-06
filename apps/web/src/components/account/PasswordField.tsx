@@ -1,38 +1,30 @@
 'use client';
 
-import { useState, type InputHTMLAttributes } from 'react';
-import { Input } from '@/components/ui-client';
-import styles from './account.module.css';
+import type { InputHTMLAttributes } from 'react';
+import type { PasswordChecklistItem } from '@djafat/ui';
+import { PasswordInput } from '@/components/ui-client';
 
 interface PasswordFieldProps
   extends Omit<InputHTMLAttributes<HTMLInputElement>, 'type' | 'className' | 'id'> {
   readonly label: string;
   readonly error?: string | undefined;
   readonly autoComplete: 'current-password' | 'new-password';
+  /** FEAT-029 (SPEC-029-03 R6): a new password's rules, ticked as they are met. */
+  readonly checklist?: readonly PasswordChecklistItem[] | undefined;
 }
 
 /**
- * A password input with « Afficher / Masquer » (FEAT-020-VIS01, VIS02). The
- * toggle is a real button with its state announced (`aria-pressed`).
+ * A password input with « Afficher / Masquer » (FEAT-020-VIS01, VIS02), now
+ * the kit's (FEAT-029): a drawn eye, « Majuscules activées », and the rules of
+ * a new password. The toggle stays a real button named after the field.
  */
-export function PasswordField({ label, error, ...rest }: PasswordFieldProps) {
-  const [visible, setVisible] = useState(false);
+export function PasswordField({ label, error, checklist, ...rest }: PasswordFieldProps) {
   return (
-    <div className={styles['passwordField']}>
-      <Input
-        label={label}
-        type={visible ? 'text' : 'password'}
-        {...(error ? { error } : {})}
-        {...rest}
-      />
-      <button
-        type="button"
-        className={styles['reveal']}
-        aria-label={visible ? `Masquer : ${label}` : `Afficher : ${label}`}
-        onClick={() => setVisible((v) => !v)}
-      >
-        <span aria-hidden="true">👁</span> {visible ? 'Masquer' : 'Afficher'}
-      </button>
-    </div>
+    <PasswordInput
+      label={label}
+      {...(error ? { error } : {})}
+      {...(checklist ? { checklist } : {})}
+      {...rest}
+    />
   );
 }

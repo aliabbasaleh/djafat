@@ -2,8 +2,8 @@
 
 import { useEffect, useState, type ReactNode } from 'react';
 import { Heading, Stack, Text } from '@djafat/ui';
-import { Alert, Button, Checkbox, Input } from '@/components/ui-client';
-import { RESEND_COOLDOWN_SECONDS } from '@/lib/account';
+import { Alert, Button, Checkbox, CodeInput } from '@/components/ui-client';
+import { RESEND_COOLDOWN_SECONDS, codeFromInput } from '@/lib/account';
 import styles from './account.module.css';
 
 interface CodeStepProps {
@@ -24,15 +24,27 @@ interface CodeStepProps {
   readonly onSubmit: (code: string) => void;
   readonly onResend?: (() => Promise<void>) | undefined;
   readonly onBack: () => void;
+  /**
+   * FEAT-029 (SPEC-029-03 R4): « Modifier l'adresse e-mail » or « Modifier le
+   * numéro » when the back button returns to that field; « Retour » otherwise.
+   */
+  readonly backLabel?: string | undefined;
+  /**
+   * SPEC-029-03 R2: the code is sent at its sixth digit — except when more
+   * fields follow it (a reset's new password).
+   */
+  readonly autoSubmit?: boolean | undefined;
 }
 
 /**
  * The code step (FEAT-020-VIS03): registration, new device, code-only login,
- * forgotten password. « Renvoyer le code » waits 60 s between two sends.
+ * forgotten password. FEAT-029: six boxes over one field, sent at the sixth
+ * digit. « Renvoyer le code » waits 60 s between two sends.
  */
 export function CodeStep(props: CodeStepProps) {
   const [code, setCode] = useState('');
   const [wait, setWait] = useState(RESEND_COOLDOWN_SECONDS);
+  const autoSubmit = props.autoSubmit ?? true;
 
   useEffect(() => {
     if (wait <= 0) return;
@@ -49,9 +61,11 @@ export function CodeStep(props: CodeStepProps) {
   return (
     <form
       className={styles['panel']}
+      noValidate
       onSubmit={(e) => {
         e.preventDefault();
-        props.onSubmit(code.trim());
+        // A code sent at its sixth digit is not sent again by Enter while it is checked.
+        if (!props.busy) props.onSubmit(code);
       }}
     >
       <Stack gap="xs">
@@ -60,17 +74,20 @@ export function CodeStep(props: CodeStepProps) {
       </Stack>
       {props.before}
       {props.error && <Alert tone="danger">{props.error}</Alert>}
-      <Input
+      <CodeInput
         label="Code à 6 chiffres"
-        inputMode="numeric"
-        autoComplete="one-time-code"
-        placeholder="123456"
-        maxLength={6}
         value={code}
-        onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))}
+        onChange={(typed) => setCode(codeFromInput(typed))}
+        {...(autoSubmit
+          ? { onComplete: (full: string) => (props.busy ? undefined : props.onSubmit(full)) }
+          : {})}
         autoFocus
-        required
       />
+      {autoSubmit && (
+        <p className={styles['hint']}>
+          Le code se vérifie tout seul au 6ᵉ chiffre. Vous pouvez aussi le coller.
+        </p>
+      )}
       {props.children}
       {props.remember && (
         <Checkbox
@@ -93,7 +110,7 @@ export function CodeStep(props: CodeStepProps) {
         </button>
       )}
       <Button type="button" variant="ghost" fullWidth onClick={props.onBack}>
-        Retour
+        {props.backLabel ?? 'Retour'}
       </Button>
     </form>
   );
