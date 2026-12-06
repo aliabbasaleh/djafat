@@ -98,3 +98,25 @@
   flex-direction: column;
   gap: var(--space-2, 8px);
 }
+
+/* FEAT-027 (SPEC-027-04 R3): a visitor's cart names its restaurant. */
+.restaurantLink {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--djafat-space-2) * 1px);
+  align-self: flex-start;
+  color: var(--djafat-color-text-primary);
+  font-weight: var(--djafat-type-weight-bold);
+  text-decoration: none;
+}
+.restaurantLink:hover {
+  text-decoration: underline;
+}
+.restaurantLink:focus-visible {
+  outline: 3px solid var(--djafat-color-focus-ring);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+.noticeLine {
+  display: block;
+}

@@ -1,5 +1,6 @@
 import { ApiHttp, type ApiClientOptions } from './http.js';
 import { createAuthClient } from './auth.js';
+import { createNotificationsClient } from './notifications.js';
 import { createCatalogClient } from './catalog.js';
 import { createPaymentsClient } from './payments.js';
 import { createCartClient } from './cart.js';
@@ -11,6 +12,7 @@ import { createCourierClient } from './courier.js';
 
 export * from './http.js';
 export * from './auth.js';
+export * from './notifications.js';
 export * from './account-form.js';
 export * from './team-login.js';
 export * from './whatsapp-login.js';
@@ -71,6 +73,7 @@ export function createApiClient(options: ApiClientOptions) {
     restaurant: createRestaurantClient(http),
     courier: createCourierClient(http),
     auth: createAuthClient(http),
+    notifications: createNotificationsClient(http),
     /**
      * FE-02: renews the session now; null if it cannot be. For realtime
      * clients whose socket the server closed because the token expired.

@@ -1,0 +1,111 @@
+/* FEAT-027 (SPEC-027-05): « Mes commandes ». */
+
+.main {
+  padding-block: calc(var(--djafat-space-6) * 1px) calc(var(--djafat-space-10) * 1px);
+}
+.skeletonRow {
+  margin-top: calc(var(--djafat-space-3) * 1px);
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--djafat-space-3) * 1px);
+}
+.sectionTitle {
+  margin: 0;
+  color: var(--djafat-color-text-secondary);
+  font-size: 13px;
+  font-weight: var(--djafat-type-weight-bold);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.order {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--djafat-space-2) * 1px);
+  padding: calc(var(--djafat-space-4) * 1px);
+  border: 1px solid var(--djafat-color-border-default);
+  border-radius: 16px;
+  background: var(--djafat-color-bg-surface);
+}
+.orderHead {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: calc(var(--djafat-space-3) * 1px);
+}
+.restaurant {
+  min-width: 0;
+  font-size: 16px;
+  font-weight: var(--djafat-type-weight-bold);
+  overflow-wrap: anywhere;
+}
+.status {
+  flex: none;
+  padding: 2px 10px;
+  border-radius: calc(var(--djafat-radius-pill) * 1px);
+  background: var(--djafat-color-bg-surface-alt);
+  color: var(--djafat-color-text-secondary);
+  font-size: 13px;
+  font-weight: var(--djafat-type-weight-semibold);
+  white-space: nowrap;
+}
+/* In progress: the brand's light orange, a dark orange text (5.9:1). */
+.statusLive {
+  background: var(--djafat-color-brand-soft);
+  color: var(--djafat-color-state-warning);
+}
+/* Delivered: green (5.0:1). */
+.statusDone {
+  background: var(--djafat-color-state-success-bg);
+  color: var(--djafat-color-state-success);
+}
+.dishes {
+  margin: 0;
+  color: var(--djafat-color-text-secondary);
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+.orderFoot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--djafat-space-2) * 1px) calc(var(--djafat-space-3) * 1px);
+}
+.meta {
+  min-width: 0;
+  color: var(--djafat-color-text-secondary);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.total {
+  font-size: 16px;
+  font-weight: var(--djafat-type-weight-bold);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.orderAction {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.more {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--djafat-space-2) * 1px);
+}
+
+.question {
+  margin: 0 0 calc(var(--djafat-space-4) * 1px);
+}
+.questionActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: calc(var(--djafat-space-2) * 1px);
+}

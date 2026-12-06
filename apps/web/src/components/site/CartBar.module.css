@@ -1,0 +1,66 @@
+/* FEAT-027 (SPEC-027-04 R6): « Voir le panier », above the kit's tabs, under 905 px only. */
+
+/* The room the bar takes, kept at the end of the page (the body already keeps the tabs'). */
+.spacer {
+  height: 72px;
+}
+
+.bar {
+  position: fixed;
+  right: 8px;
+  bottom: calc(
+    var(--djafat-touch-target-primary, 48) * 1px + env(safe-area-inset-bottom, 0px) + 8px
+  );
+  left: 8px;
+  z-index: var(--djafat-z-sticky);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  box-sizing: border-box;
+  min-height: 56px;
+  padding: 8px 16px 8px 14px;
+  border-radius: 16px;
+  background: var(--djafat-color-brand-primary);
+  color: var(--djafat-color-brand-on-primary);
+  box-shadow: var(--djafat-shadow-modal);
+  font-weight: var(--djafat-type-weight-bold);
+  text-decoration: none;
+}
+.bar:hover {
+  background: var(--djafat-color-brand-primary-hover);
+}
+.bar:focus-visible {
+  outline: 3px solid var(--djafat-color-focus-ring);
+  outline-offset: 2px;
+}
+/* VIS04: the number in a navy disc. */
+.count {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  min-width: 30px;
+  height: 30px;
+  padding: 0 6px;
+  box-sizing: border-box;
+  border-radius: calc(var(--djafat-radius-pill) * 1px);
+  font-size: 15px;
+  background: var(--djafat-color-text-primary);
+  color: var(--djafat-color-bg-surface);
+  font-variant-numeric: tabular-nums;
+}
+.label {
+  flex: 1;
+  font-size: 16px;
+}
+.total {
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+@media (min-width: 905px) {
+  .spacer,
+  .bar {
+    display: none;
+  }
+}

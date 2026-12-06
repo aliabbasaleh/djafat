@@ -32,6 +32,8 @@
 
 .logo {
   flex-shrink: 0;
+  /* FEAT-027 (SPEC-027-05 R8, FE-13): its own height, never the row's — the logo stays square. */
+  align-self: flex-start;
   border-radius: calc(var(--djafat-radius-md) * 1px);
   border: 2px solid var(--djafat-color-bg-surface);
   margin-top: calc(var(--djafat-space-3) * -1px);

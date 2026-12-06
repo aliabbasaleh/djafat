@@ -1,8 +1,10 @@
 import type { Metadata, Viewport } from 'next';
 import { toCssRootBlock } from '@djafat/tokens';
-import { Header, Footer, Icon, brandIcons } from '@djafat/ui';
+import { Footer, brandIcons } from '@djafat/ui';
 import { MobileNav } from '@/components/ui-client';
-import { CartIndicator } from '@/components/CartIndicator';
+import { CartBar } from '@/components/site/CartBar';
+import { SiteHeader } from '@/components/site/SiteHeader';
+import { SITE_TABS } from '@/components/site/site-tabs';
 import { icon, logo } from '@/components/brand';
 import { brandFont } from './fonts';
 import './globals.css';
@@ -23,14 +25,14 @@ export const viewport: Viewport = {
 };
 
 /**
- * The app shell (docs/21 §6-§8): one `Header`/`MobileNav`/`Footer` for
- * every route, from `@djafat/ui` — a page never builds its own header. The
- * header's `search` slot is deliberately left empty here: each catalogue
- * page (`/`, `/restaurants`) already carries its own prominent search box
- * per the Bloc 2 mockup, and a second search field in the sticky header
- * would just be visual noise without adding capability yet (docs/21 §17.1).
+ * The app shell (docs/21 §6-§8): one bar, `MobileNav` and `Footer` for every
+ * route — a page never builds its own header.
  *
  * FEAT-025: the logo and icon from `djafat/`, the brand font, drawn icons.
+ * FEAT-027 (SPEC-027-01): the site's own bar (« Livrer à », the search with
+ * suggestions, the bell, the counted cart, the account menu) and four tabs;
+ * « Aller au contenu » lands on the page; « Voir le panier » (SPEC-027-04 R6)
+ * comes after the footer, so the room it keeps is the end of the document.
  */
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -39,13 +41,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <style dangerouslySetInnerHTML={{ __html: toCssRootBlock() }} />
       </head>
       <body>
-        <Header
-          logoSrc={logo}
-          locationLabel="N’Djamena"
-          navItems={[{ label: 'Mes adresses', href: '/adresses' }]}
-          actions={<CartIndicator />}
-        />
-        {children}
+        <SiteHeader logoSrc={logo} />
+        <div id="contenu" tabIndex={-1}>
+          {children}
+        </div>
         <Footer
           logoSrc={logo}
           tagline="Livraison de repas à N’Djamena, pensée pour l’Afrique."
@@ -77,15 +76,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           ]}
           bottomNote="© 2026 DJAFAT — N’Djamena, Tchad."
         />
-        <MobileNav
-          items={[
-            { label: 'Accueil', icon: <Icon name="house" />, href: '/' },
-            { label: 'Restaurants', icon: <Icon name="utensils" />, href: '/restaurants' },
-            { label: 'Panier', icon: <Icon name="shopping-bag" />, href: '/panier' },
-            { label: 'Adresses', icon: <Icon name="map-pin" />, href: '/adresses' },
-            { label: 'Profil', icon: <Icon name="user" />, href: '/profil' },
-          ]}
-        />
+        <CartBar />
+        <MobileNav items={SITE_TABS} />
       </body>
     </html>
   );

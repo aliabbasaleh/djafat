@@ -308,6 +308,33 @@ export const ICON_NODES = {
     ['path', { d: 'M20 21a8 8 0 0 0-16 0' }],
   ],
   'chevron-right': [['path', { d: 'm9 18 6-6-6-6' }]],
+  bell: [
+    ['path', { d: 'M10.268 21a2 2 0 0 0 3.464 0' }],
+    [
+      'path',
+      {
+        d: 'M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326',
+      },
+    ],
+  ],
+  'chevron-down': [['path', { d: 'm6 9 6 6 6-6' }]],
+  'arrow-left': [
+    ['path', { d: 'm12 19-7-7 7-7' }],
+    ['path', { d: 'M19 12H5' }],
+  ],
+  tag: [
+    [
+      'path',
+      {
+        d: 'M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z',
+      },
+    ],
+    ['circle', { cx: '7.5', cy: '7.5', r: '.5', fill: 'currentColor' }],
+  ],
+  plus: [
+    ['path', { d: 'M5 12h14' }],
+    ['path', { d: 'M12 5v14' }],
+  ],
 } as const satisfies Record<string, IconNode>;
 
 export type IconName = keyof typeof ICON_NODES;
@@ -351,4 +378,9 @@ export const LUCIDE_NAMES: Readonly<Record<IconName, string>> = {
   wallet: 'Wallet',
   'user-round': 'UserRound',
   'chevron-right': 'ChevronRight',
+  bell: 'Bell',
+  'chevron-down': 'ChevronDown',
+  'arrow-left': 'ArrowLeft',
+  tag: 'Tag',
+  plus: 'Plus',
 };

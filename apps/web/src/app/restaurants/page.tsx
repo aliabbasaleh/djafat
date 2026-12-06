@@ -13,6 +13,8 @@ import {
 } from '@djafat/ui';
 import { Alert } from '@/components/ui-client';
 import { api } from '@/lib/api';
+import { fetchAllRestaurants, type RestaurantSummary } from '@/lib/catalog-index';
+import { mergeResults } from '@/lib/site-search';
 import { SearchForm } from '@/components/SearchForm';
 import { Pagination } from '@/components/Pagination';
 import styles from './page.module.css';
@@ -44,6 +46,35 @@ function parsePage(v: string | undefined): number {
   return Number.isFinite(n) && n >= 1 ? Math.floor(n) : 1;
 }
 
+interface ResultsView {
+  readonly items: readonly RestaurantSummary[];
+  readonly total: number;
+  readonly page: number;
+  readonly totalPages: number;
+}
+
+/**
+ * FEAT-027 (SPEC-027-02 R5): with a search, every restaurant the API finds, then those whose name
+ * contains the text (accents and capitals aside) that it did not find — all on one page.
+ */
+async function searchResults(
+  search: string,
+  filters: { readonly openNow: boolean; readonly sort: SortKey | undefined },
+): Promise<ResultsView> {
+  const common = filters.openNow ? { openNow: true } : {};
+  const [found, all] = await Promise.all([
+    fetchAllRestaurants(api, {
+      search,
+      ...common,
+      ...(filters.sort !== undefined ? { sort: filters.sort } : {}),
+    }),
+    // The names are a help: if they cannot be read, the API's results still show.
+    fetchAllRestaurants(api, common).catch(() => []),
+  ]);
+  const items = mergeResults(found, all, search);
+  return { items, total: items.length, page: 1, totalPages: 1 };
+}
+
 /**
  * `/restaurants` — search + filter + paginated listing (docs/20 §26-§30,
  * §41). Filters live entirely in the URL query string: a plain `GET` form
@@ -60,15 +91,17 @@ export default async function RestaurantsPage({
   const sort = parseSort(firstValue(sp['sort']));
   const page = parsePage(firstValue(sp['page']));
 
-  let result: Awaited<ReturnType<typeof api.catalog.listRestaurants>> | null = null;
+  let result: ResultsView | null = null;
   try {
-    result = await api.catalog.listRestaurants({
-      ...(search !== undefined ? { search } : {}),
-      ...(openNow ? { openNow: true } : {}),
-      ...(sort !== undefined ? { sort } : {}),
-      page,
-      limit: 20,
-    });
+    result =
+      search !== undefined
+        ? await searchResults(search, { openNow, sort })
+        : await api.catalog.listRestaurants({
+            ...(openNow ? { openNow: true } : {}),
+            ...(sort !== undefined ? { sort } : {}),
+            page,
+            limit: 20,
+          });
   } catch {
     result = null;
   }

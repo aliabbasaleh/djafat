@@ -8,7 +8,9 @@ import { Container, Heading, Text, Stack, EmptyState, ErrorState, Skeleton, cx }
 import { Button, Radio, Alert } from '@/components/ui-client';
 import { api } from '@/lib/api';
 import { isAuthenticated, clearSession } from '@/lib/auth-storage';
+import { takeHandoverNotice, type HandoverOutcome } from '@/lib/cart-handover';
 import { formatMoney } from '@/lib/format';
+import { handoverGuestCart } from '@/lib/site-cart';
 import {
   RETRY_DELAYS_S,
   isTransient,
@@ -22,9 +24,11 @@ const ORDER_NUMBER = process.env['NEXT_PUBLIC_DJAFAT_ORDER_NUMBER'] ?? '';
 /** Number to call (may differ from the WhatsApp/SMS one). */
 const CALL_NUMBER = process.env['NEXT_PUBLIC_DJAFAT_CALL_NUMBER'] || ORDER_NUMBER;
 const sleep = (s: number) => new Promise((r) => setTimeout(r, s * 1000));
+import { GuestCartView } from './GuestCartView';
 import styles from './page.module.css';
 
-type LoadState = 'loading' | 'ready' | 'error';
+/** FEAT-027: a visitor's cart is the browser's (`GuestCartView`). */
+type LoadState = 'loading' | 'ready' | 'error' | 'visitor';
 
 /**
  * `/panier` — cart view + checkout (docs/22 §3, §8, §9, §17.6). Entirely a
@@ -51,14 +55,24 @@ export default function PanierPage() {
   const [retryIn, setRetryIn] = useState<number | null>(null);
   const [offline, setOffline] = useState(false);
   const [offlinePayment, setOfflinePayment] = useState<'cash' | 'airtel'>('cash');
+  /** FEAT-027 (SPEC-027-04 R4, SPEC-027-05 R4): what the last handover or « Recommander » left to say. */
+  const [notice, setNotice] = useState<HandoverOutcome | null>(null);
 
   const load = useCallback(async () => {
     if (!isAuthenticated()) {
-      router.push('/compte?redirect=%2Fpanier' as Route);
+      setState('visitor');
       return;
     }
     setState('loading');
     try {
+      try {
+        // FEAT-027 (SPEC-027-04 R4): the browser's cart becomes the account's before the read.
+        await handoverGuestCart();
+      } catch {
+        // Kept in the browser; the next read moves it (« Erreurs et cas limites »).
+      }
+      const kept = takeHandoverNotice();
+      if (kept) setNotice(kept);
       const { cart: fetchedCart } = await api.cart.getCart();
       setCart(fetchedCart);
       if (fetchedCart && fetchedCart.items.length > 0) {
@@ -195,6 +209,8 @@ export default function PanierPage() {
     );
   }
 
+  if (state === 'visitor') return <GuestCartView />;
+
   if (state === 'error') {
     return (
       <Container as="main" className={cx(styles['main'])}>
@@ -209,6 +225,7 @@ export default function PanierPage() {
   if (!cart || cart.items.length === 0) {
     return (
       <Container as="main" className={cx(styles['main'])}>
+        <CartNotice notice={notice} />
         <EmptyState
           icon="🛒"
           title="Votre panier est vide"
@@ -225,6 +242,8 @@ export default function PanierPage() {
     <Container as="main" maxWidth={720} className={cx(styles['main'])}>
       <Stack gap="lg">
         <Heading level={1}>Mon panier</Heading>
+
+        <CartNotice notice={notice} />
 
         {quoteError && <ErrorState title="Total indisponible" message={quoteError} />}
 
@@ -363,6 +382,23 @@ export default function PanierPage() {
         </Button>
       </Stack>
     </Container>
+  );
+}
+
+/** FEAT-027 (SPEC-027-04 R4): « Votre panier précédent a été remplacé », « Plus proposés : Frites ». */
+function CartNotice({ notice }: { notice: HandoverOutcome | null }) {
+  if (!notice || (!notice.replaced && notice.missing.length === 0)) return null;
+  return (
+    <Alert tone="info">
+      {notice.replaced && (
+        <span className={cx(styles['noticeLine'])}>Votre panier précédent a été remplacé</span>
+      )}
+      {notice.missing.length > 0 && (
+        <span className={cx(styles['noticeLine'])}>
+          Plus proposés : {notice.missing.join(', ')}
+        </span>
+      )}
+    </Alert>
   );
 }
 

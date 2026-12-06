@@ -3,7 +3,8 @@ import { describe, expect, it, vi } from 'vitest';
 import { Icon } from '../icons/Icon.js';
 import { MobileNav } from './MobileNav.js';
 
-vi.mock('next/navigation', () => ({ usePathname: () => '/' }));
+let pathname = '/';
+vi.mock('next/navigation', () => ({ usePathname: () => pathname }));
 
 const ITEMS = [
   { label: 'Accueil', icon: <Icon name="house" />, href: '/' },
@@ -29,5 +30,26 @@ describe('MobileNav', () => {
       expect(screen.getByRole('link', { name })).not.toHaveAttribute('aria-current');
     }
     expect(document.querySelectorAll('nav svg[aria-hidden="true"]')).toHaveLength(5);
+  });
+
+  it('SPEC-027-01-SC03 — d’autres adresses allument un onglet : Compte sur /adresses et /profil', () => {
+    pathname = '/adresses';
+    render(
+      <MobileNav
+        items={[
+          { label: 'Accueil', icon: <Icon name="house" />, href: '/' },
+          { label: 'Commandes', icon: <Icon name="receipt-text" />, href: '/commandes' },
+          {
+            label: 'Compte',
+            icon: <Icon name="user-round" />,
+            href: '/compte',
+            activePaths: ['/profil', '/adresses'],
+          },
+        ]}
+      />,
+    );
+    expect(screen.getByRole('link', { name: 'Compte' })).toHaveAttribute('aria-current', 'page');
+    expect(screen.getByRole('link', { name: 'Accueil' })).not.toHaveAttribute('aria-current');
+    pathname = '/';
   });
 });
