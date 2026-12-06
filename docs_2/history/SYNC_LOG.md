@@ -10,6 +10,29 @@ One entry per review of new commits against this documentation, newest first. Th
 
 ---
 
+## S-069 — 2026-12-06 — the owner's branch pushes its photo route and the five steps' test; `FE-12` resolved on `main`
+
+**Trigger:** the audit check at the user's « continue ». **Range:** `081c6e0 --not 2ff034a 54e03fb 1e9b297` — two commits by
+kcerha on `feat/connexion-integration`, 2026-12-05 19:26 and 19:28 (+01:00), both citing T-623; 5 files outside `docs_2/`,
+every diff read. **Added:** the half of the dish photo that `0c4f0f8` left behind (`90eec3e`): `uploadPhoto` in
+`packages/sdk/src/restaurant.ts`, `POST /products/:id/photo` in `catalog-management.controller.ts` (signed in,
+`menus:write`) and `ProductsManagementService.uploadPhoto` — the product's restaurant checked with `assertCanManage` before
+anything is stored, the file public like the logo and the cover, the address replaced under a lock per product, the new
+file removed if the write fails and the old one once no product shows it, `PRODUCT_PHOTO_UPLOADED` audited; `publicKeyOf`
+exported for it. **Changed:** `restaurant-application.service.spec.ts` follows the five steps (`081c6e0`). **Removed:**
+nothing. **Fixed (BRANCH, read, not run — fix present, unverified):** `FE-14`, `TEST-08`. **New finding:** `TEST-09`
+(Medium, BRANCH) — the product service's constructor now takes `PhotoStorage` and its unit test still builds it with three
+arguments, seven times, so the API's typecheck fails on the branch; `uploadPhoto` has no test. `DOC-04` unchanged: SPEC-022-05
+and the test's titles still say four steps. T-623 in progress. **Also on `main` since S-068:** PR #44 merged as `a2d2431`
+(2026-12-05 16:32), the same tree as its tip `5257448`, so the code is the checked `2ff034a`; `main`'s CI and Security runs
+green — `FE-12` resolved on `main`, counts 50 open and 35 resolved; whether 0.32.0 is on the server was not checked.
+**Overlap with our work:** none — FEAT-027 (in progress, uncommitted) touches the customer site, the kit, the tokens,
+`packages/sdk/src/index.ts` and a new `notifications.ts`; the branch touches `packages/sdk/src/restaurant.ts` and the API.
+**Not verified:** the branch's build and tests (no checkout, no install), the photo route against a running API.
+**Marker:** `HEAD` and `origin/main` at `a2d2431`, `origin/feat/connexion-integration` at `081c6e0`.
+
+---
+
 ## S-068 — 2026-12-05 — FEAT-026 built: the consoles' menus and the courier app's tabs (0.32.0, same push)
 
 **Trigger:** our own commit, at the user's « commit, push and merge mine ». **Our commit:** `2ff034a` — FEAT-026 (phase 1,

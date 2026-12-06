@@ -8,6 +8,15 @@ Format: date · what changed · affected areas · verification · newly discover
 
 ---
 
+## 2026-12-06 — Sync S-069: the owner's photo route pushed, the consoles' menus on `main`
+
+The owner pushed the missing half of the dish photo (the route, the service and the SDK method) and the API test of the
+five sign-up steps: `FE-14` and `TEST-08` fixed on the branch, read, not run. The route gives the product service a
+dependency its unit test does not pass, so the API's typecheck still fails there: new `TEST-09` (Medium, branch only).
+`DOC-04` still open. On `main`, PR #44 is merged (0.32.0): `FE-12` resolved. Not verified: the branch's build, the deploy.
+
+---
+
 ## 2026-12-05 — Sync S-068: the consoles' menus and the courier app's tabs built (0.32.0)
 
 FEAT-026 in a pull request: the restaurant console gets tabs on phones and a narrow column on tablets, the admin console

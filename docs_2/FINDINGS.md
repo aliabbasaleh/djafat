@@ -9,7 +9,8 @@ these IDs instead of repeating the detail.
   their production builds, HTTP scenarios with `curl`, the three web apps in headless Chrome, and
   the hosted CI logs. Environment details: [`TESTING_AND_QUALITY_ASSURANCE.md`](TESTING_AND_QUALITY_ASSURANCE.md) §1.
 - **Vocabulary:** classification and evidence levels are defined in [`README.md`](README.md).
-- **Counts:** 3 Critical · 11 High · 22 Medium · 15 Low = 51 open findings, plus 34 resolved
+- **Counts:** 3 Critical · 10 High · 22 Medium · 15 Low = 50 open findings, plus 35 resolved
+  _(updated 2026-12-06, sync S-069: `FE-12` resolved on `main`, PR #44 merged as `a2d2431`; on the owner's branch `feat/connexion-integration`, `FE-14` and `TEST-08` fixed (fix present, unverified) and new `TEST-09` — branch findings are not counted as open)_
   _(updated 2026-12-05, sync S-068: `FE-12` fixed on `feat/navigation-consoles-build` (0.32.0), checked in Chrome on the production builds — open on `main` until that pull request is merged)_
   _(updated 2026-12-05, sync S-067: new `FE-14`, `TEST-08` and `DOC-04`, on the owner's branch `feat/connexion-integration` only — never on `main`, not counted as open)_
   _(updated 2026-12-04, sync S-065: `FE-10`, `FE-11` and `RT-02` resolved on `main`, PR #42 merged; new `FE-13` and `API-03`, seen on the live server)_
@@ -109,6 +110,7 @@ verified.
 | [RT-02](#rt-02)       | One dropped WebSocket request stops the API when it is reached directly                     | Broken              | Medium   | RUN      |
 | [FE-14](#fe-14)       | The owner's branch uploads a dish photo through a route that exists nowhere                 | Broken              | Medium   | BRANCH   |
 | [TEST-08](#test-08)   | The owner's branch drops a sign-up step's name but one API test still expects it            | Broken              | Medium   | BRANCH   |
+| [TEST-09](#test-09)   | The owner's branch gives the product service a 4th dependency; its unit test passes three   | Broken              | Medium   | BRANCH   |
 | [FE-05](#fe-05)       | Seeded restaurant and product images do not render                                          | Broken              | Low      | LIVE     |
 | [FE-06](#fe-06)       | Interface polish gaps                                                                       | Needs Improvement   | Low      | LIVE     |
 | [DB-01](#db-01)       | Schema hygiene: retention, indexes, a missing primary key, a reused column                  | Needs Improvement   | Low      | LIVE     |
@@ -1077,7 +1079,7 @@ linux/arm64`). The stack started only with MinIO skipped and PostgreSQL forced t
 
 ### FE-12
 
-**The two consoles have no menu under 905 px, and the admin header is wider than the window up to about 1440 px** · Broken · High · RUN · Status: Open on `main` — fixed on `feat/navigation-consoles-build` (`2ff034a`, 0.32.0), checked; open until that pull request is merged _(added 2026-12-04, sync S-064; updated 2026-12-05, sync S-068)_
+**The two consoles have no menu under 905 px, and the admin header is wider than the window up to about 1440 px** · Broken · High · RUN · Status: Resolved on `main` — PR #44 merged as `a2d2431` (the same code as the checked `2ff034a`, 0.32.0; `main`'s checks green); the server not checked _(added 2026-12-04, sync S-064; updated 2026-12-05, sync S-068; updated 2026-12-06, sync S-069)_
 
 - **Where:** `packages/ui/src/navigation/Navigation.module.css` (`.headerNav { display: none }` below 905 px);
   `apps/admin/src/app/admin/layout.tsx` and `apps/restaurant/src/app/restaurant/layout.tsx` pass their links to that
@@ -1102,6 +1104,9 @@ linux/arm64`). The stack started only with MinIO skipped and PostgreSQL forced t
   1024 px and the side menu from 1366 px; the admin a « Menu » button up to 768 px and the side menu from 1024 px; every page
   within two gestures; at 1366 × 650 the admin's twelve pages fit without scrolling. Evidence:
   `docs/features/FEAT-026-navigation-consoles/progress.md` and `assets/exec-*`. Resolved once merged and checked on `main`.
+- **Sync S-069 note (2026-12-06):** PR #44 merged on 2026-12-05 as `a2d2431`. Its tree is the pull request's tip `5257448`
+  (`git diff 5257448 a2d2431` is empty), whose code is the `2ff034a` measured above, and `main`'s CI and Security runs pass
+  on it. Resolved on `main`; on the server once 0.32.0 is deployed, which this sync did not check.
 
 ---
 
@@ -1507,7 +1512,7 @@ linux/arm64`). The stack started only with MinIO skipped and PostgreSQL forced t
 
 ### FE-14
 
-**The owner's branch uploads a dish photo through a route that exists nowhere** · Broken · Medium · BRANCH · Status: Open on `feat/connexion-integration` only — never on `main`, not counted as open _(added 2026-12-05, sync S-067)_
+**The owner's branch uploads a dish photo through a route that exists nowhere** · Broken · Medium · BRANCH · Status: Fixed on `feat/connexion-integration` (`90eec3e`) — fix present, unverified; never on `main`, not counted as open _(added 2026-12-05, sync S-067; updated 2026-12-06, sync S-069)_
 
 - **Where:** commit `0c4f0f8` (kcerha, 2026-12-05): `apps/restaurant/src/app/restaurant/menu/page.tsx` (`uploadProductPhoto`)
   calls `api.restaurant.products.uploadPhoto`, and `ProductFormModal.tsx` shows a « Photo du plat » picker. At the branch's
@@ -1522,10 +1527,17 @@ linux/arm64`). The stack started only with MinIO skipped and PostgreSQL forced t
   stored like the logo and the cover, with tests — or take the picker out until they exist. For the repository's owner.
 - **Verify:** on the branch, `pnpm --filter @djafat/restaurant typecheck` passes; an owner's photo is stored and shown in
   the menu; another restaurant's owner gets 404.
+- **Sync S-069 note (2026-12-06), BRANCH (read with `git show`, not run):** `90eec3e` (kcerha, 19:26) pushes the half left
+  behind: `uploadPhoto` in `packages/sdk/src/restaurant.ts` (the photo as the body, its type from `photoContentType`),
+  `POST /products/:id/photo` in `catalog-management.controller.ts` (`@RequireAuth`, `@RequirePermission('menus:write')`, 200) and `ProductsManagementService.uploadPhoto`: `assertCanManage` on the product's restaurant before anything is
+  stored, the file kept public like the logo and the cover, the address replaced under an advisory lock per product, the
+  new file removed if the write fails and the old one once no product shows it, `PRODUCT_PHOTO_UPLOADED` audited.
+  `PhotoStorage` comes from the global `ObjectStorageModule`, so the API can still start. The new dependency breaks the
+  service's unit test, and `uploadPhoto` has no test of its own: [`TEST-09`](#test-09). The Verify step is not re-run.
 
 ### TEST-08
 
-**The owner's branch drops a sign-up step's name but one API test still expects it** · Broken · Medium · BRANCH · Status: Open on `feat/connexion-integration` only — never on `main`, not counted as open _(added 2026-12-05, sync S-067)_
+**The owner's branch drops a sign-up step's name but one API test still expects it** · Broken · Medium · BRANCH · Status: Fixed on `feat/connexion-integration` (`081c6e0`) — fix present, unverified; never on `main`, not counted as open _(added 2026-12-05, sync S-067; updated 2026-12-06, sync S-069)_
 
 - **Where:** commit `1e9b297` (kcerha, 2026-12-05) splits the restaurant's step « Horaires et menu » (`hours_menu`) into
   `hours` and `menu` — `packages/core/src/onboarding/application-checklists.ts`, the SDK's texts, the restaurant's steps,
@@ -1535,6 +1547,27 @@ linux/arm64`). The stack started only with MinIO skipped and PostgreSQL forced t
   the three expectations cannot match, so the API's typecheck and unit tests fail on the branch.
 - **Fix:** the same split in those three places, then the API's unit tests. For the repository's owner.
 - **Verify:** on the branch, `pnpm --filter @djafat/api typecheck` and `pnpm --filter @djafat/api test` pass.
+- **Sync S-069 note (2026-12-06), BRANCH (read, not run):** `081c6e0` (kcerha, 19:28) looks for `hours` and `menu` apart,
+  checks that each is done on its own (« D1.3.3 »), moves the photos and papers steps to indexes 3 and 4, and expects
+  `missing: ['menu']` when the last dish goes during the review — consistent with the split. The `describe` titles still
+  say « four steps » ([`DOC-04`](#doc-04)). The API's typecheck still fails on the branch, for another reason:
+  [`TEST-09`](#test-09).
+
+### TEST-09
+
+**The owner's branch gives the product service a fourth dependency; its unit test still passes three** · Broken · Medium · BRANCH · Status: Open on `feat/connexion-integration` only — never on `main`, not counted as open _(added 2026-12-06, sync S-069)_
+
+- **Where:** commit `90eec3e` (kcerha, 2026-12-05) adds `private readonly photos: PhotoStorage` to the constructor of
+  `ProductsManagementService` (`apps/api/src/modules/catalog/products-management.service.ts`), while
+  `products-management.service.spec.ts` (lines 95, 104, 115, 126, 160, 180 and 191) still calls
+  `new ProductsManagementService(prisma, auditStub(), restaurants…)`.
+- **Consequence:** read, not run: `apps/api/tsconfig.json` includes `src/**/*.ts`, so the API's typecheck reports
+  « Expected 4 arguments, but got 3 » (TS2554) seven times and the branch's CI cannot pass; vitest does not typecheck,
+  so those seven tests would still run. `uploadPhoto` — an authorization, a lock, two clean-ups — has no test.
+- **Fix:** a `PhotoStorage` stub in the seven calls, and tests of `uploadPhoto`: the owner's own product only, the old
+  photo removed only when no product shows it, the new file removed when the write fails. For the repository's owner.
+- **Verify:** on the branch, `pnpm --filter @djafat/api typecheck` and `pnpm --filter @djafat/api test` pass, tests of
+  `uploadPhoto` among them.
 
 ## Low
 
@@ -1731,3 +1764,5 @@ Last updated: 2026-11-17 (sync S-014)
   SPEC-022-05, five steps look like a regression, and the admin's review of an application changes with them.
 - **Fix:** a new version of SPEC-022-05 (five steps, the admin's review) pushed with the branch.
 - **Verify:** `pnpm check:specs` passes and SPEC-022-05 describes the five steps.
+- **Sync S-069 note (2026-12-06):** unchanged at `081c6e0` — SPEC-022-05 still says four steps, and so do the `describe`
+  titles of `restaurant-application.service.spec.ts`, whose expectations that commit moved to five.
