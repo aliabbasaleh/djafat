@@ -52,6 +52,7 @@ export * from './navigation/Tabs.js';
 export * from './overlay/Drawer.js';
 export * from './overlay/Modal.js';
 export * from './overlay/Popover.js';
+export * from './overlay/useOverlay.js';
 
 // Catalog (DJAFAT-specific)
 export * from './catalog/CategoryChip.js';

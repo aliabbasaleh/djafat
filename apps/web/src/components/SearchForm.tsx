@@ -1,6 +1,7 @@
 import type { ListRestaurantsParams } from '@djafat/sdk';
 import { cx } from '@djafat/ui';
-import { SearchInput, Button, Checkbox, Select } from '@/components/ui-client';
+import { Button, Checkbox, Select } from '@/components/ui-client';
+import { SearchSuggestField } from '@/components/site/SearchSuggestField';
 import styles from './SearchForm.module.css';
 
 type SortKey = NonNullable<ListRestaurantsParams['sort']>;
@@ -18,6 +19,7 @@ const SORT_OPTIONS: ReadonlyArray<{ value: SortKey; label: string }> = [
  * the target route with the new query string; the server component there
  * reads `searchParams` and re-queries PostgreSQL. `showFilters` keeps the
  * home page's version to a single search box, per the docs/20 §60 mockup.
+ * FEAT-027 (SPEC-027-02 R6): the field proposes the bar's suggestions as one types.
  */
 export function SearchForm({
   action,
@@ -35,12 +37,9 @@ export function SearchForm({
   return (
     <form action={action} method="get" className={cx(styles['form'])} role="search">
       <div className={cx(styles['searchRow'])}>
-        <SearchInput
+        <SearchSuggestField
           label="Rechercher un restaurant ou un plat"
-          name="search"
-          placeholder="Rechercher un restaurant ou un plat"
           defaultValue={defaultSearch ?? ''}
-          maxLength={80}
         />
         <Button type="submit">Rechercher</Button>
       </div>

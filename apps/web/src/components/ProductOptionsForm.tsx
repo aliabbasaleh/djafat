@@ -8,6 +8,13 @@ import { Text, Alert, cx } from '@djafat/ui';
 import { Button, Radio, Checkbox } from '@/components/ui-client';
 import { api } from '@/lib/api';
 import { isAuthenticated } from '@/lib/auth-storage';
+import {
+  addToGuestCart,
+  guestCartAvailable,
+  readGuestCart,
+  writeGuestCart,
+  type GuestCartRestaurant,
+} from '@/lib/guest-cart';
 import { formatMoneyDelta } from '@/lib/format';
 import styles from './ProductOptionsForm.module.css';
 
@@ -22,8 +29,18 @@ function optionLabel(name: string, priceDelta: Parameters<typeof formatMoneyDelt
  * §17.5). Client-side checks here are UX only — the server re-validates
  * every group/option/quantity rule from scratch and is the only source of
  * truth for whether the add actually succeeds.
+ *
+ * FEAT-027 (SPEC-027-04 R1, R2): a visitor adds to the browser's cart, which keeps the restaurant,
+ * the choices and the price shown; the same warning as a signed-in customer's for another
+ * restaurant. A browser that cannot keep it sends to `/compte`, as before.
  */
-export function ProductOptionsForm({ product }: { readonly product: ProductDetail }) {
+export function ProductOptionsForm({
+  product,
+  restaurant,
+}: {
+  readonly product: ProductDetail;
+  readonly restaurant: GuestCartRestaurant;
+}) {
   const router = useRouter();
   const pathname = usePathname();
 
@@ -58,9 +75,51 @@ export function ProductOptionsForm({ product }: { readonly product: ProductDetai
 
   const selectedOptionIds = useMemo(() => Object.values(selections).flat(), [selections]);
 
+  function signInFirst() {
+    router.push(`/compte?redirect=${encodeURIComponent(pathname)}` as Route);
+  }
+
+  /** SPEC-027-04 R1, R2: the visitor's add, to the browser's cart. */
+  function addForVisitor(replaceCart: boolean) {
+    if (!guestCartAvailable()) {
+      signInFirst();
+      return;
+    }
+    const chosen = product.optionGroups
+      .flatMap((group) => group.options)
+      .filter((option) => selectedOptionIds.includes(option.id));
+    const unitMinor = chosen.reduce(
+      (sum, option) => sum + BigInt(option.priceDelta.minor),
+      BigInt(product.price.minor),
+    );
+    const result = addToGuestCart(
+      readGuestCart(),
+      restaurant,
+      {
+        productId: product.id,
+        name: product.name,
+        optionIds: chosen.map((option) => option.id),
+        optionNames: chosen.map((option) => option.name),
+        quantity,
+        unitPriceMinor: unitMinor.toString(),
+      },
+      { replace: replaceCart },
+    );
+    if ('conflict' in result) {
+      setMismatch(true);
+      return;
+    }
+    if (!writeGuestCart(result.cart)) {
+      signInFirst();
+      return;
+    }
+    setMismatch(false);
+    router.push('/panier' as Route);
+  }
+
   async function submit(replaceCart: boolean) {
     if (!isAuthenticated()) {
-      router.push(`/compte?redirect=${encodeURIComponent(pathname)}` as Route);
+      addForVisitor(replaceCart);
       return;
     }
     setError(null);

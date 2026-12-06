@@ -13,6 +13,8 @@ export interface MobileNavItem {
   readonly href?: string;
   /** An item that isn't built yet — rendered inert with a "Bientôt" tag rather than a dead link (docs/21 §8). */
   readonly soon?: boolean;
+  /** FEAT-027: other pages that light this tab (« Compte » on `/profil` and `/adresses`), and their sub-pages. */
+  readonly activePaths?: readonly string[];
 }
 
 export interface MobileNavProps {
@@ -43,7 +45,11 @@ export function MobileNav({ items }: MobileNavProps) {
           );
         }
         const active =
-          pathname === item.href || (item.href !== '/' && pathname.startsWith(item.href));
+          pathname === item.href ||
+          (item.href !== '/' && pathname.startsWith(item.href)) ||
+          (item.activePaths ?? []).some(
+            (path) => pathname === path || pathname.startsWith(`${path}/`),
+          );
         return (
           <Link
             key={item.href}

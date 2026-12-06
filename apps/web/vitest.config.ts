@@ -19,5 +19,7 @@ export default defineConfig({
   test: {
     include: ['src/**/*.spec.{ts,tsx}'],
     environment: 'node',
+    // FEAT-027: shared matchers and cleanup; component tests choose `jsdom` in their first line.
+    setupFiles: ['./src/test/setup.ts'],
   },
 });

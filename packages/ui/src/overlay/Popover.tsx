@@ -11,6 +11,8 @@ export interface PopoverProps {
   readonly trigger: ReactNode;
   readonly children: ReactNode;
   readonly align?: 'start' | 'end';
+  /** FEAT-027: the panel's accessible name (« Notifications », « Livrer à »). */
+  readonly label?: string | undefined;
   readonly className?: string;
 }
 
@@ -21,6 +23,7 @@ export function Popover({
   trigger,
   children,
   align = 'start',
+  label,
   className,
 }: PopoverProps) {
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -43,6 +46,7 @@ export function Popover({
         <div
           ref={panelRef}
           role="dialog"
+          aria-label={label}
           tabIndex={-1}
           className={cx(styles['popover'], align === 'end' && styles['align-end'], className)}
         >

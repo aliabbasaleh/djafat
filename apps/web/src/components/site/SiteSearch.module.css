@@ -1,0 +1,218 @@
+/* FEAT-027 (SPEC-027-02): the search fields and their suggestions. */
+
+/* ---- the field ---- */
+.box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--djafat-color-border-default);
+  border-radius: calc(var(--djafat-radius-pill) * 1px);
+  background: var(--djafat-color-bg-surface);
+}
+/* VIS03, VIS05: with the focus, one navy border of 2 px (a visible focus, 16:1 on white). */
+.box:focus-within {
+  border-color: var(--djafat-color-text-primary);
+  box-shadow: inset 0 0 0 1px var(--djafat-color-text-primary);
+}
+.boxIcon {
+  display: inline-flex;
+  flex: none;
+  color: var(--djafat-color-text-secondary);
+}
+.input {
+  flex: 1;
+  min-width: 0;
+  min-height: 42px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--djafat-color-text-primary);
+  /* 16 px: a phone does not zoom on the field. */
+  font-size: 16px;
+  outline: none;
+}
+.input::placeholder {
+  color: var(--djafat-color-text-muted);
+}
+/* The rounded box shows the focus (`:focus-within`); the field itself draws none. */
+.input:focus,
+.input:focus-visible {
+  outline: none;
+}
+/* One way to clear the text: the window's own button, not the browser's small cross. */
+.input::-webkit-search-cancel-button,
+.input::-webkit-search-decoration {
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+/* ---- the suggestions under a field (computer, big fields) ---- */
+.dropdown {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  left: 0;
+  z-index: var(--djafat-z-dropdown);
+  max-height: min(70vh, 520px);
+  overflow-y: auto;
+  border: 1px solid var(--djafat-color-border-default);
+  border-radius: 16px;
+  background: var(--djafat-color-bg-surface);
+  box-shadow: var(--djafat-shadow-modal);
+}
+
+/* ---- the phone's « Rechercher » window ---- */
+.sheet {
+  position: fixed;
+  inset: 0;
+  z-index: var(--djafat-z-modal);
+  display: flex;
+  flex-direction: column;
+  background: var(--djafat-color-bg-surface);
+  color: var(--djafat-color-text-primary);
+}
+.sheetBar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 8px;
+  border-bottom: 1px solid var(--djafat-color-border-default);
+}
+.sheetButton {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.sheetButton:hover {
+  background: var(--djafat-color-bg-surface-hover);
+}
+.sheetButton:focus-visible {
+  outline: 3px solid var(--djafat-color-focus-ring);
+  outline-offset: 2px;
+}
+.sheetBody {
+  flex: 1;
+  overflow-y: auto;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+.hint {
+  margin: 0;
+  padding: 16px;
+  color: var(--djafat-color-text-secondary);
+  font-size: 15px;
+}
+
+/* ---- the list ---- */
+.suggestions {
+  padding: 4px 0 0;
+}
+.groupTitle {
+  margin: 0;
+  padding: 12px 16px 4px;
+  color: var(--djafat-color-text-muted);
+  font-size: 13px;
+  font-weight: var(--djafat-type-weight-bold);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  padding: 6px 16px;
+  color: inherit;
+  text-decoration: none;
+}
+.option:hover {
+  background: var(--djafat-color-bg-surface-hover);
+}
+.option:focus-visible,
+.all:focus-visible {
+  outline: 3px solid var(--djafat-color-focus-ring);
+  outline-offset: -3px;
+}
+.optionIcon {
+  display: inline-flex;
+  flex: none;
+  color: var(--djafat-color-text-primary);
+}
+.optionText {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+/* VIS03, VIS05: the letters that match, underlined in the brand's orange. */
+.match {
+  text-decoration: underline;
+  text-decoration-color: var(--djafat-color-brand-primary);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+.chevron {
+  display: inline-flex;
+  flex: none;
+  color: var(--djafat-color-text-secondary);
+}
+@media (min-width: 905px) {
+  .dropdown .chevron {
+    display: none;
+  }
+}
+.optionName {
+  overflow: hidden;
+  font-size: 15px;
+  font-weight: var(--djafat-type-weight-semibold);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.optionMeta {
+  color: var(--djafat-color-text-secondary);
+  font-size: 13px;
+}
+.none {
+  margin: 0;
+  padding: 12px 16px;
+  color: var(--djafat-color-text-secondary);
+  font-size: 15px;
+}
+.all {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  margin-top: 4px;
+  padding: 12px 16px;
+  border-top: 1px solid var(--djafat-color-border-default);
+  color: var(--djafat-color-text-brand);
+  font-weight: var(--djafat-type-weight-bold);
+  text-decoration: none;
+}
+.all span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* the big fields of the home page and `/restaurants` (R6) */
+.field {
+  position: relative;
+}

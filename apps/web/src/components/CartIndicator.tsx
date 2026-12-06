@@ -1,68 +1,28 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
-import { Button, Icon } from '@/components/ui-client';
-import { api } from '@/lib/api';
-import { isAuthenticated, getStoredUser } from '@/lib/auth-storage';
-import styles from './CartIndicator.module.css';
+import Link from 'next/link';
+import { Icon } from '@/components/ui-client';
+import { cartLabel } from '@/lib/cart-summary';
+import { useCartSummary } from './site/useCartSummary';
+import styles from './site/SiteHeader.module.css';
 
 /**
- * Header cart badge + auth control (docs/22 §17.4). Refetches the item
- * count whenever auth state changes or another component dispatches
- * `djafat:cart-changed` (ProductOptionsForm on add, /panier on mutate) —
- * no polling, no global cart store; the header is just another cart reader.
+ * The bar's cart (docs/22 §17.4; FEAT-027, SPEC-027-01 R5): a link to `/panier` with the number of
+ * dishes — the browser's cart for a visitor, the account's for a signed-in customer. Read again
+ * whenever the session changes or a page dispatches `djafat:cart-changed`; no polling, no global
+ * store: the bar is just another cart reader. Its name says the number (« Panier, 2 plats »); the
+ * badge repeats it for the eye only.
  */
 export function CartIndicator() {
-  const [authed, setAuthed] = useState(false);
-  const [count, setCount] = useState(0);
-
-  const refresh = useCallback(async () => {
-    const loggedIn = isAuthenticated();
-    setAuthed(loggedIn);
-    if (!loggedIn) {
-      setCount(0);
-      return;
-    }
-    try {
-      const { cart } = await api.cart.getCart();
-      const total = cart ? cart.items.reduce((sum, item) => sum + item.quantity, 0) : 0;
-      setCount(total);
-    } catch {
-      setCount(0);
-    }
-  }, []);
-
-  useEffect(() => {
-    void refresh();
-    const onChange = () => void refresh();
-    window.addEventListener('djafat:auth-changed', onChange);
-    window.addEventListener('djafat:cart-changed', onChange);
-    return () => {
-      window.removeEventListener('djafat:auth-changed', onChange);
-      window.removeEventListener('djafat:cart-changed', onChange);
-    };
-  }, [refresh]);
-
-  if (!authed) {
-    // FEAT-020 (SPEC-020-07): « Connexion » became « Compte » — log in or create an account.
-    return (
-      <Button href="/compte" variant="secondary" size="sm">
-        <Icon name="user" size={16} /> Compte
-      </Button>
-    );
-  }
-
-  const user = getStoredUser();
-
+  const { count } = useCartSummary();
   return (
-    <div className={styles['actions']}>
-      <Button href="/panier" variant="secondary" size="sm">
-        {count > 0 ? `Panier (${count})` : 'Panier'}
-      </Button>
-      {/* Sign-out moved to "Mon profil": the header only shows who is signed in. */}
-      <Button href="/profil" variant="ghost" size="sm" aria-label="Mon profil">
-        <Icon name="user" size={16} /> {user?.fullName ? user.fullName.split(' ')[0] : 'Profil'}
-      </Button>
-    </div>
+    <Link href="/panier" className={styles['iconButton']} aria-label={cartLabel(count)}>
+      <Icon name="shopping-bag" size={24} />
+      {count > 0 && (
+        <span className={styles['badge']} aria-hidden="true">
+          {count > 99 ? '99+' : count}
+        </span>
+      )}
+    </Link>
   );
 }

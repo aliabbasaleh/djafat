@@ -77,3 +77,8 @@ a {
     scroll-behavior: auto !important;
   }
 }
+
+/* FEAT-027 (SPEC-027-01 R7): « Aller au contenu » moves the focus here; the page is not outlined. */
+#contenu:focus {
+  outline: none;
+}

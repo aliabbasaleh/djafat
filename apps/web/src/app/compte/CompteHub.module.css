@@ -1,0 +1,105 @@
+/* FEAT-027 (SPEC-027-01 R6): the Compte page of a signed-in customer. */
+
+.main {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--djafat-space-5) * 1px);
+  padding-block: calc(var(--djafat-space-6) * 1px) calc(var(--djafat-space-10) * 1px);
+}
+
+.who {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--djafat-space-4) * 1px);
+}
+.avatar {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: var(--djafat-color-brand-soft);
+  color: var(--djafat-color-text-primary);
+  font-size: 22px;
+  font-weight: var(--djafat-type-weight-extrabold);
+}
+.whoText {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.name {
+  margin: 0;
+  font-size: 18px;
+  font-weight: var(--djafat-type-weight-bold);
+}
+.phone {
+  margin: 2px 0 0;
+  color: var(--djafat-color-text-secondary);
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+}
+
+.links {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--djafat-color-border-default);
+  border-radius: 16px;
+  background: var(--djafat-color-bg-surface);
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--djafat-space-3) * 1px);
+  min-height: 56px;
+  padding: 8px 16px;
+  color: var(--djafat-color-text-primary);
+  font-size: 16px;
+  font-weight: var(--djafat-type-weight-semibold);
+  text-decoration: none;
+}
+.row + .row {
+  border-top: 1px solid var(--djafat-color-border-default);
+}
+.row:hover {
+  background: var(--djafat-color-bg-surface-hover);
+}
+.row:focus-visible,
+.signOut:focus-visible {
+  outline: 3px solid var(--djafat-color-focus-ring);
+  outline-offset: -3px;
+}
+.rowIcon,
+.rowChevron {
+  display: inline-flex;
+  flex: none;
+  color: var(--djafat-color-text-secondary);
+}
+.rowLabel {
+  flex: 1;
+  min-width: 0;
+}
+
+/* VIS04: a row of its own, like the links. */
+.signOut {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: calc(var(--djafat-space-3) * 1px);
+  min-height: 56px;
+  padding: 8px 16px;
+  border: 1px solid var(--djafat-color-border-default);
+  border-radius: 16px;
+  background: var(--djafat-color-bg-surface);
+  color: var(--djafat-color-text-primary);
+  font-size: 16px;
+  font-weight: var(--djafat-type-weight-bold);
+  cursor: pointer;
+}
+.signOut:hover {
+  background: var(--djafat-color-bg-surface-hover);
+}
+.signOut svg {
+  color: var(--djafat-color-text-secondary);
+}

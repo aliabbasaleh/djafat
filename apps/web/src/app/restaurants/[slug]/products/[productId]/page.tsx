@@ -118,7 +118,10 @@ export default async function ProductDetailPage({ params }: { params: Promise<Ro
           </div>
         )}
 
-        <ProductOptionsForm product={product} />
+        <ProductOptionsForm
+          product={product}
+          restaurant={{ id: restaurant.id, slug: restaurant.slug, name: restaurant.name }}
+        />
       </div>
     </Container>
   );

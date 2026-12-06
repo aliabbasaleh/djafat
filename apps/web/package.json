@@ -29,11 +29,15 @@
   "devDependencies": {
     "@djafat/eslint-config": "workspace:*",
     "@djafat/tsconfig": "workspace:*",
+    "@testing-library/jest-dom": "7.0.1",
+    "@testing-library/react": "16.3.3",
+    "@testing-library/user-event": "14.6.7",
     "@types/leaflet": "1.9.12",
     "@types/node": "22.10.5",
     "@types/react": "19.0.2",
     "@types/react-dom": "19.0.2",
     "eslint": "9.17.0",
+    "jsdom": "30.0.1",
     "rimraf": "6.0.1",
     "typescript": "5.7.3",
     "vitest": "2.1.8"

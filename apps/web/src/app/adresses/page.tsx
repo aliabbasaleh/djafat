@@ -181,6 +181,15 @@ export default function AdressesPage() {
     void load();
   }, [load]);
 
+  // FEAT-027 (SPEC-027-01 R4): « Ajouter une adresse » in the bar's « Livrer à » opens the form here.
+  const addOnArrival = useRef(true);
+  useEffect(() => {
+    if (state !== 'ready' || !addOnArrival.current) return;
+    addOnArrival.current = false;
+    // The form starts empty on arrival (the same values `openCreate` sets): opening it is enough.
+    if (new URLSearchParams(window.location.search).get('ajout') === '1') setFormOpen(true);
+  }, [state]);
+
   function resetExtras() {
     setSuggestions([]);
     setLocateMsg(null);

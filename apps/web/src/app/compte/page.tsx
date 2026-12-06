@@ -9,8 +9,15 @@ import { Tabs } from '@/components/ui-client';
 import { LoginPanel, type AuthMethods } from '@/components/account/LoginPanel';
 import { RegisterPanel } from '@/components/account/RegisterPanel';
 import { api } from '@/lib/api';
-import { isAuthenticated, setDeviceToken, setSession } from '@/lib/auth-storage';
+import {
+  getStoredUser,
+  isAuthenticated,
+  setDeviceToken,
+  setSession,
+  type StoredUser,
+} from '@/lib/auth-storage';
 import { safeRedirect } from '@/lib/account';
+import { CompteHub } from './CompteHub';
 import styles from './page.module.css';
 
 type TabId = 'connexion' | 'inscription';
@@ -21,6 +28,10 @@ type TabId = 'connexion' | 'inscription';
  * (`?onglet=inscription`, or `?inscription=livreur | restaurant` straight to
  * that form, FEAT-022). After logging in, back to `redirect` (internal paths
  * only) or the home page.
+ *
+ * FEAT-027 (SPEC-027-01 R6): a customer already signed in who opens `/compte`
+ * without `redirect` or `inscription` gets the Compte page (`CompteHub`); with
+ * either, the page does what it did before.
  */
 export default function ComptePage() {
   return (
@@ -43,6 +54,8 @@ function Compte() {
   const [methods, setMethods] = useState<AuthMethods | undefined>(undefined);
   /** FEAT-023 (SPEC-023-05 R4): « Créer un compte » after WhatsApp, the number that wrote filled in. */
   const [prefillPhone, setPrefillPhone] = useState<string | null>(null);
+  /** FEAT-027: decided once, on arrival — a session opened on this page keeps its own screens. */
+  const [hub, setHub] = useState<{ readonly user: StoredUser | null } | null>(null);
 
   // Only on arrival: a sign-up that just opened a session stays on its « what next » screen.
   const arrived = useRef(false);
@@ -50,10 +63,14 @@ function Compte() {
     if (arrived.current) return;
     arrived.current = true;
     if (!isAuthenticated()) return;
+    if (!params.has('redirect') && !signupType) {
+      setHub({ user: getStoredUser() });
+      return;
+    }
     // SPEC-022-08: signed in already, « Devenir livreur » adds the role in « Mon profil ».
     const role = signupType === 'livreur' || signupType === 'restaurant' ? signupType : null;
     router.replace((role ? `/profil?devenir=${role}` : redirectTo) as Route);
-  }, [router, redirectTo, signupType]);
+  }, [router, redirectTo, signupType, params]);
 
   useEffect(() => {
     api.auth
@@ -81,6 +98,8 @@ function Compte() {
     keepSession(result);
     router.push(redirectTo as Route);
   }
+
+  if (hub) return <CompteHub user={hub.user} />;
 
   return (
     <Container as="main" maxWidth={420} className={cx(styles['main'])}>
