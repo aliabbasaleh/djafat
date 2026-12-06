@@ -8,6 +8,15 @@ Format: date · what changed · affected areas · verification · newly discover
 
 ---
 
+## 2026-12-06 — Sync S-072: the one-page checkout built (0.34.0)
+
+FEAT-028 in a pull request: the cart page becomes the checkout — where to deliver, the payment chosen before
+« Commander » (cash on delivery or mobile money), the total — and mobile money is paid on the same page, with the time
+left on the order's 15 minutes. Cash refused: mobile money is offered; time's up: « Recommander ». Verification:
+`verify --full` without a new failure, every flow checked in Chrome. Not verified: a real phone, a real transfer.
+
+---
+
 ## 2026-12-06 — Sync S-071: the customer site's navigation on `main`, the checkout drawn (0.33.1)
 
 PR #45 merged: the customer site's navigation (FEAT-027) is on `main`, `FE-13` resolved, T-622 done. Phase 2 is drawn
