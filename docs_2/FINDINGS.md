@@ -10,6 +10,7 @@ these IDs instead of repeating the detail.
   the hosted CI logs. Environment details: [`TESTING_AND_QUALITY_ASSURANCE.md`](TESTING_AND_QUALITY_ASSURANCE.md) §1.
 - **Vocabulary:** classification and evidence levels are defined in [`README.md`](README.md).
 - **Counts:** 3 Critical · 10 High · 22 Medium · 15 Low = 50 open findings, plus 35 resolved
+  _(updated 2026-12-06, sync S-070: `FE-13` fixed on `feat/site-client-navigation` (0.33.0), checked in Chrome on the production build — open on `main` until that pull request is merged)_
   _(updated 2026-12-06, sync S-069: `FE-12` resolved on `main`, PR #44 merged as `a2d2431`; on the owner's branch `feat/connexion-integration`, `FE-14` and `TEST-08` fixed (fix present, unverified) and new `TEST-09` — branch findings are not counted as open)_
   _(updated 2026-12-05, sync S-068: `FE-12` fixed on `feat/navigation-consoles-build` (0.32.0), checked in Chrome on the production builds — open on `main` until that pull request is merged)_
   _(updated 2026-12-05, sync S-067: new `FE-14`, `TEST-08` and `DOC-04`, on the owner's branch `feat/connexion-integration` only — never on `main`, not counted as open)_
@@ -1730,7 +1731,7 @@ Last updated: 2026-11-17 (sync S-014)
 
 ### FE-13
 
-**On phones, a restaurant's small logo is stretched into a tall strip** · Broken · Low · LIVE · Status: Open _(added 2026-12-04, sync S-065)_
+**On phones, a restaurant's small logo is stretched into a tall strip** · Broken · Low · LIVE · Status: Open on `main` — fixed on `feat/site-client-navigation` (`f9e79a6`, 0.33.0), checked; open until that pull request is merged _(added 2026-12-04, sync S-065; updated 2026-12-06, sync S-070)_
 
 - **Where:** `apps/web/src/app/restaurants/[slug]/page.module.css`, `.headerCard` and `.logo`: a 72 px image in a flex row
   with no `align-self`, so it takes the height of the text beside it, and `object-fit: cover` crops it.
@@ -1738,6 +1739,10 @@ Last updated: 2026-11-17 (sync S-014)
   Already so before FEAT-025 (137 px tall in its « avant » image): the longer text only makes it taller.
 - **Fix:** `align-self: flex-start` on `.logo`. One line; to go with the customer site's next change (T-622).
 - **Verify:** the logo is square at 320, 390 and 1366 px, with a short and a long description.
+- **Sync S-070 note (2026-12-06), RUN on `f9e79a6` (production build of the branch, private environment):** FEAT-027 puts
+  `align-self: flex-start` on `.logo` (SPEC-027-05 R8). Chez Fatimé (long description) and Le Sahel Grill (short) at
+  320, 390 and 1366 px: the logo is 72 × 72 each time, beside text 112 to 219 px tall. Resolved once merged and checked
+  on `main`.
 
 ### API-03
 
@@ -1752,6 +1757,10 @@ Last updated: 2026-11-17 (sync S-014)
 - **Fix:** a prefix query (`to_tsquery('french', 'pou:*')`) or trigram matching; suggesting dishes too would help. For the
   repository's owner, who does the backend (`docs/ROADMAP.md`).
 - **Verify:** « pou » finds the restaurants that « poulet » finds, and the answers stay fast on the seeded catalogue.
+- **Sync S-070 note (2026-12-06):** FEAT-027 (`f9e79a6`, on its branch) works around it in the site: suggestions computed
+  in the browser from the public lists, and the results page adds the restaurants whose name contains the text. The API
+  itself still matches whole words, so a dish typed in part (« pou ») is still not found. Open, for the repository's
+  owner.
 
 ### DOC-04
 

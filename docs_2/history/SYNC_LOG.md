@@ -10,6 +10,28 @@ One entry per review of new commits against this documentation, newest first. Th
 
 ---
 
+## S-070 — 2026-12-06 — FEAT-027 built: the customer site's bar, the visitor's cart and « Mes commandes » (0.33.0, same push)
+
+**Trigger:** our own commit, at the user's « Commit, push and merge ». **Our commit:** `f9e79a6` — FEAT-027 (phase 1, part 2 of
+the interface overhaul), frontends only: the customer site's bar (« Livrer à » and its panel, search suggestions computed in
+the browser, the bell, the counted cart, the account menu), four tabs, a visitor's cart kept in the browser and handed over
+to the account at the first signed-in read, « Mes commandes » with « Recommander », the Compte page, « Voir le panier »;
+the SDK's `notifications` (`list`, `unreadCount`, `markRead`) on the existing routes; the kit's `MobileNav` `activePaths`,
+`Popover` `label` and `useOverlay` exported; five Lucide icons; component tests with jsdom and Testing Library
+(development dependencies of `apps/web`); version 0.33.0. No file of `apps/api`, `apps/worker`, `packages/core`, no
+migration. **Fixed (on the branch):** `FE-13`, RUN — 72 × 72 at 320, 390 and 1366 px for a long and a short description;
+open until the pull request is merged. **Verification:** `verify --full` on an isolated database (`djafat_s067`, Redis 11,
+mock providers), no new failure, E2E unavailable; Chrome on the production build: 19 pages × 7 widths, as a visitor and
+signed in, no page wider than the window and the end of every page visible; the flows end to end (seen there and fixed: the
+bell asked for 50 orders where the API allows 25); `pnpm check:audit` on the day (58 advisories, all baselined); secret scan
+of the commits to push (gitleaks 8.24.3, the repository's `.gitleaks.toml`): nothing found; review in
+`docs/features/FEAT-027-navigation-site/review.md` (ours: the spec-reviewer was not run). **New findings:** none; `API-03`
+stays open (the site works around it, the API still matches whole words). **Not verified:** a real phone, a screen reader,
+the sign-in form in Chrome (the session was opened through the API). **Marker:** `HEAD` at `f9e79a6`, `origin/main` at
+`a2d2431`, `origin/feat/connexion-integration` at `081c6e0`.
+
+---
+
 ## S-069 — 2026-12-06 — the owner's branch pushes its photo route and the five steps' test; `FE-12` resolved on `main`
 
 **Trigger:** the audit check at the user's « continue ». **Range:** `081c6e0 --not 2ff034a 54e03fb 1e9b297` — two commits by

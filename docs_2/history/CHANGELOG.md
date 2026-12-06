@@ -8,6 +8,15 @@ Format: date · what changed · affected areas · verification · newly discover
 
 ---
 
+## 2026-12-06 — Sync S-070: the customer site's navigation built (0.33.0)
+
+FEAT-027 in a pull request: the customer site gets a real bar (where to deliver, search suggestions as you type,
+notifications, the counted cart), four tabs, a cart for visitors that moves to the account at sign-in, « Mes commandes »
+with « Recommander », and a Compte page. `FE-13` fixed on the branch, checked in Chrome; open until the merge.
+Verification: `verify --full` without a new failure. Not verified: a real phone, a screen reader.
+
+---
+
 ## 2026-12-06 — Sync S-069: the owner's photo route pushed, the consoles' menus on `main`
 
 The owner pushed the missing half of the dish photo (the route, the service and the SDK method) and the API test of the

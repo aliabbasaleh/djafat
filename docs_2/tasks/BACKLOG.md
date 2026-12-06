@@ -455,7 +455,10 @@ Every known task, grouped by roadmap phase. Order of execution and the reasoning
   `feat/navigation-consoles-build` (`2ff034a`, 0.32.0), pushed in a pull request — measured in Chrome on production builds
   at the seven widths (no page wider than the window, every page within two gestures), `verify --full` without a new
   failure. Merged on 2026-12-05 as PR #44 (`a2d2431`), `FE-12` resolved on `main` _(updated 2026-12-06, sync S-069)_.
-  Second delivery: the customer site (FEAT-027), confirmed by the user and being built on `feat/site-client-navigation`.
+- **Second delivery** _(2026-12-06, sync S-070)_: FEAT-027 built on `feat/site-client-navigation` (`f9e79a6`, 0.33.0), pushed
+  in a pull request — 19 pages at the seven widths in Chrome on the production build (no page wider than the window, the
+  end of every page visible), `verify --full` without a new failure; `FE-13` fixed with it. T-622 is done once that pull
+  request is merged.
 
 ### T-623 · The owner's branch `feat/connexion-integration` builds before its pull request _(added 2026-12-05, sync S-067)_
 
