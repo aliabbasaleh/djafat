@@ -10,6 +10,17 @@ One entry per review of new commits against this documentation, newest first. Th
 
 ---
 
+## S-073 — 2026-12-06 — PR #47 merged: the one-page checkout on `main` (0.34.0)
+
+**Trigger:** the audit check at the user's request for phase 3 and the admin « Paramètres », before our next commits. **On
+`main` since S-072:** PR #47 merged as `0a2dff4` (2026-12-06 15:45 UTC), the same code as the checked `ffcdd5f` plus the
+S-072 entry (`395c861`); `main`'s CI and Security runs green — T-624 done, T-201's web part on `main`. **The owner's
+branch** `feat/connexion-integration` unchanged at `081c6e0` (`TEST-09`, `DOC-04` still open, S-069). **Fixed:** none of
+this audit's findings. **New findings:** none. **Not verified:** the deploys of 0.32.0, 0.33.0 and 0.34.0; a real phone.
+**Marker:** `HEAD` at `0a2dff4`, `origin/main` at `0a2dff4`, `origin/feat/connexion-integration` at `081c6e0`.
+
+---
+
 ## S-072 — 2026-12-06 — FEAT-028 built: the one-page checkout (0.34.0, same push)
 
 **Trigger:** our own commit, at the user's « commit, push and merge ». **On `main` since S-071:** PR #46 merged as

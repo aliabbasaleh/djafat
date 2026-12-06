@@ -481,7 +481,8 @@ Every known task, grouped by roadmap phase. Order of execution and the reasoning
 
 - **Area:** `apps/web` (`/panier`, the order page's payment), `packages/tokens` icons · **Priority:** High · **Why:** the
   user's request (« phase 2, the ordering journey ») and decision D2 of 2026-11-29; T-201 for the web · **Owner:**
-  `mainoufils` · **Status:** In progress — built on `feat/commande-en-une-page` (`ffcdd5f`, 0.34.0), pushed in a pull request
+  `mainoufils` · **Status:** Done — merged on green checks as PR #47 (`0a2dff4`, 0.34.0); a real phone with a real
+  transfer still to try _(updated 2026-12-06, sync S-073)_
 - **Done when:** the pull request is merged on green checks; then tried on a real phone with a real transfer.
 - **Test:** `docs/features/FEAT-028-commande-en-une-page/` — three specs, 29 tests, `review.md`, `progress.md`
   (measurements in Chrome at the seven widths, every flow end to end), `verify --full` without a new failure.
