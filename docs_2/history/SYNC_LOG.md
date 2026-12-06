@@ -10,6 +10,32 @@ One entry per review of new commits against this documentation, newest first. Th
 
 ---
 
+## S-074 — 2026-12-06 — FEAT-029, FEAT-030 and FEAT-031 built: sign-in and sign-up, the admin « Paramètres », the demo's photos (0.35.0, same push)
+
+**Trigger:** our own commit, at the user's « commit, push and merge as well as once ». **Our commit:** `9390eeb` — three
+features in one push (version 0.35.0). **FEAT-029** (phase 3 of the interface overhaul), frontends: one sign-in layout
+for the site, both consoles and the courier app (a dish photo beside the form from 905 px; a WhatsApp help line except
+on the admin), messages shown when a field is left and gone as soon as it is fixed, « N points à corriger » on sending,
+the code in six boxes over one field (also the admin's step-up), the new password's rules ticked while typing, the phone
+grouped while typed, courier and restaurant sign-ups in numbered steps; the timing rule is pure logic in `@djafat/sdk`
+(`form-checks`), the kit gains seven components and eleven Lucide icons; the order number reaches the restaurant
+console's and the courier app's builds (`infra/deploy`). **FEAT-030**: the admin « Paramètres » page (mobile money, DJAFAT's
+RCCM and NIF, order rules, contacts) and `api.admin.settings`, against routes proposed to the owner (SPEC-030-03, on his
+list in `docs/ROADMAP.md`); on 404 the page waits and says so. **FEAT-031**: the demo's restaurants and dishes with free
+(CC0) dish photos and three more dishes (`apps/api/prisma/seed.ts`, data only, at the user's request; an older database
+keeps any uploaded photo), four restaurants per row on computers (the home page in one grid), a footer of five links and
+its four pages. No file of `apps/api/src`, `apps/worker`, `packages/core`, no migration. **Fixed:** none of this audit's
+findings; T-201 unchanged; T-625 added (done in this pull request). **Verification:** `verify --full` on an isolated
+database (`djafat_s067`, Redis 11, mock providers), no new failure, E2E unavailable; Chrome on the production builds
+(private environment): the four sign-in screens at the seven widths, the sign-up and its messages, the admin's step-up,
+« Paramètres » waiting and then end to end with simulated answers, the home grid at the seven widths, the footer's pages;
+`pnpm check:audit` on the day (58 advisories, all baselined); secret scan of the commits to push (gitleaks 8.24.3):
+nothing found; reviews in the three features' `review.md` (ours). **New findings:** none. **Not verified:** a real phone, a
+screen reader, the « Paramètres » routes on a real server (they do not exist yet), the deploys. **Marker:** `HEAD` at
+`9390eeb`, `origin/main` at `0a2dff4`, `origin/feat/connexion-integration` at `081c6e0`.
+
+---
+
 ## S-073 — 2026-12-06 — PR #47 merged: the one-page checkout on `main` (0.34.0)
 
 **Trigger:** the audit check at the user's request for phase 3 and the admin « Paramètres », before our next commits. **On
