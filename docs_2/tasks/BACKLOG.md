@@ -469,9 +469,9 @@ Every known task, grouped by roadmap phase. Order of execution and the reasoning
 
 - **Area:** restaurant app, `packages/sdk`, API (catalog), FEAT-022's spec · **Priority:** Medium · **Why:**
   [`FE-14`](../FINDINGS.md#fe-14), [`TEST-08`](../FINDINGS.md#test-08), [`TEST-09`](../FINDINGS.md#test-09),
-  [`DOC-04`](../FINDINGS.md#doc-04) · **Owner:** the repository's owner (`kcerha`) · **Status:** In progress — `90eec3e`
-  and `081c6e0` push the photo route and the five steps' test (`FE-14`, `TEST-08` fixed, unverified); `TEST-09` and
-  `DOC-04` remain _(updated 2026-12-06, sync S-069)_
+  [`DOC-04`](../FINDINGS.md#doc-04) · **Owner:** the repository's owner (`kcerha`) · **Status:** Done in a pull request — the branch
+  merged with `main` on `merge/connexion-integration` (0.36.0): `FE-14` and `TEST-08` checked, `TEST-09` fixed by us at the
+  user's request (`17ee998`), `DOC-04` (`8213306`); complete once merged on green checks _(updated 2026-12-07, sync S-075)_
 - **Done when:** the branch carries the product-photo route and SDK method its menu page calls, the API test expects the
   five steps, the product service's unit test passes its photo storage and `uploadPhoto` has tests, SPEC-022-05
   describes the five steps, and its pull request passes on Linux and Windows. The branch starts from
@@ -492,8 +492,8 @@ Every known task, grouped by roadmap phase. Order of execution and the reasoning
 - **Area:** `apps/web` (`/compte`, the footer and its pages, the home grid), the consoles' `/login`, the admin's step-up and
   « Paramètres », the courier app's sign-in, `packages/ui`, `packages/sdk`, `apps/api/prisma/seed.ts` (demo data only) ·
   **Priority:** High · **Why:** the user's requests of 2026-12-06 (« phase 3, sign-in, sign-up and form error messages »,
-  the admin settings, the demo's photos and footer) · **Owner:** `mainoufils` · **Status:** In progress — built on
-  `feat/connexion-et-parametres` (`9390eeb`, 0.35.0), pushed in a pull request
+  the admin settings, the demo's photos and footer) · **Owner:** `mainoufils` · **Status:** Merged — PR #48 on green checks
+  (`691e63c`, 0.35.0); the « Paramètres » routes (owner) and a real phone still to come _(updated 2026-12-07, sync S-075)_
 - **Done when:** the pull request is merged on green checks; then the « Paramètres » routes exist on the server (owner's
   list) and the sign-in screens are tried on a real phone.
 - **Test:** `docs/features/FEAT-029-connexion-inscription/`, `FEAT-030-parametres-admin/`, `FEAT-031-demo-grille-pied-de-page/`
