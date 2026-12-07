@@ -827,7 +827,12 @@ function neighbourhoodOf(
   );
 }
 
-/** The key of one of DJAFAT's public photos from its address; `null` for any other address. */
-function publicKeyOf(url: string | null): string | null {
+/**
+ * The key of one of DJAFAT's public photos from its address; `null` for any
+ * other address (an external URL, a placeholder) — reused by
+ * `ProductsManagementService.uploadPhoto` (D1.3.2) so a product photo's safe
+ * replacement follows the exact same rule.
+ */
+export function publicKeyOf(url: string | null): string | null {
   return url ? (PUBLIC_KEY_IN_URL.exec(url)?.[1] ?? null) : null;
 }

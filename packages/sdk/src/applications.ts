@@ -211,7 +211,8 @@ export const RESTAURANT_STEP_TEXT: Readonly<
   Record<RestaurantStep, { readonly title: string; readonly detail: string }>
 > = {
   location: { title: 'Emplacement', detail: 'point sur la carte, adresse, repère' },
-  hours_menu: { title: 'Horaires et menu', detail: "horaires d'ouverture, au moins un plat" },
+  hours: { title: 'Horaires', detail: "horaires d'ouverture" },
+  menu: { title: 'Menu', detail: 'au moins un plat avec un prix' },
   photos: { title: 'Logo et photos', detail: 'logo, photo de couverture' },
   papers: {
     title: 'Papiers et paiement',

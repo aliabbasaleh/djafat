@@ -83,14 +83,25 @@ describe('SPEC-022-06 — the courier’s items', () => {
   });
 });
 
-describe('SPEC-022-05 — the restaurant’s four steps', () => {
-  // SPEC-022-05-SC03
-  it('SPEC-022-05-SC03 — hours and menu: no hours, then no dish, then a dish at 0 XAF are not done; 1 500 XAF is', () => {
-    const step = (facts: Partial<RestaurantApplicationFacts>) =>
-      restaurantStepsDone({ ...fullRestaurant, ...facts }).hours_menu;
-    expect(step({ hasOpeningHours: false })).toBe(false);
-    expect(step({ pricedProducts: 0 })).toBe(false); // no dish, or only dishes at 0 XAF
-    expect(step({ pricedProducts: 1 })).toBe(true);
+describe('SPEC-022-05 — the restaurant’s five steps', () => {
+  // SPEC-022-05-SC03 (D1.3.3: hours and menu are two independent steps)
+  it('SPEC-022-05-SC03 — hours: no opening slot is not done, one is; never affected by the menu', () => {
+    const steps = (facts: Partial<RestaurantApplicationFacts>) =>
+      restaurantStepsDone({ ...fullRestaurant, ...facts });
+    expect(steps({ hasOpeningHours: false }).hours).toBe(false);
+    expect(steps({ hasOpeningHours: true }).hours).toBe(true);
+    expect(steps({ hasOpeningHours: false, pricedProducts: 5 }).hours).toBe(false);
+    expect(steps({ hasOpeningHours: true, pricedProducts: 0 }).hours).toBe(true);
+  });
+
+  // SPEC-022-05-SC03 (D1.3.3: hours and menu are two independent steps)
+  it('SPEC-022-05-SC03 — menu: no dish, or only dishes at 0 XAF, is not done; 1 500 XAF is; never affected by the hours', () => {
+    const steps = (facts: Partial<RestaurantApplicationFacts>) =>
+      restaurantStepsDone({ ...fullRestaurant, ...facts });
+    expect(steps({ pricedProducts: 0 }).menu).toBe(false);
+    expect(steps({ pricedProducts: 1 }).menu).toBe(true);
+    expect(steps({ pricedProducts: 0, hasOpeningHours: true }).menu).toBe(false);
+    expect(steps({ pricedProducts: 1, hasOpeningHours: false }).menu).toBe(true);
   });
 
   // SPEC-022-05-SC03

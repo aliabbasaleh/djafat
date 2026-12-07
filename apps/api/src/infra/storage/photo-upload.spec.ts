@@ -61,6 +61,9 @@ describe('the photo body parser', () => {
     // FEAT-022 part 3 (SPEC-022-05 R1, step 3): the logo and the cover.
     expect(isPhotoUploadRoute('/v1/restaurants/me/photos/:kind')).toBe(true);
     expect(isPhotoUploadRoute('/v1/restaurants/me/photos')).toBe(false);
+    // D1.3.2: a restaurant's own product photo.
+    expect(isPhotoUploadRoute('/v1/products/:id/photo')).toBe(true);
+    expect(isPhotoUploadRoute('/v1/products/:id')).toBe(false);
     expect(isPhotoUploadRoute('/v1/auth/login')).toBe(false);
     expect(isPhotoUploadRoute(undefined)).toBe(false);
   });
