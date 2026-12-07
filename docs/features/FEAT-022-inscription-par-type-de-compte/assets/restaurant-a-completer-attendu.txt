@@ -1,16 +1,18 @@
 FEAT-022-VIS04 — apps/restaurant, accueil d'un restaurant pas encore validé, 1280x800
 Nature : attendu. Étapes choisies par l'utilisateur le 2026-11-22
-(question « Resto info » : les quatre blocs).
+(question « Resto info » : les quatre blocs). Mise à jour le 2026-12-07 (SPEC-022-05 v6) :
+horaires et menu deviennent deux étapes, décision du propriétaire du dépôt (D1.3.3).
 
  DJAFAT Restaurant — Chez Fatimé                              Fatimé ▾
  ──────────────────────────────────────────────────────────────────────
   Votre restaurant n'est pas encore visible des clients.
-  Complétez les 4 étapes, puis envoyez-le à DJAFAT pour validation.
+  Complétez les 5 étapes, puis envoyez-le à DJAFAT pour validation.
 
   ✅ 1. Emplacement          point sur la carte, adresse, repère     [Modifier]
-  ⬜ 2. Horaires et menu     horaires d'ouverture, au moins un plat  [Compléter]
-  ⬜ 3. Logo et photos       logo, photo de couverture               [Compléter]
-  ⬜ 4. Papiers et paiement  RCCM ou NIF, pièce d'identité du        [Compléter]
+  ⬜ 2. Horaires            horaires d'ouverture                    [Compléter]
+  ⬜ 3. Menu                au moins un plat avec un prix           [Compléter]
+  ⬜ 4. Logo et photos       logo, photo de couverture               [Compléter]
+  ⬜ 5. Papiers et paiement  RCCM ou NIF, pièce d'identité du        [Compléter]
                              responsable, numéro Mobile Money
 
   [ Envoyer pour validation ]   (grisé tant qu'une étape manque)
