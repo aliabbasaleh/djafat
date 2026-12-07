@@ -173,20 +173,32 @@ describe('FEAT-022 — the restaurant’s four steps and the changes in the SDK'
 
   it('SPEC-022-05 R3, « UI » — « Envoyer pour validation » says what is left; sent or validated, it is gone', () => {
     const steps = (done: boolean[]) =>
-      (['location', 'hours_menu', 'photos', 'papers'] as const).map((step, i) => ({
+      (['location', 'hours', 'menu', 'photos', 'papers'] as const).map((step, i) => ({
         step,
         done: done[i]!,
       }));
 
+    // D1.3.3: hours and menu are independent steps — missing either (or both) is listed on its own.
     expect(
-      restaurantSubmitState({ status: 'to_complete', steps: steps([true, false, false, true]) }),
-    ).toEqual({ canSubmit: false, reason: 'Il reste : Horaires et menu, Logo et photos' });
+      restaurantSubmitState({
+        status: 'to_complete',
+        steps: steps([true, false, true, false, true]),
+      }),
+    ).toEqual({ canSubmit: false, reason: 'Il reste : Horaires, Logo et photos' });
     expect(
-      restaurantSubmitState({ status: 'rejected', steps: steps([true, true, true, true]) }),
+      restaurantSubmitState({
+        status: 'to_complete',
+        steps: steps([true, true, false, true, true]),
+      }),
+    ).toEqual({ canSubmit: false, reason: 'Il reste : Menu' });
+    expect(
+      restaurantSubmitState({ status: 'rejected', steps: steps([true, true, true, true, true]) }),
     ).toEqual({ canSubmit: true, reason: null });
     expect(
-      restaurantSubmitState({ status: 'pending_review', steps: steps([true, true, true, true]) })
-        .canSubmit,
+      restaurantSubmitState({
+        status: 'pending_review',
+        steps: steps([true, true, true, true, true]),
+      }).canSubmit,
     ).toBe(false);
   });
 

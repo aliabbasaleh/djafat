@@ -965,7 +965,7 @@ describe('FEAT-022 part 3 — the restaurant’s four steps and DJAFAT’s decis
     expect(empty.body).toMatchObject({
       error: {
         code: 'APPLICATION_INCOMPLETE',
-        details: { missing: ['location', 'hours_menu', 'photos', 'papers'] },
+        details: { missing: ['location', 'hours', 'menu', 'photos', 'papers'] },
       },
     });
 
@@ -1034,7 +1034,7 @@ describe('FEAT-022 part 3 — the restaurant’s four steps and DJAFAT’s decis
       .send({});
     expect(incomplete.status).toBe(409);
     expect(incomplete.body).toMatchObject({
-      error: { code: 'APPLICATION_INCOMPLETE', details: { missing: ['hours_menu'] } },
+      error: { code: 'APPLICATION_INCOMPLETE', details: { missing: ['menu'] } },
     });
 
     await request(server)

@@ -5,7 +5,7 @@
 # Change these lines ONLY as the last step of an incremental audit sync (docs_2/README.md §3),
 # and name the sync below.
 # Commits that change only docs_2/ are never reported, so recording a review is silent.
-# Last sync: S-074 (2026-12-06)
-9390eeb667792f16f00759c6fc0cf6ae5a0f1c96 HEAD
-0a2dff4c4b509d6a4b78969fb12e5583f8571929 origin/main
+# Last sync: S-075 (2026-12-07)
+061e8841aa3587f17fbe6b20584fdb5c46a43b0f HEAD
+691e63c504e5bee70d788699919b38ae7491697e origin/main
 081c6e0b665e5d3635e39c508eb381159b9e47e6 origin/feat/connexion-integration

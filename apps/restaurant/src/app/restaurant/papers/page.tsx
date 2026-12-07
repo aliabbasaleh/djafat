@@ -159,7 +159,7 @@ export default function PapersPage() {
   return (
     <Stack gap="lg">
       <StepBackLink />
-      <Heading level={1}>4. Papiers et paiement</Heading>
+      <Heading level={1}>5. Papiers et paiement</Heading>
       <Text tone="secondary">
         Les photos des papiers restent privées : seuls vous et DJAFAT les voyez.
       </Text>

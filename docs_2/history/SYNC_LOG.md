@@ -10,6 +10,35 @@ One entry per review of new commits against this documentation, newest first. Th
 
 ---
 
+## S-075 — 2026-12-07 — PR #48 merged; the owner's branch merged with `main` (0.36.0, same push)
+
+**Trigger:** the user's « Merge his branch and check it », then « Fuller fix, then merge ». **On `main` since S-074:** PR #48
+merged as `691e63c` (2026-12-07 07:01 UTC), the same code as the checked `9390eeb` plus the S-074 entry (`82fc15b`); its
+checks green on Linux, Windows, integration, gitleaks and audit — T-625 merged. **The owner's branch**
+`feat/connexion-integration` unchanged at `081c6e0`: four commits not on `main` (`0c4f0f8`, `1e9b297`, `90eec3e`, `081c6e0`,
+2026-12-05) on the base `c12e590` (2026-11-25), 81 commits behind; no pull request, no CI run since 2026-11-27. **Our
+commits** on `merge/connexion-integration` (from `691e63c`; the owner's branch itself left untouched): `59a7a50` merges it —
+one conflict, `apps/web/next.config.mjs`, where `main`'s version is kept: it already lets `next/image` load the API's own
+host for `/v1/files/**`, where an uploaded dish photo is served, and it keeps FEAT-031's `pd.w.org` and FEAT-025's
+development-only pages; `17ee998` gives the product service's seven tests a `PhotoStorage` stand-in and adds seven tests of
+`uploadPhoto` (`TEST-09`; backend test code, at the user's request); `8213306` makes SPEC-022-05 and SPEC-022-07 describe the
+five steps (v6, `DOC-04`), with FEAT-022-VIS04 and the brief; `061e884` version 0.36.0 and its ROADMAP line. **Fixed in this
+pull request** (resolved once it is merged): `FE-14`, `TEST-08`, `TEST-09`, `DOC-04`; T-623 done with it.
+**Verification:** `verify --full` on an isolated database (`djafat_s067`, Redis 11, mock providers): at `59a7a50` (the merge
+alone) one new failure, the API's typecheck (the seven TS2554 of `TEST-09`); at `061e884` no new failure, E2E unavailable.
+Chrome on production builds of the merged code (its API on a spare port, photos in a scratch folder): a new restaurant's
+five steps (API and console « Les 5 étapes »), the step pages' links (« Retour aux 5 étapes », « Ensuite : le menu »), « 5.
+Papiers et paiement »; the owner's dish photo shown at once in « Photo du plat », kept after a reload, served by the API (200
+`image/jpeg`) and shown by the customer site through `next/image`, with no refused request. The new tests fail against
+three deliberate breaks of `uploadPhoto`. `pnpm check:audit` on the day (58 advisories, all baselined); gitleaks 8.24.3 over
+the commits to push (the owner's four and ours): nothing found. **New finding:** `API-04` (Low, on this branch): the
+restaurant's welcome e-mail still says « quatre étapes » and « 2. Horaires et menu » (`account-notice-text.ts`); on the
+owner's list in `docs/ROADMAP.md`. **Not verified:** the deploys of 0.32.0 to 0.36.0; a real phone; an upload on the server
+(its `OBJECT_STORAGE_DIR` volume). **Marker:** `HEAD` at `061e884`, `origin/main` at `691e63c`,
+`origin/feat/connexion-integration` at `081c6e0`.
+
+---
+
 ## S-074 — 2026-12-06 — FEAT-029, FEAT-030 and FEAT-031 built: sign-in and sign-up, the admin « Paramètres », the demo's photos (0.35.0, same push)
 
 **Trigger:** our own commit, at the user's « commit, push and merge as well as once ». **Our commit:** `9390eeb` — three

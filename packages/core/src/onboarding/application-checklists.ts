@@ -81,8 +81,8 @@ export function courierItemOfDocument(kind: CourierDocumentKind): CourierItem {
 export const MOBILE_MONEY_PROVIDERS = ['airtel', 'moov'] as const;
 export type MobileMoneyProvider = (typeof MOBILE_MONEY_PROVIDERS)[number];
 
-/** SPEC-022-05 R1, in the order of the console's list (FEAT-022-VIS04). */
-export const RESTAURANT_STEPS = ['location', 'hours_menu', 'photos', 'papers'] as const;
+/** SPEC-022-05 R1, in the order of the console's list (FEAT-022-VIS04); D1.3.3: hours and menu are two independent steps. */
+export const RESTAURANT_STEPS = ['location', 'hours', 'menu', 'photos', 'papers'] as const;
 export type RestaurantStep = (typeof RESTAURANT_STEPS)[number];
 
 export interface RestaurantApplicationFacts {
@@ -111,7 +111,8 @@ export function restaurantStepsDone(
 ): Record<RestaurantStep, boolean> {
   return {
     location: facts.hasLocationPoint && filled(facts.addressText),
-    hours_menu: facts.hasOpeningHours && facts.pricedProducts > 0,
+    hours: facts.hasOpeningHours,
+    menu: facts.pricedProducts > 0,
     photos: facts.hasLogo && facts.hasCover,
     papers:
       filled(facts.registryNumber) &&

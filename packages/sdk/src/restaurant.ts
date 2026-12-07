@@ -1,7 +1,7 @@
 import type { MoneyJson, Role } from '@djafat/types';
 import type { ApiHttp } from './http.js';
 import type { OwnerBalance, Paginated } from './admin.js';
-import { createRestaurantApplicationClient } from './applications.js';
+import { createRestaurantApplicationClient, photoContentType } from './applications.js';
 
 /**
  * Bloc 10 — `apps/restaurant` client bindings (docs/33). Every route here is
@@ -203,6 +203,11 @@ export function createRestaurantClient(http: ApiHttp) {
       updateOptionGroup: (optionGroupId: string, input: UpdateOptionGroupInput) =>
         http.patch<ManagementOptionGroup>(`/option-groups/${encodeURIComponent(optionGroupId)}`, {
           body: input,
+        }),
+      /** D1.3.2: the product's own photo — public, 5 MB at most; JPEG, PNG or WebP. */
+      uploadPhoto: (productId: string, photo: Blob) =>
+        http.post<{ imageUrl: string }>(`/products/${encodeURIComponent(productId)}/photo`, {
+          binary: { data: photo, contentType: photoContentType(photo.type) },
         }),
     },
 

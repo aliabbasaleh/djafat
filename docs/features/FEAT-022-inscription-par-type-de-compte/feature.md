@@ -57,7 +57,8 @@ profil dans leur application, et DJAFAT les vérifie avant qu'ils travaillent.
 4. Restaurant : les mêmes champs pour le responsable, plus le nom du restaurant et son quartier
    (ville : N'Djamena). Après le code, le restaurant existe mais reste invisible des clients :
    « Continuez sur la console restaurant ».
-5. Console restaurant : quatre étapes « À compléter » — emplacement (point sur la carte, adresse,
+5. Console restaurant : quatre étapes « À compléter » _(cinq depuis le 2026-12-07 : horaires et menu séparés,
+   SPEC-022-05 v6)_ — emplacement (point sur la carte, adresse,
    repère) ; horaires et menu (au moins un plat avec son prix) ; logo et photo de couverture ;
    papiers (numéro RCCM ou NIF, pièce d'identité du responsable) et numéro Mobile Money (Airtel
    Money ou Moov Money) pour les paiements. « Envoyer pour validation » ne s'active que quand tout
@@ -97,7 +98,7 @@ profil dans leur application, et DJAFAT les vérifie avant qu'ils travaillent.
 - **FEAT-022-AC04** — Restaurant : formulaire avec nom du restaurant et quartier ; après le code
   e-mail, le restaurant est créé, rattaché au compte et invisible des clients.
 - **FEAT-022-AC05** — Console restaurant : les quatre étapes « À compléter » ; « Envoyer pour
-  validation » seulement quand les quatre sont remplies.
+  validation » seulement quand les quatre sont remplies. _(Cinq depuis le 2026-12-07, SPEC-022-05 v6.)_
 - **FEAT-022-AC06** — Application livreur : les éléments « À compléter » (permis et papiers du
   véhicule seulement pour la moto et la voiture) ; « Envoyer pour validation » seulement quand tout
   est rempli ; « En ligne » refusé avant la validation.
@@ -135,11 +136,11 @@ secret dans Git, graphe des modules ; aucune donnée personnelle dans les journa
 
 ## Références visuelles
 
-| ID             | Source                                           | Objet          | Nature  | Écran / route / état                             | Viewport         | Annotations                                       | Critères                  | Autorité    |
-| -------------- | ------------------------------------------------ | -------------- | ------- | ------------------------------------------------ | ---------------- | ------------------------------------------------- | ------------------------- | ----------- |
-| FEAT-022-VIS01 | assets/inscription-choix-attendu-mobile.txt      | maquette texte | attendu | apps/web `/compte`, « Créer un compte », étape 1 | 390×844 (mobile) | trois types ; liens du pied de page               | FEAT-022-AC01             | faisant-foi |
-| FEAT-022-VIS02 | assets/inscription-livreur-attendu-mobile.txt    | maquette texte | attendu | apps/web `/compte`, inscription livreur          | 390×844 (mobile) | véhicule et quartier ; message de fin             | FEAT-022-AC03             | faisant-foi |
-| FEAT-022-VIS03 | assets/inscription-restaurant-attendu-mobile.txt | maquette texte | attendu | apps/web `/compte`, inscription restaurant       | 390×844 (mobile) | nom du restaurant et quartier ; message de fin    | FEAT-022-AC04             | faisant-foi |
-| FEAT-022-VIS04 | assets/restaurant-a-completer-attendu.txt        | maquette texte | attendu | apps/restaurant, restaurant pas encore validé    | 1280×800         | quatre étapes ; états vérification, refus, validé | FEAT-022-AC05, AC08, AC09 | faisant-foi |
-| FEAT-022-VIS05 | assets/livreur-a-completer-attendu-mobile.txt    | maquette texte | attendu | apps/courier, livreur pas encore validé          | 390×844 (mobile) | six éléments ; « En ligne » bloqué                | FEAT-022-AC06             | faisant-foi |
-| FEAT-022-VIS06 | assets/admin-demandes-attendu.txt                | maquette texte | attendu | apps/admin, demandes à vérifier                  | 1280×800         | liste, détail, valider ou refuser avec motif      | FEAT-022-AC07, AC10       | faisant-foi |
+| ID             | Source                                           | Objet          | Nature  | Écran / route / état                             | Viewport         | Annotations                                                                  | Critères                  | Autorité    |
+| -------------- | ------------------------------------------------ | -------------- | ------- | ------------------------------------------------ | ---------------- | ---------------------------------------------------------------------------- | ------------------------- | ----------- |
+| FEAT-022-VIS01 | assets/inscription-choix-attendu-mobile.txt      | maquette texte | attendu | apps/web `/compte`, « Créer un compte », étape 1 | 390×844 (mobile) | trois types ; liens du pied de page                                          | FEAT-022-AC01             | faisant-foi |
+| FEAT-022-VIS02 | assets/inscription-livreur-attendu-mobile.txt    | maquette texte | attendu | apps/web `/compte`, inscription livreur          | 390×844 (mobile) | véhicule et quartier ; message de fin                                        | FEAT-022-AC03             | faisant-foi |
+| FEAT-022-VIS03 | assets/inscription-restaurant-attendu-mobile.txt | maquette texte | attendu | apps/web `/compte`, inscription restaurant       | 390×844 (mobile) | nom du restaurant et quartier ; message de fin                               | FEAT-022-AC04             | faisant-foi |
+| FEAT-022-VIS04 | assets/restaurant-a-completer-attendu.txt        | maquette texte | attendu | apps/restaurant, restaurant pas encore validé    | 1280×800         | cinq étapes (2026-12-07, avant : quatre) ; états vérification, refus, validé | FEAT-022-AC05, AC08, AC09 | faisant-foi |
+| FEAT-022-VIS05 | assets/livreur-a-completer-attendu-mobile.txt    | maquette texte | attendu | apps/courier, livreur pas encore validé          | 390×844 (mobile) | six éléments ; « En ligne » bloqué                                           | FEAT-022-AC06             | faisant-foi |
+| FEAT-022-VIS06 | assets/admin-demandes-attendu.txt                | maquette texte | attendu | apps/admin, demandes à vérifier                  | 1280×800         | liste, détail, valider ou refuser avec motif                                 | FEAT-022-AC07, AC10       | faisant-foi |

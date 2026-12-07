@@ -10,6 +10,7 @@ these IDs instead of repeating the detail.
   the hosted CI logs. Environment details: [`TESTING_AND_QUALITY_ASSURANCE.md`](TESTING_AND_QUALITY_ASSURANCE.md) §1.
 - **Vocabulary:** classification and evidence levels are defined in [`README.md`](README.md).
 - **Counts:** 3 Critical · 10 High · 22 Medium · 14 Low = 49 open findings, plus 36 resolved
+  _(updated 2026-12-07, sync S-075: `FE-14`, `TEST-08`, `TEST-09` and `DOC-04` fixed and checked on `merge/connexion-integration` (the owner's branch merged with `main`, 0.36.0) — resolved when that pull request is merged; new `API-04` on the same branch — not counted as open until then)_
   _(updated 2026-12-06, sync S-071: `FE-13` resolved on `main`, PR #45 merged as `ac94f9d`)_
   _(updated 2026-12-06, sync S-070: `FE-13` fixed on `feat/site-client-navigation` (0.33.0), checked in Chrome on the production build — open on `main` until that pull request is merged)_
   _(updated 2026-12-06, sync S-069: `FE-12` resolved on `main`, PR #44 merged as `a2d2431`; on the owner's branch `feat/connexion-integration`, `FE-14` and `TEST-08` fixed (fix present, unverified) and new `TEST-09` — branch findings are not counted as open)_
@@ -134,6 +135,7 @@ verified.
 | [FE-13](#fe-13)       | On phones, a restaurant's small logo is stretched into a tall strip                         | Broken              | Low      | LIVE     |
 | [API-03](#api-03)     | The restaurant search finds whole words only: « pou » finds nothing                         | Needs Improvement   | Low      | LIVE     |
 | [DOC-04](#doc-04)     | FEAT-022's spec still describes four restaurant steps; the owner's branch makes five        | Needs Improvement   | Low      | BRANCH   |
+| [API-04](#api-04)     | The restaurant's welcome e-mail still lists four steps; the console shows five              | Needs Improvement   | Low      | BRANCH   |
 
 ---
 
@@ -1514,7 +1516,7 @@ linux/arm64`). The stack started only with MinIO skipped and PostgreSQL forced t
 
 ### FE-14
 
-**The owner's branch uploads a dish photo through a route that exists nowhere** · Broken · Medium · BRANCH · Status: Fixed on `feat/connexion-integration` (`90eec3e`) — fix present, unverified; never on `main`, not counted as open _(added 2026-12-05, sync S-067; updated 2026-12-06, sync S-069)_
+**The owner's branch uploads a dish photo through a route that exists nowhere** · Broken · Medium · BRANCH · Status: Fixed on `feat/connexion-integration` (`90eec3e`), checked on `merge/connexion-integration` (merged with `main`, 0.36.0) — resolved when that pull request is merged; never on `main`, not counted as open _(added 2026-12-05, sync S-067; updated 2026-12-06, sync S-069; updated 2026-12-07, sync S-075)_
 
 - **Where:** commit `0c4f0f8` (kcerha, 2026-12-05): `apps/restaurant/src/app/restaurant/menu/page.tsx` (`uploadProductPhoto`)
   calls `api.restaurant.products.uploadPhoto`, and `ProductFormModal.tsx` shows a « Photo du plat » picker. At the branch's
@@ -1536,10 +1538,15 @@ linux/arm64`). The stack started only with MinIO skipped and PostgreSQL forced t
   new file removed if the write fails and the old one once no product shows it, `PRODUCT_PHOTO_UPLOADED` audited.
   `PhotoStorage` comes from the global `ObjectStorageModule`, so the API can still start. The new dependency breaks the
   service's unit test, and `uploadPhoto` has no test of its own: [`TEST-09`](#test-09). The Verify step is not re-run.
+- **Sync S-075 note (2026-12-07):** RUN — merged with `main` (`59a7a50`), the route, the SDK method and the picker work
+  together. In Chrome on production builds (the merged API on a spare port, photos in a scratch folder), the owner of Chez
+  Fatimé picks a JPEG in « Photo du plat »: the edit window shows it at once, the dish's `imageUrl` becomes
+  `<API>/v1/files/public-….jpg`, the API serves it (200 `image/jpeg`), it is still there after a reload, and the customer
+  site shows it through `next/image` (`main`'s `next.config.mjs`, kept in the merge's one conflict) with no refused request.
 
 ### TEST-08
 
-**The owner's branch drops a sign-up step's name but one API test still expects it** · Broken · Medium · BRANCH · Status: Fixed on `feat/connexion-integration` (`081c6e0`) — fix present, unverified; never on `main`, not counted as open _(added 2026-12-05, sync S-067; updated 2026-12-06, sync S-069)_
+**The owner's branch drops a sign-up step's name but one API test still expects it** · Broken · Medium · BRANCH · Status: Fixed on `feat/connexion-integration` (`081c6e0`), checked on `merge/connexion-integration` (merged with `main`, 0.36.0) — resolved when that pull request is merged; never on `main`, not counted as open _(added 2026-12-05, sync S-067; updated 2026-12-06, sync S-069; updated 2026-12-07, sync S-075)_
 
 - **Where:** commit `1e9b297` (kcerha, 2026-12-05) splits the restaurant's step « Horaires et menu » (`hours_menu`) into
   `hours` and `menu` — `packages/core/src/onboarding/application-checklists.ts`, the SDK's texts, the restaurant's steps,
@@ -1554,10 +1561,12 @@ linux/arm64`). The stack started only with MinIO skipped and PostgreSQL forced t
   `missing: ['menu']` when the last dish goes during the review — consistent with the split. The `describe` titles still
   say « four steps » ([`DOC-04`](#doc-04)). The API's typecheck still fails on the branch, for another reason:
   [`TEST-09`](#test-09).
+- **Sync S-075 note (2026-12-07):** RUN — merged with `main`, `verify --full` runs the API's unit tests and
+  `account-onboarding.int.spec.ts` (which expects the five steps) without failure.
 
 ### TEST-09
 
-**The owner's branch gives the product service a fourth dependency; its unit test still passes three** · Broken · Medium · BRANCH · Status: Open on `feat/connexion-integration` only — never on `main`, not counted as open _(added 2026-12-06, sync S-069)_
+**The owner's branch gives the product service a fourth dependency; its unit test still passes three** · Broken · Medium · BRANCH · Status: Fixed and checked on `merge/connexion-integration` (`17ee998`; the owner's branch merged with `main`, 0.36.0) — resolved when that pull request is merged; never on `main`, not counted as open _(added 2026-12-06, sync S-069; updated 2026-12-07, sync S-075)_
 
 - **Where:** commit `90eec3e` (kcerha, 2026-12-05) adds `private readonly photos: PhotoStorage` to the constructor of
   `ProductsManagementService` (`apps/api/src/modules/catalog/products-management.service.ts`), while
@@ -1570,6 +1579,12 @@ linux/arm64`). The stack started only with MinIO skipped and PostgreSQL forced t
   photo removed only when no product shows it, the new file removed when the write fails. For the repository's owner.
 - **Verify:** on the branch, `pnpm --filter @djafat/api typecheck` and `pnpm --filter @djafat/api test` pass, tests of
   `uploadPhoto` among them.
+- **Sync S-075 note (2026-12-07):** RUN — fixed by us in `17ee998` at the user's request (« Fuller fix, then merge »),
+  although backend test code: the seven calls get a `PhotoStorage` stand-in (what they check is unchanged), and
+  `uploadPhoto` has seven tests — a non-member refused before anything is stored, an unknown dish NotFound first, the
+  owner's photo stored public and linked (audit logged), the replaced photo removed only when no other dish shows it and
+  never when it is not DJAFAT's, the new file removed when saving fails. Each of three deliberate breaks (always delete,
+  no clean-up, no owner check) fails its test; `pnpm --filter @djafat/api typecheck` passes.
 
 ## Low
 
@@ -1765,7 +1780,7 @@ Last updated: 2026-11-17 (sync S-014)
 
 ### DOC-04
 
-**FEAT-022's spec still describes four restaurant steps; the owner's branch makes five** · Needs Improvement · Low · BRANCH · Status: Open on `feat/connexion-integration` only — never on `main`, not counted as open _(added 2026-12-05, sync S-067)_
+**FEAT-022's spec still describes four restaurant steps; the owner's branch makes five** · Needs Improvement · Low · BRANCH · Status: Fixed and checked on `merge/connexion-integration` (`8213306`: SPEC-022-05 and SPEC-022-07 v6) — resolved when that pull request is merged; never on `main`, not counted as open _(added 2026-12-05, sync S-067; updated 2026-12-07, sync S-075)_
 
 - **Where:** `docs/features/FEAT-022-inscription-par-type-de-compte/specs/SPEC-022-05.md` (title and R1-R3: « quatre
   étapes », « Horaires et menu » among them). Commit `1e9b297` changes that behaviour without a new version of the spec,
@@ -1776,3 +1791,19 @@ Last updated: 2026-11-17 (sync S-014)
 - **Verify:** `pnpm check:specs` passes and SPEC-022-05 describes the five steps.
 - **Sync S-069 note (2026-12-06):** unchanged at `081c6e0` — SPEC-022-05 still says four steps, and so do the `describe`
   titles of `restaurant-application.service.spec.ts`, whose expectations that commit moved to five.
+- **Sync S-075 note (2026-12-07):** fixed in `8213306`: SPEC-022-05 v6 (five steps; the logo is step 4, the papers step
+  5; hours and menu never depend on each other), SPEC-022-07 v6 (« Valider » re-checks five), FEAT-022-VIS04 and the
+  brief; `pnpm check:specs` reports no error. The welcome e-mail still says four: `API-04`.
+
+### API-04
+
+**The restaurant's welcome e-mail still lists four steps; the console shows five** · Needs Improvement · Low · BRANCH · Status: Open on `merge/connexion-integration` (the owner's branch merged with `main`, 0.36.0) — on `main` once that pull request is merged; not counted as open until then _(added 2026-12-07, sync S-075)_
+
+- **Where:** `apps/api/src/modules/auth/providers/account-notice-text.ts` (lines 91–93): the welcome e-mail of a
+  restaurant that signed up says « complétez les quatre étapes » and lists « 2. Horaires et menu », while `1e9b297` made
+  the steps five (`RESTAURANT_STEPS`: `location`, `hours`, `menu`, `photos`, `papers`) and the console shows « Les 5
+  étapes ». SPEC-022-03 R6 describes the e-mail as it is (« les quatre étapes »).
+- **Why it matters:** a new restaurant reads four steps in its e-mail and finds five in the console.
+- **Fix:** the e-mail lists the five steps, with a new version of SPEC-022-03 (R6) and the e-mail's test. For the
+  repository's owner (backend).
+- **Verify:** the e-mail's unit test expects the five steps; `pnpm check:specs` passes.

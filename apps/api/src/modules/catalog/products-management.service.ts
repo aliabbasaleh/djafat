@@ -1,9 +1,11 @@
 import { randomBytes } from 'node:crypto';
-import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import { ConflictException, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../../infra/prisma/prisma.service';
 import { AuditService } from '../../common/audit/audit.service';
 import { toMoneyJson } from '../../common/money/money.mapper';
+import { PhotoStorage } from '../../infra/storage/photo-storage';
 import { RestaurantsManagementService } from './restaurants-management.service';
+import { publicKeyOf } from './restaurant-application.service';
 import { slugify } from './slugify';
 import type {
   CreateOptionGroupInput,
@@ -42,10 +44,13 @@ export interface OptionGroupAdminDto {
  */
 @Injectable()
 export class ProductsManagementService {
+  private readonly logger = new Logger(ProductsManagementService.name);
+
   constructor(
     private readonly prisma: PrismaService,
     private readonly audit: AuditService,
     private readonly restaurants: RestaurantsManagementService,
+    private readonly photos: PhotoStorage,
   ) {}
 
   async create(
@@ -137,6 +142,71 @@ export class ProductsManagementService {
       after: { isAvailable },
     });
     return this.toDto(updated);
+  }
+
+  /**
+   * D1.3.2: a restaurant's own photo for one of its products — stored as a
+   * PUBLIC file (`PhotoStorage.store('public', ...)`, same family and engine
+   * as the restaurant's own logo/cover, SPEC-022-04 R4), checked and stripped
+   * of EXIF/XMP by that same call. Follows the exact safe-replace sequence as
+   * `RestaurantApplicationService.storePublicPhoto`: the new file is stored
+   * BEFORE the lock (it can be large); the DB write and the "is the old file
+   * still DJAFAT's and unused elsewhere" check happen together, under an
+   * advisory lock scoped to this product (two concurrent uploads of the same
+   * product are serialized, never a lost update); the new file is cleaned up
+   * if the transaction fails, and `Product.imageUrl` never ends up pointing
+   * at a file that was never actually written.
+   */
+  async uploadPhoto(
+    actorUserId: string,
+    productId: string,
+    bytes: Uint8Array,
+    isAdminTier: boolean,
+  ): Promise<{ imageUrl: string }> {
+    const product = await this.getProductOrThrow(productId);
+    await this.restaurants.assertCanManage(actorUserId, product.restaurantId, isAdminTier);
+    const { key } = await this.photos.store('public', bytes);
+    let replaced: string | null;
+    let imageUrl: string;
+    try {
+      [replaced, imageUrl] = await this.prisma.$transaction(async (tx) => {
+        await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`product-photo:${productId}`}))`;
+        const before = await tx.product.findUniqueOrThrow({
+          where: { id: productId },
+          select: { imageUrl: true },
+        });
+        const url = await this.photos.link(key);
+        await tx.product.update({ where: { id: productId }, data: { imageUrl: url } });
+        // The replaced photo goes only when no product shows it any more —
+        // a key is never reused by a NEW upload, but stays safe even if some
+        // future tool ever points two products at the same stored file.
+        const old = publicKeyOf(before.imageUrl);
+        if (!old) return [null, url] as const;
+        const stillShown = await tx.product.count({
+          where: { imageUrl: { endsWith: `/files/${old}` } },
+        });
+        return [stillShown > 0 ? null : old, url] as const;
+      });
+    } catch (err) {
+      await this.removeQuietly(key);
+      throw err;
+    }
+    if (replaced && replaced !== key) await this.removeQuietly(replaced);
+    await this.audit.log({
+      actorUserId,
+      action: 'PRODUCT_PHOTO_UPLOADED',
+      entityType: 'product',
+      entityId: productId,
+    });
+    return { imageUrl };
+  }
+
+  private async removeQuietly(key: string): Promise<void> {
+    try {
+      await this.photos.remove(key);
+    } catch (err) {
+      this.logger.warn(`photo not removed: ${err instanceof Error ? err.name : 'error'}`);
+    }
   }
 
   async createOptionGroup(

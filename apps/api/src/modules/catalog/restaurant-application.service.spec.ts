@@ -56,26 +56,37 @@ describe('SPEC-022-05 — the owner completes four steps, then sends', () => {
     expect(world.removed).toEqual(world.stored);
   });
 
-  it('SPEC-022-05-SC03 — each step is computed: hours and a dish above 0 XAF; the map point; both photos; the four papers', async () => {
+  it('SPEC-022-05-SC03, D1.3.3 — hours and menu are independent steps; the map point; both photos; the four papers', async () => {
     const world = restaurantWorld();
     world.signedUp('r-1', 'u-owner');
-    const menuStep = async () =>
-      (await world.service.getMine('u-owner')).steps.find((s) => s.step === 'hours_menu')?.done;
+    const stepDone = async (step: 'hours' | 'menu') =>
+      (await world.service.getMine('u-owner')).steps.find((s) => s.step === step)?.done;
 
-    expect(await menuStep()).toBe(false); // no hours
+    expect(await stepDone('hours')).toBe(false); // no hours
+    expect(await stepDone('menu')).toBe(false); // no dish
+
+    // D1.3.3: hours is done the moment a slot exists — the menu being empty never holds it back.
     world.restaurants.get('r-1')!.hours = 7;
-    expect(await menuStep()).toBe(false); // no dish
+    expect(await stepDone('hours')).toBe(true);
+    expect(await stepDone('menu')).toBe(false);
+
+    // D1.3.3: the menu is independent of the hours — clear them, the menu still only cares about dishes.
+    world.restaurants.get('r-1')!.hours = 0;
+    expect(await stepDone('hours')).toBe(false);
     world.restaurants.get('r-1')!.dishes = [dish(0n)];
-    expect(await menuStep()).toBe(false); // a dish at 0 XAF
+    expect(await stepDone('menu')).toBe(false); // a dish at 0 XAF
     world.restaurants.get('r-1')!.dishes = [
       dish(0n),
       dish(150_000n, { isActive: false }), // « removed »
       dish(150_000n, { categoryActive: false }), // its category hidden
       dish(150_000n, { categoryActive: null }), // no category: customers never see it
     ];
-    expect(await menuStep()).toBe(false); // none of them on the customers' menu
+    expect(await stepDone('menu')).toBe(false); // none of them on the customers' menu
+    expect(await stepDone('hours')).toBe(false); // still independent, still no slot
     world.restaurants.get('r-1')!.dishes = [dish(0n), dish(150_000n)];
-    expect(await menuStep()).toBe(true); // 1 500 XAF, active, in an active category
+    expect(await stepDone('menu')).toBe(true); // 1 500 XAF, active, in an active category
+    world.restaurants.get('r-1')!.hours = 7;
+    expect(await stepDone('hours')).toBe(true);
 
     const address = await world.service.updateLocation('u-owner', {
       lat: 12.1067,
@@ -91,15 +102,16 @@ describe('SPEC-022-05 — the owner completes four steps, then sends', () => {
     });
     expect(address.steps.map((s) => [s.step, s.done])).toEqual([
       ['location', true],
-      ['hours_menu', true],
+      ['hours', true],
+      ['menu', true],
       ['photos', false],
       ['papers', false],
     ]);
 
     await world.service.storePublicPhoto('u-owner', 'logo', PHOTO);
-    expect((await world.service.getMine('u-owner')).steps[2]?.done).toBe(false); // the cover too
+    expect((await world.service.getMine('u-owner')).steps[3]?.done).toBe(false); // the cover too
     const photos = await world.service.storePublicPhoto('u-owner', 'cover', PHOTO);
-    expect((await world.service.getMine('u-owner')).steps[2]?.done).toBe(true);
+    expect((await world.service.getMine('u-owner')).steps[3]?.done).toBe(true);
     expect(photos.logoUrl).toMatch(/^http:\/\/api\.test\/v1\/files\/public-/);
     expect(photos.coverUrl).toMatch(/^http:\/\/api\.test\/v1\/files\/public-/);
 
@@ -108,9 +120,9 @@ describe('SPEC-022-05 — the owner completes four steps, then sends', () => {
       mobileMoney: { provider: 'moov', number: '+23599000001' },
     });
     await world.service.storePaper('u-owner', 'registry', PHOTO);
-    expect((await world.service.getMine('u-owner')).steps[3]?.done).toBe(false); // the ID too
+    expect((await world.service.getMine('u-owner')).steps[4]?.done).toBe(false); // the ID too
     const papers = await world.service.storePaper('u-owner', 'owner_id', PHOTO);
-    expect(papers.steps[3]?.done).toBe(true);
+    expect(papers.steps[4]?.done).toBe(true);
     expect(papers.papers).toEqual({
       registryNumber: 'TD-NDJ-2026-B-1234',
       registryPhoto: true,
@@ -234,7 +246,7 @@ describe('SPEC-022-07 — DJAFAT decides a restaurant', () => {
 
     await expect(world.service.approve('r-1', 'u-admin')).rejects.toMatchObject({
       status: 409,
-      response: { code: 'APPLICATION_INCOMPLETE', details: { missing: ['hours_menu'] } },
+      response: { code: 'APPLICATION_INCOMPLETE', details: { missing: ['menu'] } },
     });
     expect(world.applications.get('r-1')?.status).toBe('pending_review');
     expect(world.audits).toEqual([]);

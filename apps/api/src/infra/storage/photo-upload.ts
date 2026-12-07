@@ -37,13 +37,17 @@ const DRAIN_LIMIT_BYTES = 4 * MAX_PHOTO_BYTES;
 
 /**
  * The routes that take a photo as their body: `…/application/files/:kind`
- * (couriers' and restaurants' papers) and `/restaurants/me/photos/:kind` (a
- * restaurant's logo and cover, FEAT-022 part 3).
+ * (couriers' and restaurants' papers), `/restaurants/me/photos/:kind` (a
+ * restaurant's logo and cover, FEAT-022 part 3), and `/products/:id/photo`
+ * (a restaurant's own product photo, D1.3.2 — same public family as the
+ * logo/cover).
  */
 export function isPhotoUploadRoute(url: string | undefined): boolean {
   return (
     url !== undefined &&
-    (/\/application\/files\/:kind$/.test(url) || /\/restaurants\/me\/photos\/:kind$/.test(url))
+    (/\/application\/files\/:kind$/.test(url) ||
+      /\/restaurants\/me\/photos\/:kind$/.test(url) ||
+      /\/products\/:id\/photo$/.test(url))
   );
 }
 
