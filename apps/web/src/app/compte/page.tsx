@@ -1,10 +1,11 @@
 'use client';
 
 import { Suspense, useEffect, useRef, useState } from 'react';
+import Image from 'next/image';
 import type { Route } from 'next';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { phoneFieldValue, type SignedIn } from '@djafat/sdk';
-import { Container, Heading, Stack, cx } from '@djafat/ui';
+import { AuthScreen, Container, Heading, HelpLine, Stack, cx } from '@djafat/ui';
 import { Tabs } from '@/components/ui-client';
 import { LoginPanel, type AuthMethods } from '@/components/account/LoginPanel';
 import { RegisterPanel } from '@/components/account/RegisterPanel';
@@ -16,11 +17,15 @@ import {
   setSession,
   type StoredUser,
 } from '@/lib/auth-storage';
-import { safeRedirect } from '@/lib/account';
+import { safeRedirect, whatsappHelpHref } from '@/lib/account';
+import { connexionPhoto } from '@/components/brand';
 import { CompteHub } from './CompteHub';
 import styles from './page.module.css';
 
 type TabId = 'connexion' | 'inscription';
+
+/** FEAT-029 (SPEC-029-01 R4): the help line's WhatsApp link, DJAFAT's order number (FEAT-017). */
+const HELP_HREF = whatsappHelpHref(process.env['NEXT_PUBLIC_DJAFAT_ORDER_NUMBER']);
 
 /**
  * « Mon compte » (FEAT-020, SPEC-020-07, SPEC-020-10): the header's « Compte »
@@ -32,6 +37,10 @@ type TabId = 'connexion' | 'inscription';
  * FEAT-027 (SPEC-027-01 R6): a customer already signed in who opens `/compte`
  * without `redirect` or `inscription` gets the Compte page (`CompteHub`); with
  * either, the page does what it did before.
+ *
+ * FEAT-029 (SPEC-029-01): from 905 px a card of two panels — the photo and its
+ * sentence, then « Mon compte » — and the help line under the form; the site
+ * bar keeps the only logo (SPEC-025-02-SC04).
  */
 export default function ComptePage() {
   return (
@@ -102,40 +111,58 @@ function Compte() {
   if (hub) return <CompteHub user={hub.user} />;
 
   return (
-    <Container as="main" maxWidth={420} className={cx(styles['main'])}>
-      <Stack gap="lg">
-        <Heading level={1}>Mon compte</Heading>
-        <Tabs
-          aria-label="Mon compte"
-          items={[
-            { id: 'connexion', label: 'Se connecter' },
-            { id: 'inscription', label: 'Créer un compte' },
-          ]}
-          activeId={tab}
-          onChange={(id) => setTab(id === 'inscription' ? 'inscription' : 'connexion')}
-        />
-        <div role="tabpanel" id={`tabpanel-${tab}`} aria-labelledby={`tab-${tab}`}>
-          {tab === 'connexion' ? (
-            <LoginPanel
-              methods={methods ?? null}
-              onSignedIn={onSignedIn}
-              onCreateAccount={(phone) => {
-                setPrefillPhone(phoneFieldValue(phone));
-                setTab('inscription');
-              }}
-            />
-          ) : (
-            <RegisterPanel
-              onSignedIn={onSignedIn}
-              onSignedUp={keepSession}
-              onGoToLogin={() => setTab('connexion')}
-              initialType={prefillPhone ? 'client' : signupType}
-              initialPhone={prefillPhone}
-              methods={methods ?? null}
-            />
-          )}
-        </div>
-      </Stack>
+    <Container as="main" className={cx(styles['main'])}>
+      <AuthScreen
+        variant="embedded"
+        photo={
+          <Image
+            src={connexionPhoto}
+            alt=""
+            fill
+            sizes="(min-width: 905px) 560px, 1px"
+            className={cx(styles['photo'])}
+          />
+        }
+        caption={{
+          title: 'Vos plats préférés de N’Djamena, livrés chez vous.',
+          text: 'Espèces ou mobile money · suivi de la commande en direct',
+        }}
+      >
+        <Stack gap="lg">
+          <Heading level={1}>Mon compte</Heading>
+          <Tabs
+            aria-label="Mon compte"
+            items={[
+              { id: 'connexion', label: 'Se connecter' },
+              { id: 'inscription', label: 'Créer un compte' },
+            ]}
+            activeId={tab}
+            onChange={(id) => setTab(id === 'inscription' ? 'inscription' : 'connexion')}
+          />
+          <div role="tabpanel" id={`tabpanel-${tab}`} aria-labelledby={`tab-${tab}`}>
+            {tab === 'connexion' ? (
+              <LoginPanel
+                methods={methods ?? null}
+                onSignedIn={onSignedIn}
+                onCreateAccount={(phone) => {
+                  setPrefillPhone(phoneFieldValue(phone));
+                  setTab('inscription');
+                }}
+              />
+            ) : (
+              <RegisterPanel
+                onSignedIn={onSignedIn}
+                onSignedUp={keepSession}
+                onGoToLogin={() => setTab('connexion')}
+                initialType={prefillPhone ? 'client' : signupType}
+                initialPhone={prefillPhone}
+                methods={methods ?? null}
+              />
+            )}
+          </div>
+        </Stack>
+        <HelpLine href={HELP_HREF} />
+      </AuthScreen>
     </Container>
   );
 }

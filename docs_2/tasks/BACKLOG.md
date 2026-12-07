@@ -481,10 +481,23 @@ Every known task, grouped by roadmap phase. Order of execution and the reasoning
 
 - **Area:** `apps/web` (`/panier`, the order page's payment), `packages/tokens` icons · **Priority:** High · **Why:** the
   user's request (« phase 2, the ordering journey ») and decision D2 of 2026-11-29; T-201 for the web · **Owner:**
-  `mainoufils` · **Status:** In progress — built on `feat/commande-en-une-page` (`ffcdd5f`, 0.34.0), pushed in a pull request
+  `mainoufils` · **Status:** Done — merged on green checks as PR #47 (`0a2dff4`, 0.34.0); a real phone with a real
+  transfer still to try _(updated 2026-12-06, sync S-073)_
 - **Done when:** the pull request is merged on green checks; then tried on a real phone with a real transfer.
 - **Test:** `docs/features/FEAT-028-commande-en-une-page/` — three specs, 29 tests, `review.md`, `progress.md`
   (measurements in Chrome at the seven widths, every flow end to end), `verify --full` without a new failure.
+
+### T-625 · Interface overhaul, phase 3: sign-in and sign-up; the admin « Paramètres »; the demo's photos (FEAT-029, FEAT-030, FEAT-031) _(added 2026-12-06, sync S-074)_
+
+- **Area:** `apps/web` (`/compte`, the footer and its pages, the home grid), the consoles' `/login`, the admin's step-up and
+  « Paramètres », the courier app's sign-in, `packages/ui`, `packages/sdk`, `apps/api/prisma/seed.ts` (demo data only) ·
+  **Priority:** High · **Why:** the user's requests of 2026-12-06 (« phase 3, sign-in, sign-up and form error messages »,
+  the admin settings, the demo's photos and footer) · **Owner:** `mainoufils` · **Status:** In progress — built on
+  `feat/connexion-et-parametres` (`9390eeb`, 0.35.0), pushed in a pull request
+- **Done when:** the pull request is merged on green checks; then the « Paramètres » routes exist on the server (owner's
+  list) and the sign-in screens are tried on a real phone.
+- **Test:** `docs/features/FEAT-029-connexion-inscription/`, `FEAT-030-parametres-admin/`, `FEAT-031-demo-grille-pied-de-page/`
+  — ten specs, `review.md`, `progress.md` (Chrome at the seven widths), `verify --full` without a new failure.
 
 ---
 

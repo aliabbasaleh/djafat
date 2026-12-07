@@ -3,6 +3,7 @@ import type { ApiHttp } from './http.js';
 import type { Order } from './orders.js';
 import type { CourierPayout } from './payouts.js';
 import { createApplicationsAdminClient, type MobileMoney } from './applications.js';
+import { createAdminSettingsClient } from './admin-settings.js';
 
 /**
  * Bloc 9 — admin operations client bindings (docs/30). Every route here is
@@ -292,6 +293,8 @@ export function createAdminClient(http: ApiHttp) {
       balances: () => http.get<FinanceBalances>('/admin/finance/balances'),
       settlements: () => http.get<Settlement[]>('/admin/settlements'),
     },
+    /** FEAT-030 (SPEC-030-03): « Paramètres » — routes proposed to the owner, not on the server yet. */
+    settings: createAdminSettingsClient(http),
   };
 }
 

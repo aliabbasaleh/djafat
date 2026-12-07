@@ -102,14 +102,21 @@ services:
     build:
       context: ../..
       dockerfile: infra/deploy/next.Dockerfile
-      args: { APP: restaurant, NEXT_PUBLIC_API_BASE_URL: 'https://api.${DOMAIN}/v1' }
+      args:
+        APP: restaurant
+        NEXT_PUBLIC_API_BASE_URL: https://api.${DOMAIN}/v1
+        # FEAT-029 (SPEC-029-01 R4): the help line under the sign-in form.
+        NEXT_PUBLIC_DJAFAT_ORDER_NUMBER: ${DJAFAT_ORDER_NUMBER:-}
     restart: unless-stopped
 
   caddy:
     build:
       context: ../..
       dockerfile: infra/deploy/caddy.Dockerfile
-      args: { EXPO_PUBLIC_API_BASE_URL: 'https://api.${DOMAIN}/v1' }
+      args:
+        EXPO_PUBLIC_API_BASE_URL: https://api.${DOMAIN}/v1
+        # FEAT-029 (SPEC-029-01 R4): the courier app's help line.
+        EXPO_PUBLIC_DJAFAT_ORDER_NUMBER: ${DJAFAT_ORDER_NUMBER:-}
     restart: unless-stopped
     ports: ['80:80', '443:443']
     environment:

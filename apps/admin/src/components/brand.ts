@@ -4,7 +4,9 @@
  * those files: replace one in `djafat/` and the next build uses it. Nothing is
  * copied into the application.
  */
+import connexionPhoto from '../../../../djafat/connexion.jpg';
 import icon from '../../../../djafat/icon.png';
 import logo from '../../../../djafat/logo.png';
 
-export { icon, logo };
+/** FEAT-029 (SPEC-029-01 R3): `connexionPhoto`, the sign-in photo, from the same folder. */
+export { connexionPhoto, icon, logo };

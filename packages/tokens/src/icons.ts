@@ -345,6 +345,98 @@ export const ICON_NODES = {
     ['rect', { width: '14', height: '20', x: '5', y: '2', rx: '2', ry: '2' }],
     ['path', { d: 'M12 18h.01' }],
   ],
+  // FEAT-029 (SPEC-029-01 R5): the sign-in screens and the admin « Paramètres » page (FEAT-030).
+  eye: [
+    [
+      'path',
+      {
+        d: 'M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0',
+      },
+    ],
+    ['circle', { cx: '12', cy: '12', r: '3' }],
+  ],
+  'eye-off': [
+    [
+      'path',
+      {
+        d: 'M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49',
+      },
+    ],
+    ['path', { d: 'M14.084 14.158a3 3 0 0 1-4.242-4.242' }],
+    [
+      'path',
+      {
+        d: 'M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143',
+      },
+    ],
+    ['path', { d: 'm2 2 20 20' }],
+  ],
+  circle: [['circle', { cx: '12', cy: '12', r: '10' }]],
+  'arrow-big-up': [
+    [
+      'path',
+      {
+        d: 'M9 19a1 1 0 0 0 1 1h4a1 1 0 0 0 1-1v-6a1 1 0 0 1 1-1h3.293a.707.707 0 0 0 .5-1.207l-7.086-7.086a1 1 0 0 0-1.414 0l-7.086 7.086a.707.707 0 0 0 .5 1.207H8a1 1 0 0 1 1 1z',
+      },
+    ],
+  ],
+  mail: [
+    ['path', { d: 'm22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7' }],
+    ['rect', { x: '2', y: '4', width: '20', height: '16', rx: '2' }],
+  ],
+  'message-circle': [
+    [
+      'path',
+      {
+        d: 'M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719',
+      },
+    ],
+  ],
+  settings: [
+    [
+      'path',
+      {
+        d: 'M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915',
+      },
+    ],
+    ['circle', { cx: '12', cy: '12', r: '3' }],
+  ],
+  upload: [
+    ['path', { d: 'M12 3v12' }],
+    ['path', { d: 'm17 8-5-5-5 5' }],
+    ['path', { d: 'M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4' }],
+  ],
+  pencil: [
+    [
+      'path',
+      {
+        d: 'M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z',
+      },
+    ],
+    ['path', { d: 'm15 5 4 4' }],
+  ],
+  'key-round': [
+    [
+      'path',
+      {
+        d: 'M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z',
+      },
+    ],
+    ['circle', { cx: '16.5', cy: '7.5', r: '.5', fill: 'currentColor' }],
+  ],
+  building: [
+    ['path', { d: 'M12 10h.01' }],
+    ['path', { d: 'M12 14h.01' }],
+    ['path', { d: 'M12 6h.01' }],
+    ['path', { d: 'M16 10h.01' }],
+    ['path', { d: 'M16 14h.01' }],
+    ['path', { d: 'M16 6h.01' }],
+    ['path', { d: 'M8 10h.01' }],
+    ['path', { d: 'M8 14h.01' }],
+    ['path', { d: 'M8 6h.01' }],
+    ['path', { d: 'M9 22v-3a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v3' }],
+    ['rect', { x: '4', y: '2', width: '16', height: '20', rx: '2' }],
+  ],
 } as const satisfies Record<string, IconNode>;
 
 export type IconName = keyof typeof ICON_NODES;
@@ -395,4 +487,15 @@ export const LUCIDE_NAMES: Readonly<Record<IconName, string>> = {
   plus: 'Plus',
   banknote: 'Banknote',
   smartphone: 'Smartphone',
+  eye: 'Eye',
+  'eye-off': 'EyeOff',
+  circle: 'Circle',
+  'arrow-big-up': 'ArrowBigUp',
+  mail: 'Mail',
+  'message-circle': 'MessageCircle',
+  settings: 'Settings',
+  upload: 'Upload',
+  pencil: 'Pencil',
+  'key-round': 'KeyRound',
+  building: 'Building',
 };

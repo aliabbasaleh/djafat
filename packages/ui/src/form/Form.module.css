@@ -116,9 +116,51 @@ select.control {
   color: var(--djafat-color-text-muted);
 }
 .errorText {
+  display: flex;
+  align-items: flex-start;
+  gap: calc(var(--djafat-space-1) * 1px);
   margin: calc(var(--djafat-space-1) * 1px) 0 0;
-  font-size: calc(var(--djafat-type-size-caption) * 1px);
+  font-size: calc(var(--djafat-type-size-label) * 1px);
+  font-weight: 600;
+  line-height: var(--djafat-type-line-height-snug);
   color: var(--djafat-color-state-danger);
+  /* FEAT-029 (SPEC-029-04 R7): a message fades in; nothing moves when less motion is asked. */
+  animation: djafat-field-message-in 150ms ease-out;
+}
+.errorIcon {
+  flex: none;
+  margin-top: 1px;
+}
+@keyframes djafat-field-message-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .errorText {
+    animation: none;
+  }
+}
+
+/* FEAT-029 (SPEC-029-03 R8): a control inside the box, on the right (the password's eye). */
+.trailingWrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+.control.withTrailing {
+  padding-right: 112px;
+}
+.trailing {
+  position: absolute;
+  right: calc(var(--djafat-space-1) * 1px);
+  top: 50%;
+  transform: translateY(-50%);
+  display: inline-flex;
 }
 
 /* ---- SearchInput ---- */
@@ -232,4 +274,187 @@ select.control {
 .switchWrap {
   position: relative;
   display: inline-flex;
+}
+
+/* ---- FEAT-029 — CodeInput: six boxes over one field (SPEC-029-03 R1) ---- */
+.codeBoxes {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: calc(var(--djafat-space-2) * 1px);
+  margin-top: calc(var(--djafat-space-1) * 1px);
+}
+.codeControl {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: transparent;
+  caret-color: transparent;
+  /* 16 px at least: no zoom on focus on a phone. */
+  font-size: 16px;
+  letter-spacing: 2em;
+  outline: none;
+  z-index: 1;
+}
+.codeControl::selection {
+  background: transparent;
+}
+.codeBox {
+  display: grid;
+  place-items: center;
+  min-height: 56px;
+  border: 1px solid var(--djafat-color-border-strong);
+  border-radius: calc(var(--djafat-radius-md) * 1px);
+  background: var(--djafat-color-bg-surface);
+  color: var(--djafat-color-text-primary);
+  font-size: 24px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.codeBoxFilled {
+  border-color: var(--djafat-color-text-primary);
+}
+.codeBoxCurrent {
+  border: 2px solid var(--djafat-color-text-primary);
+  outline: 3px solid var(--djafat-color-focus-ring);
+  outline-offset: 1px;
+}
+.codeBoxCurrent:empty::after {
+  content: '';
+  width: 2px;
+  height: 26px;
+  background: var(--djafat-color-text-primary);
+  animation: djafat-caret 1s steps(1) infinite;
+}
+.codeInvalid .codeBox {
+  border-color: var(--djafat-color-state-danger);
+}
+@keyframes djafat-caret {
+  50% {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .codeBoxCurrent:empty::after {
+    animation: none;
+  }
+}
+
+/* ---- FEAT-029 — PasswordInput: the eye, Caps Lock, the rules (SPEC-029-03 R6–R8) ---- */
+.passwordInput {
+  display: block;
+  width: 100%;
+}
+.reveal {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--djafat-space-1) * 1px);
+  min-height: 40px;
+  padding: 0 calc(var(--djafat-space-2) * 1px);
+  border: 0;
+  border-radius: calc(var(--djafat-radius-sm, 8) * 1px);
+  background: transparent;
+  color: var(--djafat-color-text-brand);
+  font-family: inherit;
+  font-size: calc(var(--djafat-type-size-label) * 1px);
+  font-weight: 700;
+  cursor: pointer;
+}
+.reveal:focus-visible {
+  outline: 3px solid var(--djafat-color-focus-ring);
+  outline-offset: 1px;
+}
+.capsHint {
+  margin: 0;
+}
+.capsHint:empty {
+  display: none;
+}
+.capsBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--djafat-space-1) * 1px);
+  margin-top: calc(var(--djafat-space-1) * 1px);
+  padding: 2px calc(var(--djafat-space-2) * 1px);
+  border-radius: 999px;
+  background: var(--djafat-color-state-warning-bg);
+  color: var(--djafat-color-state-warning);
+  font-size: calc(var(--djafat-type-size-label) * 1px);
+  font-weight: 700;
+}
+.checklist {
+  display: grid;
+  gap: calc(var(--djafat-space-1) * 1px);
+  margin: calc(var(--djafat-space-2) * 1px) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.checklistItem {
+  display: flex;
+  align-items: flex-start;
+  gap: calc(var(--djafat-space-2) * 1px);
+  font-size: calc(var(--djafat-type-size-label) * 1px);
+  font-weight: 600;
+  color: var(--djafat-color-text-muted);
+}
+.checklistItem svg {
+  flex: none;
+  margin-top: 1px;
+}
+.checklistMet {
+  color: var(--djafat-color-state-success);
+}
+
+/* ---- FEAT-029 — ErrorSummary: « 2 points à corriger » (SPEC-029-02 R5) ---- */
+.summary {
+  display: grid;
+  gap: calc(var(--djafat-space-1) * 1px);
+  padding: calc(var(--djafat-space-3) * 1px) calc(var(--djafat-space-4) * 1px);
+  border: 1px solid var(--djafat-color-state-danger);
+  border-radius: calc(var(--djafat-radius-md) * 1px);
+  background: var(--djafat-color-state-danger-bg);
+  animation: djafat-field-message-in 150ms ease-out;
+}
+.summaryTitle {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--djafat-space-2) * 1px);
+  margin: 0;
+  color: var(--djafat-color-state-danger);
+  font-weight: 800;
+}
+.summaryList {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0 0 0 28px;
+  list-style: none;
+}
+.summaryLink {
+  min-height: 32px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--djafat-color-state-danger);
+  font-family: inherit;
+  font-size: calc(var(--djafat-type-size-label) * 1px);
+  font-weight: 600;
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+.summaryLink:focus-visible {
+  outline: 3px solid var(--djafat-color-focus-ring);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .summary {
+    animation: none;
+  }
 }

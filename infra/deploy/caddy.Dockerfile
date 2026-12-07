@@ -6,6 +6,9 @@ RUN corepack enable
 WORKDIR /repo
 ARG EXPO_PUBLIC_API_BASE_URL
 ENV EXPO_PUBLIC_API_BASE_URL=$EXPO_PUBLIC_API_BASE_URL
+# FEAT-029 (SPEC-029-01 R4): the help line's WhatsApp number on the sign-in screen.
+ARG EXPO_PUBLIC_DJAFAT_ORDER_NUMBER=""
+ENV EXPO_PUBLIC_DJAFAT_ORDER_NUMBER=$EXPO_PUBLIC_DJAFAT_ORDER_NUMBER
 COPY . .
 RUN pnpm install --frozen-lockfile --filter "@djafat/courier..." \
  && pnpm --filter "@djafat/courier^..." run build \

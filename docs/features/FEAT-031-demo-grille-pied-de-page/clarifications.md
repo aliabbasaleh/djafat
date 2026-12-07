@@ -1,0 +1,12 @@
+# FEAT-031 — Clarifications
+
+Le message de l'utilisateur du 2026-12-06 est dans `feature.md` ; il a demandé de continuer sans nouvelle série de
+questions. Ce que son message ne tranche pas est ici, comme hypothèse, et lui est rapporté avec la livraison.
+
+| ID           | Question                                                                           | Bloquant | Statut    | Décision                                                                                                                                                                                 | Specs       |
+| ------------ | ---------------------------------------------------------------------------------- | -------- | --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
+| FEAT-031-Q01 | Quelles photos pour la démonstration ?                                             | non      | hypothèse | Des photos CC0 du WordPress Photo Directory, de plats proches de ceux de N'Djamena, choisies par l'agent ; le CDN les sert (`pd.w.org`) comme `placehold.co` servait les images d'essai. | SPEC-031-01 |
+| FEAT-031-Q02 | Que disent les nouvelles pages ?                                                   | non      | hypothèse | Ce que la plateforme fait aujourd'hui, sans promesse de plus ; « Confidentialité » est provisoire, comme les « Conditions d'utilisation » : à compléter par DJAFAT avant l'ouverture.    | SPEC-031-03 |
+| FEAT-031-Q03 | Le pied de page sombre, comme sur la capture de GitHub ?                           | non      | hypothèse | Clair, comme le reste du site (décision D6 du plan : pas de thème sombre pour cette refonte) ; la capture montre la forme : des liens centrés, rien d'autre.                             | SPEC-031-03 |
+| FEAT-031-Q04 | Combien de colonnes sur les plus petits téléphones ?                               | non      | hypothèse | Une sous 360 px (les cartes seraient trop étroites), deux dès 360 px.                                                                                                                    | SPEC-031-02 |
+| FEAT-031-Q05 | Les données d'essai sont dans `apps/api` : le périmètre « interfaces seulement » ? | non      | hypothèse | Des données seulement, à la demande explicite de l'utilisateur (« put them even in the database ») ; aucune logique du serveur, aucune migration.                                        | SPEC-031-01 |

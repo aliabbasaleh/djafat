@@ -23,6 +23,9 @@ export * from './form/Checkbox.js';
 export * from './form/Radio.js';
 export * from './form/Switch.js';
 export * from './form/Textarea.js';
+export * from './form/CodeInput.js';
+export * from './form/PasswordInput.js';
+export * from './form/ErrorSummary.js';
 
 // Feedback
 export * from './feedback/Alert.js';
@@ -38,6 +41,10 @@ export * from './feedback/Toast.js';
 export * from './brand/BrandLogo.js';
 export * from './brand/AuthBrand.js';
 export * from './brand/metadata.js';
+export * from './auth/AuthScreen.js';
+export * from './auth/HelpLine.js';
+export * from './auth/StepIn.js';
+export * from './auth/SuccessCheck.js';
 export * from './icons/Icon.js';
 
 // Navigation

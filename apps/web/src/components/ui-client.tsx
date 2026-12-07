@@ -23,4 +23,7 @@ export {
   Textarea,
   Tabs,
   Icon,
+  CodeInput,
+  PasswordInput,
+  ErrorSummary,
 } from '@djafat/ui';

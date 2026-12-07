@@ -1,5 +1,5 @@
 import Constants from 'expo-constants';
-import { createApiClient, signupUrl, type RenewedTokens } from '@djafat/sdk';
+import { createApiClient, signupUrl, whatsappHelpHref, type RenewedTokens } from '@djafat/sdk';
 
 const apiBaseUrl =
   (Constants.expoConfig?.extra as { apiBaseUrl?: string } | undefined)?.apiBaseUrl ??
@@ -7,6 +7,11 @@ const apiBaseUrl =
 
 /** FEAT-022 (SPEC-022-01 R6): the site's courier sign-up form, found from the API's address. */
 export const COURIER_SIGNUP_URL = signupUrl(apiBaseUrl, 'courier');
+
+/** FEAT-029 (SPEC-029-01 R4): the sign-in help line's WhatsApp link, or null (no line). */
+export const HELP_HREF = whatsappHelpHref(
+  (Constants.expoConfig?.extra as { orderNumber?: string } | undefined)?.orderNumber,
+);
 
 /**
  * A module-level mutable slot, not React state: the `ApiClient` singleton is

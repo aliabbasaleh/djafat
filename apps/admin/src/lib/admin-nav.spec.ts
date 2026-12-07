@@ -68,7 +68,8 @@ async function countsOf(groups: ReturnType<typeof adminGroups>, client: AdminCou
 }
 
 describe('adminGroups — le menu de la console admin (FEAT-026)', () => {
-  it('SPEC-026-03-SC01 — un administrateur voit les douze pages, en cinq groupes, dans cet ordre', () => {
+  // FEAT-030 (SPEC-030-01 R1) adds « Paramètres » at the end of « Réglages »: thirteen pages since.
+  it('SPEC-026-03-SC01 — un administrateur voit les treize pages (« Paramètres » depuis FEAT-030), en cinq groupes, dans cet ordre', () => {
     for (const roles of [['admin'], ['super_admin']]) {
       const groups = adminGroups(user(...roles));
       expect(groups.map((group) => group.title ?? null)).toEqual([
@@ -98,6 +99,7 @@ describe('adminGroups — le menu de la console admin (FEAT-026)', () => {
         [
           ['Quartiers', '/admin/neighbourhoods', 'map-pinned'],
           ['Sécurité', '/admin/security', 'shield-check'],
+          ['Paramètres', '/admin/settings', 'settings'],
         ],
       ]);
       // The dashboard is lit on its own address only.

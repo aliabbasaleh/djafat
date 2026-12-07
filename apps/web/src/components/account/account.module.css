@@ -145,7 +145,14 @@
   outline-offset: 2px;
 }
 .typeIcon {
-  font-size: 28px;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: calc(var(--djafat-radius-md) * 1px);
+  background: var(--djafat-color-brand-primary-subtle);
+  color: var(--djafat-color-text-brand);
 }
 .typeText {
   display: flex;
@@ -185,9 +192,52 @@
   font-size: calc(var(--djafat-type-size-label) * 1px);
 }
 .fieldError {
+  display: flex;
+  align-items: flex-start;
+  gap: calc(var(--djafat-space-1) * 1px);
   margin: 0;
   color: var(--djafat-color-state-danger);
-  font-size: calc(var(--djafat-type-size-caption) * 1px);
+  font-size: calc(var(--djafat-type-size-label) * 1px);
+  font-weight: 600;
+}
+.fieldError svg {
+  flex: none;
+  margin-top: 1px;
+}
+
+/* FEAT-029 (SPEC-029-04 R2): « Étape 2 sur 3 · Livreur » and its bar. */
+.stepHeader {
+  display: grid;
+  gap: calc(var(--djafat-space-2) * 1px);
+}
+.stepRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--djafat-space-2) * 1px);
+}
+.stepCount {
+  margin: 0;
+  color: var(--djafat-color-text-secondary);
+  font-size: calc(var(--djafat-type-size-label) * 1px);
+  font-weight: 700;
+}
+.progress {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--djafat-color-bg-surface-alt);
+  overflow: hidden;
+}
+.progress span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--djafat-color-brand-primary);
+}
+.backLink {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--djafat-space-1) * 1px);
 }
 .primaryLink {
   display: flex;
@@ -251,4 +301,10 @@
   margin: 0;
   color: var(--djafat-color-state-success);
   font-weight: 700;
+}
+.progress2 span {
+  width: 66.67%;
+}
+.progress3 span {
+  width: 100%;
 }

@@ -642,3 +642,131 @@ export function signupDoneText(
         action: 'Ouvrir la console restaurant',
       };
 }
+
+/* ── FEAT-029 — the helpers of the sign-in and sign-up forms (SPEC-029-01 to 04) ── */
+
+/** Arabic-Indic and Persian digits typed or pasted, read as 0–9 (FEAT-024 accepts them too). */
+function asciiDigits(value: string): string {
+  return value.replace(/[٠-٩۰-۹]/g, (d) => String((d.codePointAt(0) ?? 0) & 0xf));
+}
+
+/**
+ * SPEC-029-03 R1: what a code field keeps of what was typed or pasted — the
+ * digits, six at most (« 482 915 », « Code : 482915 » give « 482915 »).
+ */
+export function codeFromInput(value: string): string {
+  return asciiDigits(value).replace(/\D/g, '').slice(0, 6);
+}
+
+/**
+ * SPEC-029-03 R9: a phone field shows the number grouped by two
+ * (« 66 12 34 56 »). A Chad number pasted with its code (« +235… »,
+ * « 00235… », « 235… » longer than 8 digits) loses it — « +235 » is already
+ * shown in front of the box; a foreign number, or a code still being typed,
+ * stays as typed (FEAT-024).
+ */
+export function groupPhoneInput(value: string): string {
+  const typed = asciiDigits(value);
+  const start = typed.trimStart();
+  const digits = typed.replace(/\D/g, '');
+  const dial = DIAL_CODE.replace(/\D/g, '');
+  let national: string;
+  if (start.startsWith('+') || start.startsWith('00')) {
+    const international = start.startsWith('+') ? digits : digits.slice(2);
+    if (!international.startsWith(dial)) return value;
+    national = international.slice(dial.length);
+  } else if (digits.length > LAUNCH_PHONE_MARKET.nationalNumberLength && digits.startsWith(dial)) {
+    national = digits.slice(dial.length);
+  } else {
+    national = digits;
+  }
+  return national.replace(/(\d{2})(?=\d)/g, '$1 ');
+}
+
+export type PasswordRuleId = 'length' | 'common' | 'personal';
+
+/** SPEC-029-03 R6: a rule is met, not met, or not readable yet (an earlier rule still fails). */
+export type PasswordRuleState = 'met' | 'unmet' | 'pending';
+
+export interface PasswordRule {
+  readonly id: PasswordRuleId;
+  readonly label: string;
+  readonly state: PasswordRuleState;
+}
+
+/** The three rules as a checklist says them (the error words stay `PASSWORD_REJECTION_MESSAGES`). */
+export const PASSWORD_CHECKLIST_LABELS: Readonly<Record<PasswordRuleId, string>> = {
+  length: 'Au moins 8 caractères',
+  common: 'Pas un mot de passe courant ni une suite (azerty, 12345678…)',
+  personal: 'Ni votre nom, ni votre e-mail, ni votre numéro',
+};
+
+/**
+ * SPEC-029-03 R6: the new password's rules, one by one, read from the
+ * server's own policy (`evaluatePassword`) without copying it: once without
+ * the person's details (length, then a common word or a sequence), once with
+ * them (name, e-mail, phone). The policy stops at the first failure, so a rule
+ * after a failing one is « pending ».
+ */
+export function passwordChecklist(
+  password: string,
+  context: { email?: string | null; phone?: string | null; fullName?: string | null } = {},
+): readonly PasswordRule[] {
+  const alone = evaluatePassword(password);
+  const tooLong = !alone.ok && alone.reason === 'too_long';
+  const lengthMet = alone.ok || (alone.reason !== 'too_short' && alone.reason !== 'too_long');
+  const common: PasswordRuleState = !lengthMet
+    ? 'pending'
+    : !alone.ok && alone.reason === 'too_common'
+      ? 'unmet'
+      : 'met';
+  const withDetails = evaluatePassword(password, context);
+  const personal: PasswordRuleState =
+    common !== 'met'
+      ? 'pending'
+      : !withDetails.ok && withDetails.reason === 'personal'
+        ? 'unmet'
+        : 'met';
+  return [
+    {
+      id: 'length',
+      label: tooLong
+        ? PASSWORD_REJECTION_MESSAGES.too_long.replace(/\.$/, '')
+        : PASSWORD_CHECKLIST_LABELS.length,
+      state: lengthMet ? 'met' : 'unmet',
+    },
+    { id: 'common', label: PASSWORD_CHECKLIST_LABELS.common, state: common },
+    { id: 'personal', label: PASSWORD_CHECKLIST_LABELS.personal, state: personal },
+  ];
+}
+
+/** SPEC-029-02 R8: the e-mail of a sign-in form, checked on its shape (the server judges the rest). */
+export function loginEmailError(email: string): string | null {
+  const trimmed = email.trim();
+  if (trimmed === '') return 'Indiquez votre adresse e-mail.';
+  return EMAIL_SHAPE.test(trimmed) ? null : 'Adresse e-mail invalide.';
+}
+
+/** SPEC-029-02 R8: the password of a sign-in form is only checked for being there. */
+export function loginPasswordError(password: string): string | null {
+  return password === '' ? 'Indiquez votre mot de passe.' : null;
+}
+
+/**
+ * SPEC-029-01 R4: the help line's link — WhatsApp at DJAFAT's order number —
+ * or null when the number is missing or not a phone number (no line then).
+ */
+export function whatsappHelpHref(number: string | null | undefined): string | null {
+  const read = readPhoneInput(number ?? '', LAUNCH_PHONE_MARKET, 'contact');
+  return read.ok ? `https://wa.me/${read.e164.replace(/^\+/, '')}` : null;
+}
+
+/**
+ * SPEC-029-04 R2: the fields of each step of a courier's or a restaurant's
+ * sign-up, in screen order (the focus goes to the first faulty one).
+ */
+export const SIGNUP_STEP_FIELDS = {
+  account: ['fullName', 'phone', 'email', 'password', 'confirm'],
+  courier: ['vehicle', 'neighbourhood', 'neighbourhoodOther', 'birthDate', 'acceptTerms'],
+  restaurant: ['restaurantName', 'neighbourhood', 'neighbourhoodOther', 'acceptTerms'],
+} as const;

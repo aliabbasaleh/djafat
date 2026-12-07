@@ -1,6 +1,6 @@
 'use client';
 
-import { Input, Select } from '@/components/ui-client';
+import { Icon, Input, Select } from '@/components/ui-client';
 import { OTHER_NEIGHBOURHOOD } from '@/lib/account';
 import styles from './account.module.css';
 
@@ -23,6 +23,8 @@ export function NeighbourhoodField({
   otherError,
   onChange,
   onOtherChange,
+  onBlur,
+  onOtherBlur,
 }: {
   readonly label: string;
   readonly options: readonly NeighbourhoodOption[] | null;
@@ -32,6 +34,9 @@ export function NeighbourhoodField({
   readonly otherError?: string | undefined;
   readonly onChange: (value: string) => void;
   readonly onOtherChange: (value: string) => void;
+  /** FEAT-029 (SPEC-029-02 R2): leaving the list or the name checks it. */
+  readonly onBlur?: () => void;
+  readonly onOtherBlur?: () => void;
 }) {
   return (
     <>
@@ -39,6 +44,8 @@ export function NeighbourhoodField({
         label={label}
         value={value}
         onChange={(e) => onChange(e.target.value)}
+        onBlur={onBlur}
+        data-field="neighbourhood"
         {...(error ? { 'aria-invalid': true } : {})}
       >
         <option value="">{options ? '— Choisir —' : 'Chargement…'}</option>
@@ -51,7 +58,8 @@ export function NeighbourhoodField({
       </Select>
       {error && (
         <p role="alert" className={styles['fieldError']}>
-          {error}
+          <Icon name="circle-alert" size={16} />
+          <span>{error}</span>
         </p>
       )}
       {value === OTHER_NEIGHBOURHOOD && (
@@ -60,6 +68,8 @@ export function NeighbourhoodField({
           value={other}
           maxLength={60}
           onChange={(e) => onOtherChange(e.target.value)}
+          onBlur={onOtherBlur}
+          data-field="neighbourhoodOther"
           {...(otherError ? { error: otherError } : {})}
           required
         />
