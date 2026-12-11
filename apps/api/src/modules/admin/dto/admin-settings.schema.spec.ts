@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CompanySettingsInputSchema } from './admin-settings.schema';
+import { CompanySettingsInputSchema, OrderRulesInputSchema } from './admin-settings.schema';
 
 const VALID = {
   legalName: 'DJAFAT SARL',
@@ -88,5 +88,82 @@ describe('CompanySettingsInputSchema (FEAT-030.A, SPEC-030-03 R1)', () => {
     });
     expect(result.legalName).toBe('DJAFAT SARL');
     expect(result.address).toBe('Avenue Charles de Gaulle');
+  });
+});
+
+const VALID_ORDER_RULES = {
+  unpaidOrderTtlSeconds: 900,
+  codCapT1Minor: '10000',
+  codCapT2Minor: '25000',
+  codCapT3Minor: '60000',
+};
+
+function orderRulesIssues(input: unknown) {
+  const result = OrderRulesInputSchema.safeParse(input);
+  return result.success
+    ? []
+    : result.error.issues.map((i) => ({ path: i.path.join('.'), message: i.message }));
+}
+
+describe('OrderRulesInputSchema (FEAT-030.C, SPEC-030-03)', () => {
+  it('accepts a valid body and converts the caps to bigint', () => {
+    const result = OrderRulesInputSchema.parse(VALID_ORDER_RULES);
+    expect(result.codCapT1Minor).toBe(10_000n);
+    expect(result.codCapT2Minor).toBe(25_000n);
+    expect(result.codCapT3Minor).toBe(60_000n);
+    expect(result.unpaidOrderTtlSeconds).toBe(900);
+  });
+
+  it('rejects unpaidOrderTtlSeconds under 60', () => {
+    expect(orderRulesIssues({ ...VALID_ORDER_RULES, unpaidOrderTtlSeconds: 59 })).toEqual([
+      { path: 'unpaidOrderTtlSeconds', message: 'Au moins 60 secondes.' },
+    ]);
+  });
+
+  it('rejects unpaidOrderTtlSeconds over 86400', () => {
+    expect(orderRulesIssues({ ...VALID_ORDER_RULES, unpaidOrderTtlSeconds: 86_401 })).toEqual([
+      { path: 'unpaidOrderTtlSeconds', message: 'Au plus 24 heures (86 400 secondes).' },
+    ]);
+  });
+
+  it('rejects a negative cap (not a plain non-negative integer string)', () => {
+    expect(
+      orderRulesIssues({ ...VALID_ORDER_RULES, codCapT1Minor: '-500' }).some(
+        (i) => i.path === 'codCapT1Minor',
+      ),
+    ).toBe(true);
+  });
+
+  it('rejects a non-numeric cap', () => {
+    expect(
+      orderRulesIssues({ ...VALID_ORDER_RULES, codCapT2Minor: 'abc' }).some(
+        (i) => i.path === 'codCapT2Minor',
+      ),
+    ).toBe(true);
+  });
+
+  it('rejects caps that do not increase with trust (T1 > T2)', () => {
+    expect(
+      orderRulesIssues({ ...VALID_ORDER_RULES, codCapT1Minor: '70000' }).some(
+        (i) => i.path === 'codCapT3Minor' && i.message.includes('T1 ≤ T2 ≤ T3'),
+      ),
+    ).toBe(true);
+  });
+
+  it('accepts equal caps across tiers (not required to strictly increase)', () => {
+    expect(
+      orderRulesIssues({
+        ...VALID_ORDER_RULES,
+        codCapT1Minor: '30000',
+        codCapT2Minor: '30000',
+        codCapT3Minor: '30000',
+      }),
+    ).toEqual([]);
+  });
+
+  it('rejects an unknown field (.strict())', () => {
+    expect(orderRulesIssues({ ...VALID_ORDER_RULES, extra: 'x' }).some((i) => i.path === '')).toBe(
+      true,
+    );
   });
 });

@@ -1,7 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../infra/prisma/prisma.service';
 import { AuditService } from '../../common/audit/audit.service';
-import type { CompanySettingsInput } from './dto/admin-settings.schema';
+import { PlatformService } from '../platform/platform.service';
+import type { CompanySettingsInput, OrderRulesInput } from './dto/admin-settings.schema';
 
 /** The one `CompanyProfile` row (migration 0044) always has this id. */
 const COMPANY_PROFILE_ID = 'global';
@@ -27,18 +28,23 @@ export interface SettingsChangeView {
   readonly by: { readonly id: string; readonly fullName: string | null };
 }
 
+export interface OrderRulesView {
+  readonly codCapsMinor: { readonly t1: string; readonly t2: string; readonly t3: string };
+  readonly unpaidOrderTtlSeconds: number;
+}
+
 /**
- * FEAT-030.A (SPEC-030-03): DJAFAT's own company profile — the first (and,
- * for now, only) section of `/admin/settings`. `mobileMoney` (FEAT-030.D),
- * `orderRules` (FEAT-030.C) and `contacts` are intentionally NOT built here;
- * `getAdminSettings()` fills them with honest placeholders so the response
- * already matches the full `AdminSettings` shape the SDK expects.
+ * FEAT-030 (SPEC-030-03): backs `/admin/settings`. `company` (FEAT-030.A) and
+ * `orderRules` (FEAT-030.C) have real storage here; `mobileMoney` (FEAT-030.D)
+ * and `contacts` are still honest placeholders, filled in by the controller
+ * directly so the response already matches the full `AdminSettings` shape.
  */
 @Injectable()
 export class AdminSettingsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly audit: AuditService,
+    private readonly platform: PlatformService,
   ) {}
 
   async getCompany(): Promise<CompanySettingsView> {
@@ -85,6 +91,45 @@ export class AdminSettingsService {
     });
 
     return this.toCompanyView(after);
+  }
+
+  /** FEAT-030.C: COD caps + unpaid-order TTL, read from `PlatformService` — the single source of truth. */
+  async getOrderRules(): Promise<OrderRulesView> {
+    const [codCaps, unpaidOrderTtlSeconds] = await Promise.all([
+      this.platform.getCodCapsMinor(),
+      this.platform.getUnpaidOrderTtlSeconds(),
+    ]);
+    return {
+      codCapsMinor: {
+        t1: codCaps.T1.toString(),
+        t2: codCaps.T2.toString(),
+        t3: codCaps.T3.toString(),
+      },
+      unpaidOrderTtlSeconds,
+    };
+  }
+
+  /** R1 (FEAT-030.C): a full replace of the 4 values — DJAFAT's first write into `platform_settings`. */
+  async updateOrderRules(actorUserId: string, input: OrderRulesInput): Promise<OrderRulesView> {
+    const before = await this.getOrderRules();
+
+    await this.platform.setOrderRules({
+      unpaidOrderTtlSeconds: input.unpaidOrderTtlSeconds,
+      codCapT1Minor: input.codCapT1Minor,
+      codCapT2Minor: input.codCapT2Minor,
+      codCapT3Minor: input.codCapT3Minor,
+    });
+    const after = await this.getOrderRules();
+
+    await this.audit.log({
+      actorUserId,
+      action: 'ADMIN_SETTINGS_ORDER_RULES_UPDATED',
+      entityType: 'platform_settings',
+      before,
+      after,
+    });
+
+    return after;
   }
 
   /** `lastChanges.company` (R2) — who last touched this section, and when. */

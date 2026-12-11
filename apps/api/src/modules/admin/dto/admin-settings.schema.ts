@@ -45,3 +45,36 @@ export const CompanySettingsInputSchema = z
   })
   .strict();
 export type CompanySettingsInput = z.infer<typeof CompanySettingsInputSchema>;
+
+/** Same convention as `product-management.schema.ts`'s `MoneyMinorSchema` — a plain non-negative integer string. */
+const MoneyMinorSchema = z
+  .string()
+  .regex(/^\d+$/, 'must be a non-negative integer string')
+  .transform((v) => BigInt(v))
+  .refine((v) => v <= BigInt(Number.MAX_SAFE_INTEGER), 'amount out of range');
+
+/**
+ * FEAT-030.C (SPEC-030-03): `PUT /admin/settings/order-rules` — the unpaid-
+ * order TTL and the three COD trust-tier caps, written into
+ * `platform_settings` at global scope. T1/T2/T3 are increasing trust tiers
+ * (docs/15 — the FEAT-015 defaults are 10 000 / 25 000 / 60 000 XAF): the caps
+ * must stay in that order, or a less-trusted customer would be allowed more
+ * cash than a more-trusted one.
+ */
+export const OrderRulesInputSchema = z
+  .object({
+    unpaidOrderTtlSeconds: z
+      .number()
+      .int()
+      .min(60, 'Au moins 60 secondes.')
+      .max(86_400, 'Au plus 24 heures (86 400 secondes).'),
+    codCapT1Minor: MoneyMinorSchema,
+    codCapT2Minor: MoneyMinorSchema,
+    codCapT3Minor: MoneyMinorSchema,
+  })
+  .strict()
+  .refine((v) => v.codCapT1Minor <= v.codCapT2Minor && v.codCapT2Minor <= v.codCapT3Minor, {
+    message: 'Les plafonds doivent croître avec la confiance : T1 ≤ T2 ≤ T3.',
+    path: ['codCapT3Minor'],
+  });
+export type OrderRulesInput = z.infer<typeof OrderRulesInputSchema>;

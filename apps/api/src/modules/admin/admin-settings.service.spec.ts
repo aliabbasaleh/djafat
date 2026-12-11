@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { AdminSettingsService } from './admin-settings.service';
 import type { PrismaService } from '../../infra/prisma/prisma.service';
 import type { AuditService } from '../../common/audit/audit.service';
+import type { PlatformService } from '../platform/platform.service';
 
 interface CompanyRow {
   id: string;
@@ -39,10 +40,41 @@ function prismaStub(
 
 const auditStub = () => ({ log: vi.fn().mockResolvedValue(undefined) }) as unknown as AuditService;
 
+function platformStub(
+  initial: { unpaidOrderTtlSeconds: number; t1: bigint; t2: bigint; t3: bigint } = {
+    unpaidOrderTtlSeconds: 900,
+    t1: 10_000n,
+    t2: 25_000n,
+    t3: 60_000n,
+  },
+) {
+  let state = { ...initial };
+  return {
+    getCodCapsMinor: vi.fn(() => Promise.resolve({ T1: state.t1, T2: state.t2, T3: state.t3 })),
+    getUnpaidOrderTtlSeconds: vi.fn(() => Promise.resolve(state.unpaidOrderTtlSeconds)),
+    setOrderRules: vi.fn(
+      (input: {
+        unpaidOrderTtlSeconds: number;
+        codCapT1Minor: bigint;
+        codCapT2Minor: bigint;
+        codCapT3Minor: bigint;
+      }) => {
+        state = {
+          unpaidOrderTtlSeconds: input.unpaidOrderTtlSeconds,
+          t1: input.codCapT1Minor,
+          t2: input.codCapT2Minor,
+          t3: input.codCapT3Minor,
+        };
+        return Promise.resolve();
+      },
+    ),
+  } as unknown as PlatformService;
+}
+
 describe('AdminSettingsService — company profile (FEAT-030.A)', () => {
   describe('getCompany()', () => {
     it('returns nulls (never configured) when no row exists', async () => {
-      const svc = new AdminSettingsService(prismaStub(null), auditStub());
+      const svc = new AdminSettingsService(prismaStub(null), auditStub(), platformStub());
       const company = await svc.getCompany();
       expect(company).toEqual({
         legalName: null,
@@ -69,7 +101,7 @@ describe('AdminSettingsService — company profile (FEAT-030.A)', () => {
         createdAt: new Date('2026-12-01T00:00:00Z'),
         updatedAt: new Date('2026-12-01T00:00:00Z'),
       });
-      const svc = new AdminSettingsService(prisma, auditStub());
+      const svc = new AdminSettingsService(prisma, auditStub(), platformStub());
       const company = await svc.getCompany();
       expect(company.legalName).toBe('DJAFAT SARL');
       expect(company.rccmNumber).toBe('TD-NDJ-2026-B-1234');
@@ -83,7 +115,7 @@ describe('AdminSettingsService — company profile (FEAT-030.A)', () => {
     it('creates the row on first write and audits actorUserId, before=null, after=the new values', async () => {
       const prisma = prismaStub(null);
       const audit = auditStub();
-      const svc = new AdminSettingsService(prisma, audit);
+      const svc = new AdminSettingsService(prisma, audit, platformStub());
 
       const result = await svc.updateCompany('admin-1', {
         legalName: 'DJAFAT SARL',
@@ -125,7 +157,7 @@ describe('AdminSettingsService — company profile (FEAT-030.A)', () => {
         updatedAt: new Date('2026-12-01T00:00:00Z'),
       });
       const audit = auditStub();
-      const svc = new AdminSettingsService(prisma, audit);
+      const svc = new AdminSettingsService(prisma, audit, platformStub());
 
       const result = await svc.updateCompany('admin-2', {
         legalName: 'DJAFAT SARL',
@@ -154,7 +186,7 @@ describe('AdminSettingsService — company profile (FEAT-030.A)', () => {
 
   describe('getCompanyLastChange()', () => {
     it('is undefined before any write ever happened', async () => {
-      const svc = new AdminSettingsService(prismaStub(null), auditStub());
+      const svc = new AdminSettingsService(prismaStub(null), auditStub(), platformStub());
       expect(await svc.getCompanyLastChange()).toBeUndefined();
     });
 
@@ -175,11 +207,82 @@ describe('AdminSettingsService — company profile (FEAT-030.A)', () => {
         },
         { 'admin-1': { fullName: 'Fatimé Admin' } },
       );
-      const svc = new AdminSettingsService(prisma, auditStub());
+      const svc = new AdminSettingsService(prisma, auditStub(), platformStub());
       const change = await svc.getCompanyLastChange();
       expect(change).toEqual({
         at: at.toISOString(),
         by: { id: 'admin-1', fullName: 'Fatimé Admin' },
+      });
+    });
+  });
+});
+
+describe('AdminSettingsService — order rules (FEAT-030.C)', () => {
+  describe('getOrderRules()', () => {
+    it('reflects PlatformService exactly, as decimal strings for the caps', async () => {
+      const svc = new AdminSettingsService(
+        prismaStub(null),
+        auditStub(),
+        platformStub({ unpaidOrderTtlSeconds: 900, t1: 10_000n, t2: 25_000n, t3: 60_000n }),
+      );
+      expect(await svc.getOrderRules()).toEqual({
+        codCapsMinor: { t1: '10000', t2: '25000', t3: '60000' },
+        unpaidOrderTtlSeconds: 900,
+      });
+    });
+  });
+
+  describe('updateOrderRules()', () => {
+    it('writes through PlatformService.setOrderRules() and returns the new values', async () => {
+      const platform = platformStub();
+      const svc = new AdminSettingsService(prismaStub(null), auditStub(), platform);
+
+      const result = await svc.updateOrderRules('admin-1', {
+        unpaidOrderTtlSeconds: 1200,
+        codCapT1Minor: 12_000n,
+        codCapT2Minor: 30_000n,
+        codCapT3Minor: 70_000n,
+      });
+
+      expect(result).toEqual({
+        codCapsMinor: { t1: '12000', t2: '30000', t3: '70000' },
+        unpaidOrderTtlSeconds: 1200,
+      });
+      expect(platform.setOrderRules).toHaveBeenCalledWith({
+        unpaidOrderTtlSeconds: 1200,
+        codCapT1Minor: 12_000n,
+        codCapT2Minor: 30_000n,
+        codCapT3Minor: 70_000n,
+      });
+    });
+
+    it('audits actorUserId, the real before (previous values) and after (new values)', async () => {
+      const audit = auditStub();
+      const svc = new AdminSettingsService(
+        prismaStub(null),
+        audit,
+        platformStub({ unpaidOrderTtlSeconds: 900, t1: 10_000n, t2: 25_000n, t3: 60_000n }),
+      );
+
+      await svc.updateOrderRules('admin-1', {
+        unpaidOrderTtlSeconds: 600,
+        codCapT1Minor: 15_000n,
+        codCapT2Minor: 25_000n,
+        codCapT3Minor: 60_000n,
+      });
+
+      expect(audit.log).toHaveBeenCalledWith({
+        actorUserId: 'admin-1',
+        action: 'ADMIN_SETTINGS_ORDER_RULES_UPDATED',
+        entityType: 'platform_settings',
+        before: {
+          codCapsMinor: { t1: '10000', t2: '25000', t3: '60000' },
+          unpaidOrderTtlSeconds: 900,
+        },
+        after: {
+          codCapsMinor: { t1: '15000', t2: '25000', t3: '60000' },
+          unpaidOrderTtlSeconds: 600,
+        },
       });
     });
   });
