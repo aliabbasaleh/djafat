@@ -15,6 +15,14 @@ export const PhoneSchema = z
   .trim()
   .regex(/^\+[1-9]\d{6,14}$/, 'phone must be in E.164 format, e.g. +23566000000');
 
+/** An email as typed by a user: trimmed, lower-cased, RFC-shaped, ≤ 254 chars (FEAT-007). */
+export const EmailInputSchema = z
+  .string()
+  .trim()
+  .toLowerCase()
+  .max(254, 'adresse e-mail trop longue')
+  .email('adresse e-mail invalide');
+
 export const UuidSchema = z.string().uuid();
 
 /** Client-supplied idempotency key (header value). */

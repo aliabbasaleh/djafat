@@ -16,6 +16,8 @@ import { NeighbourhoodsAdminController } from './neighbourhoods-admin.controller
 import { CouriersModule } from '../couriers/couriers.module';
 import { ApplicationsAdminController } from './applications-admin.controller';
 import { ApplicationsService } from './applications.service';
+import { AdminSettingsController } from './admin-settings.controller';
+import { AdminSettingsService } from './admin-settings.service';
 
 /**
  * Skeleton (Bloc 0) + guard-stack proof endpoints (Bloc 1, see
@@ -45,7 +47,8 @@ import { ApplicationsService } from './applications.service';
     PhoneOrdersController,
     NeighbourhoodsAdminController,
     ApplicationsAdminController,
+    AdminSettingsController,
   ],
-  providers: [PhoneOrdersService, OfflineOrdersService, ApplicationsService],
+  providers: [PhoneOrdersService, OfflineOrdersService, ApplicationsService, AdminSettingsService],
 })
 export class AdminModule {}

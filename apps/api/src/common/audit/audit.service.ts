@@ -63,7 +63,9 @@ export type AuditAction =
   | 'CHANGE_APPROVED'
   | 'CHANGE_REJECTED'
   // FEAT-022 — a signed-in customer became a courier or a restaurant (SPEC-022-08).
-  | 'ROLE_SELF_SIGNUP';
+  | 'ROLE_SELF_SIGNUP'
+  // FEAT-030.A — DJAFAT's own company profile (SPEC-030-03).
+  | 'ADMIN_SETTINGS_COMPANY_UPDATED';
 
 export interface AuditLogEntry {
   readonly actorUserId?: string | null;
