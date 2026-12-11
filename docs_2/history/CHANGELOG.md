@@ -8,6 +8,29 @@ Format: date · what changed · affected areas · verification · newly discover
 
 ---
 
+## 2026-12-11 — Sync S-076 extended: the owner's `fix/mail-bienvenue-etapes`
+
+One commit on a new branch (`96d5375`, 2026-12-10, `apps/api` only): the restaurant's welcome e-mail lists the five steps,
+with its test — the e-mail part of `API-04`, read, not run, not merged. Affected: `apps/api` auth providers. **Still
+open:** SPEC-022-03 R6 says four steps (a new version of the spec when the branch is merged).
+
+---
+
+## 2026-12-07 — Syncs S-073 to S-076: 0.35.0 and 0.36.0 on `main`; the owner's branch merged and deleted
+
+0.35.0 (PR #48, `691e63c`): FEAT-029 sign-in and sign-up for the four apps, FEAT-030 the admin « Paramètres » (waiting for
+the owner's routes), FEAT-031 the demo's photos, grid and footer. 0.36.0 (PR #49, `3601f8f`): the owner's
+`feat/connexion-integration` — a dish's photo sent from the restaurant console, the restaurant sign-up in five steps —
+merged with `main` by us, then the branch deleted. Affected: the restaurant console, `apps/api` catalog (the owner's
+route), `packages/sdk`, `packages/core` (the five steps), FEAT-022's specs. **Verified:** both pull requests on green
+checks (Linux, Windows, integration, gitleaks, audit); `verify --full` on an isolated database without a new failure (E2E
+unavailable); Chrome on production builds (sign-in screens at seven widths; the five steps, a dish photo uploaded, kept
+and shown by the site). **Learned:** `verify:fast` compares with `HEAD`, so after a committed merge it skips lint,
+typecheck and tests — run `verify --full`; the merge alone passed every unit test yet failed the API's typecheck (vitest
+does not typecheck: `TEST-09`). **New:** `API-04` (the restaurant's welcome e-mail still lists four steps).
+
+---
+
 ## 2026-12-06 — Sync S-072: the one-page checkout built (0.34.0)
 
 FEAT-028 in a pull request: the cart page becomes the checkout — where to deliver, the payment chosen before

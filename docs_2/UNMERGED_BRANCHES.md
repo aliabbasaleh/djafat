@@ -265,6 +265,19 @@ _(updated 2026-11-28, sync S-059)_ **#36 merged.** Every check green on Linux an
 deleted. No pull request of ours is open; the only other branch on GitHub is the owner's
 `fix/payment-reliability-backlog` (§2).
 
+_(updated 2026-12-07, sync S-076)_ **`feat/connexion-integration` again, then gone.** The owner pushed four more commits to
+it on 2026-12-05 (`0c4f0f8`, `1e9b297`, `90eec3e`, `081c6e0`: a dish's photo sent from the restaurant console, the
+restaurant sign-up in five steps — read in syncs S-067 and S-069, findings `FE-14`, `TEST-08`, `TEST-09`, `DOC-04`). At
+the user's request we merged them with `main` on our own branch `merge/connexion-integration` (one conflict, our fix of
+`TEST-09`, SPEC-022-05 v6), checked in Chrome and by `verify --full`, and merged PR #49 as `3601f8f` (0.36.0) on green
+checks (S-075). The owner's branch then held nothing outside `main` and, at the user's request, was deleted from GitHub.
+GitHub has only `main`; no pull request is open.
+
+_(updated 2026-12-11, sync S-076)_ **`fix/mail-bienvenue-etapes`, new.** The owner pushed one commit to a new branch:
+`96d5375` (2026-12-10, `fix(api): le mail de bienvenue restaurant annonce cinq etapes`), 2 files under `apps/api`
+(`account-notice-text.ts` and its test). It fixes the e-mail of `API-04` — BRANCH: read, not run. Not merged, no pull
+request; it touches nothing of the restaurant console work (`feat/console-restaurant`, local, interfaces only).
+
 ## 3. `claude/compassionate-franklin-k23vcj` (41 commits) — merged into `main` on 2026-11-13 (`46d8cae`, sync S-007); branch deleted on 2026-11-28 (sync S-056)
 
 ### What it adds

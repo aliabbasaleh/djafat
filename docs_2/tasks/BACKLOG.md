@@ -469,9 +469,9 @@ Every known task, grouped by roadmap phase. Order of execution and the reasoning
 
 - **Area:** restaurant app, `packages/sdk`, API (catalog), FEAT-022's spec · **Priority:** Medium · **Why:**
   [`FE-14`](../FINDINGS.md#fe-14), [`TEST-08`](../FINDINGS.md#test-08), [`TEST-09`](../FINDINGS.md#test-09),
-  [`DOC-04`](../FINDINGS.md#doc-04) · **Owner:** the repository's owner (`kcerha`) · **Status:** Done in a pull request — the branch
-  merged with `main` on `merge/connexion-integration` (0.36.0): `FE-14` and `TEST-08` checked, `TEST-09` fixed by us at the
-  user's request (`17ee998`), `DOC-04` (`8213306`); complete once merged on green checks _(updated 2026-12-07, sync S-075)_
+  [`DOC-04`](../FINDINGS.md#doc-04) · **Owner:** the repository's owner (`kcerha`) · **Status:** Done — merged with `main` on green
+  checks as PR #49 (`3601f8f`, 0.36.0), with our fix of `TEST-09` and SPEC-022-05 v6; the branch deleted at the user's
+  request _(updated 2026-12-07, sync S-076)_
 - **Done when:** the branch carries the product-photo route and SDK method its menu page calls, the API test expects the
   five steps, the product service's unit test passes its photo storage and `uploadPhoto` has tests, SPEC-022-05
   describes the five steps, and its pull request passes on Linux and Windows. The branch starts from

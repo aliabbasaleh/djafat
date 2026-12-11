@@ -10,6 +10,25 @@ One entry per review of new commits against this documentation, newest first. Th
 
 ---
 
+## S-076 — 2026-12-07 — PR #49 merged: the owner's branch on `main`, then deleted (0.36.0)
+
+**Trigger:** the user's « Merge my friend branch and delete it, make main up to date ». **On `main` since S-075:** PR #49
+merged as `3601f8f` (2026-12-07 09:05 UTC), the same code as the checked `00c5b49` (its checks green on Linux, Windows,
+integration, gitleaks and audit) — `FE-14`, `TEST-08`, `TEST-09` and `DOC-04` resolved on `main`, `API-04` open there,
+T-623 done. **The owner's branch** `feat/connexion-integration` had nothing left outside `main` (`081c6e0` is an ancestor
+of `3601f8f`, no commit since 2026-12-05); at the user's request it is deleted from GitHub. GitHub now has only `main`,
+and no pull request is open. **Added / Removed / Changed:** nothing beyond S-075's record. **Findings:** recounted — 50
+open (`API-04`), 40 resolved. **Not verified:** the deploys of 0.32.0 to 0.36.0; a real phone; an upload on the server.
+**Marker:** `HEAD` at `3601f8f`, `origin/main` at `3601f8f`; the owner's branch line removed.
+
+**Extended 2026-12-11** (not committed yet, so the same sync): a `git fetch` showed the owner's new branch
+`origin/fix/mail-bienvenue-etapes` — one commit, `96d5375` (2026-12-10), `apps/api` only (the welcome e-mail and its
+test). **Fixed (BRANCH, unverified):** `API-04`'s e-mail lists the five steps; SPEC-022-03 R6 still says four (noted
+under `API-04`). **Added / Removed / Changed:** nothing else; `main` unchanged at `3601f8f`. **Marker:** a line for
+`origin/fix/mail-bienvenue-etapes` at `96d5375`.
+
+---
+
 ## S-075 — 2026-12-07 — PR #48 merged; the owner's branch merged with `main` (0.36.0, same push)
 
 **Trigger:** the user's « Merge his branch and check it », then « Fuller fix, then merge ». **On `main` since S-074:** PR #48
