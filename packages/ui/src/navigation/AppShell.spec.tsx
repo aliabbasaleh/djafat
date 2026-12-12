@@ -275,3 +275,51 @@ describe('AppShell — le menu commun des consoles', () => {
     expect(within(panel).getByText('Mon compte')).toBeInTheDocument();
   });
 });
+
+describe('AppShell — l’état en interrupteur (FEAT-032, SPEC-032-04 R1)', () => {
+  it('SPEC-032-04-SC01 — un interrupteur nommé par l’état, allumé quand ouvert, dans la barre et dans l’encadré ; un toucher appelle la console', async () => {
+    const onToggle = vi.fn();
+    shell({
+      context: {
+        title: 'Chez Fatimé',
+        status: { label: 'Ouvert', tone: 'success', toggle: { on: true, onToggle } },
+      },
+    });
+    const switches = screen.getAllByRole('switch', { name: 'Ouvert' });
+    expect(switches).toHaveLength(2);
+    for (const s of switches) expect(s).toHaveAttribute('aria-checked', 'true');
+    expect(screen.queryByRole('link', { name: 'Ouvert' })).not.toBeInTheDocument();
+    await userEvent.click(within(screen.getByRole('banner')).getByRole('switch'));
+    expect(onToggle).toHaveBeenCalledTimes(1);
+  });
+
+  it('SPEC-032-04-SC02 — en pause : éteint, nommé « En pause »', () => {
+    shell({
+      context: {
+        title: 'Chez Fatimé',
+        status: { label: 'En pause', tone: 'neutral', toggle: { on: false, onToggle: vi.fn() } },
+      },
+    });
+    for (const s of screen.getAllByRole('switch', { name: 'En pause' })) {
+      expect(s).toHaveAttribute('aria-checked', 'false');
+    }
+  });
+
+  it('SPEC-032-04-SC03 — indisponible pour l’équipe : `aria-disabled`, et le toucher arrive à la console, qui dit pourquoi', async () => {
+    const onToggle = vi.fn();
+    shell({
+      context: {
+        title: 'Chez Fatimé',
+        status: {
+          label: 'Ouvert',
+          tone: 'success',
+          toggle: { on: true, onToggle, disabled: true },
+        },
+      },
+    });
+    const top = within(screen.getByRole('banner')).getByRole('switch', { name: 'Ouvert' });
+    expect(top).toHaveAttribute('aria-disabled', 'true');
+    await userEvent.click(top);
+    expect(onToggle).toHaveBeenCalledTimes(1);
+  });
+});

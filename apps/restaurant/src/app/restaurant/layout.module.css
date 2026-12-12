@@ -4,3 +4,8 @@
 .main {
   padding-block: calc(var(--djafat-space-6) * 1px) calc(var(--djafat-space-10) * 1px);
 }
+
+/* FEAT-032 (SPEC-032-04 R3, R5): a short message from the frame (the team cannot pause; a failure). */
+.notice {
+  margin-bottom: calc(var(--djafat-space-4) * 1px);
+}

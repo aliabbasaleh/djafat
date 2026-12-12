@@ -189,3 +189,18 @@
   left: auto;
   right: 0;
 }
+
+/* ---- FEAT-032: AdaptiveDialog — the body, then the buttons ---- */
+.dialogBody {
+  display: grid;
+  gap: calc(var(--djafat-space-3) * 1px);
+}
+.dialogFooter {
+  display: grid;
+  gap: calc(var(--djafat-space-2) * 1px);
+  margin-top: calc(var(--djafat-space-1) * 1px);
+}
+.modal .dialogFooter {
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+}

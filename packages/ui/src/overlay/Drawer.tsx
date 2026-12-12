@@ -23,7 +23,8 @@ export function Drawer({ open, onClose, title, children, side = 'right', classNa
   const titleId = useId();
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
-  useOverlay(open, onClose, panelRef);
+  // Once the portal exists: an overlay rendered already open gets its focus on the render that mounts it.
+  useOverlay(open && mounted, onClose, panelRef);
 
   if (!mounted || !open) return null;
 

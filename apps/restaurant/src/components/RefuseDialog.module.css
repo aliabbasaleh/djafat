@@ -1,0 +1,46 @@
+.reasons {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.legend {
+  margin-bottom: 4px;
+  padding: 0;
+  color: var(--djafat-color-text-secondary);
+}
+.reason {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  padding: 0 14px;
+  border: 1px solid var(--djafat-color-border-default);
+  border-radius: calc(var(--djafat-radius-md) * 1px);
+  font-weight: var(--djafat-type-weight-semibold);
+  cursor: pointer;
+}
+.reason input {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--djafat-color-text-primary);
+}
+.reason:focus-within {
+  outline: 3px solid var(--djafat-color-focus-ring);
+  outline-offset: 2px;
+}
+.chosen {
+  border: 2px solid var(--djafat-color-text-primary);
+  background: var(--djafat-color-brand-soft);
+}
+.error {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: var(--djafat-color-state-danger);
+  font-size: calc(var(--djafat-type-size-small) * 1px);
+  font-weight: var(--djafat-type-weight-semibold);
+}

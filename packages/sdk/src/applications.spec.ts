@@ -202,19 +202,19 @@ describe('FEAT-022 — the restaurant’s four steps and the changes in the SDK'
     ).toBe(false);
   });
 
-  it('SPEC-022-05 R4 — the three states after sending', () => {
+  it('SPEC-022-05 R4 (v7), SPEC-032-08-SC03 — the three states after sending, words without a pictogram', () => {
     expect(restaurantStatusLine({ status: 'to_complete', rejectionReason: null })).toBeNull();
     expect(restaurantStatusLine({ status: 'pending_review', rejectionReason: null })).toBe(
-      '⏳ En cours de vérification par DJAFAT — vous recevrez un e-mail.',
+      'En cours de vérification par DJAFAT — vous recevrez un e-mail.',
     );
     expect(
       restaurantStatusLine({
         status: 'rejected',
         rejectionReason: 'La photo du RCCM est illisible.',
       }),
-    ).toBe('❌ Refusé : « La photo du RCCM est illisible. » — corrigez, puis renvoyez.');
+    ).toBe('Refusé : « La photo du RCCM est illisible. » — corrigez, puis renvoyez.');
     expect(restaurantStatusLine({ status: 'approved', rejectionReason: null })).toBe(
-      '✅ Validé : votre restaurant est visible des clients.',
+      'Validé : votre restaurant est visible des clients.',
     );
   });
 

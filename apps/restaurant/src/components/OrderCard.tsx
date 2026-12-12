@@ -1,132 +1,102 @@
 'use client';
 
-import { useState } from 'react';
-import { Badge, Stack, Inline, Text, cx } from '@djafat/ui';
 import type { RestaurantOrderSummary } from '@djafat/sdk';
+import { Icon, cx } from '@djafat/ui';
 import { Button } from '@/components/ui-client';
-import { formatMoney, formatElapsed } from '@/lib/format';
-import { statusLabel, statusTone } from '@/lib/order-status';
+import { ageText, arrivedAt, cardAction, minutesSince, prepTimer, stepOf } from '@/lib/board';
+import { formatMoney } from '@/lib/format';
 import styles from './OrderCard.module.css';
 
 export interface OrderCardProps {
   readonly order: RestaurantOrderSummary;
-  readonly onConfirm?: (orderId: string) => Promise<void>;
-  readonly onReject?: (orderId: string, reason: string) => Promise<void>;
-  readonly onReady?: (orderId: string) => Promise<void>;
+  readonly now: number;
+  /** The restaurant's preparation time (SPEC-032-01 R5); null until read. */
+  readonly prepMin: number | null;
+  readonly busy: boolean;
+  readonly onAccept: (order: RestaurantOrderSummary) => void;
+  readonly onRefuse: (order: RestaurantOrderSummary) => void;
+  readonly onReady: (order: RestaurantOrderSummary) => void;
 }
 
 /**
- * One order on the board (Bloc 10, docs/33 §order-board). Actions are
- * intentionally the only mutation surface — a card never lets staff edit the
- * order itself (items/total are a frozen snapshot, docs/22 §9). Reject asks
- * for a reason inline (a `<details>`/textarea toggle) rather than a browser
- * `prompt()`, which Playwright/jsdom cannot drive and some kiosks block.
+ * One order on the board (FEAT-032, SPEC-032-01 R4 to R6): its number on one line, its dishes and options, its
+ * total and the action of its step — no badge, the column or the tab says the step. An order in preparation
+ * shows its minutes against the preparation time, in words as well as in colour. Items and total stay a frozen
+ * snapshot (docs/22 §9): a card never edits the order.
  */
-export function OrderCard({ order, onConfirm, onReject, onReady }: OrderCardProps) {
-  const [busy, setBusy] = useState(false);
-  const [rejecting, setRejecting] = useState(false);
-  const [reason, setReason] = useState('');
-
-  async function run(action: () => Promise<void>) {
-    setBusy(true);
-    try {
-      await action();
-    } finally {
-      setBusy(false);
-    }
-  }
+export function OrderCard({
+  order,
+  now,
+  prepMin,
+  busy,
+  onAccept,
+  onRefuse,
+  onReady,
+}: OrderCardProps) {
+  const step = stepOf(order.status);
+  const action = cardAction(order.status);
+  const elapsed = minutesSince(arrivedAt(order), now);
+  const timer = step === 'prep' ? prepTimer(elapsed, prepMin) : null;
+  const time = timer ? timer.text : step === 'new' ? ageText(elapsed) : `Il y a ${elapsed} min`;
+  const timeIcon = timer ? (timer.level === 'late' ? 'triangle-alert' : 'timer') : 'clock';
 
   return (
-    <article className={cx(styles['card'])} aria-label={`Commande ${order.code}`}>
-      <Inline justify="between" align="center">
-        <Text weight="semibold">{order.code}</Text>
-        <Badge tone={statusTone(order.status)}>{statusLabel(order.status)}</Badge>
-      </Inline>
-      <Text size="small" tone="secondary">
-        {formatElapsed(order.placedAt ?? order.createdAt)}
-      </Text>
+    <article
+      className={cx(
+        styles['card'],
+        step === 'new' && styles['new'],
+        timer?.level === 'soon' && styles['soon'],
+        timer?.level === 'late' && styles['late'],
+      )}
+      aria-label={`Commande ${order.code}`}
+    >
+      <div className={cx(styles['head'])}>
+        <span className={cx(styles['code'])}>{order.code}</span>
+        <span className={cx(styles['time'], timer && styles[`time-${timer.level}`])}>
+          <Icon name={timeIcon} size={16} />
+          {time}
+        </span>
+      </div>
+      {timer?.lateText && <span className={cx(styles['lateFlag'])}>{timer.lateText}</span>}
 
-      <ul className={cx(styles['itemList'])}>
-        {order.items.map((item, i) => (
-          <li key={i} className={cx(styles['itemRow'])}>
-            <Text size="small">
-              {item.quantity}× {item.name}
-              {item.options.length > 0 && (
-                <Text as="span" size="caption" tone="muted" className={cx(styles['optionNote'])}>
-                  {item.options.join(', ')}
-                </Text>
-              )}
-            </Text>
+      <ul className={cx(styles['items'])}>
+        {order.items.map((item, index) => (
+          <li key={index}>
+            <span className={cx(styles['qty'])}>{item.quantity}×</span> {item.name}
+            {item.options.length > 0 && (
+              <span className={cx(styles['options'])}>{item.options.join(', ')}</span>
+            )}
           </li>
         ))}
       </ul>
 
-      <Inline justify="between">
-        <Text size="small" tone="secondary">
-          Total
-        </Text>
-        <Text weight="semibold">{formatMoney(order.total)}</Text>
-      </Inline>
+      <div className={cx(styles['total'])}>
+        <span>Total</span>
+        <span className={cx(styles['amount'])}>{formatMoney(order.total)}</span>
+      </div>
 
-      {order.status === 'placed' && onConfirm && onReject && (
-        <Stack gap="sm">
-          {!rejecting ? (
-            <div className={cx(styles['actions'])}>
-              <Button size="sm" disabled={busy} onClick={() => void run(() => onConfirm(order.id))}>
-                Accepter
-              </Button>
-              <Button size="sm" variant="ghost" disabled={busy} onClick={() => setRejecting(true)}>
-                Refuser
-              </Button>
-            </div>
-          ) : (
-            <Stack gap="sm">
-              <textarea
-                className={cx(styles['reasonInput'])}
-                placeholder="Motif du refus (optionnel)"
-                value={reason}
-                onChange={(e) => setReason(e.target.value)}
-                rows={2}
-              />
-              <div className={cx(styles['actions'])}>
-                <Button
-                  size="sm"
-                  variant="danger"
-                  disabled={busy}
-                  onClick={() => void run(() => onReject(order.id, reason))}
-                >
-                  Confirmer le refus
-                </Button>
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  disabled={busy}
-                  onClick={() => setRejecting(false)}
-                >
-                  Annuler
-                </Button>
-              </div>
-            </Stack>
-          )}
-        </Stack>
+      {action?.kind === 'answer' && (
+        <div className={cx(styles['answer'])}>
+          <Button size="lg" loading={busy} disabled={busy} onClick={() => onAccept(order)}>
+            {action.accept}
+          </Button>
+          <Button size="lg" variant="secondary" disabled={busy} onClick={() => onRefuse(order)}>
+            {action.refuse}
+          </Button>
+        </div>
       )}
-
-      {(order.status === 'confirmed' || order.status === 'preparing') && onReady && (
-        <Button size="sm" disabled={busy} onClick={() => void run(() => onReady(order.id))}>
-          Marquer prête
-        </Button>
+      {action?.kind === 'ready' && (
+        <div className={cx(styles['single'])}>
+          <Button size="lg" loading={busy} disabled={busy} onClick={() => onReady(order)}>
+            {action.label}
+          </Button>
+        </div>
       )}
-
-      {order.status === 'ready' && (
-        <Text size="small" tone="secondary">
-          En attente du livreur…
-        </Text>
-      )}
-
-      {['courier_assigned', 'picked_up', 'on_the_way'].includes(order.status) && (
-        <Text size="small" tone="secondary">
-          En livraison…
-        </Text>
+      {action?.kind === 'wait' && (
+        <p className={cx(styles['wait'])}>
+          <Icon name={step === 'ready' ? 'bike' : 'route'} size={20} />
+          {action.text}
+        </p>
       )}
     </article>
   );

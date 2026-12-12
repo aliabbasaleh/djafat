@@ -30,6 +30,92 @@
   outline-offset: -3px;
 }
 
+/* FEAT-032 (SPEC-032-01 R2): the number of a tab, and the order board's segmented look. */
+.tabLabel {
+  white-space: nowrap;
+}
+.tabCount {
+  display: inline-block;
+  min-width: 24px;
+  margin-inline-start: 6px;
+  padding: 0 6px;
+  border-radius: calc(var(--djafat-radius-pill) * 1px);
+  font-variant-numeric: tabular-nums;
+  line-height: 22px;
+  text-align: center;
+  color: var(--djafat-color-text-primary);
+  background: var(--djafat-color-bg-surface-alt);
+}
+.tabCountAlert {
+  color: var(--djafat-color-brand-on-primary);
+  background: var(--djafat-color-brand-primary);
+}
+.segmented {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: 4px;
+  padding: 4px;
+  border-bottom: none;
+  border-radius: 14px;
+  background: var(--djafat-color-bg-surface-alt);
+  overflow: visible;
+}
+.segmented .tab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: 0;
+  min-height: 58px;
+  margin: 0;
+  padding: 6px 4px;
+  border: none;
+  border-radius: 11px;
+  line-height: 1.15;
+  color: var(--djafat-color-text-secondary);
+}
+.segmented .tabLabel {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* On a phone the words go on two lines rather than being cut (FEAT-032 review: « Nouvell… » at 320 px); under 360 px
+   a little smaller, hyphenated in French if a word still does not fit. */
+@media (max-width: 479px) {
+  .segmented .tabLabel {
+    white-space: normal;
+    text-align: center;
+    text-overflow: clip;
+    overflow-wrap: break-word;
+    hyphens: auto;
+  }
+}
+@media (max-width: 359px) {
+  .segmented .tab {
+    padding-inline: 2px;
+  }
+  .segmented .tabLabel {
+    font-size: 12px;
+  }
+}
+.segmented .tabCount {
+  order: -1;
+  margin: 0;
+  font-size: calc(var(--djafat-type-size-body) * 1px);
+  font-weight: var(--djafat-type-weight-bold);
+  background: transparent;
+}
+.segmented .tabCountAlert {
+  background: var(--djafat-color-brand-primary);
+}
+.segmented .tab.active {
+  color: var(--djafat-color-text-primary);
+  background: var(--djafat-color-bg-surface);
+  box-shadow: 0 1px 3px rgba(5, 28, 60, 0.14);
+}
+
 /* ---- Breadcrumb ---- */
 .breadcrumb {
   display: flex;

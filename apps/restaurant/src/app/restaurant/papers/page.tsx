@@ -15,7 +15,7 @@ import {
   type RestaurantPaperKind,
   type RestaurantPapersValues,
 } from '@djafat/sdk';
-import { Heading, Text, Stack, Skeleton, ErrorState, cx } from '@djafat/ui';
+import { Heading, Icon, Text, Stack, Skeleton, ErrorState, cx } from '@djafat/ui';
 import { Alert, Button, Input, Select } from '@/components/ui-client';
 import { PhotoPicker } from '@/components/PhotoPicker';
 import { StepBackLink } from '@/components/StepBackLink';
@@ -193,8 +193,8 @@ export default function PapersPage() {
         />
         {waitingRegistry?.registryNumber && (
           <p className={cx(styles['pending'])}>
-            ⏳ {WAITING} : {waitingRegistry.registryNumber} (le numéro validé reste{' '}
-            {application.papers.registryNumber ?? '—'})
+            <Icon name="hourglass" size={16} /> {WAITING} : {waitingRegistry.registryNumber} (le
+            numéro validé reste {application.papers.registryNumber ?? '—'})
           </p>
         )}
         <Select
@@ -231,7 +231,8 @@ export default function PapersPage() {
         />
         {waitingNumber?.mobileMoney && (
           <p className={cx(styles['pending'])}>
-            ⏳ {WAITING} : {mobileMoneyText(waitingNumber.mobileMoney)}
+            <Icon name="hourglass" size={16} /> {WAITING} :{' '}
+            {mobileMoneyText(waitingNumber.mobileMoney)}
             {application.mobileMoney
               ? ` — les paiements vont encore vers ${mobileMoneyText(application.mobileMoney)}`
               : ''}
@@ -274,7 +275,9 @@ export default function PapersPage() {
                     </Button>
                   )}
                   {waiting && (
-                    <p className={cx(styles['pending'])}>⏳ {WAITING} : nouvelle photo</p>
+                    <p className={cx(styles['pending'])}>
+                      <Icon name="hourglass" size={16} /> {WAITING} : nouvelle photo
+                    </p>
                   )}
                 </>
               }

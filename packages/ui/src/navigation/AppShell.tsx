@@ -25,6 +25,13 @@ export interface AppShellStatus {
   readonly tone: 'success' | 'neutral';
   /** Where the state is changed (the restaurant's profile). */
   readonly href?: string;
+  /**
+   * FEAT-032 (SPEC-032-04 R1): the state is a switch — lit when `on`, `onToggle` on a press. `disabled`
+   * shows it as unavailable (`aria-disabled`) and still calls `onToggle`, so the console can say why.
+   */
+  readonly toggle?:
+    | { readonly on: boolean; readonly onToggle: () => void; readonly disabled?: boolean }
+    | undefined;
 }
 
 export interface AppShellProps {
@@ -136,7 +143,25 @@ export function AppShell({
   };
 
   const status = context?.status ? (
-    context.status.href ? (
+    context.status.toggle ? (
+      <button
+        type="button"
+        role="switch"
+        aria-checked={context.status.toggle.on}
+        aria-disabled={context.status.toggle.disabled ? true : undefined}
+        className={cx(
+          styles['status'],
+          styles[context.status.tone],
+          styles['statusSwitch'],
+          context.status.toggle.on && styles['statusOn'],
+          context.status.toggle.disabled && styles['statusDisabled'],
+        )}
+        onClick={context.status.toggle.onToggle}
+      >
+        {context.status.label}
+        <span className={styles['knob']} aria-hidden="true" />
+      </button>
+    ) : context.status.href ? (
       <Link
         href={context.status.href}
         className={cx(styles['status'], styles[context.status.tone])}

@@ -1,7 +1,13 @@
 .header {
   display: flex;
-  justify-content: space-between;
-  align-items: center;
   flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
   gap: calc(var(--djafat-space-3) * 1px);
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(var(--djafat-space-2) * 1px) calc(var(--djafat-space-3) * 1px);
 }

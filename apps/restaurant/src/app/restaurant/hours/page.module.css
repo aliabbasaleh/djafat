@@ -1,17 +1,229 @@
-.row {
-  padding: calc(var(--djafat-space-2) * 1px) 0;
-  border-bottom: 1px solid var(--djafat-color-border-default);
+/* FEAT-032 (SPEC-032-06): the week — a card per day on a phone, a row per day from 905 px. */
+
+.head {
+  display: flex;
   flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--djafat-space-3) * 1px);
 }
-
-.dayLabel {
-  width: 110px;
-  flex-shrink: 0;
-}
-
-.timeInput {
-  padding: calc(var(--djafat-space-1) * 1px) calc(var(--djafat-space-2) * 1px);
+.cityTime {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--djafat-space-2) * 1px);
+  padding: calc(var(--djafat-space-2) * 1px) calc(var(--djafat-space-3) * 1px);
   border: 1px solid var(--djafat-color-border-default);
-  border-radius: 6px;
+  border-radius: calc(var(--djafat-radius-pill) * 1px);
+  background: var(--djafat-color-bg-surface);
+  font-size: calc(var(--djafat-type-size-small) * 1px);
+  font-weight: var(--djafat-type-weight-bold);
+  color: var(--djafat-color-text-primary);
+}
+
+.week {
+  border: 1px solid var(--djafat-color-border-default);
+  border-radius: calc(var(--djafat-radius-lg) * 1px);
+  background: var(--djafat-color-bg-surface);
+  overflow: hidden;
+}
+
+/* ---- A day: on a phone, its name and switch, then its slots, then the copy ---- */
+.day {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: calc(var(--djafat-space-3) * 1px);
+  align-items: center;
+  padding: calc(var(--djafat-space-3) * 1px) calc(var(--djafat-space-3) * 1px);
+  border-top: 1px solid var(--djafat-color-border-default);
+}
+.day:first-child {
+  border-top: 0;
+}
+.dayName {
+  margin: 0;
+  font-size: calc(var(--djafat-type-size-body) * 1px);
+  font-weight: var(--djafat-type-weight-bold);
+  color: var(--djafat-color-text-primary);
+}
+.toggle {
+  justify-self: end;
+  padding: 0 calc(var(--djafat-space-3) * 1px);
+  border-radius: calc(var(--djafat-radius-pill) * 1px);
+  background: var(--djafat-color-bg-surface-alt);
+}
+.toggleOn {
+  background: var(--djafat-color-state-success-bg);
+}
+.toggle .toggleSwitch {
+  flex-direction: row-reverse;
+  font-weight: var(--djafat-type-weight-bold);
+  color: var(--djafat-color-text-secondary);
+}
+.toggleOn .toggleSwitch {
+  color: var(--djafat-color-state-success);
+}
+.slots {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: calc(var(--djafat-space-2) * 1px);
+}
+.closed {
+  font-size: calc(var(--djafat-type-size-small) * 1px);
+  color: var(--djafat-color-text-secondary);
+}
+.slotWrap {
+  display: grid;
+  gap: calc(var(--djafat-space-1) * 1px);
+}
+.slot {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--djafat-space-1) * 1px);
+  padding: 0 calc(var(--djafat-space-1) * 1px) 0 calc(var(--djafat-space-3) * 1px);
+  border: 1px solid var(--djafat-color-border-strong);
+  border-radius: calc(var(--djafat-radius-md) * 1px);
+  background: var(--djafat-color-bg-surface);
+}
+.slot:focus-within {
+  outline: 2px solid var(--djafat-color-focus-ring);
+  outline-offset: 1px;
+}
+.slotInvalid {
+  border-color: var(--djafat-color-state-danger);
+}
+.time {
+  min-height: calc(var(--djafat-touch-target-min) * 1px);
+  padding: 0 2px;
+  border: 0;
+  background: transparent;
+  color: var(--djafat-color-text-primary);
   font: inherit;
+  font-weight: var(--djafat-type-weight-bold);
+  font-variant-numeric: tabular-nums;
+}
+.time:focus {
+  outline: none;
+}
+.time:disabled {
+  color: var(--djafat-color-text-primary);
+  opacity: 1;
+}
+.time::-webkit-calendar-picker-indicator {
+  display: none;
+}
+/* R4 (v2): a night slot's end is the next morning; the same start and end, the whole day. */
+.note {
+  font-size: calc(var(--djafat-type-size-small) * 1px);
+  font-weight: var(--djafat-type-weight-semibold);
+  color: var(--djafat-color-text-secondary);
+  white-space: nowrap;
+}
+.to {
+  font-size: calc(var(--djafat-type-size-small) * 1px);
+  color: var(--djafat-color-text-secondary);
+}
+.remove {
+  display: inline-grid;
+  place-items: center;
+  width: calc(var(--djafat-touch-target-min) * 1px);
+  height: calc(var(--djafat-touch-target-min) * 1px);
+  border: 0;
+  border-radius: calc(var(--djafat-radius-sm) * 1px);
+  background: transparent;
+  color: var(--djafat-color-text-secondary);
+  cursor: pointer;
+}
+.remove:hover {
+  background: var(--djafat-color-bg-surface-hover);
+  color: var(--djafat-color-text-primary);
+}
+.remove:focus-visible {
+  outline: 2px solid var(--djafat-color-focus-ring);
+  outline-offset: 1px;
+}
+.message {
+  margin: 0;
+  font-size: calc(var(--djafat-type-size-small) * 1px);
+  color: var(--djafat-color-state-danger);
+}
+.add {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--djafat-space-2) * 1px);
+  min-height: calc(var(--djafat-touch-target-min) * 1px);
+  padding: 0 calc(var(--djafat-space-3) * 1px);
+  border: 1px dashed var(--djafat-color-border-strong);
+  border-radius: calc(var(--djafat-radius-md) * 1px);
+  background: transparent;
+  color: var(--djafat-color-text-brand);
+  font: inherit;
+  font-size: calc(var(--djafat-type-size-small) * 1px);
+  font-weight: var(--djafat-type-weight-bold);
+  cursor: pointer;
+}
+.add:hover {
+  background: var(--djafat-color-brand-soft);
+}
+.add:focus-visible,
+.copy:focus-visible {
+  outline: 2px solid var(--djafat-color-focus-ring);
+  outline-offset: 2px;
+}
+.copy {
+  grid-column: 1 / -1;
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: calc(var(--djafat-touch-target-min) * 1px);
+  gap: calc(var(--djafat-space-2) * 1px);
+  min-height: calc(var(--djafat-touch-target-min) * 1px);
+  padding: 0 calc(var(--djafat-space-2) * 1px);
+  border: 0;
+  border-radius: calc(var(--djafat-radius-md) * 1px);
+  background: transparent;
+  color: var(--djafat-color-text-primary);
+  font: inherit;
+  font-size: calc(var(--djafat-type-size-small) * 1px);
+  font-weight: var(--djafat-type-weight-bold);
+  cursor: pointer;
+}
+.copy:hover {
+  background: var(--djafat-color-bg-surface-hover);
+}
+
+/* ---- From 905 px: one row per day — name, switch, slots side by side, copy at the end ---- */
+@media (min-width: 905px) {
+  .day {
+    grid-template-columns: 110px auto minmax(0, 1fr) auto;
+    padding: calc(var(--djafat-space-3) * 1px) calc(var(--djafat-space-4) * 1px);
+  }
+  .toggle {
+    justify-self: start;
+  }
+  .slots {
+    grid-column: auto;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: flex-start;
+  }
+  .dayMessage {
+    flex-basis: 100%;
+  }
+  .copy {
+    grid-column: auto;
+    justify-self: end;
+  }
+  /* The other days say it by their icon (their name stays complete for screen readers). */
+  .day:not(.firstDay) .copyText {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
 }

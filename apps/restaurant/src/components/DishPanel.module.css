@@ -1,0 +1,408 @@
+/* FEAT-032 (SPEC-032-05): the dish's panel — on the right of the list from 905 px, a sheet from the bottom under it. */
+
+/* ---- On a computer: a region beside the list, its own scrolling, the buttons always in view ---- */
+.panel {
+  position: sticky;
+  top: calc(var(--djafat-space-4) * 1px);
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100dvh - var(--djafat-space-4) * 2px);
+  border: 1px solid var(--djafat-color-border-default);
+  border-radius: calc(var(--djafat-radius-lg) * 1px);
+  background: var(--djafat-color-bg-surface);
+  box-shadow: var(--djafat-shadow-card);
+  overflow: hidden;
+}
+.panelHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--djafat-space-3) * 1px);
+  padding: calc(var(--djafat-space-3) * 1px) calc(var(--djafat-space-4) * 1px);
+  border-bottom: 1px solid var(--djafat-color-border-default);
+}
+.panelTitle {
+  margin: 0;
+  font-size: calc(var(--djafat-type-size-h3) * 1px);
+  font-weight: var(--djafat-type-weight-bold);
+  color: var(--djafat-color-text-primary);
+}
+.panelTitle:focus {
+  outline: none;
+}
+.panelTitle:focus-visible {
+  outline: 2px solid var(--djafat-color-focus-ring);
+  outline-offset: 2px;
+}
+.close {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: -6px -10px -6px 0;
+  border: 0;
+  border-radius: calc(var(--djafat-radius-md) * 1px);
+  background: transparent;
+  color: var(--djafat-color-text-secondary);
+  cursor: pointer;
+}
+.close:hover {
+  background: var(--djafat-color-bg-surface-hover);
+  color: var(--djafat-color-text-primary);
+}
+.close:focus-visible {
+  outline: 2px solid var(--djafat-color-focus-ring);
+  outline-offset: 2px;
+}
+
+.formWide {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+.formWide .body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: calc(var(--djafat-space-4) * 1px);
+}
+.formWide .footer {
+  padding: calc(var(--djafat-space-3) * 1px) calc(var(--djafat-space-4) * 1px);
+  border-top: 1px solid var(--djafat-color-border-default);
+}
+
+/* ---- Under 905 px: in the sheet, which scrolls; the buttons stay at its bottom edge ---- */
+.form:not(.formWide) .footer {
+  position: sticky;
+  /* The sheet's padding is outside the sticky edge: minus that padding, the bar sits on the very bottom. */
+  bottom: calc(-1 * (var(--djafat-space-6) * 1px + env(safe-area-inset-bottom, 0px)));
+  margin: calc(var(--djafat-space-4) * 1px) calc(var(--djafat-space-6) * -1px)
+    calc(-1 * (var(--djafat-space-6) * 1px + env(safe-area-inset-bottom, 0px)));
+  padding: calc(var(--djafat-space-3) * 1px) calc(var(--djafat-space-6) * 1px)
+    calc(var(--djafat-space-3) * 1px + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--djafat-color-border-default);
+  background: var(--djafat-color-bg-surface);
+}
+.sheet {
+  max-width: 640px;
+  margin-inline: auto;
+}
+
+/* ---- The fields ---- */
+.body {
+  display: grid;
+  gap: calc(var(--djafat-space-4) * 1px);
+}
+.footer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: calc(var(--djafat-space-3) * 1px);
+  align-items: center;
+}
+.pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: calc(var(--djafat-space-3) * 1px);
+  align-items: start;
+}
+/* An amount with its unit drawn in the box: the kit keeps 112 px there for a button, « FCFA » needs less. The three
+   classes win over the kit's two, whatever order the stylesheets load in. */
+.body .pair .amountInput,
+.body .newOption .amountInput {
+  padding-right: 64px;
+}
+.unit {
+  padding-right: calc(var(--djafat-space-2) * 1px);
+  font-size: calc(var(--djafat-type-size-small) * 1px);
+  font-weight: var(--djafat-type-weight-semibold);
+  color: var(--djafat-color-text-secondary);
+}
+.fieldError,
+.groupError {
+  margin: calc(var(--djafat-space-1) * 1px) 0 0;
+  font-size: calc(var(--djafat-type-size-small) * 1px);
+  color: var(--djafat-color-state-danger);
+}
+.note {
+  margin: 0;
+  font-size: calc(var(--djafat-type-size-small) * 1px);
+  color: var(--djafat-color-text-secondary);
+}
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---- The photo ---- */
+.photo {
+  display: grid;
+  gap: calc(var(--djafat-space-2) * 1px);
+}
+.photoFrame {
+  position: relative;
+}
+.photoImage,
+.photoNone {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: calc(var(--djafat-radius-lg) * 1px);
+  background: var(--djafat-color-bg-surface-alt);
+  object-fit: cover;
+}
+.photoNone {
+  display: grid;
+  place-items: center;
+  color: var(--djafat-color-text-muted);
+}
+.photoButton {
+  position: absolute;
+  right: calc(var(--djafat-space-2) * 1px);
+  bottom: calc(var(--djafat-space-2) * 1px);
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--djafat-space-2) * 1px);
+  min-height: calc(var(--djafat-touch-target-min) * 1px);
+  padding: 0 calc(var(--djafat-space-3) * 1px);
+  border: 0;
+  border-radius: calc(var(--djafat-radius-md) * 1px);
+  background: var(--djafat-color-bg-surface);
+  box-shadow: var(--djafat-shadow-elevated);
+  color: var(--djafat-color-text-primary);
+  font: inherit;
+  font-size: calc(var(--djafat-type-size-small) * 1px);
+  font-weight: var(--djafat-type-weight-bold);
+  cursor: pointer;
+}
+.photoButton:disabled {
+  cursor: progress;
+  color: var(--djafat-color-text-secondary);
+}
+.photoButton:focus-visible {
+  outline: 2px solid var(--djafat-color-focus-ring);
+  outline-offset: 2px;
+}
+.fileInput {
+  display: none;
+}
+.photoError {
+  margin: 0;
+  font-size: calc(var(--djafat-type-size-small) * 1px);
+  color: var(--djafat-color-state-danger);
+}
+.photoLater {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--djafat-space-3) * 1px);
+  padding: calc(var(--djafat-space-4) * 1px);
+  border: 1px dashed var(--djafat-color-border-strong);
+  border-radius: calc(var(--djafat-radius-lg) * 1px);
+  color: var(--djafat-color-text-secondary);
+}
+.photoLater p {
+  margin: 0;
+  font-size: calc(var(--djafat-type-size-small) * 1px);
+}
+
+/* ---- « Disponible aujourd’hui », « Visible au menu » ---- */
+.switchCard {
+  display: grid;
+  gap: 2px;
+  padding: calc(var(--djafat-space-3) * 1px) calc(var(--djafat-space-3) * 1px);
+  border-radius: calc(var(--djafat-radius-md) * 1px);
+  background: var(--djafat-color-bg-surface-alt);
+}
+.switchCard .switchRow {
+  flex-direction: row-reverse;
+  justify-content: space-between;
+  font-weight: var(--djafat-type-weight-bold);
+}
+.switchHelp {
+  margin: 0;
+  padding-right: 56px;
+  font-size: calc(var(--djafat-type-size-small) * 1px);
+  color: var(--djafat-color-text-secondary);
+}
+
+/* ---- The options ---- */
+.sectionLabel {
+  margin: calc(var(--djafat-space-2) * 1px) 0 0;
+  font-size: calc(var(--djafat-type-size-caption) * 1px);
+  font-weight: var(--djafat-type-weight-bold);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--djafat-color-text-secondary);
+}
+.group {
+  display: grid;
+  gap: calc(var(--djafat-space-3) * 1px);
+  padding: calc(var(--djafat-space-3) * 1px);
+  border: 1px solid var(--djafat-color-border-default);
+  border-radius: calc(var(--djafat-radius-md) * 1px);
+  background: var(--djafat-color-bg-surface);
+}
+.newGroup {
+  border-style: dashed;
+  border-color: var(--djafat-color-border-strong);
+}
+.groupHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--djafat-space-2) * 1px);
+}
+.groupName {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: calc(var(--djafat-type-size-body) * 1px);
+  font-weight: var(--djafat-type-weight-bold);
+  color: var(--djafat-color-text-primary);
+}
+.groupRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--djafat-space-2) * 1px);
+}
+.groupRow .inlineSwitch,
+.newGroup .inlineSwitch {
+  flex-direction: row-reverse;
+  font-weight: var(--djafat-type-weight-semibold);
+}
+.groupFields {
+  display: grid;
+  gap: calc(var(--djafat-space-3) * 1px);
+}
+.segment {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: calc(var(--djafat-radius-md) * 1px);
+  background: var(--djafat-color-bg-surface-alt);
+}
+.segmentItem {
+  position: relative;
+  padding: 6px 10px;
+  border-radius: calc(var(--djafat-radius-sm) * 1px);
+  font-size: calc(var(--djafat-type-size-small) * 1px);
+  font-weight: var(--djafat-type-weight-semibold);
+  color: var(--djafat-color-text-secondary);
+}
+.segmentOn {
+  background: var(--djafat-color-bg-surface);
+  box-shadow: var(--djafat-shadow-subtle);
+  color: var(--djafat-color-text-primary);
+  font-weight: var(--djafat-type-weight-bold);
+}
+label.segmentItem {
+  cursor: pointer;
+}
+label.segmentItem:has(:focus-visible) {
+  outline: 2px solid var(--djafat-color-focus-ring);
+  outline-offset: 1px;
+}
+.segmentRadio {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.types {
+  display: grid;
+  gap: calc(var(--djafat-space-2) * 1px);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.typesLegend {
+  padding: 0;
+  font-size: calc(var(--djafat-type-size-label) * 1px);
+  font-weight: var(--djafat-type-weight-semibold);
+  color: var(--djafat-color-text-primary);
+}
+.options {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.options li {
+  display: flex;
+  justify-content: space-between;
+  gap: calc(var(--djafat-space-3) * 1px);
+  padding: calc(var(--djafat-space-2) * 1px) 0;
+  border-top: 1px solid var(--djafat-color-border-default);
+  font-size: calc(var(--djafat-type-size-small) * 1px);
+  color: var(--djafat-color-text-primary);
+}
+.delta {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  color: var(--djafat-color-text-secondary);
+}
+.newOptions {
+  display: grid;
+  gap: calc(var(--djafat-space-3) * 1px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.newOption {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) 44px;
+  gap: calc(var(--djafat-space-2) * 1px);
+  align-items: start;
+}
+.removeOption {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-top: 24px;
+  border: 0;
+  border-radius: calc(var(--djafat-radius-md) * 1px);
+  background: transparent;
+  color: var(--djafat-color-text-secondary);
+  cursor: pointer;
+}
+.removeOption:hover {
+  background: var(--djafat-color-bg-surface-hover);
+  color: var(--djafat-color-text-primary);
+}
+.removeOption:focus-visible {
+  outline: 2px solid var(--djafat-color-focus-ring);
+  outline-offset: 2px;
+}
+.addGroup {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: calc(var(--djafat-space-2) * 1px);
+  min-height: calc(var(--djafat-touch-target-min) * 1px);
+  padding: 0 calc(var(--djafat-space-4) * 1px);
+  border: 1px dashed var(--djafat-color-brand-primary);
+  border-radius: calc(var(--djafat-radius-md) * 1px);
+  background: transparent;
+  color: var(--djafat-color-text-brand);
+  font: inherit;
+  font-weight: var(--djafat-type-weight-bold);
+  cursor: pointer;
+}
+.addGroup:hover {
+  background: var(--djafat-color-brand-soft);
+}
+.addGroup:focus-visible {
+  outline: 2px solid var(--djafat-color-focus-ring);
+  outline-offset: 2px;
+}

@@ -18,6 +18,7 @@ import { api } from '@/lib/api';
 import { errorText, underReview, useRestaurantApplication } from '@/lib/application';
 import { clearSession, getStoredUser, isOwner } from '@/lib/auth-storage';
 import { formatMoney, toMinorString } from '@/lib/format';
+import { STAFF_CANNOT_PAUSE } from '@/lib/pause';
 import { useRefreshRestaurantShell } from '@/lib/restaurant-shell';
 import styles from './page.module.css';
 
@@ -43,9 +44,8 @@ const AVAILABILITY_TONE: Record<
  * Restaurant profile (Bloc 10, docs/33 §profile) — read for everyone with
  * access, write gated to `restaurant_owner` client-side (the API re-checks
  * via `restaurants:write`, seed docs/19: `restaurant_staff` does not hold
- * it). "Fermer maintenant" / "Rouvrir" reuses the EXISTING self-service
- * `status` field (`draft`/`active`/`paused`) rather than inventing a second
- * on/off switch — see `RestaurantsManagementService.getMine`'s doc comment.
+ * it). FEAT-032 (SPEC-032-04 R6): the pause is the « Ouvert » switch at the
+ * top of the console; this page shows the state and says where it is.
  *
  * FEAT-022 (SPEC-022-05 R1, R2 — step 3, « Logo et photos »): the logo and
  * the cover are chosen from the computer or the phone and stored by DJAFAT
@@ -140,23 +140,6 @@ export default function ProfilePage() {
     }
   }
 
-  async function toggleOpen() {
-    if (!profile) return;
-    setSaving(true);
-    setError(null);
-    try {
-      await api.restaurant.update(profile.id, {
-        status: profile.status === 'paused' ? 'active' : 'paused',
-      });
-      await load();
-      refreshShell();
-    } catch {
-      setError('Échec du changement de statut.');
-    } finally {
-      setSaving(false);
-    }
-  }
-
   async function upload(kind: 'logo' | 'cover', file: Blob) {
     setPhotoError((e) => ({ ...e, [kind]: undefined }));
     setUploading(kind);
@@ -202,17 +185,17 @@ export default function ProfilePage() {
           Ce restaurant est {profile.status === 'suspended' ? 'suspendu' : 'fermé'} par
           l’administration DJAFAT — seul un administrateur peut lever cet état.
         </Alert>
-      ) : (
-        <div>
-          <Button
-            variant={profile.status === 'paused' ? 'primary' : 'secondary'}
-            disabled={saving || !canWrite}
-            onClick={() => void toggleOpen()}
-          >
-            {profile.status === 'paused' ? 'Rouvrir le restaurant' : 'Fermer maintenant'}
-          </Button>
-        </div>
-      )}
+      ) : canWrite && (profile.availability === 'OPEN' || profile.availability === 'PAUSED') ? (
+        // SPEC-032-04 R6: the owner pauses with the switch at the top — the team cannot, and an unvalidated or closed
+        // restaurant has no switch.
+        <Text size="small" tone="secondary">
+          Mettez le restaurant en pause avec l’interrupteur « Ouvert », en haut.
+        </Text>
+      ) : !canWrite ? (
+        <Text size="small" tone="secondary">
+          {STAFF_CANNOT_PAUSE}
+        </Text>
+      ) : null}
 
       {!canWrite && (
         <Alert tone="info">

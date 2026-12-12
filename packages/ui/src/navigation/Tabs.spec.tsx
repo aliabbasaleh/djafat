@@ -80,3 +80,60 @@ describe('Tabs (docs/21 §4 — full WAI-ARIA APG keyboard pattern)', () => {
     expect(screen.getByRole('tab', { name: 'Restaurants' })).toHaveAttribute('tabIndex', '-1');
   });
 });
+
+describe('Tabs — les nombres (FEAT-032, SPEC-032-01 R2)', () => {
+  const BOARD: TabItem[] = [
+    { id: 'new', label: 'Nouvelles', count: 2, alert: true },
+    { id: 'prep', label: 'En préparation', count: 3 },
+    { id: 'ready', label: 'Prêtes', count: 120 },
+    { id: 'road', label: 'En livraison', count: 0, alert: true },
+  ];
+  const label = (n: number) => (n === 1 ? '1 commande' : `${n} commandes`);
+
+  it('SPEC-032-01-SC01 — chaque onglet dit son nombre, lu par un lecteur d’écran ; « 99+ » au-delà de 99', () => {
+    render(
+      <Tabs
+        items={BOARD}
+        activeId="new"
+        onChange={() => {}}
+        aria-label="Étapes"
+        variant="segmented"
+        countLabel={label}
+      />,
+    );
+    expect(screen.getByRole('tab', { name: 'Nouvelles, 2 commandes' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+    expect(screen.getByRole('tab', { name: 'En préparation, 3 commandes' })).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: /^Prêtes/ })).toHaveTextContent('99+');
+  });
+
+  it('SPEC-032-01-SC01 — le nombre est marqué tant qu’il dépasse 0, seulement pour l’onglet en alerte', () => {
+    const { container } = render(
+      <Tabs items={BOARD} activeId="prep" onChange={() => {}} aria-label="Étapes" />,
+    );
+    const alerts = container.querySelectorAll('[data-alert="yes"]');
+    expect(alerts).toHaveLength(1);
+    expect(alerts[0]).toHaveTextContent('2');
+  });
+
+  it('garde le clavier : → va à l’onglet suivant, avec son nombre', async () => {
+    function Board() {
+      const [active, setActive] = useState('new');
+      return (
+        <Tabs
+          items={BOARD}
+          activeId={active}
+          onChange={setActive}
+          aria-label="Étapes"
+          countLabel={label}
+        />
+      );
+    }
+    render(<Board />);
+    screen.getByRole('tab', { name: /^Nouvelles/ }).focus();
+    await userEvent.keyboard('{ArrowRight}');
+    expect(screen.getByRole('tab', { name: 'En préparation, 3 commandes' })).toHaveFocus();
+  });
+});

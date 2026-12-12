@@ -1,47 +1,114 @@
 .card {
-  display: flex;
-  flex-direction: column;
-  gap: calc(var(--djafat-space-3) * 1px);
-  padding: calc(var(--djafat-space-4) * 1px);
+  display: grid;
+  gap: 10px;
+  padding: 14px;
   border: 1px solid var(--djafat-color-border-default);
-  border-radius: 10px;
+  border-radius: calc(var(--djafat-radius-lg) * 1px);
   background: var(--djafat-color-bg-surface);
+  box-shadow: var(--djafat-shadow-subtle);
+}
+/* A new order is drawn to catch the eye; its words say the same (« À l'instant »). */
+.new {
+  border: 2px solid var(--djafat-color-brand-primary);
+}
+.soon {
+  border-inline-start: 6px solid var(--djafat-color-brand-primary);
+}
+.late {
+  border-inline-start: 6px solid var(--djafat-color-state-danger);
 }
 
-.itemList {
+.head {
   display: flex;
-  flex-direction: column;
-  gap: calc(var(--djafat-space-1) * 1px);
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 8px;
+}
+.code {
+  font-size: 15px;
+  font-weight: var(--djafat-type-weight-extrabold);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.time {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: calc(var(--djafat-type-size-small) * 1px);
+  font-weight: var(--djafat-type-weight-bold);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--djafat-color-text-secondary);
+}
+.time-soon {
+  color: var(--djafat-color-text-brand);
+}
+.time-late {
+  color: var(--djafat-color-state-danger);
+}
+.lateFlag {
+  justify-self: start;
+  padding: 3px 8px;
+  border-radius: calc(var(--djafat-radius-sm) * 1px);
+  background: var(--djafat-color-state-danger-bg);
+  color: var(--djafat-color-state-danger);
+  font-size: calc(var(--djafat-type-size-caption) * 1px);
+  font-weight: var(--djafat-type-weight-extrabold);
+  letter-spacing: 0.02em;
+}
+
+.items {
+  display: grid;
+  gap: 6px;
   margin: 0;
   padding: 0;
   list-style: none;
+  line-height: 1.35;
 }
-
-.itemRow {
-  display: flex;
-  justify-content: space-between;
-  gap: calc(var(--djafat-space-2) * 1px);
+.qty {
+  display: inline-block;
+  min-width: 24px;
+  font-weight: var(--djafat-type-weight-bold);
+  font-variant-numeric: tabular-nums;
 }
-
-.optionNote {
+.options {
   display: block;
-  padding-left: calc(var(--djafat-space-4) * 1px);
+  margin-inline-start: 28px;
+  font-size: calc(var(--djafat-type-size-small) * 1px);
+  color: var(--djafat-color-text-muted);
 }
 
-.actions {
+.total {
   display: flex;
-  gap: calc(var(--djafat-space-2) * 1px);
+  align-items: baseline;
+  justify-content: space-between;
+  padding-top: 8px;
+  border-top: 1px dashed var(--djafat-color-border-default);
+  font-size: calc(var(--djafat-type-size-small) * 1px);
+  color: var(--djafat-color-text-secondary);
+}
+.amount {
+  font-size: calc(var(--djafat-type-size-body) * 1px);
+  font-weight: var(--djafat-type-weight-bold);
+  font-variant-numeric: tabular-nums;
+  color: var(--djafat-color-text-primary);
 }
 
-.actions > * {
-  flex: 1;
+.answer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
 }
-
-.reasonInput {
-  width: 100%;
-  padding: calc(var(--djafat-space-2) * 1px);
-  border: 1px solid var(--djafat-color-border-default);
-  border-radius: 6px;
-  font: inherit;
-  resize: vertical;
+.single {
+  display: grid;
+}
+.wait {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: calc(var(--djafat-type-size-small) * 1px);
+  font-weight: var(--djafat-type-weight-semibold);
+  color: var(--djafat-color-text-secondary);
 }

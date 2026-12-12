@@ -3,11 +3,27 @@
 import { useEffect, useRef } from 'react';
 import type * as Leaflet from 'leaflet';
 import { cx } from '@djafat/ui';
+import { ICON_NODES } from '@djafat/tokens/icons';
 import 'leaflet/dist/leaflet.css';
 import styles from './LocationMap.module.css';
 
 /** Where the map opens when the restaurant has no point yet: N'Djamena. */
 export const NDJAMENA_CENTRE = { lat: 12.1348, lng: 15.0557 } as const;
+
+/**
+ * FEAT-032 (SPEC-032-08 R5): the restaurant's point is the kit's drawn `map-pin` (Lucide), in the brand's orange
+ * with a navy line — no emoji serves as an icon. Leaflet takes it as HTML.
+ */
+const PIN_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 24 24" fill="#FD6901" stroke="#051C3C" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON_NODES[
+  'map-pin'
+]
+  .map(
+    ([tag, attrs]) =>
+      `<${tag} ${Object.entries(attrs)
+        .map(([key, value]) => `${key}="${String(value)}"`)
+        .join(' ')}${tag === 'circle' ? ' fill="#FFFFFF"' : ''}/>`,
+  )
+  .join('')}</svg>`;
 
 export interface MapPoint {
   readonly lat: number;
@@ -52,7 +68,7 @@ export function LocationMap({
     }
     const icon = current.L.divIcon({
       className: cx(styles['pin']),
-      html: '📍',
+      html: PIN_SVG,
       iconSize: [36, 36],
       iconAnchor: [18, 34],
     });
