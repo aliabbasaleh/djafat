@@ -8,6 +8,16 @@ Format: date · what changed · affected areas · verification · newly discover
 
 ---
 
+## 2026-12-12 — Sync S-081: phase 5, the courier app (FEAT-033, 0.39.0)
+
+Our commit `20f9458` on `feat/application-livreur`: the courier app's offer over every screen that rings until it is
+answered, the delivery in four steps with a map, the problem sheet, Gains and Courses explained, drawn icons;
+`expo-audio` added. Checked: unit tests, `verify --full` (no new failure, E2E unavailable), Chrome on the web build.
+Learned: an unanswered offer keeps the courier `busy` until the server's 10 s sweep, without telling their room; no
+failure is possible before pickup. Not tried on a phone.
+
+---
+
 ## 2026-12-12 — Sync S-080: the owner's branch for the company's RCCM/NIF documents
 
 The owner pushed `feat/030b-company-documents` (`fb3f225`, FEAT-030.B): upload and 5-minute link for DJAFAT's own RCCM

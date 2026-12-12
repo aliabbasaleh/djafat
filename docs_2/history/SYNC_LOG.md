@@ -10,6 +10,31 @@ One entry per review of new commits against this documentation, newest first. Th
 
 ---
 
+## S-081 — 2026-12-12 — our FEAT-033 commit (0.39.0); the owner opened PR #53
+
+**Trigger:** our own commit, as the procedure asks (« Our own commits count too »).
+**Range:** `feat/application-livreur` `979fe4b..20f9458` — `5b0b686` (S-079 and S-080, docs_2 only) and `20f9458`
+(FEAT-033, phase 5 of the interface overhaul, version 0.39.0).
+
+- **Added (CODE + RUN, ours, interfaces only):** the courier app's new screens — Accueil with the « En ligne » switch and
+  the day in two tiles, the offer over every screen that rings and vibrates every 4 s, the delivery in four steps with
+  a map drawn from OpenStreetMap tiles, the problem sheet, Gains explained, Courses with day totals, drawn icons; the
+  dependency `expo-audio` ~0.4.9 (no new advisory, `check:audit`), Android `VIBRATE`, `RECORD_AUDIO` blocked; seven
+  Lucide icons in `packages/tokens`. No file under `apps/api`, `apps/worker`, `packages/core`, no migration.
+  `verify --full` without new failure (E2E unavailable); checked in Chrome on the web build (private environment).
+- **Learned (for the owner, not findings of the code we changed):** the dispatcher marks a courier `busy` while an offer
+  waits and frees them only in its 10 s sweep, whose `offer_expired` event carries no `courierId` (the app now reads
+  again); no route marks the courier « arrived at the restaurant », so a failure cannot be declared before pickup
+  (`failed` only from `pickup_in_progress`, `picked_up`, `on_the_way`); the cash to collect is not in the course.
+  Written in `docs/features/FEAT-033-application-livreur/progress.md` and on the roadmap's backend line.
+- **Owner:** PR #53 opened on `feat/030b-company-documents` — the same `fb3f225` read in S-080, no new commit.
+- **Fixed / Removed:** nothing on `main`.
+- **Not verified:** the courier app on a real phone (chime, vibration, the tiles' header, `Modal`, the Android manifest).
+- **Marker:** `HEAD` at `20f9458`; `origin/main` stays at `979fe4b` until the merge; `origin/feat/030b-company-documents`
+  at `fb3f225`.
+
+---
+
 ## S-080 — 2026-12-12 — the owner's new branch `feat/030b-company-documents`
 
 **Trigger:** the sync reminder after `git fetch` showed a new remote branch.
