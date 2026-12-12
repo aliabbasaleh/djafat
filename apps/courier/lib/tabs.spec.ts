@@ -1,7 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import type { Delivery, DeliveryOffer } from '@djafat/sdk';
+import type { Delivery } from '@djafat/sdk';
 import { formatMoney } from './format';
-import { COURIER_TABS, homeTabLabel, initialsOf, liveBar, offerWaiting, tripsByDay } from './tabs';
+import {
+  COURIER_TABS,
+  HISTORY_LIMIT,
+  initialsOf,
+  liveBar,
+  placeOf,
+  tripsByDay,
+  tripsNote,
+} from './tabs';
 
 // Local times, so the days do not depend on the machine's time zone.
 const at = (day: number, hour: number, minute: number) =>
@@ -40,12 +48,6 @@ const context = {
   dropoffAddress: 'Moursal, Près du marché',
   dropoffPhone: null,
 };
-const offer = (secondsLeft: number): DeliveryOffer =>
-  ({
-    deliveryId: 'd1',
-    expiresAt: new Date(NOW + secondsLeft * 1000).toISOString(),
-    context,
-  }) as unknown as DeliveryOffer;
 const delivery = {
   id: 'd2',
   context: { ...context, restaurantName: 'Le Sahel' },
@@ -61,7 +63,8 @@ describe('tabs — les onglets de l’application livreur (FEAT-026)', () => {
     ]);
   });
 
-  it("SPEC-026-04-SC02 — Courses par jour : « Aujourd'hui · 4 courses » puis « Hier · 2 courses », lignes complètes", () => {
+  // v3 (FEAT-033, SPEC-033-06 R4): each day with its number of courses and their total.
+  it("SPEC-026-04-SC02 — Courses par jour : « Aujourd'hui », « 4 courses · 6 000 FCFA », puis « Hier », « 2 courses · 3 000 FCFA »", () => {
     const items = [
       trip('t1', at(5, 17, 40), 'Chez Fatimé', 'Moursal'),
       trip('t2', at(5, 14, 5), 'Le Sahel', 'Chagoua'),
@@ -71,7 +74,10 @@ describe('tabs — les onglets de l’application livreur (FEAT-026)', () => {
       trip('t6', at(4, 13, 0), 'Grill 235', 'Moursal'),
     ];
     const days = tripsByDay(items, NOW);
-    expect(days.map((day) => day.heading)).toEqual(["Aujourd'hui · 4 courses", 'Hier · 2 courses']);
+    expect(days.map((day) => [day.title, day.summary])).toEqual([
+      ["Aujourd'hui", `4 courses · ${formatMoney(fee('6000'))}`],
+      ['Hier', `2 courses · ${formatMoney(fee('3000'))}`],
+    ]);
     expect(days[0]!.trips[1]).toEqual({
       id: 't2',
       time: '14:05',
@@ -80,6 +86,7 @@ describe('tabs — les onglets de l’application livreur (FEAT-026)', () => {
       fee: formatMoney(fee('1500')),
     });
     expect(days[0]!.trips[2]!.quartier).toBeNull();
+    expect(tripsNote(items)).toBeNull();
   });
 
   it('SPEC-026-04 R3 — du plus récent au plus ancien ; au-delà d’hier, la date ; « 1 course » au singulier', () => {
@@ -87,60 +94,82 @@ describe('tabs — les onglets de l’application livreur (FEAT-026)', () => {
       [trip('a', at(1, 10, 0), 'Grill 235', 'Klemat'), trip('b', at(5, 8, 0), 'Le Sahel', null)],
       NOW,
     );
-    expect(days.map((day) => day.heading)).toEqual([
-      "Aujourd'hui · 1 course",
-      'Mardi 1 décembre · 1 course',
+    expect(days.map((day) => [day.title, day.summary])).toEqual([
+      ["Aujourd'hui", `1 course · ${formatMoney(fee('1500'))}`],
+      ['Mardi 1 décembre', `1 course · ${formatMoney(fee('1500'))}`],
     ]);
     expect(tripsByDay([], NOW)).toEqual([]);
   });
 
-  it('SPEC-026-04-SC05 — une offre en attente : « Nouvelle course · 0:30 », le restaurant, le lieu, « Voir »', () => {
-    expect(liveBar('earnings', offer(30), null, NOW)).toEqual({
-      kind: 'offer',
-      title: 'Nouvelle course · 0:30',
-      restaurant: 'Chez Fatimé',
-      place: 'Moursal, Près du marché',
-      action: 'Voir',
+  it('SPEC-033-06-SC04 — « Aujourd’hui », « 3 courses · 3 500 FCFA », puis « Hier », « 1 course · 800 FCFA »', () => {
+    const paid = (id: string, deliveredAt: string, minor: string) => ({
+      ...trip(id, deliveredAt, 'Chez Fatimé', 'Chagoua'),
+      fee: fee(minor),
     });
-    // the countdown moves on with the clock
-    expect(liveBar('trips', offer(30), null, NOW + 5000)?.title).toBe('Nouvelle course · 0:25');
-    expect(offerWaiting(offer(30), NOW)).toBe(true);
-    expect(homeTabLabel(true)).toBe('Accueil, une course vous attend');
+    const days = tripsByDay(
+      [
+        paid('a', at(5, 9, 0), '1000'),
+        paid('b', at(5, 12, 0), '1000'),
+        paid('c', at(5, 16, 0), '1500'),
+        paid('d', at(4, 19, 0), '800'),
+      ],
+      NOW,
+    );
+    expect(days.map((day) => [day.title, day.summary])).toEqual([
+      ["Aujourd'hui", `3 courses · ${formatMoney(fee('3500'))}`],
+      ['Hier', `1 course · ${formatMoney(fee('800'))}`],
+    ]);
+    expect(days[0]!.summary).toMatch(/^3 courses · 3\s500\sFCFA$/u);
   });
 
-  it("SPEC-026-04-SC06 — à « 0:01 », une seconde plus tard, la barre de l'offre et le repère disparaissent", () => {
-    expect(liveBar('profile', offer(1), null, NOW)?.title).toBe('Nouvelle course · 0:01');
-    expect(liveBar('profile', offer(1), null, NOW + 1000)).toBeNull();
-    expect(offerWaiting(offer(1), NOW + 1000)).toBe(false);
-    expect(homeTabLabel(false)).toBe('Accueil');
-    expect(offerWaiting(null, NOW)).toBe(false);
+  it('SPEC-033-06-SC05 — 50 courses : le jour le plus ancien sans total, « Seules les 50 dernières courses s’affichent. »', () => {
+    // 48 today, 2 on the 3rd: the list is full, the 3rd may have been cut
+    const items = [
+      ...Array.from({ length: 48 }, (_, i) =>
+        trip(`t${i}`, at(5, 8 + Math.floor(i / 6), i % 6), 'Le Sahel', null),
+      ),
+      trip('old1', at(3, 20, 0), 'Grill 235', null),
+      trip('old2', at(3, 19, 0), 'Grill 235', null),
+    ];
+    expect(items).toHaveLength(HISTORY_LIMIT);
+    const days = tripsByDay(items, NOW);
+    expect(days.map((day) => day.summary)).toEqual([
+      `48 courses · ${formatMoney(fee(String(48 * 1500)))}`,
+      '2 courses affichées',
+    ]);
+    expect(tripsNote(items)).toBe("Seules les 50 dernières courses s'affichent.");
+    expect(tripsNote(items.slice(1))).toBeNull();
+  });
+
+  it('SPEC-026-04-SC06 — une offre ne fait pas de barre : sans livraison, rien au-dessus des onglets', () => {
+    // v3 (FEAT-033-Q22): the offer covers the whole screen (SPEC-033-02), the bar no longer takes it
+    expect(liveBar('earnings', null)).toBeNull();
+    expect(liveBar('trips', null)).toBeNull();
+    expect(liveBar('profile', null)).toBeNull();
   });
 
   it('SPEC-026-04-SC07 — une livraison en cours : « Livraison en cours », le restaurant, « Reprendre »', () => {
-    expect(liveBar('profile', null, delivery, NOW)).toEqual({
+    expect(liveBar('profile', delivery)).toEqual({
       kind: 'delivery',
       title: 'Livraison en cours',
       restaurant: 'Le Sahel',
       place: 'Moursal, Près du marché',
       action: 'Reprendre',
     });
-    // an expired offer leaves the delivery in view
-    expect(liveBar('profile', offer(0), delivery, NOW)?.kind).toBe('delivery');
   });
 
-  it('SPEC-026-04 R6 — jamais sur l’Accueil ; l’offre passe avant la livraison ; rien sinon', () => {
-    expect(liveBar('home', offer(30), delivery, NOW)).toBeNull();
-    expect(liveBar('home', null, delivery, NOW)).toBeNull();
-    expect(liveBar('trips', offer(30), delivery, NOW)?.kind).toBe('offer');
-    expect(liveBar('trips', null, null, NOW)).toBeNull();
+  it('SPEC-026-04 R6 — jamais sur l’Accueil ; rien sans livraison', () => {
+    expect(liveBar('home', delivery)).toBeNull();
+    expect(liveBar('trips', null)).toBeNull();
   });
 
   it('SPEC-026-04 R6 — sans adresse de livraison, le lieu est le nom donné à l’adresse', () => {
     const noAddress = {
-      ...offer(20),
-      context: { ...context, dropoffAddress: null },
-    } as DeliveryOffer;
-    expect(liveBar('trips', noAddress, null, NOW)).toMatchObject({ place: 'Maison' });
+      ...delivery,
+      context: { ...context, restaurantName: 'Le Sahel', dropoffAddress: null },
+    } as unknown as Delivery;
+    expect(liveBar('trips', noAddress)).toMatchObject({ place: 'Maison' });
+    expect(placeOf(undefined)).toBe('');
   });
 
   it('SPEC-026-04-SC04 — Profil : les lettres de l’avatar viennent du nom', () => {

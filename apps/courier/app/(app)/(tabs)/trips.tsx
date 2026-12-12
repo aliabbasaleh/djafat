@@ -8,15 +8,16 @@ import { Screen } from '../../../components/Screen';
 import { BigButton } from '../../../components/BigButton';
 import { api } from '../../../lib/api';
 import { useAuth } from '../../../lib/auth-context';
-import { tripsByDay } from '../../../lib/tabs';
+import { tripsByDay, tripsNote } from '../../../lib/tabs';
 
 type LoadState = 'loading' | 'ready' | 'error';
 
 /**
  * « Mes courses » (FEAT-026, SPEC-026-04 R3): the delivered courses of
- * `GET /couriers/me/earnings` by day, newest first, each day headed by its
- * number of courses — the list « Mes gains » showed before the tabs. Read each
- * time the tab opens.
+ * `GET /couriers/me/earnings` by day, newest first — the list « Mes gains »
+ * showed before the tabs. Read each time the tab opens. FEAT-033 (SPEC-033-06
+ * R4, R5): each day headed by its number of courses and their total; a full
+ * list (the last 50) says so at the end.
  */
 export default function TripsScreen() {
   const { signOut } = useAuth();
@@ -44,6 +45,7 @@ export default function TripsScreen() {
   );
 
   const days = tripsByDay(items, Date.now());
+  const note = tripsNote(items);
 
   return (
     <Screen tabbed>
@@ -62,10 +64,16 @@ export default function TripsScreen() {
       )}
       {state === 'ready' &&
         days.map((day) => (
-          <View key={day.heading} style={styles.card}>
-            <Text style={styles.day} accessibilityRole="header">
-              {day.heading}
-            </Text>
+          <View key={day.key} style={styles.card}>
+            <View
+              style={styles.dayHead}
+              accessible
+              accessibilityRole="header"
+              accessibilityLabel={`${day.title}, ${day.summary}`}
+            >
+              <Text style={styles.day}>{day.title}</Text>
+              <Text style={styles.summary}>{day.summary}</Text>
+            </View>
             {day.trips.map((trip) => (
               <View key={trip.id} style={styles.row}>
                 <Text style={styles.line}>
@@ -77,6 +85,7 @@ export default function TripsScreen() {
             ))}
           </View>
         ))}
+      {state === 'ready' && note ? <Text style={styles.subtle}>{note}</Text> : null}
     </Screen>
   );
 }
@@ -99,7 +108,23 @@ const styles = StyleSheet.create({
     marginBottom: tokens.space['3'],
     gap: 10,
   },
-  day: { fontSize: 14, fontWeight: '700', color: tokens.color.text.secondary },
+  dayHead: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-between',
+    alignItems: 'baseline',
+    columnGap: tokens.space['3'],
+    paddingBottom: tokens.space['2'],
+    borderBottomWidth: 1,
+    borderBottomColor: tokens.color.border.default,
+  },
+  day: { fontSize: tokens.type.size.body, fontWeight: '800', color: tokens.color.text.primary },
+  summary: {
+    fontSize: tokens.type.size.label,
+    fontWeight: '700',
+    color: tokens.color.text.secondary,
+    fontVariant: ['tabular-nums'],
+  },
   row: {
     flexDirection: 'row',
     justifyContent: 'space-between',

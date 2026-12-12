@@ -1,6 +1,35 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useSyncExternalStore } from 'react';
 import * as Location from 'expo-location';
 import { api } from './api';
+import type { GeoPoint } from './geo';
+
+/**
+ * FEAT-033 (SPEC-033-02 R3, SPEC-033-04 R5): the phone's last position, kept for the offer's
+ * distances and the delivery's map — the same fixes the reporting below sends, nothing more asked.
+ */
+let lastPosition: GeoPoint | null = null;
+const positionListeners = new Set<() => void>();
+
+function keepPosition(position: Location.LocationObject): void {
+  lastPosition = { lat: position.coords.latitude, lng: position.coords.longitude };
+  for (const listener of positionListeners) listener();
+}
+
+function subscribePosition(listener: () => void): () => void {
+  positionListeners.add(listener);
+  return () => {
+    positionListeners.delete(listener);
+  };
+}
+
+/** The last position the phone gave while reporting (online, or during a delivery), or null. */
+export function useLastPosition(): GeoPoint | null {
+  return useSyncExternalStore(
+    subscribePosition,
+    () => lastPosition,
+    () => null,
+  );
+}
 
 /**
  * Courier position reporting (Bloc 11, docs/04 §4.7, docs/25 §9, §34) —
@@ -55,6 +84,7 @@ export function useForegroundLocationReporting(active: boolean): void {
         },
         (position) => {
           lastRef.current = position;
+          keepPosition(position);
           send(position, new Date(position.timestamp));
         },
       );

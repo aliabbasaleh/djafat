@@ -1,15 +1,17 @@
-import { useState } from 'react';
-import { useRouter } from 'expo-router';
+import { useCallback, useState } from 'react';
+import { useFocusEffect, useRouter } from 'expo-router';
 import { StyleSheet, Text, View } from 'react-native';
 import { tokens } from '@djafat/tokens';
+import { ApiClientError, type CourierEarnings } from '@djafat/sdk';
 import { Screen } from '../../../components/Screen';
 import { BigButton } from '../../../components/BigButton';
-import { Badge } from '../../../components/Badge';
+import { Icon } from '../../../components/Icon';
+import { OnlineSwitch } from '../../../components/OnlineSwitch';
+import { StatTile } from '../../../components/StatTile';
 import { api } from '../../../lib/api';
 import { useAuth } from '../../../lib/auth-context';
 import { useCourierLive } from '../../../lib/courier-live';
-import { newIdempotencyKey } from '../../../lib/idempotency';
-import { secondsRemaining, formatCountdown, formatMoney } from '../../../lib/format';
+import { homeView, switchTarget } from '../../../lib/home';
 
 function salutation(): string {
   const hour = new Date().getHours();
@@ -19,49 +21,43 @@ function salutation(): string {
 }
 
 /**
- * Home — online/offline (giant toggle) + incoming offer (docs/04 §4.7). One
- * primary action at a time: offline → "go online"; online & idle → "go
- * offline" + waiting message; an offer arrives → accept/refuse with a
- * countdown; an active delivery exists → a single button to resume it.
- * Realtime (`courier:{id}`) is a hint to refetch, never applied directly —
- * same discipline as every other realtime screen in this repo.
- *
- * FEAT-026 (SPEC-026-04 R2, R8): the first tab. Its data (profile, offer,
- * delivery in progress, the sign-up's state, the countdown's clock) is shared
- * with the bar above the tabs (`CourierLiveProvider`); « Déconnexion » moved
- * to Profil, « Gains » and « Mes papiers » to the tabs.
+ * The Accueil (FEAT-033, SPEC-033-01): the greeting, the delivery in progress first, the big
+ * « En ligne » switch, the wait, and the day in two tiles. An offer covers it (SPEC-033-02,
+ * `components/OfferScreen.tsx`). Its data (profile, delivery in progress) is shared with the bar
+ * above the tabs (`CourierLiveProvider`); the day's figures are read each time it opens — reading
+ * the earnings is heavier than the state (R3).
  */
 export default function HomeScreen() {
   const router = useRouter();
   const { user } = useAuth();
-  const { state, profile, offer, activeDelivery, now, reload: load } = useCourierLive();
+  const { state, profile, activeDelivery, reload } = useCourierLive();
+  const [today, setToday] = useState<CourierEarnings['today'] | null>(null);
   const [busy, setBusy] = useState(false);
+  const [refusal, setRefusal] = useState<string | null>(null);
 
-  async function toggleOnline() {
-    if (!profile) return;
-    setBusy(true);
-    try {
-      await api.courier.setStatus(profile.status === 'online' ? 'offline' : 'online');
-      await load();
-    } catch {
-      // Refetch surfaces the server's actual state (e.g. "cannot go offline with an active delivery").
-      await load();
-    } finally {
-      setBusy(false);
-    }
-  }
+  useFocusEffect(
+    useCallback(() => {
+      let current = true;
+      api.courier.getEarnings().then(
+        (earnings) => current && setToday(earnings.today),
+        () => current && setToday(null),
+      );
+      return () => {
+        current = false;
+      };
+    }, []),
+  );
 
-  async function respondToOffer(accept: boolean) {
-    if (!offer) return;
+  async function toggleOnline(target: 'online' | 'offline') {
     setBusy(true);
+    setRefusal(null);
     try {
-      const action = accept ? api.courier.offers.accept : api.courier.offers.reject;
-      await action(offer.deliveryId, newIdempotencyKey());
-      await load();
-      if (accept) router.push('/delivery');
-    } catch {
-      await load();
+      await api.courier.setStatus(target);
+    } catch (err) {
+      // R7: the server's reason, then the state read again.
+      setRefusal(err instanceof ApiClientError ? err.message : 'Connexion au serveur impossible.');
     } finally {
+      await reload();
       setBusy(false);
     }
   }
@@ -77,129 +73,107 @@ export default function HomeScreen() {
     return (
       <Screen scroll={false} tabbed>
         <Text style={styles.subtle}>Connexion au serveur impossible.</Text>
-        <BigButton label="Réessayer" onPress={() => void load()} />
+        <BigButton label="Réessayer" onPress={() => void reload()} />
       </Screen>
     );
   }
 
-  const remaining = offer ? secondsRemaining(offer.expiresAt, now) : 0;
+  const view = homeView(profile, activeDelivery, today);
 
   return (
-    <Screen scroll={false} tabbed>
-      <View style={styles.header}>
-        <Text style={styles.greeting}>
-          {salutation()}
-          {user?.fullName ? `, ${user.fullName}` : ''} 👋
-        </Text>
-      </View>
+    <Screen tabbed>
+      <Text style={styles.greeting} accessibilityRole="header">
+        {salutation()}
+        {user?.fullName ? `, ${user.fullName}` : ''} 👋
+      </Text>
 
-      {offer ? (
-        <View style={styles.offerCard}>
-          <Badge tone="info" label={`Nouvelle course — ${formatCountdown(remaining)}`} />
-          {offer.context.customerIsNew && (
-            <Badge tone="warning" label="Nouveau client — appelez-le avant de partir" />
-          )}
-          <Text style={styles.offerTitle}>{offer.context.restaurantName}</Text>
-          <Text style={styles.offerDetail}>
-            {offer.context.restaurantAddress ?? 'Adresse non renseignée'}
-          </Text>
-          <View style={styles.divider} />
-          <Text style={styles.offerLabel}>Livrer à</Text>
-          <Text style={styles.offerDetail}>
-            {offer.context.dropoffAddress ?? offer.context.dropoffLabel ?? 'Adresse non renseignée'}
-          </Text>
-          <View style={styles.offerFeeRow}>
-            <Text style={styles.offerLabel}>Gain estimé</Text>
-            <Text style={styles.offerFee}>{formatMoney(offer.context.courierFee)}</Text>
+      {view.delivery ? (
+        <View style={styles.delivery}>
+          <View style={styles.deliveryHead}>
+            <Icon name="route" size={20} color={tokens.color.brand.onPrimary} />
+            <Text style={styles.deliveryTitle}>{view.delivery.title}</Text>
           </View>
-          <View style={styles.offerActions}>
-            <View style={styles.offerActionButton}>
-              <BigButton
-                label="Accepter"
-                onPress={() => void respondToOffer(true)}
-                disabled={busy || remaining === 0}
-              />
-            </View>
-            <View style={styles.offerActionButton}>
-              <BigButton
-                label="Refuser"
-                variant="danger"
-                onPress={() => void respondToOffer(false)}
-                disabled={busy}
-              />
-            </View>
-          </View>
-        </View>
-      ) : activeDelivery ? (
-        <View style={styles.centered}>
-          <Badge tone="info" label="Livraison en cours" />
-          <Text style={styles.offerTitle}>{activeDelivery.context?.restaurantName}</Text>
-          <BigButton label="Reprendre la livraison" onPress={() => router.push('/delivery')} />
-        </View>
-      ) : (
-        <View style={styles.centered}>
-          <Badge
-            tone={profile.status === 'online' ? 'success' : 'neutral'}
-            label={profile.status === 'online' ? 'En ligne' : 'Hors ligne'}
-          />
-          {profile.status === 'online' && (
-            <Text style={styles.subtle}>En attente d’une course…</Text>
-          )}
+          <Text style={styles.deliveryRoute}>{view.delivery.route}</Text>
           <BigButton
-            label={profile.status === 'online' ? 'Passer hors ligne' : 'Passer en ligne'}
-            variant={profile.status === 'online' ? 'secondary' : 'primary'}
-            onPress={() => void toggleOnline()}
-            loading={busy}
+            label={view.delivery.action}
+            variant="secondary"
+            onPress={() => router.push('/delivery')}
           />
         </View>
-      )}
+      ) : null}
+
+      <OnlineSwitch
+        on={view.switchOn}
+        label={view.switchLabel}
+        enabled={view.switchEnabled}
+        busy={busy}
+        note={refusal ?? view.switchNote}
+        onToggle={() => void toggleOnline(switchTarget(view))}
+      />
+
+      {view.waiting ? (
+        <View style={[styles.waiting, view.waiting.title ? styles.waitingOn : null]}>
+          {view.waiting.title ? (
+            <View style={styles.waitingHead}>
+              <Icon name="bell" size={20} color={tokens.color.text.primary} />
+              <Text style={styles.waitingTitle}>{view.waiting.title}</Text>
+            </View>
+          ) : null}
+          <Text style={styles.waitingText}>{view.waiting.text}</Text>
+        </View>
+      ) : null}
+
+      <View style={styles.tiles}>
+        <StatTile label={view.tiles.count.label} value={view.tiles.count.value} />
+        <StatTile label={view.tiles.amount.label} value={view.tiles.amount.value} />
+      </View>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  header: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: tokens.space['6'],
+  greeting: {
+    fontSize: tokens.type.size.h2,
+    fontWeight: '700',
+    color: tokens.color.text.primary,
+    marginBottom: tokens.space['4'],
   },
-  greeting: { fontSize: tokens.type.size.h2, fontWeight: '700', color: tokens.color.text.primary },
-  centered: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: tokens.space['4'] },
   subtle: {
     fontSize: tokens.type.size.body,
     color: tokens.color.text.secondary,
     textAlign: 'center',
   },
-  offerCard: {
-    backgroundColor: tokens.color.bg.surface,
-    borderRadius: tokens.radius.lg,
-    padding: tokens.space['5'],
+  delivery: {
     gap: tokens.space['2'],
+    padding: tokens.space['4'],
+    marginBottom: tokens.space['4'],
+    borderRadius: tokens.radius.lg,
+    backgroundColor: tokens.color.brand.primary,
   },
-  offerTitle: {
-    fontSize: tokens.type.size.h1,
+  deliveryHead: { flexDirection: 'row', alignItems: 'center', gap: tokens.space['2'] },
+  deliveryTitle: {
+    fontSize: tokens.type.size.body,
+    fontWeight: '800',
+    color: tokens.color.brand.onPrimary,
+  },
+  deliveryRoute: {
+    fontSize: 18,
     fontWeight: '700',
-    color: tokens.color.text.primary,
+    color: tokens.color.brand.onPrimary,
+    marginBottom: tokens.space['1'],
   },
-  offerLabel: {
-    fontSize: tokens.type.size.label,
-    color: tokens.color.text.muted,
-    marginTop: tokens.space['2'],
+  waiting: {
+    gap: tokens.space['1'],
+    padding: tokens.space['4'],
+    marginTop: tokens.space['3'],
+    borderRadius: tokens.radius.lg,
+    borderWidth: 1,
+    borderColor: tokens.color.border.default,
+    backgroundColor: tokens.color.bg.surface,
   },
-  offerDetail: { fontSize: tokens.type.size.body, color: tokens.color.text.secondary },
-  divider: {
-    height: 1,
-    backgroundColor: tokens.color.border.default,
-    marginVertical: tokens.space['2'],
-  },
-  offerFeeRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginTop: tokens.space['2'],
-  },
-  offerFee: { fontSize: tokens.type.size.h1, fontWeight: '700', color: tokens.color.text.brand },
-  offerActions: { flexDirection: 'row', gap: tokens.space['3'], marginTop: tokens.space['4'] },
-  offerActionButton: { flex: 1 },
+  waitingOn: { borderStyle: 'dashed', borderColor: tokens.color.border.strong },
+  waitingHead: { flexDirection: 'row', alignItems: 'center', gap: tokens.space['2'] },
+  waitingTitle: { fontSize: 18, fontWeight: '700', color: tokens.color.text.primary },
+  waitingText: { fontSize: tokens.type.size.body, color: tokens.color.text.secondary },
+  tiles: { flexDirection: 'row', gap: tokens.space['3'], marginTop: tokens.space['3'] },
 });

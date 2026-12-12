@@ -8,6 +8,7 @@ import {
   canSubmit,
   itemState,
   photosOfItem,
+  VEHICLE_ICONS,
 } from './application';
 
 // FEAT-022 — docs/features/FEAT-022-inscription-par-type-de-compte (SPEC-022-06, FEAT-022-VIS05).
@@ -44,7 +45,8 @@ function application(over: Partial<CourierApplication> = {}): CourierApplication
 
 describe('SPEC-022-06 — « Avant votre première course »', () => {
   // SPEC-022-06-SC05
-  it('SPEC-022-06-SC05 — the six items of VIS05 in order, ✅ for the face, sending disabled', () => {
+  // v5 (FEAT-033): the tick and the circle are drawn icons, no longer emoji.
+  it('SPEC-022-06-SC05 — the six items of VIS05 in order, « Fait » and its tick for the face, sending disabled', () => {
     const shown = application();
     expect(shown.items.map((i) => ITEM_LABELS[i.item].title)).toEqual([
       'Photo de votre visage',
@@ -56,9 +58,28 @@ describe('SPEC-022-06 — « Avant votre première course »', () => {
     ]);
     expect(ITEM_LABELS.driving_licence.note).toBe('moto, voiture');
     expect(ITEM_LABELS.vehicle_papers.note).toBe('carte grise, assurance, plaque');
-    expect(itemState(shown.items[0]!.done)).toEqual({ mark: '✅', words: 'Fait' });
-    expect(itemState(shown.items[1]!.done)).toEqual({ mark: '⬜', words: 'À faire' });
+    expect(itemState(shown.items[0]!.done)).toEqual({ icon: 'circle-check', words: 'Fait' });
+    expect(itemState(shown.items[1]!.done)).toEqual({ icon: 'circle', words: 'À faire' });
     expect(canSubmit(shown)).toBe(false);
+  });
+
+  it('SPEC-033-07-SC02 — la moto par son icône ; « Fait » avec la coche, « À faire » avec le cercle', () => {
+    const shown = application();
+    expect(VEHICLE_ICONS[shown.vehicle!]).toBe('motorbike');
+    expect(VEHICLE_ICONS).toEqual({
+      moto: 'motorbike',
+      voiture: 'car',
+      velo: 'bike',
+      a_pied: 'footprints',
+    });
+    expect(itemState(true)).toEqual({ icon: 'circle-check', words: 'Fait' });
+    expect(itemState(false)).toEqual({ icon: 'circle', words: 'À faire' });
+    // SPEC-022-06 v5 R6: the file in review says it in words, beside the drawn hourglass
+    expect(applicationBanner(application({ status: 'pending_review' }))).toEqual({
+      tone: 'info',
+      text: 'Dossier en vérification : vous recevrez un e-mail dès que DJAFAT l’aura vérifié.',
+      icon: 'hourglass',
+    });
   });
 
   it('SPEC-022-06 R4 — sending is possible once everything is filled, never while checked', () => {

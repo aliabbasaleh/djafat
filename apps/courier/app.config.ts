@@ -34,10 +34,15 @@ const config: ExpoConfig = {
   },
   android: {
     package: 'com.djafat.courier',
-    permissions: ['ACCESS_COARSE_LOCATION', 'ACCESS_FINE_LOCATION', 'CAMERA'],
+    // FEAT-033 (SPEC-033-03 R4): VIBRATE, so an offer makes the phone vibrate until it is answered.
+    permissions: ['ACCESS_COARSE_LOCATION', 'ACCESS_FINE_LOCATION', 'CAMERA', 'VIBRATE'],
+    // FEAT-033-Q18: expo-audio's own manifest asks for the microphone; the app only plays a chime.
+    blockedPermissions: ['android.permission.RECORD_AUDIO'],
   },
   plugins: [
     'expo-router',
+    // FEAT-033 (SPEC-033-03): the offer's chime; no microphone (no NSMicrophoneUsageDescription).
+    ['expo-audio', { microphonePermission: false }],
     // FEAT-022 (SPEC-022-06 R2): the papers of the courier's application, taken
     // with the camera or picked from the gallery.
     [
