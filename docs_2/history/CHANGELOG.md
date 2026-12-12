@@ -8,6 +8,23 @@ Format: date · what changed · affected areas · verification · newly discover
 
 ---
 
+## 2026-12-12 — Sync S-080: the owner's branch for the company's RCCM/NIF documents
+
+The owner pushed `feat/030b-company-documents` (`fb3f225`, FEAT-030.B): upload and 5-minute link for DJAFAT's own RCCM
+and NIF certificates (PDF, JPEG, PNG, 5 MB), step-up for the upload, migration `0045` (additive), PDF accepted by the
+shared storage. Read, not run, not merged; it matches the calls our SDK already makes for the admin « Paramètres »
+page. No finding changes.
+
+---
+
+## 2026-12-12 — Sync S-079: 0.38.0 on `main`; only `main` left
+
+PR #52 merged as `979fe4b` on green checks — the owner's three branches and our SDK fix on `main` (0.38.0); `API-04`
+resolved. The merged branches deleted from GitHub at the user's request (each checked: nothing outside `main`); GitHub
+has only `main`. **Not verified:** the « Paramètres » saves end to end; the deploys.
+
+---
+
 ## 2026-12-12 — Sync S-078: 0.37.0 on `main`; the owner's three branches merged on `merge/owner-december` (0.38.0)
 
 PR #51 merged as `3776247` (FEAT-032 on `main`; its Windows job first failed on two existing site tests timing out at

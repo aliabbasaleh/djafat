@@ -9,7 +9,8 @@ these IDs instead of repeating the detail.
   their production builds, HTTP scenarios with `curl`, the three web apps in headless Chrome, and
   the hosted CI logs. Environment details: [`TESTING_AND_QUALITY_ASSURANCE.md`](TESTING_AND_QUALITY_ASSURANCE.md) §1.
 - **Vocabulary:** classification and evidence levels are defined in [`README.md`](README.md).
-- **Counts:** 3 Critical · 10 High · 22 Medium · 18 Low = 53 open findings, plus 40 resolved
+- **Counts:** 3 Critical · 10 High · 22 Medium · 17 Low = 52 open findings, plus 41 resolved
+  _(updated 2026-12-12, sync S-079: PR #52 merged as `979fe4b` — `API-04` resolved on `main`; the merged branches deleted from GitHub, which keeps only `main`)_
   _(updated 2026-12-12, sync S-078: PR #51 merged as `3776247` — `FE-15` and `DOC-05` open on `main`; the owner's three branches merged on `merge/owner-december` — `API-04` fixed and checked there, resolved when that pull request is merged; new `TEST-10`)_
   _(updated 2026-12-12, sync S-077: new `FE-15` and `DOC-05`, found by FEAT-032's review and checks; `DEP-01`: five advisories published against an unchanged lock file accepted by the user with their reason (`db52a98`); the owner's branches `feat/030c-order-rules` and `feat/outbox-stuck-observability` read — no finding changes)_
   _(updated 2026-12-11, sync S-076: the owner's new branch `fix/mail-bienvenue-etapes` (`96d5375`, 2026-12-10) fixes `API-04`'s e-mail and its test — BRANCH, unverified; SPEC-022-03 R6 still says « quatre étapes »)_
@@ -1811,7 +1812,7 @@ Last updated: 2026-11-17 (sync S-014)
 
 ### API-04
 
-**The restaurant's welcome e-mail still lists four steps; the console shows five** · Needs Improvement · Low · CODE · Status: Open on `main` since PR #49 (`3601f8f`, 0.36.0); the e-mail fixed on the owner's branch `fix/mail-bienvenue-etapes` (`96d5375`, BRANCH, unverified); merged with our spec update on `merge/owner-december` (`7f6641b`, `820939e`, 0.38.0), checked by `verify --full` — resolved when that pull request is merged _(added 2026-12-07, sync S-075; updated 2026-12-07 and 2026-12-11, sync S-076; 2026-12-12, sync S-078)_
+**The restaurant's welcome e-mail still lists four steps; the console shows five** · Needs Improvement · Low · CODE · Status: Resolved on `main` — PR #52 merged as `979fe4b` (0.38.0) on green checks _(added 2026-12-07, sync S-075; resolved 2026-12-12, sync S-079)_
 
 - **Where:** `apps/api/src/modules/auth/providers/account-notice-text.ts` (lines 91–93): the welcome e-mail of a
   restaurant that signed up says « complétez les quatre étapes » and lists « 2. Horaires et menu », while `1e9b297` made

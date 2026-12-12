@@ -10,6 +10,43 @@ One entry per review of new commits against this documentation, newest first. Th
 
 ---
 
+## S-080 — 2026-12-12 — the owner's new branch `feat/030b-company-documents`
+
+**Trigger:** the sync reminder after `git fetch` showed a new remote branch.
+**Range:** `origin/feat/030b-company-documents` `979fe4b..fb3f225` — one commit of the owner (`kcerha`), 2026-12-12,
+16 files under `apps/api` (BRANCH: read, not run, not merged, no pull request).
+
+- **Added (BRANCH):** `POST /admin/settings/company/documents/:kind` (`rccm` or `nif`; auth, step-up, `admin` or
+  `super_admin`; the body is the file: PDF, JPEG or PNG, 5 MB at most, 413/415 otherwise) and `GET` of the same path
+  (a 5-minute link, `admin` or `super_admin`). Migration `0045_company_documents`: four nullable columns on
+  `company_profile` (key and sent date of each document) — additive. Storage: `PhotoStorage.storeDocument`, a PDF
+  signature check, the binary-body allow-list extended; the photo routes unchanged. Unit tests added beside each part.
+- **Matches our SDK:** the paths, the raw body, the `{ url, expiresInSeconds }` link and `company.rccmDocument` /
+  `nifDocument` `{ uploadedAt }` are those `packages/sdk/src/admin-settings.ts` (FEAT-030) already calls — read, not
+  run. The admin « Paramètres » page would save the documents once this is on `main`.
+- **Noted, not a finding:** a PDF is stored as sent (no metadata cleaning exists for that format, the commit says so);
+  only admins can send one, behind step-up.
+- **Fixed / Removed / Changed:** nothing on `main`; no finding changes.
+- **Not verified:** nothing was run (not merged); migration `0045` not applied anywhere by us.
+- **Marker:** `HEAD` and `origin/main` stay at `979fe4b`; `origin/feat/030b-company-documents` followed at `fb3f225`.
+
+---
+
+## S-079 — 2026-12-12 — PR #52 merged (0.38.0); every merged branch deleted
+
+**Trigger:** the user's « merge it to main and delete after merging them to main, remain only with main updated ».
+**Range:** `main` `3776247..979fe4b` — the merge of PR #52, whose commits S-078 already read.
+
+- **Fixed:** `API-04` resolved on `main` (the e-mail with five steps, SPEC-022-03 v4).
+- **Added / Changed / Removed:** nothing beyond S-078's record.
+- **Branches:** `merge/owner-december` and the owner's `fix/mail-bienvenue-etapes`, `feat/030c-order-rules`,
+  `feat/outbox-stuck-observability` deleted from GitHub (none had a commit outside `main`); GitHub marked PR #50 merged.
+  Eight old local branches, all merged, deleted. GitHub has only `main`.
+- **Not verified:** the « Paramètres » saves end to end; the deploys since 0.32.0.
+- **Marker:** `HEAD` and `origin/main` at `979fe4b`; the deleted branches' lines removed.
+
+---
+
 ## S-078 — 2026-12-12 — PR #51 merged (0.37.0); the owner's three branches merged on our branch (0.38.0, same push)
 
 **Trigger:** the user's « sync so that I can have all the latest push done by my friend » and « Merge all three ».
