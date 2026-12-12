@@ -12,10 +12,14 @@ export const MAX_PHOTO_BYTES = 5 * 1024 * 1024;
 
 export type PhotoType = 'jpg' | 'png' | 'webp';
 
-export const PHOTO_CONTENT_TYPES: Readonly<Record<PhotoType, string>> = {
+/** A stored file's extension — photos, plus `pdf` for admin documents (FEAT-030.B). */
+export type StoredFileType = PhotoType | 'pdf';
+
+export const PHOTO_CONTENT_TYPES: Readonly<Record<StoredFileType, string>> = {
   jpg: 'image/jpeg',
   png: 'image/png',
   webp: 'image/webp',
+  pdf: 'application/pdf',
 };
 
 const PNG_SIGNATURE = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
@@ -43,6 +47,45 @@ export const unsupportedPhoto = () =>
 
 export const photoTooLarge = () =>
   new PayloadTooLargeException({ code: 'FILE_TOO_LARGE', message: 'La photo dépasse 5 Mo.' });
+
+const PDF_SIGNATURE = [0x25, 0x50, 0x44, 0x46]; // "%PDF"
+
+/** FEAT-030.B (SPEC-030-02 R8): a PDF, from its first bytes — never its name. */
+export function sniffPdfType(bytes: Uint8Array): 'pdf' | null {
+  return bytes.length >= PDF_SIGNATURE.length && PDF_SIGNATURE.every((b, i) => bytes[i] === b)
+    ? 'pdf'
+    : null;
+}
+
+/**
+ * FEAT-030.B (SPEC-030-02 R8): a company document is a PDF, a JPEG or a PNG —
+ * never WebP (the SDK's own `COMPANY_DOCUMENT_TYPES` excludes it). Same 5 MB
+ * limit as a photo; a PDF is stored exactly as received (no metadata-stripping
+ * pass exists for PDF, unlike JPEG/PNG — SPEC-030-02 names none).
+ */
+export function sniffDocumentType(bytes: Uint8Array): 'pdf' | 'jpg' | 'png' | null {
+  const pdf = sniffPdfType(bytes);
+  if (pdf) return pdf;
+  const photo = sniffPhotoType(bytes);
+  return photo === 'webp' ? null : photo;
+}
+
+export const unsupportedDocument = () =>
+  new UnsupportedMediaTypeException({
+    code: 'UNSUPPORTED_FILE',
+    message: 'Envoyez un PDF, une photo JPEG ou PNG.',
+  });
+
+export const documentTooLarge = () =>
+  new PayloadTooLargeException({ code: 'FILE_TOO_LARGE', message: 'Le document dépasse 5 Mo.' });
+
+/** SPEC-030-02 R8: 413 `FILE_TOO_LARGE` above 5 MB, 415 `UNSUPPORTED_FILE` for anything but a PDF/JPEG/PNG. */
+export function assertCompanyDocument(bytes: Uint8Array): 'pdf' | 'jpg' | 'png' {
+  if (bytes.length > MAX_PHOTO_BYTES) throw documentTooLarge();
+  const type = sniffDocumentType(bytes);
+  if (!type) throw unsupportedDocument();
+  return type;
+}
 
 /** R2: 413 `FILE_TOO_LARGE` above 5 MB, 415 `UNSUPPORTED_FILE` for anything but a photo. */
 export function assertPhoto(bytes: Uint8Array): PhotoType {

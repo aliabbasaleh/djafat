@@ -1,5 +1,5 @@
 import { createHmac, randomUUID, timingSafeEqual } from 'node:crypto';
-import type { PhotoType } from './photo-file';
+import type { StoredFileType } from './photo-file';
 
 /**
  * FEAT-022 (SPEC-022-04 R1 to R4): a stored file's key says its family —
@@ -12,16 +12,16 @@ import type { PhotoType } from './photo-file';
 export type FileFamily = 'private' | 'public';
 
 const KEY_SHAPE =
-  /^(private|public)-([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\.(jpg|png|webp)$/;
+  /^(private|public)-([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\.(jpg|png|webp|pdf)$/;
 
-export function newFileKey(family: FileFamily, type: PhotoType): string {
+export function newFileKey(family: FileFamily, type: StoredFileType): string {
   return `${family}-${randomUUID()}.${type}`;
 }
 
-export function parseFileKey(key: string): { family: FileFamily; type: PhotoType } | null {
+export function parseFileKey(key: string): { family: FileFamily; type: StoredFileType } | null {
   const match = KEY_SHAPE.exec(key);
   if (!match) return null;
-  return { family: match[1] as FileFamily, type: match[3] as PhotoType };
+  return { family: match[1] as FileFamily, type: match[3] as StoredFileType };
 }
 
 /** HMAC-SHA256 of `<key>.<expires>` (unix seconds), base64url. */
