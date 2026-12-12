@@ -64,6 +64,41 @@ export class PlatformService {
       : PLATFORM_SETTINGS_DEFAULTS.unpaid_order_ttl_seconds;
   }
 
+  /**
+   * FEAT-030.C: the admin's first write into `platform_settings` — the
+   * unpaid-order TTL and the three COD caps, at global scope. `[key, scope,
+   * countryId, cityId]` is a unique INDEX, not a constraint Postgres can use
+   * for `ON CONFLICT`: `countryId`/`cityId` are NULL at global scope, and NULL
+   * is never equal to NULL in a unique index, so `upsert()` would never see a
+   * conflict here and would insert a duplicate row on every call. A plain
+   * find-then-write avoids that trap.
+   */
+  async setOrderRules(input: {
+    unpaidOrderTtlSeconds: number;
+    codCapT1Minor: bigint;
+    codCapT2Minor: bigint;
+    codCapT3Minor: bigint;
+  }): Promise<void> {
+    await Promise.all([
+      this.upsertGlobalSetting('unpaid_order_ttl_seconds', input.unpaidOrderTtlSeconds),
+      this.upsertGlobalSetting('cod_cap_t1_minor', Number(input.codCapT1Minor)),
+      this.upsertGlobalSetting('cod_cap_t2_minor', Number(input.codCapT2Minor)),
+      this.upsertGlobalSetting('cod_cap_t3_minor', Number(input.codCapT3Minor)),
+    ]);
+  }
+
+  private async upsertGlobalSetting(key: string, value: number): Promise<void> {
+    const existing = await this.prisma.platformSetting.findFirst({
+      where: { key, scope: 'global' },
+      select: { id: true },
+    });
+    if (existing) {
+      await this.prisma.platformSetting.update({ where: { id: existing.id }, data: { value } });
+    } else {
+      await this.prisma.platformSetting.create({ data: { key, scope: 'global', value } });
+    }
+  }
+
   // ── Bloc 1 — Identity & Access (docs/19 §7-§8) ────────────────────────────
 
   private async getNumberSetting(key: string, fallback: number): Promise<number> {
