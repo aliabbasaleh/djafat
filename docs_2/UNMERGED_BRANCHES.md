@@ -278,6 +278,19 @@ _(updated 2026-12-11, sync S-076)_ **`fix/mail-bienvenue-etapes`, new.** The own
 (`account-notice-text.ts` and its test). It fixes the e-mail of `API-04` — BRANCH: read, not run. Not merged, no pull
 request; it touches nothing of the restaurant console work (`feat/console-restaurant`, local, interfaces only).
 
+_(updated 2026-12-12, sync S-077)_ **Two more branches of the owner, 2026-12-11** — BRANCH: read, not run, not merged, no
+pull request:
+
+- `feat/030c-order-rules`: `3ef4ad4` (FEAT-030.A, the DJAFAT company profile: migration `0044_company_profile`, `GET
+/admin/settings`, `PUT /admin/settings/company`, step-up for writes) and `3bdd2a0` (FEAT-030.C, `PUT
+/admin/settings/order-rules`, the platform service). The paths are those the admin « Paramètres » page already calls
+  (`packages/sdk/src/admin-settings.ts`, FEAT-030); mobile money and contacts are not there yet.
+- `feat/outbox-stuck-observability`: `94ac222`, `GET /admin/outbox/stuck` and its outbox query — a list for the admins,
+  no repair.
+
+Neither touches a file of `feat/console-restaurant` (`apps/restaurant`, `packages/ui`, `packages/sdk`, `packages/tokens`),
+which we push with FEAT-032 (0.37.0) in the same sync.
+
 ## 3. `claude/compassionate-franklin-k23vcj` (41 commits) — merged into `main` on 2026-11-13 (`46d8cae`, sync S-007); branch deleted on 2026-11-28 (sync S-056)
 
 ### What it adds

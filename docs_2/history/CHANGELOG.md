@@ -8,6 +8,22 @@ Format: date · what changed · affected areas · verification · newly discover
 
 ---
 
+## 2026-12-12 — Sync S-077: FEAT-032 on our branch (0.37.0); the owner's two new branches
+
+Our branch `feat/console-restaurant`: `db52a98` (five advisories published against an unchanged lock file, accepted by
+the user with their reason — `DEP-01`) and `42df39c` (FEAT-032, the restaurant console's phase 4: the order board in
+tabs, the ringing on every page, the refusal's reasons, the pause switch and its reminder, the dish panel, several and
+night hours, the statement, no emoji; kit additions). **Verified:** `verify --full` on an isolated database without a new
+failure (E2E unavailable); Chrome on the production build — every manual scenario, the seven sizes, keyboard and names,
+and the fixes of an independent review (3 major, 12 minor). **Learned:** macOS empties `/private/tmp` of files left
+unopened for about three days — the private environment's scripts and `.env` were rebuilt from the session's
+transcript; a sticky side panel cannot stay pinned beside a shorter list, and sizing it from its viewport position then
+feeds back into the page height. **New:** `FE-15` (network errors in English), `DOC-05` (SPEC-026-02 out of date). The
+owner's branches `feat/030c-order-rules` (« Paramètres » routes, migration 0044) and `feat/outbox-stuck-observability`
+read, not run.
+
+---
+
 ## 2026-12-11 — Sync S-076 extended: the owner's `fix/mail-bienvenue-etapes`
 
 One commit on a new branch (`96d5375`, 2026-12-10, `apps/api` only): the restaurant's welcome e-mail lists the five steps,

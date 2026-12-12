@@ -501,6 +501,21 @@ Every known task, grouped by roadmap phase. Order of execution and the reasoning
 
 ---
 
+### T-626 · Interface overhaul, phase 4: the restaurant console (FEAT-032) _(added 2026-12-12, sync S-077)_
+
+- **Area:** `apps/restaurant` (the order board, ringing, refusal, pause, menu, hours, statement, history, profile),
+  `packages/ui` (`Tabs`, `AppShell`, `AdaptiveDialog`, `useMediaQuery`, `Switch`, `useOverlay`), `packages/tokens`
+  (icons), `packages/sdk` (no emoji in the status line) · **Priority:** High · **Why:** the user's « Build phase 4 »
+  (2026-12-07) after three rounds of questions · **Owner:** `mainoufils` · **Status:** Done on `feat/console-restaurant`
+  (`42df39c`, 0.37.0); pull request next
+- **Done when:** the pull request is merged on green checks; then the console is tried on a real kitchen tablet and phone
+  (the ring heard, not counted).
+- **Test:** `docs/features/FEAT-032-console-restaurant/` — eight specs, `review.md` (3 major and 12 minor findings fixed,
+  `DOC-05` deferred), `progress.md` (Chrome at the seven sizes on the production build), `verify --full` without a new
+  failure (E2E unavailable).
+
+---
+
 ## Phase 6 — Testing, deployment and production readiness
 
 ### T-601 · SQL-level integration tests for money and dispatch

@@ -5,7 +5,9 @@
 # Change these lines ONLY as the last step of an incremental audit sync (docs_2/README.md §3),
 # and name the sync below.
 # Commits that change only docs_2/ are never reported, so recording a review is silent.
-# Last sync: S-076 (2026-12-07, extended 2026-12-11)
-3601f8fe7684c9beceac69dc24c7b64b512899ad HEAD
+# Last sync: S-077 (2026-12-12)
+42df39c4a6dbc6979dea93ff4bbca211c03fe066 HEAD
 3601f8fe7684c9beceac69dc24c7b64b512899ad origin/main
 96d53752916467185294015e2b85b1f05395f097 origin/fix/mail-bienvenue-etapes
+3bdd2a0f1cb9da9b958ccf0b88358f3768ed59b1 origin/feat/030c-order-rules
+94ac222018e1ad5de40a9df15d3c6a20a603a3c7 origin/feat/outbox-stuck-observability
