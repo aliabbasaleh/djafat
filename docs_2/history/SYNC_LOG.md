@@ -10,6 +10,19 @@ One entry per review of new commits against this documentation, newest first. Th
 
 ---
 
+## S-082 — 2026-12-12 — our fix for PR #54's Windows check (0.39.1)
+
+**Trigger:** our own commit. **Range:** `feat/application-livreur` `20f9458..910948b`.
+
+- **Fixed (CODE + RUN, ours):** PR #54's « local setup on Windows » job failed in `apps/courier/lib/courier-emoji.spec.ts`
+  — the check that keeps the greeting's « 👋 » only in the Accueil compared the path with `/`, Windows writes `\`.
+  `910948b` compares paths from `apps/courier` with `/` everywhere (version 0.39.1); a stray emoji elsewhere still
+  fails the test (deliberate break). The Linux, integration, gitleaks and audit jobs had passed.
+- **Added / Removed / Changed:** nothing else. **Findings:** none changed.
+- **Marker:** `HEAD` at `910948b`.
+
+---
+
 ## S-081 — 2026-12-12 — our FEAT-033 commit (0.39.0); the owner opened PR #53
 
 **Trigger:** our own commit, as the procedure asks (« Our own commits count too »).

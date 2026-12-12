@@ -8,6 +8,13 @@ Format: date · what changed · affected areas · verification · newly discover
 
 ---
 
+## 2026-12-12 — Sync S-082: 0.39.1, the courier emoji test on Windows
+
+PR #54's Windows job failed on our new emoji test (paths written with `\`); fixed in `910948b` (0.39.1), checked with
+a deliberate break. Nothing else changed.
+
+---
+
 ## 2026-12-12 — Sync S-081: phase 5, the courier app (FEAT-033, 0.39.0)
 
 Our commit `20f9458` on `feat/application-livreur`: the courier app's offer over every screen that rings until it is
