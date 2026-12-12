@@ -1,28 +1,153 @@
-.category {
+/* FEAT-032 (SPEC-032-05 R1, R2): the menu — the list by category, and the dish's panel on its right from 905 px. */
+
+.head {
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
   gap: calc(var(--djafat-space-3) * 1px);
-  padding-bottom: calc(var(--djafat-space-4) * 1px);
+}
+
+.layout {
+  display: grid;
+  gap: calc(var(--djafat-space-4) * 1px);
+  align-items: start;
+}
+.withPanel {
+  grid-template-columns: minmax(0, 1fr) minmax(340px, 400px);
+}
+.list {
+  display: grid;
+  gap: calc(var(--djafat-space-4) * 1px);
+  min-width: 0;
+}
+
+/* ---- A category ---- */
+.category {
+  border: 1px solid var(--djafat-color-border-default);
+  border-radius: calc(var(--djafat-radius-lg) * 1px);
+  background: var(--djafat-color-bg-surface);
+  overflow: hidden;
+}
+.categoryHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--djafat-space-2) * 1px);
+  padding: calc(var(--djafat-space-2) * 1px) calc(var(--djafat-space-3) * 1px);
   border-bottom: 1px solid var(--djafat-color-border-default);
 }
-
-.productGrid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-  gap: calc(var(--djafat-space-3) * 1px);
-}
-
-.productCard {
+.categoryTitle {
   display: flex;
-  flex-direction: column;
-  gap: calc(var(--djafat-space-3) * 1px);
+  align-items: center;
+  gap: calc(var(--djafat-space-2) * 1px);
+  min-width: 0;
+}
+.categoryTitle h2 {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.categoryActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--djafat-space-2) * 1px);
+}
+.noDish {
+  margin: 0;
   padding: calc(var(--djafat-space-3) * 1px);
-  border: 1px solid var(--djafat-color-border-default);
-  border-radius: 10px;
-  background: var(--djafat-color-bg-surface);
+  font-size: calc(var(--djafat-type-size-small) * 1px);
+  color: var(--djafat-color-text-secondary);
 }
 
-.optionGroups {
-  padding-top: calc(var(--djafat-space-1) * 1px);
-  border-top: 1px dashed var(--djafat-color-border-default);
+/* ---- A dish: its photo, its name, its price and groups; « Disponible » on the right ---- */
+.dishes {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.dish {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: calc(var(--djafat-space-3) * 1px);
+  padding: calc(var(--djafat-space-2) * 1px) calc(var(--djafat-space-3) * 1px);
+  border-top: 1px solid var(--djafat-color-border-default);
+}
+.dish:first-child {
+  border-top: 0;
+}
+.dish:hover {
+  background: var(--djafat-color-bg-surface-hover);
+}
+/* The dish whose panel is open: a bar on its left as well as the tint (not by colour alone). */
+.open,
+.open:hover {
+  background: var(--djafat-color-brand-soft);
+}
+.open::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 4px;
+  background: var(--djafat-color-brand-primary);
+}
+.dishButton {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: calc(var(--djafat-space-3) * 1px);
+  min-width: 0;
+  min-height: calc(var(--djafat-touch-target-min) * 1px);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.dishButton:focus-visible {
+  outline: 2px solid var(--djafat-color-focus-ring);
+  outline-offset: 4px;
+  border-radius: calc(var(--djafat-radius-sm) * 1px);
+}
+.thumb {
+  flex: none;
+  width: 52px;
+  height: 52px;
+  border-radius: calc(var(--djafat-radius-md) * 1px);
+  object-fit: cover;
+  background: var(--djafat-color-bg-surface-alt);
+}
+.thumbNone {
+  display: grid;
+  place-items: center;
+  color: var(--djafat-color-text-muted);
+}
+.dishText {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.dishName {
+  overflow-wrap: anywhere;
+  font-weight: var(--djafat-type-weight-bold);
+  color: var(--djafat-color-text-primary);
+}
+.dishMeta {
+  overflow-wrap: anywhere;
+  font-size: calc(var(--djafat-type-size-small) * 1px);
+  color: var(--djafat-color-text-secondary);
+}
+.dish .availability {
+  flex: none;
+  flex-direction: row-reverse;
+  font-weight: var(--djafat-type-weight-semibold);
+  color: var(--djafat-color-state-success);
+}
+.dish .soldOut {
+  color: var(--djafat-color-text-secondary);
 }

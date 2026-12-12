@@ -9,7 +9,10 @@ these IDs instead of repeating the detail.
   their production builds, HTTP scenarios with `curl`, the three web apps in headless Chrome, and
   the hosted CI logs. Environment details: [`TESTING_AND_QUALITY_ASSURANCE.md`](TESTING_AND_QUALITY_ASSURANCE.md) §1.
 - **Vocabulary:** classification and evidence levels are defined in [`README.md`](README.md).
-- **Counts:** 3 Critical · 10 High · 22 Medium · 14 Low = 49 open findings, plus 36 resolved
+- **Counts:** 3 Critical · 10 High · 22 Medium · 17 Low = 52 open findings, plus 40 resolved
+  _(updated 2026-12-12, sync S-077: new `FE-15` and `DOC-05`, found by FEAT-032's review and checks; `DEP-01`: five advisories published against an unchanged lock file accepted by the user with their reason (`db52a98`); the owner's branches `feat/030c-order-rules` and `feat/outbox-stuck-observability` read — no finding changes)_
+  _(updated 2026-12-11, sync S-076: the owner's new branch `fix/mail-bienvenue-etapes` (`96d5375`, 2026-12-10) fixes `API-04`'s e-mail and its test — BRANCH, unverified; SPEC-022-03 R6 still says « quatre étapes »)_
+  _(updated 2026-12-07, sync S-076: PR #49 merged as `3601f8f` — `FE-14`, `TEST-08`, `TEST-09` and `DOC-04` resolved on `main`; `API-04` open on `main`; the owner's branch deleted)_
   _(updated 2026-12-07, sync S-075: `FE-14`, `TEST-08`, `TEST-09` and `DOC-04` fixed and checked on `merge/connexion-integration` (the owner's branch merged with `main`, 0.36.0) — resolved when that pull request is merged; new `API-04` on the same branch — not counted as open until then)_
   _(updated 2026-12-06, sync S-071: `FE-13` resolved on `main`, PR #45 merged as `ac94f9d`)_
   _(updated 2026-12-06, sync S-070: `FE-13` fixed on `feat/site-client-navigation` (0.33.0), checked in Chrome on the production build — open on `main` until that pull request is merged)_
@@ -135,7 +138,9 @@ verified.
 | [FE-13](#fe-13)       | On phones, a restaurant's small logo is stretched into a tall strip                         | Broken              | Low      | LIVE     |
 | [API-03](#api-03)     | The restaurant search finds whole words only: « pou » finds nothing                         | Needs Improvement   | Low      | LIVE     |
 | [DOC-04](#doc-04)     | FEAT-022's spec still describes four restaurant steps; the owner's branch makes five        | Needs Improvement   | Low      | BRANCH   |
-| [API-04](#api-04)     | The restaurant's welcome e-mail still lists four steps; the console shows five              | Needs Improvement   | Low      | BRANCH   |
+| [API-04](#api-04)     | The restaurant's welcome e-mail still lists four steps; the console shows five              | Needs Improvement   | Low      | CODE     |
+| [FE-15](#fe-15)       | A network error shows the browser's English « Failed to fetch »                             | Needs Improvement   | Low      | RUN      |
+| [DOC-05](#doc-05)     | SPEC-026-02 still describes the status link and the separate count FEAT-032 replaced        | Needs Improvement   | Low      | CODE     |
 
 ---
 
@@ -440,6 +445,13 @@ verified.
   moves to 11.0.10 in the same range (`105f052`); `tar` (GHSA-9239-v992-p74f, high) and `glob` (GHSA-c6wh-w8c3-cv3g,
   moderate) are fixed only in new major versions and come only with the Expo and React Native tools: accepted in the
   baseline with that reason. `pnpm check:audit`: 58 advisories, none new.
+
+- **Sync S-077 note (2026-12-12), RUN:** five more advisories published since 2026-12-07 against the same lock file:
+  `GHSA-5qxq-cgm8-6j7r` and `GHSA-343g-5v7x-x325` (`tar`, high — the Expo SDK 53 command line, fixed only in tar 8)
+  and `GHSA-4x64-245j-54h4`, `GHSA-2xp8-p559-r942`, `GHSA-9j36-46c5-8qff` (`css-what`, moderate — through
+  `react-native-svg` 15.11.2 in the courier app, which draws no SVG from CSS). Accepted by the user with their reason in
+  the baseline (`db52a98`, on `feat/console-restaurant`, like 0.31.0 and 0.31.1); `check:audit` passes (63 advisories,
+  all baselined). Goes away with the Expo upgrade.
 
 ### MOB-01
 
@@ -1516,7 +1528,7 @@ linux/arm64`). The stack started only with MinIO skipped and PostgreSQL forced t
 
 ### FE-14
 
-**The owner's branch uploads a dish photo through a route that exists nowhere** · Broken · Medium · BRANCH · Status: Fixed on `feat/connexion-integration` (`90eec3e`), checked on `merge/connexion-integration` (merged with `main`, 0.36.0) — resolved when that pull request is merged; never on `main`, not counted as open _(added 2026-12-05, sync S-067; updated 2026-12-06, sync S-069; updated 2026-12-07, sync S-075)_
+**The owner's branch uploads a dish photo through a route that exists nowhere** · Broken · Medium · BRANCH · Status: Resolved on `main` — PR #49 merged as `3601f8f` (the same code as the checked `00c5b49`, 0.36.0; `main`'s checks green) _(added 2026-12-05, sync S-067; updated 2026-12-06, sync S-069; updated 2026-12-07, sync S-075; updated 2026-12-07, sync S-076)_
 
 - **Where:** commit `0c4f0f8` (kcerha, 2026-12-05): `apps/restaurant/src/app/restaurant/menu/page.tsx` (`uploadProductPhoto`)
   calls `api.restaurant.products.uploadPhoto`, and `ProductFormModal.tsx` shows a « Photo du plat » picker. At the branch's
@@ -1546,7 +1558,7 @@ linux/arm64`). The stack started only with MinIO skipped and PostgreSQL forced t
 
 ### TEST-08
 
-**The owner's branch drops a sign-up step's name but one API test still expects it** · Broken · Medium · BRANCH · Status: Fixed on `feat/connexion-integration` (`081c6e0`), checked on `merge/connexion-integration` (merged with `main`, 0.36.0) — resolved when that pull request is merged; never on `main`, not counted as open _(added 2026-12-05, sync S-067; updated 2026-12-06, sync S-069; updated 2026-12-07, sync S-075)_
+**The owner's branch drops a sign-up step's name but one API test still expects it** · Broken · Medium · BRANCH · Status: Resolved on `main` — PR #49 merged as `3601f8f` (the same code as the checked `00c5b49`, 0.36.0; `main`'s checks green) _(added 2026-12-05, sync S-067; updated 2026-12-06, sync S-069; updated 2026-12-07, sync S-075; updated 2026-12-07, sync S-076)_
 
 - **Where:** commit `1e9b297` (kcerha, 2026-12-05) splits the restaurant's step « Horaires et menu » (`hours_menu`) into
   `hours` and `menu` — `packages/core/src/onboarding/application-checklists.ts`, the SDK's texts, the restaurant's steps,
@@ -1566,7 +1578,7 @@ linux/arm64`). The stack started only with MinIO skipped and PostgreSQL forced t
 
 ### TEST-09
 
-**The owner's branch gives the product service a fourth dependency; its unit test still passes three** · Broken · Medium · BRANCH · Status: Fixed and checked on `merge/connexion-integration` (`17ee998`; the owner's branch merged with `main`, 0.36.0) — resolved when that pull request is merged; never on `main`, not counted as open _(added 2026-12-06, sync S-069; updated 2026-12-07, sync S-075)_
+**The owner's branch gives the product service a fourth dependency; its unit test still passes three** · Broken · Medium · BRANCH · Status: Resolved on `main` — PR #49 merged as `3601f8f` (the same code as the checked `00c5b49`, 0.36.0; `main`'s checks green) _(added 2026-12-06, sync S-069; updated 2026-12-07, sync S-075; updated 2026-12-07, sync S-076)_
 
 - **Where:** commit `90eec3e` (kcerha, 2026-12-05) adds `private readonly photos: PhotoStorage` to the constructor of
   `ProductsManagementService` (`apps/api/src/modules/catalog/products-management.service.ts`), while
@@ -1780,7 +1792,7 @@ Last updated: 2026-11-17 (sync S-014)
 
 ### DOC-04
 
-**FEAT-022's spec still describes four restaurant steps; the owner's branch makes five** · Needs Improvement · Low · BRANCH · Status: Fixed and checked on `merge/connexion-integration` (`8213306`: SPEC-022-05 and SPEC-022-07 v6) — resolved when that pull request is merged; never on `main`, not counted as open _(added 2026-12-05, sync S-067; updated 2026-12-07, sync S-075)_
+**FEAT-022's spec still describes four restaurant steps; the owner's branch makes five** · Needs Improvement · Low · BRANCH · Status: Resolved on `main` — PR #49 merged as `3601f8f` (the same code as the checked `00c5b49`, 0.36.0; `main`'s checks green) _(added 2026-12-05, sync S-067; updated 2026-12-07, sync S-075; updated 2026-12-07, sync S-076)_
 
 - **Where:** `docs/features/FEAT-022-inscription-par-type-de-compte/specs/SPEC-022-05.md` (title and R1-R3: « quatre
   étapes », « Horaires et menu » among them). Commit `1e9b297` changes that behaviour without a new version of the spec,
@@ -1797,7 +1809,7 @@ Last updated: 2026-11-17 (sync S-014)
 
 ### API-04
 
-**The restaurant's welcome e-mail still lists four steps; the console shows five** · Needs Improvement · Low · BRANCH · Status: Open on `merge/connexion-integration` (the owner's branch merged with `main`, 0.36.0) — on `main` once that pull request is merged; not counted as open until then _(added 2026-12-07, sync S-075)_
+**The restaurant's welcome e-mail still lists four steps; the console shows five** · Needs Improvement · Low · CODE · Status: Open on `main` since PR #49 (`3601f8f`, 0.36.0); the e-mail fixed on the owner's branch `fix/mail-bienvenue-etapes` (`96d5375`, BRANCH, unverified) — for the repository's owner _(added 2026-12-07, sync S-075; updated 2026-12-07 and 2026-12-11, sync S-076)_
 
 - **Where:** `apps/api/src/modules/auth/providers/account-notice-text.ts` (lines 91–93): the welcome e-mail of a
   restaurant that signed up says « complétez les quatre étapes » and lists « 2. Horaires et menu », while `1e9b297` made
@@ -1807,3 +1819,37 @@ Last updated: 2026-11-17 (sync S-014)
 - **Fix:** the e-mail lists the five steps, with a new version of SPEC-022-03 (R6) and the e-mail's test. For the
   repository's owner (backend).
 - **Verify:** the e-mail's unit test expects the five steps; `pnpm check:specs` passes.
+- **Sync S-076 note (2026-12-11):** `96d5375` (the owner, 2026-12-10, branch `fix/mail-bienvenue-etapes`) makes the
+  e-mail say « complétez les cinq étapes » — « 2. Horaires d’ouverture », « 3. Menu, avec au moins un plat et son prix »,
+  « 4. Logo et photo de couverture », « 5. Papiers… » — and its test (SPEC-022-03-SC06) expect them; read, not run.
+  Still missing for **Verify**: SPEC-022-03 R6 and its scenario (lines 35 and 95) say « les quatre étapes » — a new
+  version of the spec when the branch is merged.
+
+### FE-15
+
+**A network error shows the browser's English « Failed to fetch »** · Needs Improvement · Low · RUN · Status: Open _(added 2026-12-12, sync S-077)_
+
+- **Where:** `packages/sdk` turns a failed `fetch` into an `ApiClientError` carrying the browser's own message, and the
+  screens show `err.message` (`apps/restaurant/src/lib/application.ts` `errorText`; the same pattern in the other
+  applications).
+- **Observed (RUN, 2026-12-12):** in the restaurant console (production build, private environment), a dish photo the
+  browser could not send showed « Failed to fetch » under the photo; the previous photo was kept, as SPEC-032-05 asks.
+- **Why it matters:** a French-speaking user reads an English technical message instead of something like « Vérifiez
+  votre connexion, puis réessayez. ».
+- **Fix:** turn network failures into one French message in a single place (the SDK's error or `errorText`), keeping the
+  server's own messages.
+- **Verify:** with the API stopped, an action in each application shows the French message.
+
+### DOC-05
+
+**SPEC-026-02 still describes the status link and the separate count FEAT-032 replaced** · Needs Improvement · Low · CODE · Status: Open on `feat/console-restaurant` (0.37.0) _(added 2026-12-12, sync S-077)_
+
+- **Where:** `docs/features/FEAT-026-navigation-consoles/specs/SPEC-026-02.md` (v2, implemented): R2 (« L'état est un
+  lien vers « Profil », où se trouve « Fermer maintenant » »), R3 and R5 (the count read with `GET
+/orders?status=placed&limit=1`, hidden on error). `apps/restaurant/src/lib/restaurant-nav.ts`: `readNewOrders` and the
+  `AVAILABILITY` table, still tested in `restaurant-nav.spec.ts`, no longer used by the console.
+- **Why it matters:** the spec is the contract, and it now contradicts SPEC-032-04 R1 (the pause switch) and SPEC-032-02
+  R1 and R6 (the count from the console's own reading, the last count kept on error).
+- **Fix:** SPEC-026-02 v3 marking those rules as replaced by FEAT-032; the dead code removed and its tests pointed at the
+  live behaviour (FEAT-032 review, finding 5, deferred).
+- **Verify:** `pnpm check:specs` passes; no test cites a removed behaviour.

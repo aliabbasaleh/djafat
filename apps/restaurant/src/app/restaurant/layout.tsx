@@ -1,44 +1,91 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
-import type { RestaurantProfile } from '@djafat/sdk';
+import { ApiClientError, type RestaurantOrderSummary, type RestaurantProfile } from '@djafat/sdk';
 import { Container, cx } from '@djafat/ui';
-import { AppShell } from '@/components/ui-client';
+import { Alert, AppShell } from '@/components/ui-client';
+import { PauseQuestion, PauseReminder } from '@/components/PauseControls';
 import { api } from '@/lib/api';
-import { getStoredUser, hasRestaurantAccess } from '@/lib/auth-storage';
-import { useRoomRealtime } from '@/lib/realtime';
+import { clearSession, getStoredUser, hasRestaurantAccess, isOwner } from '@/lib/auth-storage';
+import { newOrderIds } from '@/lib/board';
+import { ConsoleContext, SOUND_PREF_KEY, type ConsoleState } from '@/lib/console-orders';
 import {
-  RESTAURANT_TABS,
-  readNewOrders,
-  restaurantContext,
-  restaurantNav,
-} from '@/lib/restaurant-nav';
+  applyPause,
+  parsePauseMemory,
+  pauseControl,
+  pauseMemoryKey,
+  pauseStatus,
+  pressPause,
+  rememberPause,
+  reminderDue,
+  reminderText,
+  snoozeReminder,
+  type PauseMemory,
+} from '@/lib/pause';
+import { useRoomRealtime } from '@/lib/realtime';
+import { RESTAURANT_TABS, restaurantContext, restaurantNav } from '@/lib/restaurant-nav';
 import { RestaurantShellRefresh } from '@/lib/restaurant-shell';
+import { RING_START, ringStep, type RingState } from '@/lib/ring';
 import { signOut } from '@/lib/session';
+import {
+  playNewOrderChime,
+  primeOnGesture,
+  primeSound,
+  soundReady,
+  subscribeSound,
+} from '@/lib/sound';
+import { useNow } from '@/lib/use-now';
 import { icon, logo } from '@/components/brand';
 import styles from './layout.module.css';
 
-type ShellProfile = Pick<RestaurantProfile, 'id' | 'name' | 'availability'>;
+type ShellProfile = Pick<RestaurantProfile, 'id' | 'name' | 'availability' | 'prepTimeMin'>;
+
+/** SPEC-032-02 R1: the orders are read again every 20 s, in case the realtime room is cut. */
+const READ_EVERY_MS = 20_000;
+
+function readStorage(key: string): string | null {
+  try {
+    return window.localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+function writeStorage(key: string, value: string | null): void {
+  try {
+    if (value === null) window.localStorage.removeItem(key);
+    else window.localStorage.setItem(key, value);
+  } catch {
+    // Best effort: the choice is simply not kept.
+  }
+}
 
 /**
- * The auth gate + nav for every `/restaurant/**` page (Bloc 10, docs/33) —
- * scoped to THIS segment only, so `/login` never sees it (no redirect loop).
- * Client-side only: the session lives in `localStorage`, unreadable during
- * server rendering — same constraint `apps/admin`/`apps/web` already
- * documented for their own gated segments.
+ * The auth gate + frame of every `/restaurant/**` page (Bloc 10, docs/33; FEAT-026, SPEC-026-02) — scoped to
+ * this segment only, so `/login` never sees it. Client-side only: the session lives in `localStorage`.
  *
- * FEAT-026 (SPEC-026-02): the menu is the kit's `AppShell` — tabs on a phone,
- * the narrow column from 905 px, the side menu from 1240 px — with the
- * restaurant's name and state and the number of new orders.
+ * FEAT-032: the frame reads the orders once for every page (SPEC-032-02 R1) and shares them with the board
+ * (`ConsoleContext`); it rings while an order waits (R2, R3), on every page; its state is the pause switch, with
+ * its question, the team's refusal and the « Toujours en pause » reminder (SPEC-032-04).
  */
 export default function RestaurantLayout({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
   const [checked, setChecked] = useState(false);
   const [userName, setUserName] = useState<string | null>(null);
+  const [owner, setOwner] = useState(false);
   const [profile, setProfile] = useState<ShellProfile | null>(null);
-  const [newOrders, setNewOrders] = useState<number | null>(null);
+  const [orders, setOrders] = useState<readonly RestaurantOrderSummary[] | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [soundChosen, setSoundChosen] = useState(false);
+  const [soundAllowed, setSoundAllowed] = useState(false);
+  const [asking, setAsking] = useState(false);
+  const [pauseBusy, setPauseBusy] = useState(false);
+  const [notice, setNotice] = useState<{ tone: 'info' | 'danger'; text: string } | null>(null);
+  const [memory, setMemory] = useState<PauseMemory | null>(null);
+  const ring = useRef<RingState>(RING_START);
+  const now = useNow(15_000);
 
   useEffect(() => {
     const user = getStoredUser();
@@ -47,27 +94,46 @@ export default function RestaurantLayout({ children }: { children: React.ReactNo
       return;
     }
     setUserName(user?.fullName ?? null);
+    setOwner(isOwner(user));
     setChecked(true);
   }, [router, pathname]);
 
-  // R2: the name and the state; « Restaurant » without a state while unread or on error.
+  // FEAT-026 R2: the name and the state; « Restaurant » without a state while unread or on error.
   const readProfile = useCallback(() => {
     api.restaurant.getMine().then(
-      (mine) => setProfile({ id: mine.id, name: mine.name, availability: mine.availability }),
+      (mine) =>
+        setProfile({
+          id: mine.id,
+          name: mine.name,
+          availability: mine.availability,
+          prepTimeMin: mine.prepTimeMin,
+        }),
       () => setProfile(null),
     );
   }, []);
-  // R3, R5: the number of new orders; none on error, without a message.
-  const readCount = useCallback(() => {
-    void readNewOrders(api.restaurant).then(setNewOrders);
-  }, []);
 
-  // R4: read on opening and at every page change…
+  // SPEC-032-02 R1: the orders in progress; a failed reading keeps the last ones, silently.
+  const readOrders = useCallback(async () => {
+    try {
+      const page = await api.restaurant.orders.list();
+      setOrders([...page.items]);
+      setFailed(false);
+    } catch (err) {
+      if (err instanceof ApiClientError && err.status === 401) {
+        clearSession();
+        router.replace('/login');
+        return;
+      }
+      setFailed(true);
+    }
+  }, [router]);
+
+  // Read on opening and at every page change…
   useEffect(() => {
     if (!checked) return;
     readProfile();
-    readCount();
-  }, [checked, pathname, readProfile, readCount]);
+    void readOrders();
+  }, [checked, pathname, readProfile, readOrders]);
 
   // …when the browser tab comes back…
   useEffect(() => {
@@ -75,37 +141,188 @@ export default function RestaurantLayout({ children }: { children: React.ReactNo
     const onVisible = () => {
       if (document.visibilityState !== 'visible') return;
       readProfile();
-      readCount();
+      void readOrders();
     };
     document.addEventListener('visibilitychange', onVisible);
     return () => document.removeEventListener('visibilitychange', onVisible);
-  }, [checked, readProfile, readCount]);
+  }, [checked, readProfile, readOrders]);
+
+  // …every 20 s, with the restaurant's state: reopened on another device, the reminder goes (SPEC-032-04)…
+  useEffect(() => {
+    if (!checked) return;
+    const id = window.setInterval(() => {
+      void readOrders();
+      readProfile();
+    }, READ_EVERY_MS);
+    return () => window.clearInterval(id);
+  }, [checked, readOrders, readProfile]);
 
   // …and at every event of the restaurant's realtime room (order received, accepted, refused…).
-  useRoomRealtime(profile ? `restaurant:orders:${profile.id}` : null, readCount);
+  const live = useRoomRealtime(profile ? `restaurant:orders:${profile.id}` : null, readOrders);
+
+  // SPEC-032-02 R4: the sound's choice stays on the device; the browser says when it may play.
+  useEffect(() => {
+    setSoundChosen(readStorage(SOUND_PREF_KEY) === '1');
+    setSoundAllowed(soundReady());
+    return subscribeSound(() => setSoundAllowed(soundReady()));
+  }, []);
+
+  // R4: the sound chosen, the first click or key anywhere in the console lets it play (`primeOnGesture`).
+  useEffect(() => {
+    if (!soundChosen || soundAllowed) return;
+    return primeOnGesture(window);
+  }, [soundChosen, soundAllowed]);
+
+  const chooseSound = useCallback((on: boolean) => {
+    if (on) primeSound();
+    setSoundChosen(on);
+    writeStorage(SOUND_PREF_KEY, on ? '1' : '0');
+  }, []);
+
+  // SPEC-032-02 R2, R3: the ringing — checked every second and at every reading.
+  const waiting = useMemo(() => (orders ? newOrderIds(orders) : []), [orders]);
+  const soundOn = soundChosen && soundAllowed;
+  useEffect(() => {
+    const step = () => {
+      const { ring: play, next } = ringStep(ring.current, { waiting, soundOn, now: Date.now() });
+      ring.current = next;
+      if (play) playNewOrderChime();
+    };
+    step();
+    const id = window.setInterval(step, 1_000);
+    return () => window.clearInterval(id);
+  }, [waiting, soundOn]);
+
+  // SPEC-032-04 R4: when this console saw the pause start — kept on the device, gone once reopened.
+  useEffect(() => {
+    if (!profile) return;
+    const key = pauseMemoryKey(profile.id);
+    const next = rememberPause(
+      parsePauseMemory(readStorage(key)),
+      profile.availability === 'PAUSED',
+      Date.now(),
+    );
+    writeStorage(key, next ? JSON.stringify(next) : null);
+    setMemory(next);
+  }, [profile]);
+
+  // An information of the frame goes by itself after a while; an error stays until it is closed (SPEC-032-04 R5).
+  useEffect(() => {
+    if (!notice || notice.tone !== 'info') return;
+    const id = window.setTimeout(() => setNotice(null), 6_000);
+    return () => window.clearTimeout(id);
+  }, [notice]);
+
+  const keepMemory = useCallback((restaurantId: string, next: PauseMemory | null) => {
+    writeStorage(pauseMemoryKey(restaurantId), next ? JSON.stringify(next) : null);
+    setMemory(next);
+  }, []);
+
+  // SPEC-032-04 R2, R5: pause (after the question) or reopen; a failure says so and the state is read again.
+  const changeStatus = useCallback(
+    async (status: 'paused' | 'active') => {
+      if (!profile) return;
+      setPauseBusy(true);
+      setNotice(null);
+      const outcome = await applyPause(
+        status,
+        () => api.restaurant.update(profile.id, { status }),
+        Date.now(),
+      );
+      if (outcome.ok) keepMemory(profile.id, outcome.memory);
+      else setNotice({ tone: 'danger', text: outcome.notice });
+      setAsking(false);
+      setPauseBusy(false);
+      readProfile();
+    },
+    [profile, keepMemory, readProfile],
+  );
+
+  const control = profile ? pauseControl(profile.availability) : null;
+  const onToggle = useCallback(() => {
+    if (!control || control.kind !== 'switch') return;
+    const press = pressPause(control.on, owner);
+    if (press.kind === 'refuse') setNotice({ tone: 'info', text: press.message });
+    else if (press.kind === 'ask') setAsking(true);
+    else void changeStatus('active');
+  }, [control, owner, changeStatus]);
+
+  function stayPaused() {
+    if (!profile || !memory) return;
+    keepMemory(profile.id, snoozeReminder(memory, Date.now()));
+  }
 
   function logout() {
     // FEAT-004: revoke server-side, then clear locally, then leave.
     void signOut().then(() => router.push('/login'));
   }
 
+  const consoleState: ConsoleState = useMemo(
+    () => ({
+      orders,
+      failed,
+      reload: readOrders,
+      live,
+      prepTimeMin: profile?.prepTimeMin ?? null,
+      sound: { chosen: soundChosen, ready: soundAllowed, choose: chooseSound },
+    }),
+    [orders, failed, readOrders, live, profile, soundChosen, soundAllowed, chooseSound],
+  );
+
   if (!checked) return null; // avoids a flash of protected chrome before the redirect fires
+
+  const base = restaurantContext(profile);
+  const context =
+    profile && control
+      ? { title: base.title, status: pauseStatus(control, owner, onToggle) }
+      : base;
+  const reminderOpen =
+    profile?.availability === 'PAUSED' && !asking && reminderDue(memory, now, owner);
 
   return (
     <RestaurantShellRefresh.Provider value={readProfile}>
-      <AppShell
-        logoSrc={logo}
-        iconSrc={icon}
-        appName="Restaurant"
-        homeHref="/restaurant"
-        groups={restaurantNav(newOrders)}
-        tabs={RESTAURANT_TABS}
-        mid="rail"
-        context={restaurantContext(profile)}
-        account={{ name: userName, role: 'Compte restaurant', onSignOut: logout }}
-      >
-        <Container className={cx(styles['main'])}>{children}</Container>
-      </AppShell>
+      <ConsoleContext.Provider value={consoleState}>
+        <AppShell
+          logoSrc={logo}
+          iconSrc={icon}
+          appName="Restaurant"
+          homeHref="/restaurant"
+          groups={restaurantNav(orders ? waiting.length : null)}
+          tabs={RESTAURANT_TABS}
+          mid="rail"
+          context={context}
+          account={{ name: userName, role: 'Compte restaurant', onSignOut: logout }}
+        >
+          <Container className={cx(styles['main'])}>
+            {notice && (
+              <div className={cx(styles['notice'])}>
+                <Alert tone={notice.tone} onDismiss={() => setNotice(null)}>
+                  {notice.text}
+                </Alert>
+              </div>
+            )}
+            {children}
+          </Container>
+        </AppShell>
+        {profile && (
+          <PauseQuestion
+            open={asking}
+            name={profile.name}
+            busy={pauseBusy}
+            onConfirm={() => void changeStatus('paused')}
+            onCancel={() => setAsking(false)}
+          />
+        )}
+        {profile && memory && (
+          <PauseReminder
+            open={reminderOpen}
+            {...reminderText(profile.name, memory, now)}
+            busy={pauseBusy}
+            onReopen={() => void changeStatus('active')}
+            onStay={stayPaused}
+          />
+        )}
+      </ConsoleContext.Provider>
     </RestaurantShellRefresh.Provider>
   );
 }

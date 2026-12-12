@@ -10,6 +10,53 @@ One entry per review of new commits against this documentation, newest first. Th
 
 ---
 
+## S-077 — 2026-12-12 — FEAT-032 built on our branch (0.37.0, same push); the owner's two new branches
+
+**Trigger:** the user's « Accept the advisories like before, then commit, push and merge ». **Range:** `3601f8f..42df39c`
+on `feat/console-restaurant` (ours, `mainoufils`); `origin/feat/030c-order-rules` (`3ef4ad4`, `3bdd2a0`) and
+`origin/feat/outbox-stuck-observability` (`94ac222`), the owner's, both from `3601f8f`.
+
+- **Added (CODE + RUN, our branch):** FEAT-032 — the restaurant console's order board in tabs with their counts under
+  905 px, the ringing every 4 s on every console page, the refusal's required reason, the pause switch with its question
+  and reminder, the dish panel (photo, option groups), up to three slots a day with night and whole-day slots, the
+  statement's tiles and delivered counts, history cards on phones; kit `AdaptiveDialog`, `useMediaQuery`, `Switch`
+  `tone`, `Tabs` counts, the `AppShell` status switch; 7 icons. Checked in Chrome on the production build and by
+  `verify --full` (no new failure, E2E unavailable).
+- **Changed:** `useOverlay` keeps the focus when its page re-renders and only the top overlay answers Escape and Tab; the
+  Profile page loses its pause button; the status line of FEAT-022 loses its emoji (SPEC-022-05 v7).
+- **Removed:** `ProductFormModal.tsx` and its « URL de l'image » field.
+- **Fixed:** no open finding (FEAT-032 answers the user's requests); `DEP-01`: five advisories accepted with their reason
+  (`db52a98`).
+- **New findings:** `FE-15` (a network error shows « Failed to fetch »), `DOC-05` (SPEC-026-02 describes rules FEAT-032
+  replaced; dead code left).
+- **The owner's branches (BRANCH: read, not run):** FEAT-030.A and .C — `GET /admin/settings`, `PUT
+/admin/settings/company`, `PUT /admin/settings/order-rules`, migration `0044_company_profile`, the paths the admin page
+  already calls; `GET /admin/outbox/stuck`. No finding changes; no file shared with our branch.
+- **Not verified:** the owner's branches (not run); a real tablet or phone; the deploys since 0.32.0.
+- **Marker:** `HEAD` at `42df39c`; `origin/main` at `3601f8f`; lines for `origin/fix/mail-bienvenue-etapes` (`96d5375`),
+  `origin/feat/030c-order-rules` (`3bdd2a0`) and `origin/feat/outbox-stuck-observability` (`94ac222`).
+
+---
+
+## S-076 — 2026-12-07 — PR #49 merged: the owner's branch on `main`, then deleted (0.36.0)
+
+**Trigger:** the user's « Merge my friend branch and delete it, make main up to date ». **On `main` since S-075:** PR #49
+merged as `3601f8f` (2026-12-07 09:05 UTC), the same code as the checked `00c5b49` (its checks green on Linux, Windows,
+integration, gitleaks and audit) — `FE-14`, `TEST-08`, `TEST-09` and `DOC-04` resolved on `main`, `API-04` open there,
+T-623 done. **The owner's branch** `feat/connexion-integration` had nothing left outside `main` (`081c6e0` is an ancestor
+of `3601f8f`, no commit since 2026-12-05); at the user's request it is deleted from GitHub. GitHub now has only `main`,
+and no pull request is open. **Added / Removed / Changed:** nothing beyond S-075's record. **Findings:** recounted — 50
+open (`API-04`), 40 resolved. **Not verified:** the deploys of 0.32.0 to 0.36.0; a real phone; an upload on the server.
+**Marker:** `HEAD` at `3601f8f`, `origin/main` at `3601f8f`; the owner's branch line removed.
+
+**Extended 2026-12-11** (not committed yet, so the same sync): a `git fetch` showed the owner's new branch
+`origin/fix/mail-bienvenue-etapes` — one commit, `96d5375` (2026-12-10), `apps/api` only (the welcome e-mail and its
+test). **Fixed (BRANCH, unverified):** `API-04`'s e-mail lists the five steps; SPEC-022-03 R6 still says four (noted
+under `API-04`). **Added / Removed / Changed:** nothing else; `main` unchanged at `3601f8f`. **Marker:** a line for
+`origin/fix/mail-bienvenue-etapes` at `96d5375`.
+
+---
+
 ## S-075 — 2026-12-07 — PR #48 merged; the owner's branch merged with `main` (0.36.0, same push)
 
 **Trigger:** the user's « Merge his branch and check it », then « Fuller fix, then merge ». **On `main` since S-074:** PR #48

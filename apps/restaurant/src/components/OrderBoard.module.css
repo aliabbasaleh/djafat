@@ -1,33 +1,60 @@
-.board {
+/* FEAT-032 (SPEC-032-01 R2, R3): tabs under 905 px (cards two by two from 600 px), four columns from 905 px. */
+.tabbed {
   display: grid;
-  grid-template-columns: 1fr;
-  gap: calc(var(--djafat-space-4) * 1px);
+  gap: 12px;
 }
-
-/* Bloc 10 spec: "kanban ≥ lg" — below that, columns stack as sections read top to bottom. */
-@media (min-width: 1024px) {
-  .board {
-    grid-template-columns: repeat(4, 1fr);
+.cards {
+  display: grid;
+  gap: 12px;
+  align-items: start;
+}
+@media (min-width: 600px) {
+  .cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
+.columns {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  align-items: start;
+}
 .column {
-  display: flex;
-  flex-direction: column;
-  gap: calc(var(--djafat-space-3) * 1px);
+  display: grid;
+  gap: 12px;
+  align-content: start;
   min-width: 0;
 }
-
-.columnHeader {
+.columnHead {
   display: flex;
+  align-items: center;
   justify-content: space-between;
-  align-items: baseline;
-  padding-bottom: calc(var(--djafat-space-2) * 1px);
+  margin: 0;
+  padding-bottom: 8px;
   border-bottom: 2px solid var(--djafat-color-border-default);
+  font-size: calc(var(--djafat-type-size-body) * 1px);
+  font-weight: var(--djafat-type-weight-extrabold);
 }
-
-.cardList {
-  display: flex;
-  flex-direction: column;
-  gap: calc(var(--djafat-space-3) * 1px);
+.count {
+  min-width: 24px;
+  padding: 0 6px;
+  border-radius: calc(var(--djafat-radius-pill) * 1px);
+  font-size: calc(var(--djafat-type-size-small) * 1px);
+  line-height: 24px;
+  text-align: center;
+  color: var(--djafat-color-text-secondary);
+}
+.alert {
+  border-bottom-color: var(--djafat-color-brand-primary);
+}
+.alert .count {
+  background: var(--djafat-color-brand-primary);
+  color: var(--djafat-color-brand-on-primary);
+}
+.empty {
+  margin: 0;
+  padding: 6px 2px;
+  font-size: calc(var(--djafat-type-size-small) * 1px);
+  color: var(--djafat-color-text-muted);
 }

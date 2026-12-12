@@ -1,0 +1,34 @@
+/* FEAT-032 (SPEC-032-08 R1): under 600 px, one card per order — its number, its state, its date, its total. */
+.cards {
+  display: grid;
+  gap: calc(var(--djafat-space-2) * 1px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: calc(var(--djafat-space-1) * 1px) calc(var(--djafat-space-3) * 1px);
+  align-items: center;
+  padding: calc(var(--djafat-space-3) * 1px);
+  border: 1px solid var(--djafat-color-border-default);
+  border-radius: calc(var(--djafat-radius-md) * 1px);
+  background: var(--djafat-color-bg-surface);
+}
+.code {
+  overflow-wrap: anywhere;
+  font-weight: var(--djafat-type-weight-bold);
+  color: var(--djafat-color-text-primary);
+}
+.date {
+  font-size: calc(var(--djafat-type-size-small) * 1px);
+  color: var(--djafat-color-text-secondary);
+}
+.total {
+  justify-self: end;
+  font-weight: var(--djafat-type-weight-bold);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--djafat-color-text-primary);
+}

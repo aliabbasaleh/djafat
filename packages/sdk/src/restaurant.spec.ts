@@ -136,4 +136,30 @@ describe('restaurant client (Bloc 10, docs/33)', () => {
     await client.restaurant.orders.reject('o1');
     expect(seenBody).toEqual({});
   });
+
+  it('SPEC-032-05-SC02 — éteindre « Frites » envoie PATCH /products/:id/availability avec { isAvailable: false }', async () => {
+    const calls: Array<{ method: string; url: string; body: unknown }> = [];
+    const client = createApiClient({
+      baseUrl: 'http://api.test/v1',
+      fetchImpl: mockFetch((url, init) => {
+        calls.push({
+          method: init.method ?? 'GET',
+          url,
+          body: init.body ? JSON.parse(String(init.body)) : undefined,
+        });
+        return new Response(JSON.stringify({}), {
+          status: 200,
+          headers: { 'content-type': 'application/json' },
+        });
+      }),
+    });
+    await client.restaurant.products.setAvailability('p-frites', false);
+    expect(calls).toEqual([
+      {
+        method: 'PATCH',
+        url: 'http://api.test/v1/products/p-frites/availability',
+        body: { isAvailable: false },
+      },
+    ]);
+  });
 });

@@ -437,6 +437,56 @@ export const ICON_NODES = {
     ['path', { d: 'M9 22v-3a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v3' }],
     ['rect', { x: '4', y: '2', width: '16', height: '20', rx: '2' }],
   ],
+  // FEAT-032 (SPEC-032-02, SPEC-032-04, SPEC-032-05, SPEC-032-06, SPEC-032-08): the restaurant console's sound,
+  // pause, photo, copy, timer and waiting icons.
+  'volume-2': [
+    [
+      'path',
+      {
+        d: 'M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z',
+      },
+    ],
+    ['path', { d: 'M16 9a5 5 0 0 1 0 6' }],
+    ['path', { d: 'M19.364 18.364a9 9 0 0 0 0-12.728' }],
+  ],
+  'volume-x': [
+    [
+      'path',
+      {
+        d: 'M11 4.702a.7.7 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.7.7 0 0 0 11 19.298z',
+      },
+    ],
+    ['path', { d: 'm16.5 14.5 5-5' }],
+    ['path', { d: 'm16.5 9.5 5 5' }],
+  ],
+  pause: [
+    ['rect', { x: '14', y: '3', width: '5', height: '18', rx: '1' }],
+    ['rect', { x: '5', y: '3', width: '5', height: '18', rx: '1' }],
+  ],
+  copy: [
+    ['rect', { width: '14', height: '14', x: '8', y: '8', rx: '2', ry: '2' }],
+    ['path', { d: 'M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2' }],
+  ],
+  camera: [
+    [
+      'path',
+      {
+        d: 'M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z',
+      },
+    ],
+    ['circle', { cx: '12', cy: '13', r: '3' }],
+  ],
+  timer: [
+    ['line', { x1: '10', x2: '14', y1: '2', y2: '2' }],
+    ['line', { x1: '12', x2: '15', y1: '14', y2: '11' }],
+    ['circle', { cx: '12', cy: '14', r: '8' }],
+  ],
+  hourglass: [
+    ['path', { d: 'M5 22h14' }],
+    ['path', { d: 'M5 2h14' }],
+    ['path', { d: 'M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22' }],
+    ['path', { d: 'M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2' }],
+  ],
 } as const satisfies Record<string, IconNode>;
 
 export type IconName = keyof typeof ICON_NODES;
@@ -498,4 +548,11 @@ export const LUCIDE_NAMES: Readonly<Record<IconName, string>> = {
   pencil: 'Pencil',
   'key-round': 'KeyRound',
   building: 'Building',
+  'volume-2': 'Volume2',
+  'volume-x': 'VolumeX',
+  pause: 'Pause',
+  copy: 'Copy',
+  camera: 'Camera',
+  timer: 'Timer',
+  hourglass: 'Hourglass',
 };

@@ -7,7 +7,7 @@ import {
   restaurantSubmitState,
   type RestaurantApplication,
 } from '@djafat/sdk';
-import { Heading, Stack, Text, VisuallyHidden, cx } from '@djafat/ui';
+import { Heading, Icon, Stack, Text, VisuallyHidden, cx } from '@djafat/ui';
 import { Alert, Button } from '@/components/ui-client';
 import { api } from '@/lib/api';
 import { errorText } from '@/lib/application';
@@ -71,7 +71,7 @@ export function ApplicationSteps({
           return (
             <li key={step} className={cx(styles['step'])}>
               <span className={cx(styles['icon'])} aria-hidden="true">
-                {done ? '✅' : '⬜'}
+                <Icon name={done ? 'circle-check' : 'circle'} size={24} />
               </span>
               <div className={cx(styles['body'])}>
                 <span className={cx(styles['title'])}>

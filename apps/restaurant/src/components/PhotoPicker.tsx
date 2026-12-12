@@ -1,7 +1,7 @@
 'use client';
 
 import { useId, useRef, useState } from 'react';
-import { cx } from '@djafat/ui';
+import { Icon, cx } from '@djafat/ui';
 import { Button } from '@/components/ui-client';
 import { photoForUpload } from '@/lib/photo';
 import styles from './PhotoPicker.module.css';
@@ -64,7 +64,12 @@ export function PhotoPicker({
             Aucune image
           </div>
         ))}
-      {sent !== undefined && <span>{sent ? '✅ Photo envoyée' : '⬜ Pas encore de photo'}</span>}
+      {sent !== undefined && (
+        <span className={cx(styles['sent'])}>
+          <Icon name={sent ? 'circle-check' : 'circle'} size={16} />
+          {sent ? 'Photo envoyée' : 'Pas encore de photo'}
+        </span>
+      )}
       <input
         ref={input}
         type="file"

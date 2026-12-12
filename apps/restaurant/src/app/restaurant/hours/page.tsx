@@ -1,10 +1,18 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { ApiClientError } from '@djafat/sdk';
-import { Heading, Text, Stack, Inline, EmptyState, ErrorState, Skeleton, cx } from '@djafat/ui';
-import { Button, Alert, Switch } from '@/components/ui-client';
+import {
+  ApiClientError,
+  checkOnBlur,
+  checkOnChange,
+  checkOnSubmit,
+  messageOf,
+  problemsTitle,
+  type FieldChecks,
+} from '@djafat/sdk';
+import { ErrorState, Heading, Icon, Skeleton, Stack, Text, VisuallyHidden, cx } from '@djafat/ui';
+import { Alert, Button, ErrorSummary, Switch } from '@/components/ui-client';
 import { StepBackLink } from '@/components/StepBackLink';
 import { api } from '@/lib/api';
 import {
@@ -14,46 +22,50 @@ import {
   useRestaurantApplication,
 } from '@/lib/application';
 import { clearSession, getStoredUser, isOwner } from '@/lib/auth-storage';
-import { weekdayLabel, minutesToTimeInput, timeInputToMinutes } from '@/lib/format';
+import { minutesToTimeInput, timeInputToMinutes } from '@/lib/format';
+import {
+  addSlot,
+  canAddSlot,
+  cityTimeLabel,
+  closeDay,
+  copyDayToAll,
+  dayName,
+  daysFromWindows,
+  hoursFieldLabel,
+  hoursFields,
+  hoursProblem,
+  openDay,
+  removeSlot,
+  slotKind,
+  updateSlot,
+  windowsFromDays,
+  type Day,
+  type Slot,
+} from '@/lib/hours';
+import { useRefreshRestaurantShell } from '@/lib/restaurant-shell';
 import styles from './page.module.css';
 
 type LoadState = 'loading' | 'ready' | 'error';
 
-interface DayRow {
-  open: boolean;
-  opensMinutes: number;
-  closesMinutes: number;
-}
-
-const DEFAULT_ROW: DayRow = { open: false, opensMinutes: 8 * 60, closesMinutes: 22 * 60 };
-
-function emptyWeek(): DayRow[] {
-  return Array.from({ length: 7 }, () => ({ ...DEFAULT_ROW }));
-}
-
 /**
- * Weekly opening hours (Bloc 10, docs/33 §hours) — ONE window per weekday in
- * this UI (open/close toggle + two time pickers). The API model supports
- * several windows per day (e.g. lunch + dinner — `RestaurantHours` has no
- * uniqueness constraint on `weekday`), but a split-hours EDITOR is a
- * genuinely separate feature or two, not a corner of this one; a single
- * window per day covers the common case and is listed as remaining debt in
- * docs/33, not silently limited without saying so.
- *
- * `cityTimezone` is shown, never edited — "the city's timezone is the
- * authority for hours" was decided at Bloc 0 (docs/19) and stays a platform
- * setting, not a per-restaurant one.
+ * The weekly opening hours (Bloc 10, docs/33 §hours; FEAT-032, SPEC-032-06): Monday to Sunday, each day open or
+ * closed, up to three slots (R1, R2), « Copier sur tous les jours » (R3), the FEAT-029 checks (R4), and every
+ * slot of the open days sent at once (R5). The owner alone changes them; the team reads them, and so does
+ * everyone while DJAFAT checks the application (R6, SPEC-022-05 R5). The hours are the city's (R7): its time
+ * zone is a platform setting, shown, never edited (docs/19).
  */
 export default function HoursPage() {
   const router = useRouter();
+  const refreshShell = useRefreshRestaurantShell();
+  const listRef = useRef<HTMLDivElement | null>(null);
   const [state, setState] = useState<LoadState>('loading');
   const [timezone, setTimezone] = useState('');
-  const [week, setWeek] = useState<DayRow[]>(emptyWeek());
+  const [days, setDays] = useState<readonly Day[]>([]);
+  const [checks, setChecks] = useState<FieldChecks<string>>({});
+  const [submitted, setSubmitted] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [success, setSuccess] = useState<string | null>(null);
+  const [notice, setNotice] = useState<{ tone: 'success' | 'danger'; text: string } | null>(null);
   const owner = isOwner(getStoredUser());
-  // FEAT-022 (SPEC-022-05 R5): while DJAFAT checks the application, the hours read only.
   const { application } = useRestaurantApplication();
   const locked = underReview(application);
   const canWrite = owner && !locked;
@@ -63,17 +75,7 @@ export default function HoursPage() {
     try {
       const profile = await api.restaurant.getMine();
       setTimezone(profile.cityTimezone);
-      const next = emptyWeek();
-      for (const h of profile.hours) {
-        if (h.weekday >= 0 && h.weekday < 7) {
-          next[h.weekday] = {
-            open: true,
-            opensMinutes: h.opensMinutes,
-            closesMinutes: h.closesMinutes,
-          };
-        }
-      }
-      setWeek(next);
+      setDays(daysFromWindows(profile.hours));
       setState('ready');
     } catch (err) {
       if (err instanceof ApiClientError && err.status === 401) {
@@ -89,27 +91,58 @@ export default function HoursPage() {
     void load();
   }, [load]);
 
-  function updateDay(index: number, patch: Partial<DayRow>) {
-    setWeek((prev) => prev.map((row, i) => (i === index ? { ...row, ...patch } : row)));
+  function change(next: readonly Day[], field: string) {
+    setDays(next);
+    setChecks((current) => checkOnChange(current, field, next, hoursProblem));
+    setNotice(null);
+  }
+
+  function changeDay(weekday: number, edit: (day: Day) => Day, field = `day:${weekday}`) {
+    change(
+      days.map((day) => (day.weekday === weekday ? edit(day) : day)),
+      field,
+    );
+  }
+
+  function blur(field: string) {
+    setChecks((current) => checkOnBlur(current, field, days, hoursProblem));
+  }
+
+  function focusField(field: string) {
+    window.requestAnimationFrame(() => {
+      listRef.current?.querySelector<HTMLElement>(`[data-field="${field}"]`)?.focus();
+    });
   }
 
   async function save() {
-    setError(null);
-    setSuccess(null);
+    if (saving) return;
+    const result = checkOnSubmit(checks, hoursFields(days), days, hoursProblem);
+    setChecks(result.checks);
+    setSubmitted(true);
+    const first = result.problems[0];
+    if (first) {
+      focusField(first);
+      return;
+    }
     setSaving(true);
+    setNotice(null);
     try {
-      const hours = week
-        .map((row, weekday) => ({ weekday, ...row }))
-        .filter((row) => row.open)
-        .map(({ weekday, opensMinutes, closesMinutes }) => ({
-          weekday,
-          opensMinutes,
-          closesMinutes,
-        }));
-      await api.restaurant.replaceHours(hours);
-      setSuccess('Horaires mis à jour.');
+      const saved = await api.restaurant.replaceHours(windowsFromDays(days));
+      setDays(daysFromWindows(saved.hours));
+      setChecks({});
+      setSubmitted(false);
+      setNotice({ tone: 'success', text: 'Horaires enregistrés.' });
+      refreshShell();
     } catch (err) {
-      setError(errorText(err, 'Échec de la mise à jour des horaires.'));
+      if (err instanceof ApiClientError && err.status === 401) {
+        clearSession();
+        router.replace('/login');
+        return;
+      }
+      setNotice({
+        tone: 'danger',
+        text: errorText(err, 'Les horaires n’ont pas pu être enregistrés. Réessayez.'),
+      });
     } finally {
       setSaving(false);
     }
@@ -132,79 +165,231 @@ export default function HoursPage() {
     );
   }
 
+  const summary = submitted
+    ? hoursFields(days).flatMap((field) => {
+        const message = messageOf(checks, field);
+        return message
+          ? [
+              {
+                key: field,
+                message: `${hoursFieldLabel(field)} : ${message}`,
+                onSelect: () => focusField(field),
+              },
+            ]
+          : [];
+      })
+    : [];
+
   return (
     <Stack gap="lg">
       <StepBackLink next={{ href: '/restaurant/menu?etape=3', label: 'Ensuite : le menu' }} />
-      <Heading level={1}>Horaires</Heading>
+      <div className={cx(styles['head'])}>
+        <Heading level={1}>Horaires</Heading>
+        {timezone && (
+          <span className={cx(styles['cityTime'])}>
+            <Icon name="clock" size={16} />
+            {cityTimeLabel(timezone)}
+          </span>
+        )}
+      </div>
       <Text size="small" tone="secondary">
-        Fuseau horaire de la ville : {timezone}
+        Plusieurs plages par jour, par exemple le midi et le soir.
       </Text>
 
       {locked && <Alert tone="info">{UNDER_REVIEW_TEXT}</Alert>}
       {!owner && (
-        <Alert tone="info">
-          Seul le propriétaire du restaurant peut modifier les horaires. Vous pouvez les consulter.
+        <Alert tone="info">Seul le propriétaire du restaurant peut modifier les horaires.</Alert>
+      )}
+      {notice && (
+        <Alert tone={notice.tone} onDismiss={() => setNotice(null)}>
+          {notice.text}
         </Alert>
       )}
-      {error && <Alert tone="danger">{error}</Alert>}
-      {success && <Alert tone="success">{success}</Alert>}
+      <ErrorSummary title={problemsTitle(summary.length)} items={summary} />
 
-      <Stack gap="sm">
-        {week.map((row, i) => (
-          <Inline key={i} align="center" gap="md" className={cx(styles['row'])}>
-            <Text className={cx(styles['dayLabel'])} weight="medium">
-              {weekdayLabel(i)}
-            </Text>
-            <Switch
-              label={row.open ? 'Ouvert' : 'Fermé'}
-              checked={row.open}
-              disabled={!canWrite}
-              onChange={(e) => updateDay(i, { open: e.target.checked })}
-            />
-            {row.open && (
-              <Inline gap="sm" align="center">
-                <input
-                  type="time"
-                  className={cx(styles['timeInput'])}
-                  value={minutesToTimeInput(row.opensMinutes)}
-                  disabled={!canWrite}
-                  onChange={(e) =>
-                    updateDay(i, { opensMinutes: timeInputToMinutes(e.target.value) })
-                  }
-                />
-                <Text size="small" tone="muted">
-                  à
-                </Text>
-                <input
-                  type="time"
-                  className={cx(styles['timeInput'])}
-                  value={minutesToTimeInput(row.closesMinutes)}
-                  disabled={!canWrite}
-                  onChange={(e) =>
-                    updateDay(i, { closesMinutes: timeInputToMinutes(e.target.value) })
-                  }
-                />
-              </Inline>
-            )}
-          </Inline>
+      <div ref={listRef} className={cx(styles['week'])}>
+        {days.map((day, position) => (
+          <DayRow
+            key={day.weekday}
+            day={day}
+            first={position === 0}
+            canWrite={canWrite}
+            message={(field) => messageOf(checks, field)}
+            onToggle={(open) => changeDay(day.weekday, open ? openDay : closeDay)}
+            onSlot={(index, patch) =>
+              changeDay(
+                day.weekday,
+                (current) => updateSlot(current, index, patch),
+                `slot:${day.weekday}:${index}`,
+              )
+            }
+            onBlurSlot={(index) => blur(`slot:${day.weekday}:${index}`)}
+            onAdd={() => {
+              changeDay(day.weekday, addSlot);
+              focusField(`slot:${day.weekday}:${day.slots.length}`);
+            }}
+            onRemove={(index) => changeDay(day.weekday, (current) => removeSlot(current, index))}
+            onCopy={() => change(copyDayToAll(days, day.weekday), `day:${day.weekday}`)}
+          />
         ))}
-      </Stack>
+      </div>
+
+      {days.every((day) => !day.open) && (
+        <Text size="small" tone="secondary">
+          Le restaurant apparaît fermé aux clients tant qu’aucun jour n’est ouvert.
+        </Text>
+      )}
 
       {canWrite && (
         <div>
-          <Button loading={saving} onClick={() => void save()}>
+          <Button size="lg" loading={saving} disabled={saving} onClick={() => void save()}>
             Enregistrer les horaires
           </Button>
         </div>
       )}
-
-      {week.every((row) => !row.open) && (
-        <EmptyState
-          icon="🕒"
-          title="Aucun horaire défini"
-          message="Le restaurant apparaîtra comme fermé tant qu’aucun jour n’est activé."
-        />
-      )}
     </Stack>
+  );
+}
+
+/** R1: one day — open or closed, its slots, « Ajouter une plage », « Copier sur tous les jours ». */
+function DayRow({
+  day,
+  first,
+  canWrite,
+  message,
+  onToggle,
+  onSlot,
+  onBlurSlot,
+  onAdd,
+  onRemove,
+  onCopy,
+}: {
+  readonly day: Day;
+  /** The first day says « Copier sur tous les jours » in words on a computer; the others, by their icon. */
+  readonly first: boolean;
+  readonly canWrite: boolean;
+  readonly message: (field: string) => string | undefined;
+  readonly onToggle: (open: boolean) => void;
+  readonly onSlot: (index: number, patch: Partial<Slot>) => void;
+  readonly onBlurSlot: (index: number) => void;
+  readonly onAdd: () => void;
+  readonly onRemove: (index: number) => void;
+  readonly onCopy: () => void;
+}) {
+  const name = dayName(day.weekday);
+  const lower = name.toLowerCase();
+  const dayMessage = message(`day:${day.weekday}`);
+  const dayMessageId = `hours-day-${day.weekday}-message`;
+  return (
+    <section
+      className={cx(styles['day'], first && styles['firstDay'])}
+      aria-labelledby={`hours-day-${day.weekday}`}
+    >
+      <h2 id={`hours-day-${day.weekday}`} className={cx(styles['dayName'])}>
+        {name}
+      </h2>
+      <span className={cx(styles['toggle'], day.open && styles['toggleOn'])}>
+        <Switch
+          className={cx(styles['toggleSwitch'])}
+          tone="success"
+          label={day.open ? 'Ouvert' : 'Fermé'}
+          aria-label={`Ouvert le ${lower}`}
+          aria-describedby={dayMessage ? dayMessageId : undefined}
+          data-field={`day:${day.weekday}`}
+          checked={day.open}
+          disabled={!canWrite}
+          onChange={(e) => onToggle(e.target.checked)}
+        />
+      </span>
+
+      <div className={cx(styles['slots'])}>
+        {!day.open && <span className={cx(styles['closed'])}>Fermé toute la journée</span>}
+        {day.open &&
+          day.slots.map((slot, index) => {
+            const field = `slot:${day.weekday}:${index}`;
+            const slotMessage = message(field);
+            const messageId = `hours-${day.weekday}-${index}-message`;
+            const label = `${name}, plage ${index + 1}`;
+            const kind = slotKind(slot);
+            const noteId = `hours-${day.weekday}-${index}-note`;
+            const endDescribedBy =
+              [kind === 'day' ? null : noteId, slotMessage ? messageId : null]
+                .filter(Boolean)
+                .join(' ') || undefined;
+            return (
+              <div key={index} className={cx(styles['slotWrap'])}>
+                <div className={cx(styles['slot'], slotMessage && styles['slotInvalid'])}>
+                  <input
+                    type="time"
+                    className={cx(styles['time'])}
+                    aria-label={`${label}, début`}
+                    aria-invalid={slotMessage ? true : undefined}
+                    aria-describedby={slotMessage ? messageId : undefined}
+                    data-field={field}
+                    value={minutesToTimeInput(slot.opens)}
+                    disabled={!canWrite}
+                    onChange={(e) => onSlot(index, { opens: timeInputToMinutes(e.target.value) })}
+                    onBlur={() => onBlurSlot(index)}
+                  />
+                  <span className={cx(styles['to'])} aria-hidden="true">
+                    à
+                  </span>
+                  <input
+                    type="time"
+                    className={cx(styles['time'])}
+                    aria-label={`${label}, fin`}
+                    aria-invalid={slotMessage ? true : undefined}
+                    aria-describedby={endDescribedBy}
+                    value={minutesToTimeInput(slot.closes)}
+                    disabled={!canWrite}
+                    onChange={(e) => onSlot(index, { closes: timeInputToMinutes(e.target.value) })}
+                    onBlur={() => onBlurSlot(index)}
+                  />
+                  {kind !== 'day' && (
+                    <span id={noteId} className={cx(styles['note'])}>
+                      {kind === 'night' ? '(lendemain)' : 'toute la journée'}
+                    </span>
+                  )}
+                  {canWrite && (
+                    <button
+                      type="button"
+                      className={cx(styles['remove'])}
+                      aria-label={`Retirer la plage ${index + 1} du ${lower}`}
+                      onClick={() => onRemove(index)}
+                    >
+                      <Icon name="x" size={16} />
+                    </button>
+                  )}
+                </div>
+                {slotMessage && (
+                  <p id={messageId} className={cx(styles['message'])}>
+                    {slotMessage}
+                  </p>
+                )}
+              </div>
+            );
+          })}
+        {canWrite && canAddSlot(day) && (
+          <button type="button" className={cx(styles['add'])} onClick={onAdd}>
+            <Icon name="plus" size={16} />
+            Ajouter une plage
+            <VisuallyHidden>{` le ${lower}`}</VisuallyHidden>
+          </button>
+        )}
+        {dayMessage && (
+          <p id={dayMessageId} className={cx(styles['message'], styles['dayMessage'])}>
+            {dayMessage}
+          </p>
+        )}
+      </div>
+
+      {canWrite && (
+        <button type="button" className={cx(styles['copy'])} onClick={onCopy}>
+          <Icon name="copy" size={16} />
+          <span className={cx(styles['copyText'])}>Copier sur tous les jours</span>
+          <VisuallyHidden>{` les horaires du ${lower}`}</VisuallyHidden>
+        </button>
+      )}
+    </section>
   );
 }

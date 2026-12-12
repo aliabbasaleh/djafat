@@ -8,10 +8,22 @@ export interface SwitchProps
   extends Omit<InputHTMLAttributes<HTMLInputElement>, 'className' | 'id' | 'type'> {
   readonly label: string;
   readonly className?: string;
+  /**
+   * FEAT-032: `success` draws the switch of an open or available state in green, like its words (« Ouvert »,
+   * « Disponible »); `brand`, the default, in the brand's colour.
+   */
+  readonly tone?: 'brand' | 'success';
 }
 
 /** A real `<input type="checkbox">` under the hood (`role="switch"` on top) — full keyboard/AT support for free. */
-export function Switch({ label, className, checked, disabled, ...rest }: SwitchProps) {
+export function Switch({
+  label,
+  className,
+  checked,
+  disabled,
+  tone = 'brand',
+  ...rest
+}: SwitchProps) {
   const id = useId();
   return (
     <label
@@ -29,7 +41,12 @@ export function Switch({ label, className, checked, disabled, ...rest }: SwitchP
           {...rest}
         />
         <span
-          className={cx(styles['switchTrack'], checked && styles['checked'])}
+          className={cx(
+            styles['switchTrack'],
+            checked && styles['checked'],
+            tone === 'success' && styles['success'],
+          )}
+          data-tone={tone}
           aria-hidden="true"
         >
           <span className={styles['switchThumb']} />

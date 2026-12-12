@@ -63,7 +63,7 @@ export function Pagination({ page, limit, total, onPageChange, busy }: Paginatio
     <div className={cx(styles['pagination'])}>
       <Button
         variant="secondary"
-        size="sm"
+        size="md"
         disabled={page <= 1 || busy}
         onClick={() => onPageChange(page - 1)}
       >
@@ -74,7 +74,7 @@ export function Pagination({ page, limit, total, onPageChange, busy }: Paginatio
       </Text>
       <Button
         variant="secondary"
-        size="sm"
+        size="md"
         disabled={page >= totalPages || busy}
         onClick={() => onPageChange(page + 1)}
       >

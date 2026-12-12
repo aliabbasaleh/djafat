@@ -8,6 +8,45 @@ Format: date · what changed · affected areas · verification · newly discover
 
 ---
 
+## 2026-12-12 — Sync S-077: FEAT-032 on our branch (0.37.0); the owner's two new branches
+
+Our branch `feat/console-restaurant`: `db52a98` (five advisories published against an unchanged lock file, accepted by
+the user with their reason — `DEP-01`) and `42df39c` (FEAT-032, the restaurant console's phase 4: the order board in
+tabs, the ringing on every page, the refusal's reasons, the pause switch and its reminder, the dish panel, several and
+night hours, the statement, no emoji; kit additions). **Verified:** `verify --full` on an isolated database without a new
+failure (E2E unavailable); Chrome on the production build — every manual scenario, the seven sizes, keyboard and names,
+and the fixes of an independent review (3 major, 12 minor). **Learned:** macOS empties `/private/tmp` of files left
+unopened for about three days — the private environment's scripts and `.env` were rebuilt from the session's
+transcript; a sticky side panel cannot stay pinned beside a shorter list, and sizing it from its viewport position then
+feeds back into the page height. **New:** `FE-15` (network errors in English), `DOC-05` (SPEC-026-02 out of date). The
+owner's branches `feat/030c-order-rules` (« Paramètres » routes, migration 0044) and `feat/outbox-stuck-observability`
+read, not run.
+
+---
+
+## 2026-12-11 — Sync S-076 extended: the owner's `fix/mail-bienvenue-etapes`
+
+One commit on a new branch (`96d5375`, 2026-12-10, `apps/api` only): the restaurant's welcome e-mail lists the five steps,
+with its test — the e-mail part of `API-04`, read, not run, not merged. Affected: `apps/api` auth providers. **Still
+open:** SPEC-022-03 R6 says four steps (a new version of the spec when the branch is merged).
+
+---
+
+## 2026-12-07 — Syncs S-073 to S-076: 0.35.0 and 0.36.0 on `main`; the owner's branch merged and deleted
+
+0.35.0 (PR #48, `691e63c`): FEAT-029 sign-in and sign-up for the four apps, FEAT-030 the admin « Paramètres » (waiting for
+the owner's routes), FEAT-031 the demo's photos, grid and footer. 0.36.0 (PR #49, `3601f8f`): the owner's
+`feat/connexion-integration` — a dish's photo sent from the restaurant console, the restaurant sign-up in five steps —
+merged with `main` by us, then the branch deleted. Affected: the restaurant console, `apps/api` catalog (the owner's
+route), `packages/sdk`, `packages/core` (the five steps), FEAT-022's specs. **Verified:** both pull requests on green
+checks (Linux, Windows, integration, gitleaks, audit); `verify --full` on an isolated database without a new failure (E2E
+unavailable); Chrome on production builds (sign-in screens at seven widths; the five steps, a dish photo uploaded, kept
+and shown by the site). **Learned:** `verify:fast` compares with `HEAD`, so after a committed merge it skips lint,
+typecheck and tests — run `verify --full`; the merge alone passed every unit test yet failed the API's typecheck (vitest
+does not typecheck: `TEST-09`). **New:** `API-04` (the restaurant's welcome e-mail still lists four steps).
+
+---
+
 ## 2026-12-06 — Sync S-072: the one-page checkout built (0.34.0)
 
 FEAT-028 in a pull request: the cart page becomes the checkout — where to deliver, the payment chosen before

@@ -1,9 +1,81 @@
-.card {
-  display: flex;
-  flex-direction: column;
+/* FEAT-032 (SPEC-032-07): the statement — two large tiles, then the delivered orders. */
+
+.tiles,
+.counts {
+  display: grid;
   gap: calc(var(--djafat-space-3) * 1px);
+  margin: 0;
+}
+.tiles {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+}
+.counts {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  max-width: 560px;
+}
+
+.tile {
+  display: grid;
+  align-content: start;
+  gap: calc(var(--djafat-space-1) * 1px);
   padding: calc(var(--djafat-space-4) * 1px);
   border: 1px solid var(--djafat-color-border-default);
-  border-radius: 10px;
+  border-radius: calc(var(--djafat-radius-lg) * 1px);
   background: var(--djafat-color-bg-surface);
+}
+.tile dd {
+  margin: 0;
+}
+/* « Disponible »: marked in green — by its word first, the colour only adds to it. */
+.available {
+  border: 2px solid var(--djafat-color-state-success);
+}
+.tileTitle {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--djafat-space-2) * 1px);
+  font-size: calc(var(--djafat-type-size-small) * 1px);
+  font-weight: var(--djafat-type-weight-bold);
+  color: var(--djafat-color-text-secondary);
+}
+.available .tileTitle {
+  color: var(--djafat-color-state-success);
+}
+.amount,
+.count {
+  font-size: calc(var(--djafat-type-size-h2) * 1px);
+  font-weight: var(--djafat-type-weight-extrabold);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+  color: var(--djafat-color-text-primary);
+}
+.explain {
+  font-size: calc(var(--djafat-type-size-small) * 1px);
+  color: var(--djafat-color-text-secondary);
+}
+
+.delivered {
+  display: grid;
+  gap: calc(var(--djafat-space-3) * 1px);
+}
+.delivered h2 {
+  margin: 0;
+}
+.retry {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(var(--djafat-space-3) * 1px);
+  font-size: calc(var(--djafat-type-size-small) * 1px);
+  color: var(--djafat-color-text-secondary);
+}
+
+.historyLink {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: calc(var(--djafat-space-1) * 1px);
+  min-height: calc(var(--djafat-touch-target-min) * 1px);
+  font-weight: var(--djafat-type-weight-bold);
+  color: var(--djafat-color-text-link);
 }

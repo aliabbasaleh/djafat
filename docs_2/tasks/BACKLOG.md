@@ -469,9 +469,9 @@ Every known task, grouped by roadmap phase. Order of execution and the reasoning
 
 - **Area:** restaurant app, `packages/sdk`, API (catalog), FEAT-022's spec · **Priority:** Medium · **Why:**
   [`FE-14`](../FINDINGS.md#fe-14), [`TEST-08`](../FINDINGS.md#test-08), [`TEST-09`](../FINDINGS.md#test-09),
-  [`DOC-04`](../FINDINGS.md#doc-04) · **Owner:** the repository's owner (`kcerha`) · **Status:** Done in a pull request — the branch
-  merged with `main` on `merge/connexion-integration` (0.36.0): `FE-14` and `TEST-08` checked, `TEST-09` fixed by us at the
-  user's request (`17ee998`), `DOC-04` (`8213306`); complete once merged on green checks _(updated 2026-12-07, sync S-075)_
+  [`DOC-04`](../FINDINGS.md#doc-04) · **Owner:** the repository's owner (`kcerha`) · **Status:** Done — merged with `main` on green
+  checks as PR #49 (`3601f8f`, 0.36.0), with our fix of `TEST-09` and SPEC-022-05 v6; the branch deleted at the user's
+  request _(updated 2026-12-07, sync S-076)_
 - **Done when:** the branch carries the product-photo route and SDK method its menu page calls, the API test expects the
   five steps, the product service's unit test passes its photo storage and `uploadPhoto` has tests, SPEC-022-05
   describes the five steps, and its pull request passes on Linux and Windows. The branch starts from
@@ -498,6 +498,21 @@ Every known task, grouped by roadmap phase. Order of execution and the reasoning
   list) and the sign-in screens are tried on a real phone.
 - **Test:** `docs/features/FEAT-029-connexion-inscription/`, `FEAT-030-parametres-admin/`, `FEAT-031-demo-grille-pied-de-page/`
   — ten specs, `review.md`, `progress.md` (Chrome at the seven widths), `verify --full` without a new failure.
+
+---
+
+### T-626 · Interface overhaul, phase 4: the restaurant console (FEAT-032) _(added 2026-12-12, sync S-077)_
+
+- **Area:** `apps/restaurant` (the order board, ringing, refusal, pause, menu, hours, statement, history, profile),
+  `packages/ui` (`Tabs`, `AppShell`, `AdaptiveDialog`, `useMediaQuery`, `Switch`, `useOverlay`), `packages/tokens`
+  (icons), `packages/sdk` (no emoji in the status line) · **Priority:** High · **Why:** the user's « Build phase 4 »
+  (2026-12-07) after three rounds of questions · **Owner:** `mainoufils` · **Status:** Done on `feat/console-restaurant`
+  (`42df39c`, 0.37.0); pull request next
+- **Done when:** the pull request is merged on green checks; then the console is tried on a real kitchen tablet and phone
+  (the ring heard, not counted).
+- **Test:** `docs/features/FEAT-032-console-restaurant/` — eight specs, `review.md` (3 major and 12 minor findings fixed,
+  `DOC-05` deferred), `progress.md` (Chrome at the seven sizes on the production build), `verify --full` without a new
+  failure (E2E unavailable).
 
 ---
 

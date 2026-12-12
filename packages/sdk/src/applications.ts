@@ -244,17 +244,20 @@ export function restaurantSubmitState(
   };
 }
 
-/** R4: the state line above the steps; `null` while still to complete. */
+/**
+ * R4: the state line above the steps; `null` while still to complete. FEAT-032 (SPEC-032-08 R4, SPEC-022-05
+ * v7): words only — the console's message draws its own icon, no pictogram serves as one.
+ */
 export function restaurantStatusLine(
   application: Pick<RestaurantApplication, 'status' | 'rejectionReason'>,
 ): string | null {
   switch (application.status) {
     case 'pending_review':
-      return '⏳ En cours de vérification par DJAFAT — vous recevrez un e-mail.';
+      return 'En cours de vérification par DJAFAT — vous recevrez un e-mail.';
     case 'rejected':
-      return `❌ Refusé : « ${application.rejectionReason ?? 'sans motif'} » — corrigez, puis renvoyez.`;
+      return `Refusé : « ${application.rejectionReason ?? 'sans motif'} » — corrigez, puis renvoyez.`;
     case 'approved':
-      return '✅ Validé : votre restaurant est visible des clients.';
+      return 'Validé : votre restaurant est visible des clients.';
     default:
       return null;
   }

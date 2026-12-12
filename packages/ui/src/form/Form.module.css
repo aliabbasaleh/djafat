@@ -239,6 +239,10 @@ select.control {
 .switchTrack.checked {
   background: var(--djafat-color-text-brand);
 }
+/* FEAT-032: an open or available state, green like its words. */
+.switchTrack.checked.success {
+  background: var(--djafat-color-state-success);
+}
 .switchThumb {
   position: absolute;
   top: 2px;

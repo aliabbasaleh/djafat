@@ -56,6 +56,7 @@ export * from './navigation/MobileNav.js';
 export * from './navigation/Tabs.js';
 
 // Overlay
+export * from './overlay/AdaptiveDialog.js';
 export * from './overlay/Drawer.js';
 export * from './overlay/Modal.js';
 export * from './overlay/Popover.js';
@@ -71,4 +72,5 @@ export * from './catalog/RestaurantStatusBadge.js';
 // Tokens bridge (space scale + calc(...) helper — docs/21 §2)
 export * from './tokens.js';
 export * from './utils/cx.js';
+export * from './utils/useMediaQuery.js';
 export type { CSSVarStyle } from './utils/css-vars.js';

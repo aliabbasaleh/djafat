@@ -52,6 +52,7 @@ Validation : `pnpm check:specs`. Matrice de traçabilité :
 | [FEAT-029](FEAT-029-connexion-inscription/feature.md)          | interface, comptes             | done — construite (0.35.0) — phase 3 : connexion et inscription, erreurs pendant la saisie, code en six cases                                              |
 | [FEAT-030](FEAT-030-parametres-admin/feature.md)               | interface, admin               | done — construite (0.35.0) — « Paramètres » de l'admin ; attend les routes du serveur (SPEC-030-03)                                                        |
 | [FEAT-031](FEAT-031-demo-grille-pied-de-page/feature.md)       | interface, démonstration       | done — construite (0.35.0) — photos de la démo, quatre restaurants par ligne, pied de page de cinq liens                                                   |
+| [FEAT-032](FEAT-032-console-restaurant/feature.md)             | interface, restaurant          | done — construite (0.37.0) — phase 4 : tableau en onglets, sonnerie, pause, menu, horaires, relevé                                                         |
 
 ## Paiement — en pause (2026-11-06)
 
