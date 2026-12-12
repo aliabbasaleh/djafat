@@ -71,6 +71,23 @@ model PlatformSetting {
   @@map("platform_settings")
 }
 
+/// FEAT-030.A (migration 0044): DJAFAT's own company profile — one row, id
+/// fixed to "global". No document columns yet: those are FEAT-030.B.
+model CompanyProfile {
+  id              String   @id @default("global")
+  legalName       String   @map("legal_name")
+  address         String?
+  phone           String?
+  email           String?
+  rccmNumber      String?  @map("rccm_number")
+  nifNumber       String?  @map("nif_number")
+  updatedByUserId String?  @map("updated_by_user_id") @db.Uuid
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime @default(now()) @map("updated_at") @db.Timestamptz(6)
+
+  @@map("company_profile")
+}
+
 model FeatureFlag {
   key       String   @id
   enabled   Boolean  @default(false)

@@ -47,6 +47,10 @@ export type AuditAction =
   | 'PRODUCT_AVAILABILITY_CHANGED'
   | 'PRODUCT_OPTION_GROUP_CREATED'
   | 'PRODUCT_OPTION_GROUP_UPDATED'
+  | 'PRODUCT_OPTION_GROUP_ENABLED'
+  | 'PRODUCT_OPTION_GROUP_DISABLED'
+  | 'PRODUCT_OPTION_ADDED'
+  | 'PRODUCT_OPTION_UPDATED'
   | 'PRODUCT_PHOTO_UPLOADED'
   // Bloc 10 — Restaurant app (docs/33 §hours).
   | 'RESTAURANT_HOURS_REPLACED'
@@ -63,7 +67,11 @@ export type AuditAction =
   | 'CHANGE_APPROVED'
   | 'CHANGE_REJECTED'
   // FEAT-022 — a signed-in customer became a courier or a restaurant (SPEC-022-08).
-  | 'ROLE_SELF_SIGNUP';
+  | 'ROLE_SELF_SIGNUP'
+  // FEAT-030.A — DJAFAT's own company profile (SPEC-030-03).
+  | 'ADMIN_SETTINGS_COMPANY_UPDATED'
+  // FEAT-030.C — order rules (COD caps, unpaid-order TTL).
+  | 'ADMIN_SETTINGS_ORDER_RULES_UPDATED';
 
 export interface AuditLogEntry {
   readonly actorUserId?: string | null;

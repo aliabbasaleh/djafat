@@ -63,6 +63,27 @@ export interface AdminSettings {
   readonly lastChanges: Partial<Record<SettingsSection, SettingsChange>>;
 }
 
+/**
+ * `PUT /admin/settings/order-rules` as the server takes it (SPEC-030-03 v2, the owner's FEAT-030.C): the three caps
+ * flat, beside the unpaid-order time limit. The screens keep the shape they read (`codCapsMinor`).
+ */
+export interface OrderRulesUpdate {
+  readonly unpaidOrderTtlSeconds: number;
+  readonly codCapT1Minor: string;
+  readonly codCapT2Minor: string;
+  readonly codCapT3Minor: string;
+}
+
+/** SPEC-030-03 v2: the order rules as read, in the server's writing shape. */
+export function orderRulesUpdate(rules: OrderRulesSettings): OrderRulesUpdate {
+  return {
+    unpaidOrderTtlSeconds: rules.unpaidOrderTtlSeconds,
+    codCapT1Minor: rules.codCapsMinor.t1,
+    codCapT2Minor: rules.codCapsMinor.t2,
+    codCapT3Minor: rules.codCapsMinor.t3,
+  };
+}
+
 export interface MobileMoneyUpdate {
   readonly enabled: boolean;
   readonly merchantNumber: string | null;
@@ -110,7 +131,7 @@ export function createAdminSettingsClient(http: ApiHttp) {
     companyDocumentLink: (kind: CompanyDocumentKind) =>
       http.get<PhotoLink>(`/admin/settings/company/documents/${encodeURIComponent(kind)}`),
     updateOrderRules: (input: OrderRulesSettings) =>
-      http.put<AdminSettings>('/admin/settings/order-rules', { body: input }),
+      http.put<AdminSettings>('/admin/settings/order-rules', { body: orderRulesUpdate(input) }),
     updateContacts: (input: ContactSettings) =>
       http.put<AdminSettings>('/admin/settings/contacts', { body: input }),
   };

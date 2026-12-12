@@ -234,7 +234,7 @@ describe('SPEC-022-02 R8, SPEC-022-03 R6 — « Bienvenue sur DJAFAT »', () => 
     }
   });
 
-  it('SPEC-022-03-SC06 — the restaurant: not visible yet, the four steps of the console', () => {
+  it('SPEC-022-03-SC06 — the restaurant: not visible yet, the five steps of the console', () => {
     const { subject, text } = accountNoticeMessage({
       kind: 'welcome',
       to: 'awa@example.td',
@@ -244,9 +244,10 @@ describe('SPEC-022-02 R8, SPEC-022-03 R6 — « Bienvenue sur DJAFAT »', () => 
     expect(text).toContain("Il n'est pas encore visible des clients.");
     for (const step of [
       '1. Emplacement',
-      '2. Horaires et menu',
-      '3. Logo et photo de couverture',
-      '4. Papiers',
+      '2. Horaires d’ouverture',
+      '3. Menu',
+      '4. Logo et photo de couverture',
+      '5. Papiers',
       '« Envoyer pour validation »',
     ]) {
       expect(text).toContain(step);

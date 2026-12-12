@@ -30,7 +30,7 @@ function client() {
 const json = (call: Call | undefined) => JSON.parse(String(call?.body)) as unknown;
 
 describe('SPEC-030-03 — le client des paramètres de la console admin', () => {
-  it('SPEC-030-03-SC01 — les sept appels : méthodes, chemins et corps des routes proposées', async () => {
+  it('SPEC-030-03-SC01 (v2) — les sept appels : méthodes, chemins et corps (règles de commande : plafonds à plat, comme le serveur)', async () => {
     const { api, calls } = client();
     const pdf = new Blob([Uint8Array.of(0x25, 0x50, 0x44, 0x46)], { type: 'application/pdf' });
 
@@ -78,9 +78,12 @@ describe('SPEC-030-03 — le client des paramètres de la console admin', () => 
     });
     expect(json(calls[2])).toMatchObject({ legalName: 'DJAFAT', phone: '+23566868973' });
     expect(calls[3]).toMatchObject({ contentType: 'application/pdf', body: pdf });
+    // SPEC-030-03 v2: the server built by the owner takes the three caps flat.
     expect(json(calls[5])).toEqual({
-      codCapsMinor: { t1: '10000', t2: '25000', t3: '60000' },
       unpaidOrderTtlSeconds: 900,
+      codCapT1Minor: '10000',
+      codCapT2Minor: '25000',
+      codCapT3Minor: '60000',
     });
     expect(json(calls[6])).toEqual({
       whatsappOrderNumber: '+23566868973',
