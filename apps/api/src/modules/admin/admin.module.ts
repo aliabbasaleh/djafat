@@ -18,6 +18,7 @@ import { ApplicationsAdminController } from './applications-admin.controller';
 import { ApplicationsService } from './applications.service';
 import { AdminSettingsController } from './admin-settings.controller';
 import { AdminSettingsService } from './admin-settings.service';
+import { OutboxAdminController } from './outbox-admin.controller';
 
 /**
  * Skeleton (Bloc 0) + guard-stack proof endpoints (Bloc 1, see
@@ -48,6 +49,7 @@ import { AdminSettingsService } from './admin-settings.service';
     NeighbourhoodsAdminController,
     ApplicationsAdminController,
     AdminSettingsController,
+    OutboxAdminController,
   ],
   providers: [PhoneOrdersService, OfflineOrdersService, ApplicationsService, AdminSettingsService],
 })
