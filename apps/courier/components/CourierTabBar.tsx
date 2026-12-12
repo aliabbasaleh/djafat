@@ -5,40 +5,30 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { tokens } from '@djafat/tokens';
 import { Icon } from './Icon';
 import { useCourierLive } from '../lib/courier-live';
-import {
-  COURIER_TABS,
-  homeTabLabel,
-  liveBar,
-  offerWaiting,
-  type CourierTab,
-  type LiveBar,
-} from '../lib/tabs';
+import { COURIER_TABS, liveBar, type CourierTab, type LiveBar } from '../lib/tabs';
 
 type TabBarProps = Parameters<NonNullable<ComponentProps<typeof Tabs>['tabBar']>>[0];
 
 /**
- * The courier app's bottom bar (FEAT-026, SPEC-026-04): the bar that keeps a course in view (R6),
- * then the four tabs (R1) — the active one navy and bold with an orange mark on top, the Accueil
- * with an orange dot while an offer waits (R7). Drawn here rather than by the navigation library
- * so it matches the confirmed mock-up (FEAT-026-VIS06).
+ * The courier app's bottom bar (FEAT-026, SPEC-026-04): the bar that keeps the delivery in
+ * progress in view (R6), then the four tabs (R1) — the active one navy and bold with an orange
+ * mark on top. An offer makes no bar and no dot since v3: it covers the whole screen (FEAT-033,
+ * SPEC-033-02). Drawn here rather than by the navigation library so it matches the confirmed
+ * mock-up (FEAT-026-VIS06).
  */
 export function CourierTabBar({ state, navigation }: TabBarProps) {
   const live = useCourierLive();
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const current = (state.routes[state.index]?.name ?? 'home') as CourierTab;
-  // SPEC-026-04 « Erreurs et cas limites »: when the data could not be read, no bar and no marker
-  // (the Accueil shows its error and « Réessayer »), even if an earlier read had found a course.
+  // SPEC-026-04 « Erreurs et cas limites »: when the data could not be read, no bar (the Accueil
+  // shows its error and « Réessayer »), even if an earlier read had found a course.
   const ready = live.state === 'ready';
-  const offer = ready ? live.offer : null;
-  const bar = liveBar(current, offer, ready ? live.activeDelivery : null, live.now);
-  const waiting = offerWaiting(offer, live.now);
+  const bar = liveBar(current, ready ? live.activeDelivery : null);
 
-  // Announced once when it appears — never every second of the countdown. iOS has no live
-  // region: it is told directly; Android and the web read the hidden live text below.
-  const announcement = bar
-    ? `${bar.kind === 'offer' ? 'Nouvelle course' : 'Livraison en cours'}, ${bar.restaurant}`
-    : '';
+  // Announced once when it appears. iOS has no live region: it is told directly; Android and the
+  // web read the hidden live text below.
+  const announcement = bar ? `${bar.title}, ${bar.restaurant}` : '';
   useEffect(() => {
     if (announcement && Platform.OS === 'ios') {
       AccessibilityInfo.announceForAccessibility(announcement);
@@ -57,33 +47,24 @@ export function CourierTabBar({ state, navigation }: TabBarProps) {
       <Text aria-live="polite" style={styles.announcer}>
         {announcement}
       </Text>
-      {bar && (
-        <LiveBarView
-          bar={bar}
-          onPress={() => (bar.kind === 'offer' ? open('home') : router.push('/delivery'))}
-        />
-      )}
+      {bar && <LiveBarView bar={bar} onPress={() => router.push('/delivery')} />}
       <View accessibilityRole="tablist" style={[styles.tabs, { paddingBottom: insets.bottom }]}>
         {COURIER_TABS.map((tab) => {
           const focused = current === tab.name;
-          const marked = tab.name === 'home' && waiting;
           return (
             <Pressable
               key={tab.name}
               accessibilityRole="tab"
               accessibilityState={{ selected: focused }}
-              accessibilityLabel={tab.name === 'home' ? homeTabLabel(waiting) : tab.label}
+              accessibilityLabel={tab.label}
               onPress={() => open(tab.name)}
               style={styles.tab}
             >
               {focused && <View style={styles.mark} />}
-              <View>
-                <Icon
-                  name={tab.icon}
-                  color={focused ? tokens.color.text.primary : tokens.color.text.muted}
-                />
-                {marked && <View style={styles.dot} />}
-              </View>
+              <Icon
+                name={tab.icon}
+                color={focused ? tokens.color.text.primary : tokens.color.text.muted}
+              />
               <Text style={[styles.label, focused && styles.labelActive]} numberOfLines={1}>
                 {tab.label}
               </Text>
@@ -109,7 +90,7 @@ function LiveBarView({ bar, onPress }: { bar: LiveBar; onPress: () => void }) {
       </View>
       <Pressable
         accessibilityRole="button"
-        accessibilityHint={bar.kind === 'offer' ? 'Ouvre l’Accueil' : 'Ouvre la livraison'}
+        accessibilityHint="Ouvre la livraison"
         onPress={onPress}
         style={styles.barAction}
       >
@@ -144,17 +125,6 @@ const styles = StyleSheet.create({
     height: 3,
     borderBottomLeftRadius: 3,
     borderBottomRightRadius: 3,
-    backgroundColor: tokens.color.brand.primary,
-  },
-  dot: {
-    position: 'absolute',
-    top: -3,
-    right: -5,
-    width: 12,
-    height: 12,
-    borderRadius: 6,
-    borderWidth: 2,
-    borderColor: tokens.color.bg.surface,
     backgroundColor: tokens.color.brand.primary,
   },
   label: {

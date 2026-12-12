@@ -8,13 +8,14 @@ import { Screen } from '../../../components/Screen';
 import { BigButton } from '../../../components/BigButton';
 import { Badge } from '../../../components/Badge';
 import { MobileMoneyCard } from '../../../components/MobileMoneyCard';
+import { IconText } from '../../../components/IconText';
+import { StatTile } from '../../../components/StatTile';
 import { api } from '../../../lib/api';
 import { useAuth } from '../../../lib/auth-context';
+import { earningsView } from '../../../lib/earnings';
 import { formatMoney } from '../../../lib/format';
 
 type LoadState = 'loading' | 'ready' | 'error';
-
-const MIN_WITHDRAWAL = 2000n; // FEAT-014 — the server enforces it; shown here to explain the button
 
 const dayLabel = (iso: string) =>
   new Date(iso).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
@@ -37,6 +38,10 @@ const PAYOUT_STATUS: Record<
  * FEAT-026 (SPEC-026-04 R4): a tab now — no « Retour » — and the delivered
  * courses moved to the « Courses » tab, so they are not repeated here. Read
  * each time the tab opens, as when it was a screen of its own.
+ *
+ * FEAT-033 (SPEC-033-06 R1-R3): two tiles (today, this week), and the balance
+ * line by line with what each amount means — the cash to hand over explained,
+ * never a bare « − 30 000 FCFA ».
  */
 export default function EarningsScreen() {
   const { signOut } = useAuth();
@@ -85,9 +90,7 @@ export default function EarningsScreen() {
     }
   }
 
-  const open = payouts.find((p) => p.status === 'requested');
-  const net = earnings ? BigInt(earnings.balance.net.minor) : 0n;
-  const owesCash = earnings ? BigInt(earnings.balance.cashHeld.minor) > 0n : false;
+  const view = earnings ? earningsView(earnings, payouts) : null;
 
   return (
     <Screen tabbed>
@@ -103,52 +106,62 @@ export default function EarningsScreen() {
         </>
       )}
 
-      {state === 'ready' && earnings && (
+      {state === 'ready' && view && (
         <>
-          <View style={styles.hero}>
-            <Text style={styles.heroLabel}>Cette semaine</Text>
-            <Text style={styles.heroValue}>{formatMoney(earnings.week.amount)}</Text>
-            <Text style={styles.subtle}>
-              {earnings.week.count} course{earnings.week.count > 1 ? 's' : ''} · aujourd’hui{' '}
-              {formatMoney(earnings.today.amount)} ({earnings.today.count})
-            </Text>
+          <View style={styles.tiles}>
+            {view.tiles.map((tile) => (
+              <StatTile
+                key={tile.label}
+                label={tile.label}
+                value={tile.amount}
+                sub={tile.note ? `${tile.count} · ${tile.note}` : tile.count}
+                a11y={tile.note ? `${tile.a11y}, ${tile.note}` : tile.a11y}
+              />
+            ))}
           </View>
 
           <View style={styles.card}>
-            <View style={styles.row}>
-              <Text style={styles.label}>Gains disponibles</Text>
-              <Text style={styles.value}>{formatMoney(earnings.balance.available)}</Text>
-            </View>
-            {owesCash && (
-              <View style={styles.row}>
-                <Text style={styles.label}>Espèces encaissées à reverser</Text>
-                <Text style={styles.value}>− {formatMoney(earnings.balance.cashHeld)}</Text>
+            <Text style={styles.cardTitle} accessibilityRole="header">
+              Mon solde
+            </Text>
+            {view.balance.map((line) => {
+              const total = line.label === 'À recevoir';
+              return (
+                <View key={line.label} style={[styles.line, total && styles.total]}>
+                  <View style={styles.row}>
+                    <Text style={total ? styles.labelStrong : styles.label}>{line.label}</Text>
+                    <Text style={total ? styles.net : styles.value}>{line.amount}</Text>
+                  </View>
+                  <Text style={styles.explanation}>{line.explanation}</Text>
+                </View>
+              );
+            })}
+            {view.cashFirst ? (
+              <View style={styles.cashFirst}>
+                <IconText icon="hand-coins" color={tokens.color.state.warning} strong>
+                  {view.cashFirst}
+                </IconText>
               </View>
-            )}
-            <View style={[styles.row, styles.total]}>
-              <Text style={styles.labelStrong}>À recevoir</Text>
-              <Text style={styles.net}>{formatMoney(earnings.balance.net)}</Text>
-            </View>
-            {open ? (
-              <Badge
-                tone="info"
-                label={`Retrait de ${formatMoney(open.requested)} en préparation`}
-              />
-            ) : (
+            ) : null}
+            {view.withdrawal?.kind === 'pending' ? (
+              <Badge tone="info" icon="hourglass" label={view.withdrawal.text} />
+            ) : null}
+            {view.withdrawal?.kind === 'button' ? (
               <>
                 <BigButton
-                  label="Retirer maintenant"
+                  label={view.withdrawal.label}
                   onPress={() => void withdraw()}
                   loading={busy}
-                  disabled={net < MIN_WITHDRAWAL}
+                  disabled={!view.withdrawal.enabled}
                 />
-                <Text style={styles.note}>
-                  Sur votre Mobile Money, dès 2 000 FCFA ; frais de l’opérateur à votre charge.
-                  Sinon, versement automatique chaque lundi, sans frais.
-                </Text>
+                <Text style={styles.note}>{view.withdrawal.note}</Text>
               </>
+            ) : null}
+            {message && (
+              <Text style={styles.note} accessibilityLiveRegion="polite" aria-live="polite">
+                {message}
+              </Text>
             )}
-            {message && <Text style={styles.note}>{message}</Text>}
           </View>
 
           {/* FEAT-022 (SPEC-022-07 R6): where the earnings go, and a new number for DJAFAT. */}
@@ -194,9 +207,15 @@ const styles = StyleSheet.create({
   },
   title: { fontSize: tokens.type.size.h1, fontWeight: '700', color: tokens.color.text.primary },
   subtle: { fontSize: tokens.type.size.body, color: tokens.color.text.secondary },
-  hero: { marginBottom: tokens.space['4'], gap: tokens.space['1'] },
-  heroLabel: { fontSize: tokens.type.size.label, color: tokens.color.text.secondary },
-  heroValue: { fontSize: 40, fontWeight: '800', color: tokens.color.text.brand },
+  tiles: { flexDirection: 'row', gap: tokens.space['3'], marginBottom: tokens.space['3'] },
+  cardTitle: { fontSize: 18, fontWeight: '700', color: tokens.color.text.primary },
+  line: { gap: 2 },
+  explanation: { fontSize: tokens.type.size.label, color: tokens.color.text.muted },
+  cashFirst: {
+    padding: tokens.space['3'],
+    borderRadius: tokens.radius.md,
+    backgroundColor: tokens.color.state.warningBg,
+  },
   card: {
     backgroundColor: tokens.color.bg.surface,
     borderRadius: tokens.radius.lg,
@@ -222,8 +241,18 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     color: tokens.color.text.primary,
   },
-  value: { fontSize: tokens.type.size.body, fontWeight: '700', color: tokens.color.text.primary },
-  net: { fontSize: tokens.type.size.h2, fontWeight: '800', color: tokens.color.text.brand },
+  value: {
+    fontSize: tokens.type.size.body,
+    fontWeight: '700',
+    color: tokens.color.text.primary,
+    fontVariant: ['tabular-nums'],
+  },
+  net: {
+    fontSize: tokens.type.size.h2,
+    fontWeight: '800',
+    color: tokens.color.text.brand,
+    fontVariant: ['tabular-nums'],
+  },
   note: { fontSize: tokens.type.size.label, color: tokens.color.text.secondary },
   section: {
     fontSize: tokens.type.size.h2,

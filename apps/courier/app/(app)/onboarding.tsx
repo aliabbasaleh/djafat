@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'expo-router';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { tokens } from '@djafat/tokens';
+import type { IconName } from '@djafat/tokens/icons';
 import {
   COURIER_VEHICLES,
   MOBILE_MONEY_PROVIDERS,
@@ -20,6 +21,7 @@ import {
 import { Screen } from '../../components/Screen';
 import { BigButton } from '../../components/BigButton';
 import { Badge } from '../../components/Badge';
+import { Icon } from '../../components/Icon';
 import { PhoneInput } from '../../components/PhoneInput';
 import { PhotoSourceSheet } from '../../components/PhotoSourceSheet';
 import { api } from '../../lib/api';
@@ -29,7 +31,7 @@ import {
   PHOTO_LABELS,
   PROVIDER_LABELS,
   VEHICLE_LABELS,
-  VEHICLE_MARKS,
+  VEHICLE_ICONS,
   applicationBanner,
   applicationErrorMessage,
   canEdit,
@@ -134,13 +136,17 @@ export default function OnboardingScreen() {
       </Text>
       {user?.fullName ? <Text style={styles.subtle}>{user.fullName}</Text> : null}
       <View style={styles.banner}>
-        <Badge tone={banner.tone} label={banner.text} />
+        <Badge
+          tone={banner.tone}
+          label={banner.text}
+          {...(banner.icon ? { icon: banner.icon } : {})}
+        />
       </View>
 
       <ItemRow
         title={`Véhicule : ${application.vehicle ? VEHICLE_LABELS[application.vehicle] : 'à choisir'}`}
         state={editable ? 'Changer' : ''}
-        mark={application.vehicle ? VEHICLE_MARKS[application.vehicle] : '❔'}
+        icon={application.vehicle ? VEHICLE_ICONS[application.vehicle] : 'circle-question-mark'}
         onPress={editable ? () => setOpen(open === 'vehicle' ? null : 'vehicle') : undefined}
       />
       {open === 'vehicle' && editable ? (
@@ -194,7 +200,8 @@ export default function OnboardingScreen() {
               <ItemRow
                 title={label.title}
                 note={label.note}
-                mark={state.mark}
+                icon={state.icon}
+                iconColor={done ? tokens.color.state.success : tokens.color.text.muted}
                 state={state.words}
                 onPress={editable ? () => setOpen(open === item ? null : item) : undefined}
               />
@@ -265,13 +272,16 @@ export default function OnboardingScreen() {
 function ItemRow({
   title,
   note,
-  mark,
+  icon,
+  iconColor = tokens.color.text.primary,
   state,
   onPress,
 }: {
   title: string;
   note?: string | undefined;
-  mark: string;
+  /** FEAT-033 (SPEC-033-07 R2): a drawn icon — decoration, the state says it in words. */
+  icon: IconName;
+  iconColor?: string;
   state: string;
   onPress?: (() => void) | undefined;
 }) {
@@ -282,9 +292,9 @@ function ItemRow({
       onPress={onPress}
       style={({ pressed }) => [styles.row, pressed && onPress ? styles.pressed : null]}
     >
-      <Text style={styles.mark} importantForAccessibility="no">
-        {mark}
-      </Text>
+      <View style={styles.mark}>
+        <Icon name={icon} color={iconColor} />
+      </View>
       <View style={styles.rowText}>
         <Text style={styles.rowTitle}>{title}</Text>
         {note ? <Text style={styles.note}>({note})</Text> : null}
@@ -472,7 +482,8 @@ function ItemEditor({
         <ItemRow
           key={photo.kind}
           title={PHOTO_LABELS[photo.kind]}
-          mark={photo.uploaded ? '✅' : '📷'}
+          icon={photo.uploaded ? 'circle-check' : 'camera'}
+          iconColor={photo.uploaded ? tokens.color.state.success : tokens.color.text.primary}
           state={photo.uploaded ? 'Remplacer' : 'Ajouter'}
           onPress={busy ? undefined : () => onPhoto(photo.kind)}
         />
@@ -504,7 +515,7 @@ const styles = StyleSheet.create({
     backgroundColor: tokens.color.bg.surface,
   },
   pressed: { opacity: 0.85 },
-  mark: { fontSize: tokens.type.size.h2 },
+  mark: { width: 28, alignItems: 'center' },
   rowText: { flex: 1 },
   rowTitle: {
     fontSize: tokens.type.size.body,
