@@ -1,5 +1,5 @@
 import { readdirSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
@@ -14,7 +14,10 @@ const DIRS = ['app', 'components', 'lib'];
  */
 const SIGNS = /[©®™]/gu;
 /** The one file where « 👋 » belongs: the Accueil's greeting. */
-const GREETING_FILE = /app\/\(app\)\/\(tabs\)\/home\.tsx$/;
+const GREETING_FILE = 'app/(app)/(tabs)/home.tsx';
+
+/** A file's path from `apps/courier`, written with `/` on every system (Windows writes `\`). */
+const fromRoot = (file: string) => relative(ROOT, file).split(sep).join('/');
 const PICTOGRAPH = /\p{Extended_Pictographic}/u;
 
 function sourceFiles(dir: string): string[] {
@@ -36,9 +39,11 @@ describe('SPEC-033-07 — l’application livreur sans émoji servant d’icône
         .split('\n')
         .flatMap((line, index) =>
           PICTOGRAPH.test(
-            line.replace(SIGNS, '').replace(GREETING_FILE.test(file) ? /👋/gu : /(?!)/gu, ''),
+            line
+              .replace(SIGNS, '')
+              .replace(fromRoot(file) === GREETING_FILE ? /👋/gu : /(?!)/gu, ''),
           )
-            ? [`${file.slice(ROOT.length)}:${index + 1}`]
+            ? [`${fromRoot(file)}:${index + 1}`]
             : [],
         ),
     );
@@ -47,6 +52,6 @@ describe('SPEC-033-07 — l’application livreur sans émoji servant d’icône
 
   it('SPEC-033-07-SC01 — les images de la connexion WhatsApp (`WHATSAPP_ICON` du SDK) ne sont plus lues', () => {
     const readers = files.filter((file) => readFileSync(file, 'utf8').includes('WHATSAPP_ICON'));
-    expect(readers.map((file) => file.slice(ROOT.length))).toEqual([]);
+    expect(readers.map(fromRoot)).toEqual([]);
   });
 });

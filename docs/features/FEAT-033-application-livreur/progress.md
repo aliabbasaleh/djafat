@@ -11,7 +11,7 @@
 | Implémentation          | fait     | 2026-12-12 | Accueil, offre plein écran qui sonne, livraison en 4 étapes avec carte, signalement, Gains, Courses, Profil, icônes dessinées   |
 | Vérification visuelle   | fait     | 2026-12-12 | Chrome sur la construction web, environnement privé ; captures `assets/exec-*.png`                                              |
 | Revue qualité           | fait     | 2026-12-12 | `spec-reviewer` : 2 majeurs, 10 mineurs, 8 notes, aucun bloquant ; corrigés et revérifiés (`review.md`)                         |
-| PR                      | en cours | 2026-12-12 | « Commit push and merge » de l'utilisateur ; version 0.39.0                                                                     |
+| PR                      | en cours | 2026-12-12 | « Commit push and merge » ; PR #54 : Windows a échoué sur le test des émojis (chemins en `\`), corrigé en 0.39.1                |
 
 ## Intake (2026-12-12)
 
