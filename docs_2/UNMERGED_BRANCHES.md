@@ -291,6 +291,12 @@ pull request:
 Neither touches a file of `feat/console-restaurant` (`apps/restaurant`, `packages/ui`, `packages/sdk`, `packages/tokens`),
 which we push with FEAT-032 (0.37.0) in the same sync.
 
+_(updated 2026-12-12, sync S-078)_ **All three merged on our branch `merge/owner-december`** at the user's request
+(« Merge all three »): `7f6641b`, `658ed09`, `7193dcc` on top of `main` (`3776247`), one conflict in
+`apps/api/src/modules/admin/admin.module.ts` (both routes kept), then our SDK fix for his order-rules body
+(`dbdd889`), SPEC-022-03 v4 (`820939e`) and 0.38.0 (`5f63329`). His branches stay on GitHub; his PR #50 closes as
+merged once that pull request is.
+
 ## 3. `claude/compassionate-franklin-k23vcj` (41 commits) — merged into `main` on 2026-11-13 (`46d8cae`, sync S-007); branch deleted on 2026-11-28 (sync S-056)
 
 ### What it adds

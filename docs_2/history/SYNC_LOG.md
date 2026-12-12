@@ -10,6 +10,31 @@ One entry per review of new commits against this documentation, newest first. Th
 
 ---
 
+## S-078 — 2026-12-12 — PR #51 merged (0.37.0); the owner's three branches merged on our branch (0.38.0, same push)
+
+**Trigger:** the user's « sync so that I can have all the latest push done by my friend » and « Merge all three ».
+**Range:** `main` `74cb492..3776247` (the merge of PR #51); `merge/owner-december` `3776247..5f63329` (ours: three
+merges of the owner's branches and three commits).
+
+- **On `main`:** PR #51 merged as `3776247` on green checks — the Windows job first failed (two site sign-in tests at
+  5.9 s and 5.2 s, « Test timed out in 5000ms », not touched by the pull request) and passed on a re-run. T-626 merged;
+  `FE-15` and `DOC-05` open on `main`; the `DEP-01` baseline entries on `main`.
+- **Added (CODE + RUN, the owner's, merged):** `GET /admin/settings`, `PUT /admin/settings/company`, `PUT
+/admin/settings/order-rules` (step-up, history), migration `0044_company_profile` (applied on a fresh database); `GET
+/admin/outbox/stuck`. Their unit tests pass in `verify --full`.
+- **Fixed:** `API-04` — the e-mail (`96d5375`) and its spec (SPEC-022-03 v4, `820939e`); **Verify** met on the branch,
+  resolved when merged.
+- **Changed:** `packages/sdk` — `updateOrderRules` sends `codCapT1Minor`…`codCapT3Minor` and `unpaidOrderTtlSeconds`, as
+  the owner's strict schema takes them; the proposed nested `codCapsMinor` would have been refused (SPEC-030-03 v2,
+  `dbdd889`). `GET /admin/settings` already had the SDK's shape (empty `mobileMoney`, `null` contacts until their
+  routes exist).
+- **New finding:** `TEST-10` (two site tests at the 5 s limit on Windows).
+- **Not verified:** the « Paramètres » saves end to end (a step-up code needed); a real device; the deploys since 0.32.0.
+- **Marker:** `HEAD` at `5f63329`; `origin/main` at `3776247`; the owner's three branch lines kept (still on GitHub,
+  now contained in `HEAD`).
+
+---
+
 ## S-077 — 2026-12-12 — FEAT-032 built on our branch (0.37.0, same push); the owner's two new branches
 
 **Trigger:** the user's « Accept the advisories like before, then commit, push and merge ». **Range:** `3601f8f..42df39c`

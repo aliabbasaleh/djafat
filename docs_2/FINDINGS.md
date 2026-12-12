@@ -9,7 +9,8 @@ these IDs instead of repeating the detail.
   their production builds, HTTP scenarios with `curl`, the three web apps in headless Chrome, and
   the hosted CI logs. Environment details: [`TESTING_AND_QUALITY_ASSURANCE.md`](TESTING_AND_QUALITY_ASSURANCE.md) §1.
 - **Vocabulary:** classification and evidence levels are defined in [`README.md`](README.md).
-- **Counts:** 3 Critical · 10 High · 22 Medium · 17 Low = 52 open findings, plus 40 resolved
+- **Counts:** 3 Critical · 10 High · 22 Medium · 18 Low = 53 open findings, plus 40 resolved
+  _(updated 2026-12-12, sync S-078: PR #51 merged as `3776247` — `FE-15` and `DOC-05` open on `main`; the owner's three branches merged on `merge/owner-december` — `API-04` fixed and checked there, resolved when that pull request is merged; new `TEST-10`)_
   _(updated 2026-12-12, sync S-077: new `FE-15` and `DOC-05`, found by FEAT-032's review and checks; `DEP-01`: five advisories published against an unchanged lock file accepted by the user with their reason (`db52a98`); the owner's branches `feat/030c-order-rules` and `feat/outbox-stuck-observability` read — no finding changes)_
   _(updated 2026-12-11, sync S-076: the owner's new branch `fix/mail-bienvenue-etapes` (`96d5375`, 2026-12-10) fixes `API-04`'s e-mail and its test — BRANCH, unverified; SPEC-022-03 R6 still says « quatre étapes »)_
   _(updated 2026-12-07, sync S-076: PR #49 merged as `3601f8f` — `FE-14`, `TEST-08`, `TEST-09` and `DOC-04` resolved on `main`; `API-04` open on `main`; the owner's branch deleted)_
@@ -141,6 +142,7 @@ verified.
 | [API-04](#api-04)     | The restaurant's welcome e-mail still lists four steps; the console shows five              | Needs Improvement   | Low      | CODE     |
 | [FE-15](#fe-15)       | A network error shows the browser's English « Failed to fetch »                             | Needs Improvement   | Low      | RUN      |
 | [DOC-05](#doc-05)     | SPEC-026-02 still describes the status link and the separate count FEAT-032 replaced        | Needs Improvement   | Low      | CODE     |
+| [TEST-10](#test-10)   | Two site sign-in tests run at the 5 s limit on Windows and fail at random                   | Needs Improvement   | Low      | RUN      |
 
 ---
 
@@ -1809,7 +1811,7 @@ Last updated: 2026-11-17 (sync S-014)
 
 ### API-04
 
-**The restaurant's welcome e-mail still lists four steps; the console shows five** · Needs Improvement · Low · CODE · Status: Open on `main` since PR #49 (`3601f8f`, 0.36.0); the e-mail fixed on the owner's branch `fix/mail-bienvenue-etapes` (`96d5375`, BRANCH, unverified) — for the repository's owner _(added 2026-12-07, sync S-075; updated 2026-12-07 and 2026-12-11, sync S-076)_
+**The restaurant's welcome e-mail still lists four steps; the console shows five** · Needs Improvement · Low · CODE · Status: Open on `main` since PR #49 (`3601f8f`, 0.36.0); the e-mail fixed on the owner's branch `fix/mail-bienvenue-etapes` (`96d5375`, BRANCH, unverified); merged with our spec update on `merge/owner-december` (`7f6641b`, `820939e`, 0.38.0), checked by `verify --full` — resolved when that pull request is merged _(added 2026-12-07, sync S-075; updated 2026-12-07 and 2026-12-11, sync S-076; 2026-12-12, sync S-078)_
 
 - **Where:** `apps/api/src/modules/auth/providers/account-notice-text.ts` (lines 91–93): the welcome e-mail of a
   restaurant that signed up says « complétez les quatre étapes » and lists « 2. Horaires et menu », while `1e9b297` made
@@ -1824,10 +1826,13 @@ Last updated: 2026-11-17 (sync S-014)
   « 4. Logo et photo de couverture », « 5. Papiers… » — and its test (SPEC-022-03-SC06) expect them; read, not run.
   Still missing for **Verify**: SPEC-022-03 R6 and its scenario (lines 35 and 95) say « les quatre étapes » — a new
   version of the spec when the branch is merged.
+- **Sync S-078 note (2026-12-12), RUN:** the branch merged with `main` on `merge/owner-december` (`7f6641b`) and
+  SPEC-022-03 v4 written there (`820939e`: R6 and SC06 list the five steps). **Verify** met on that branch: the
+  e-mail's unit test (SPEC-022-03-SC06, five steps) passes in `verify --full`, and `pnpm check:specs` reports no error.
 
 ### FE-15
 
-**A network error shows the browser's English « Failed to fetch »** · Needs Improvement · Low · RUN · Status: Open _(added 2026-12-12, sync S-077)_
+**A network error shows the browser's English « Failed to fetch »** · Needs Improvement · Low · RUN · Status: Open on `main` _(added 2026-12-12, sync S-077)_
 
 - **Where:** `packages/sdk` turns a failed `fetch` into an `ApiClientError` carrying the browser's own message, and the
   screens show `err.message` (`apps/restaurant/src/lib/application.ts` `errorText`; the same pattern in the other
@@ -1842,7 +1847,7 @@ Last updated: 2026-11-17 (sync S-014)
 
 ### DOC-05
 
-**SPEC-026-02 still describes the status link and the separate count FEAT-032 replaced** · Needs Improvement · Low · CODE · Status: Open on `feat/console-restaurant` (0.37.0) _(added 2026-12-12, sync S-077)_
+**SPEC-026-02 still describes the status link and the separate count FEAT-032 replaced** · Needs Improvement · Low · CODE · Status: Open on `main` since PR #51 (`3776247`, 0.37.0) _(added 2026-12-12, sync S-077; updated 2026-12-12, sync S-078)_
 
 - **Where:** `docs/features/FEAT-026-navigation-consoles/specs/SPEC-026-02.md` (v2, implemented): R2 (« L'état est un
   lien vers « Profil », où se trouve « Fermer maintenant » »), R3 and R5 (the count read with `GET
@@ -1853,3 +1858,19 @@ Last updated: 2026-11-17 (sync S-014)
 - **Fix:** SPEC-026-02 v3 marking those rules as replaced by FEAT-032; the dead code removed and its tests pointed at the
   live behaviour (FEAT-032 review, finding 5, deferred).
 - **Verify:** `pnpm check:specs` passes; no test cites a removed behaviour.
+
+### TEST-10
+
+**Two site sign-in tests run at the 5 s limit on Windows and fail at random** · Needs Improvement · Low · RUN · Status: Open _(added 2026-12-12, sync S-078)_
+
+- **Where:** `apps/web/src/components/account/Helpers.spec.tsx` (SPEC-029-03-SC01, six code boxes typed one by one)
+  and `Steps.spec.tsx` (SPEC-029-04-SC02 and SC04, a whole sign-up typed with `userEvent`), under vitest's default
+  5 s per test.
+- **Observed (RUN):** on the hosted Windows runner they take 4.4 to 5.3 s in passing runs (`fix/mail-bienvenue-etapes`,
+  `merge/connexion-integration`); PR #51's first run failed on two of them at 5.9 s and 5.2 s (« Test timed out in
+  5000ms »), and its re-run passed (4.9, 5.3, 4.6 s). Linux passes them in about half the time.
+- **Why it matters:** a pull request can turn red for no change of its own, and « merge only on green » then costs a
+  re-run, or invites ignoring a red Windows job.
+- **Fix:** make the typing cheap (`userEvent.setup({ delay: null })`, or one `fireEvent.input` per field where typing
+  is not what the scenario checks) or give these interaction tests their own time limit — never a weaker assertion.
+- **Verify:** three Windows runs in a row pass, the slowest test well under the limit.

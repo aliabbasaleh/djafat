@@ -8,6 +8,18 @@ Format: date · what changed · affected areas · verification · newly discover
 
 ---
 
+## 2026-12-12 — Sync S-078: 0.37.0 on `main`; the owner's three branches merged on `merge/owner-december` (0.38.0)
+
+PR #51 merged as `3776247` (FEAT-032 on `main`; its Windows job first failed on two existing site tests timing out at
+5 s, then passed on a re-run — new `TEST-10`). At the user's request, the owner's three branches merged on our branch:
+the welcome e-mail with five steps (`API-04`, with SPEC-022-03 v4), the « Paramètres » routes for the company and the
+order rules (migration 0044), the admin list of stuck outbox rows. **Found:** his order-rules route takes the caps
+flat, the SDK sent them nested — fixed on the SDK side (SPEC-030-03 v2) before any screen could get a 422. **Verified:**
+`verify --full` on a fresh isolated database (migration 0044 applied). **Not verified:** the « Paramètres » saves end to
+end (they need a step-up code), a real device, the deploys.
+
+---
+
 ## 2026-12-12 — Sync S-077: FEAT-032 on our branch (0.37.0); the owner's two new branches
 
 Our branch `feat/console-restaurant`: `db52a98` (five advisories published against an unchanged lock file, accepted by

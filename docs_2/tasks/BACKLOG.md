@@ -506,8 +506,8 @@ Every known task, grouped by roadmap phase. Order of execution and the reasoning
 - **Area:** `apps/restaurant` (the order board, ringing, refusal, pause, menu, hours, statement, history, profile),
   `packages/ui` (`Tabs`, `AppShell`, `AdaptiveDialog`, `useMediaQuery`, `Switch`, `useOverlay`), `packages/tokens`
   (icons), `packages/sdk` (no emoji in the status line) · **Priority:** High · **Why:** the user's « Build phase 4 »
-  (2026-12-07) after three rounds of questions · **Owner:** `mainoufils` · **Status:** Done on `feat/console-restaurant`
-  (`42df39c`, 0.37.0); pull request next
+  (2026-12-07) after three rounds of questions · **Owner:** `mainoufils` · **Status:** Merged — PR #51 on green checks
+  (`3776247`, 0.37.0); a real tablet and phone still to come _(updated 2026-12-12, sync S-078)_
 - **Done when:** the pull request is merged on green checks; then the console is tried on a real kitchen tablet and phone
   (the ring heard, not counted).
 - **Test:** `docs/features/FEAT-032-console-restaurant/` — eight specs, `review.md` (3 major and 12 minor findings fixed,
