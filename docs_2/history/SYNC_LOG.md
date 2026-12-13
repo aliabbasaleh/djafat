@@ -10,6 +10,32 @@ One entry per review of new commits against this documentation, newest first. Th
 
 ---
 
+## S-104 — 2026-12-13 — our FEAT-038 (0.45.0), not pushed; the owner's PR #61 and #65 on top of `main`
+
+**Trigger:** our own commit (F-75, « The next frontend task I'd suggest is F-75 ») and the sync reminder after
+`git fetch`. **Range:** `feat/premier-chargement` `b1f49ea..96826fb` — `ef83d22` (S-103, docs_2 only) and `96826fb`
+(ours, 60 files), described by `docs/features/FEAT-038-premier-chargement/`; `origin/feat/b10-cod-amount-to-collect`
+`b1f49ea..c622e07` (`3d8c309`, `c622e07`) and `origin/fix/b-02-monitoring-restore` `b1f49ea..93d96b5`.
+
+- **Added (ours):** the kit's `PageLink` (no advance download on a slow connection, all site and kit links, an ESLint
+  rule), the Latin subset of the brand font, ES-source bundling of the SDK and domain package (and the kit, site only)
+  with `sideEffects`, AVIF on the site, resized thumbnails on the console's menu, `measure.mjs --real` and `--pages`.
+  Plan: F-75 ticked; new F-77, F-78, F-79, B-83.
+- **Fixed (ours):** the browser journey's night failure ([`TEST-13`](../FINDINGS.md#test-13), new, on `main` since
+  0.44.1) — the launcher ages the seeded customer by 30 days; SPEC-037-01 v2.
+- **Findings:** new [`TEST-13`](../FINDINGS.md#test-13) (Medium) and [`API-05`](../FINDINGS.md#api-05) (Low, no
+  `Access-Control-Max-Age`); [`FE-18`](../FINDINGS.md#fe-18) partly addressed on the branch (figures there).
+- **The owner's PRs:** both moved onto `b1f49ea`. PR #61 (`c622e07`, « 0.44.2 ») green except integration, same line
+  as before; PR #65 (`93d96b5`, « 0.44.3 ») all green. Until our fix is merged, the browser job fails on any branch whose
+  CI starts between 21:00 and 05:00 UTC. Not run by us.
+- **Verified:** `pnpm verify:fast` all green (24 tasks), `check:pipeline` 78/78, `check:audit` 0 errors; the journey
+  on full rebuilds (day and night, and with CI's variables only); Lighthouse in three profiles, `main` built in a
+  separate worktree for the real-throttling comparison. Not run: the hosted CI (not pushed), a real phone.
+- **Marker:** `HEAD` at `96826fb`; `origin/feat/b10-cod-amount-to-collect` at `c622e07`;
+  `origin/fix/b-02-monitoring-restore` at `93d96b5`; the other lines unchanged.
+
+---
+
 ## S-103 — 2026-12-13 — PR #66 merged (0.44.1)
 
 **Trigger:** the user's « push and merge ». **Range:** `main` `3a65cf5..b1f49ea` — the merge of PR #66, whose commits

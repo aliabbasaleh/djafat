@@ -190,7 +190,9 @@ courier 3314; the courier app gzip-compressed like production's Caddy).
 Fixed by the feature after the first pass: a closed restaurant's badge faded with its photo (2.51:1), dish names `h4`
 under an `h2`, the site footer pushed down by content loaded in the browser (layout shift up to 0.194), 88 px dish
 photos fetched at 256 px. The first pass kept the HTTP cache between pages (a defect of the script, fixed: its speed
-figures are not comparable with the second pass). Per-page figures: FEAT-037 `progress.md`.
+figures are not comparable with the second pass). Per-page figures: FEAT-037 `progress.md`. _(updated 2026-12-13, sync
+S-104)_ The journey failed at night ([`TEST-13`](FINDINGS.md#test-13), fixed on `feat/premier-chargement`); FEAT-038
+adds `measure.mjs --real` (the browser's own network slowed) and `--pages`; its figures: FEAT-038 `progress.md`.
 
 ### Sign-up and sign-in of the four account types _(added 2026-11-27, sync S-055)_
 

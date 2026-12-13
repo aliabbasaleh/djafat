@@ -8,6 +8,15 @@ Format: date · what changed · affected areas · verification · newly discover
 
 ---
 
+## 2026-12-13 — Sync S-104: FEAT-038 (0.45.0, ours, not pushed); the owner's PRs on `main`
+
+A lighter first load for the site and the restaurant console (font subset, per-page code, no advance downloads on a slow
+connection, AVIF, console thumbnails): restaurant page 11.5 → 6.3 s in a slowed browser. New `TEST-13` (the browser
+journey failed at night, fixed on the branch) and `API-05` (no CORS max-age). PR #61 still red on integration; PR #65
+green.
+
+---
+
 ## 2026-12-13 — Sync S-103: 0.44.1 on `main`
 
 PR #66 merged as `b1f49ea` on all-green checks, the new browser job included (FEAT-037: the order journey in real
