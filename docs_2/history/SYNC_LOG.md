@@ -10,6 +10,34 @@ One entry per review of new commits against this documentation, newest first. Th
 
 ---
 
+## S-099 — 2026-12-13 — the owner's PR #65 rewritten
+
+**Trigger:** the sync reminder after `git fetch`. **Range:** `origin/fix/b-02-monitoring-restore` `2eace77` → `16a126e`, a
+rewrite of the same commit on the same base `f18809e` (`git range-diff`: only the ROADMAP line, now formatted by
+Prettier). Still version 0.42.3: it conflicts with `main` (0.43.0), so GitHub runs no check on it. No finding changed.
+**Marker:** `origin/fix/b-02-monitoring-restore` at `16a126e`; the other lines unchanged.
+
+---
+
+## S-098 — 2026-12-13 — PR #64 merged (0.43.0); the owner's PR #65 (B-02)
+
+**Trigger:** the user's « Yes push and merge », and the sync reminder after `git fetch`. **Range:** `main`
+`f18809e..3a65cf5` — the merge of PR #64, whose commits S-096 and S-097 already read (`ad50ab0`, `53d3759`, `007e0bc`);
+`origin/fix/b-02-monitoring-restore` `f18809e..2eace77` (one commit of the owner, 6 files).
+
+- **On `main`:** PR #64 merged as `3a65cf5` on all-green checks (lint · typecheck · test · build, integration, Windows,
+  gitleaks, audit; the docs job skipped by scope). Version 0.43.0. FEAT-036 on `main`. Not deployed.
+- **Findings:** [`TEST-10`](../FINDINGS.md#test-10) — second Windows run with the extended fix passed (2 of 3).
+- **Added (BRANCH, PR #65):** the monitoring and restore-check scripts hardened, with shell tests — details in
+  [`../UNMERGED_BRANCHES.md`](../UNMERGED_BRANCHES.md). Its main check fails on Prettier (`docs/ROADMAP.md`) only; it
+  claims 0.42.3, `main` is 0.43.0. `OPS-02` and `OPS-03` unchanged on `main`.
+- **Branches:** `feat/telephones-sms` deleted from GitHub and locally; the owner has PR #53, #58, #61, #65 and the Copilot
+  branch.
+- **Marker:** `HEAD` and `origin/main` at `3a65cf5`; `origin/fix/b-02-monitoring-restore` followed at `2eace77`; the
+  owner's other lines unchanged.
+
+---
+
 ## S-097 — 2026-12-13 — our FEAT-036 (0.43.0), not pushed
 
 **Trigger:** our own commit (« start F-32 »). **Range:** `feat/telephones-sms` `f18809e..53d3759` — `ad50ab0` (S-096,

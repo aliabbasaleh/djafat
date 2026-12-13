@@ -8,6 +8,19 @@ Format: date · what changed · affected areas · verification · newly discover
 
 ---
 
+## 2026-12-13 — Sync S-099: the owner's PR #65 rewritten
+
+Its ROADMAP line formatted; still 0.42.3, in conflict with `main` (0.43.0). Nothing else changed.
+
+---
+
+## 2026-12-13 — Sync S-098: 0.43.0 on `main`; the owner's B-02
+
+PR #64 merged as `3a65cf5` on all-green checks (FEAT-036). `TEST-10`: 2 of 3 Windows runs passed. The owner's PR #65
+(monitoring and restore-check scripts) read; its check fails on formatting only.
+
+---
+
 ## 2026-12-13 — Sync S-097: FEAT-036 (0.43.0), the SMS gateway phones
 
 Our branch `feat/telephones-sms`, not pushed: the merchant phones and the SMS put aside in the admin (plan F-32).

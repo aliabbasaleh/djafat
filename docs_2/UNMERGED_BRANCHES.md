@@ -356,6 +356,18 @@ integration test (`courier-delivery-context.int.spec.ts`, 221 lines) and unit te
 updated. The courier app's typecheck fails on it (`TEST-12`, RUN); no check has run (version conflict with `main`).
 The courier screen is our F-53.
 
+_(updated 2026-12-13, sync S-098)_ **`fix/b-02-monitoring-restore`, new (the owner, 2026-12-13), PR #65** — BRANCH, read,
+not run by us: `2eace77` from `f18809e` (6 files, « version 0.42.3 »). Plan B-02: `infra/deploy/healthcheck.sh` (the
+one-shot `migrate` service told apart from the permanent ones, an unreadable disk caught, the photo archive required beside
+the dump, `/v1/ready`'s JSON body read instead of its status — `OPS-03`, the probe answering 200 when not ready, noted by
+him, not fixed) and `infra/deploy/restore-check.sh` (a scratch database per run, a real lock, a refusal to touch the real
+database, connections dropped before `dropdb`, orphan scratch databases swept, a result always written); shell tests
+`infra/deploy/test/` (16/16 and 7/8 per his message, run on his machine). Its « lint · typecheck · test · build » job
+fails on the format check only: `docs/ROADMAP.md` not formatted by Prettier (run `49140307662`); it claims 0.42.3 while
+`main` is 0.43.0. Installing the scripts on the server (plan B-02, `OPS-02`) is still to do. _(updated 2026-12-13, sync S-099)_ Rewritten as
+`16a126e` (same base, same content): only its ROADMAP line reformatted — the format check's failure fixed; still 0.42.3,
+so it now conflicts with `main` (0.43.0) and GitHub runs no check on it.
+
 ## 3. `claude/compassionate-franklin-k23vcj` (41 commits) — merged into `main` on 2026-11-13 (`46d8cae`, sync S-007); branch deleted on 2026-11-28 (sync S-056)
 
 ### What it adds

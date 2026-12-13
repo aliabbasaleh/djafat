@@ -1982,3 +1982,5 @@ Last updated: 2026-11-17 (sync S-014)
 - **Sync S-095 note (2026-12-13):** first Windows run with the extended fix (PR #62, run `49126288519`): passed —
   `Errors.spec.tsx` 7 tests in 8.3 s (15.3 s on PR #53's run), `Helpers.spec.tsx` 5 in 6.6 s, `Steps.spec.tsx` 6 in
   11.3 s. Two more runs to see.
+- **Sync S-098 note (2026-12-13):** second Windows run with the extended fix (PR #64, run `49139707600`): passed —
+  `Errors.spec.tsx` 6.9 s, `Helpers.spec.tsx` 6.4 s, `Steps.spec.tsx` 9.7 s. One more run to see.
