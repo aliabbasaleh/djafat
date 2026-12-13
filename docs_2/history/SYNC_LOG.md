@@ -10,6 +10,25 @@ One entry per review of new commits against this documentation, newest first. Th
 
 ---
 
+## S-091 — 2026-12-13 — the owner's Copilot harness branch; PR #58 updated
+
+**Trigger:** the sync reminder after `git fetch`, before pushing FEAT-035 (« Push and merge »). **Range:**
+`origin/feat/copilot-development-harness` `0eb7736..1014ec1` (one commit of the owner, 26 files);
+`origin/feat/option-groups-editable` `22cb8e2..c4b361d` (his merge of `main`).
+
+- **Added (BRANCH, not run):** the GitHub Copilot harness and `pnpm check:copilot` in `verify` and CI; no application
+  code — details in [`../UNMERGED_BRANCHES.md`](../UNMERGED_BRANCHES.md).
+- **Fixed (BRANCH, unverified):** [`TEST-11`](../FINDINGS.md#test-11) — `isActive: true` added in `c4b361d`; PR #58's
+  checks still running.
+- **Changed:** `c4b361d` compared with Git's own merge: only the two conflicted files and the test line differ; both
+  journal rows kept.
+- **Overlap with our `feat/argent-du-pilote`:** `package.json` and `docs/ROADMAP.md` (version lines) only. Three branches
+  now claim a version: PR #58 and the harness 0.41.0, ours 0.42.0.
+- **Marker:** `HEAD` `68707bc`, `origin/main` `0eb7736`, `origin/feat/030b-company-documents` `fb3f225` unchanged;
+  `origin/feat/option-groups-editable` at `c4b361d`; `origin/feat/copilot-development-harness` followed at `1014ec1`.
+
+---
+
 ## S-090 — 2026-12-13 — our FEAT-035 (0.42.0), not pushed
 
 **Trigger:** our own commit. **Range:** `feat/argent-du-pilote` `c224a45..68707bc` — one commit of ours (67 files),

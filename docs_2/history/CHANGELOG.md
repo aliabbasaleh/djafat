@@ -8,6 +8,13 @@ Format: date · what changed · affected areas · verification · newly discover
 
 ---
 
+## 2026-12-13 — Sync S-091: the owner's Copilot harness; PR #58 updated
+
+New branch `feat/copilot-development-harness` (Copilot instructions and prompts, `pnpm check:copilot` in `verify` and
+CI, 0.41.0) read, not run. PR #58 updated from `main` with the `TEST-11` fix (unverified at this sync).
+
+---
+
 ## 2026-12-13 — Sync S-090: FEAT-035 (0.42.0), the pilot's money
 
 Our branch `feat/argent-du-pilote`, not pushed: mobile-money receipts and couriers' cash in the admin, cash in the courier

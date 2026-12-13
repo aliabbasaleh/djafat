@@ -1627,6 +1627,8 @@ is missing … but required in type 'ManagementOptionGroup'`. Not run by us: the
 - **Verify:** on the branch, `pnpm --filter @djafat/restaurant typecheck` passes and PR #58's checks are green.
 - **Sync S-089 note (2026-12-13):** hosted CI confirms it on `22cb8e2` — PR #58's « lint · typecheck · test · build »
   fails at `src/lib/menu.spec.ts(25,7): error TS2741` (run `49103263798`).
+- **Sync S-091 note (2026-12-13):** fix present on the branch, unverified — the owner's `c4b361d` (his second merge
+  of `main`) adds `isActive: true` to `PORTION` in `menu.spec.ts`; PR #58's checks were still running at this sync.
 
 ## Low
 

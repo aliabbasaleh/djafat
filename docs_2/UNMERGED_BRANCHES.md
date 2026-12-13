@@ -327,6 +327,21 @@ a switched-off group is refused (`GROUP_INACTIVE`, `packages/core`); SDK `addOpt
 `docs/PLAN-DE-SUIVI.md` (FEAT-032's list for the owner); the console screen is F-22, ours. The restaurant console's
 typecheck fails on it (`TEST-11`, RUN). No other file of ours is touched.
 
+_(updated 2026-12-13, sync S-091)_ **`feat/option-groups-editable` (PR #58)** moved to `c4b361d`, the owner's second merge
+of `main` (`0eb7736`): compared with Git's own merge of its parents, it differs only in `docs/ROADMAP.md` and
+`package.json` (conflicts resolved: both journal rows kept, 0.41.0 and 0.40.3; his branch's old fourth « Commit » column
+dropped for `main`'s table) and in `apps/restaurant/src/lib/menu.spec.ts` (`isActive: true` — the `TEST-11` fix, a
+frontend line agreed in the plan). Its checks were running at this sync.
+
+_(updated 2026-12-13, sync S-091)_ **`feat/copilot-development-harness`, new (the owner, 2026-12-13)** — BRANCH, read, not
+run, no pull request: `1014ec1` from `0eb7736` (26 files, « version 0.41.0 »). A GitHub Copilot harness over the same
+feature pipeline: `.github/copilot-instructions.md`, four `.github/instructions/*.instructions.md` (backend, frontend,
+mobile, packages), eleven `.github/prompts/feature-*.prompt.md`, one agent (`djafat-reviewer`),
+`docs/pipeline/copilot-integration.md`; a new check `pnpm check:copilot` (`scripts/pipeline/check-copilot-harness.mjs`:
+front matter required, links to `.claude/skills/*/SKILL.md` must resolve) with its tests, wired into `verify` (every
+mode) and the CI job; `CLAUDE.md` and `docs/pipeline/README.md` mention it. No application code. It claims 0.41.0, like
+PR #58: the second of them to merge takes the next number (`docs/PLAN-DE-SUIVI.md` §5).
+
 ## 3. `claude/compassionate-franklin-k23vcj` (41 commits) — merged into `main` on 2026-11-13 (`46d8cae`, sync S-007); branch deleted on 2026-11-28 (sync S-056)
 
 ### What it adds
