@@ -10,6 +10,17 @@ One entry per review of new commits against this documentation, newest first. Th
 
 ---
 
+## S-100 — 2026-12-13 — the owner's PR #65 moved onto `main` (0.43.1)
+
+**Trigger:** the sync reminder after `git fetch`. **Range:** `origin/fix/b-02-monitoring-restore` `16a126e` → `6faa072`, the
+same commit moved onto `main` (`3a65cf5`): `git diff 16a126e 6faa072 -- infra` is empty, so the scripts and their tests
+are those read in S-098; only the version (now 0.43.1) and its ROADMAP line changed. All its checks passed (lint ·
+typecheck · test · build, integration, Windows, gitleaks, audit; docs skipped by scope) and GitHub says it can be merged.
+No finding changed on `main`: `OPS-02` and `OPS-03` stay as they are until it is merged and installed.
+**Marker:** `origin/fix/b-02-monitoring-restore` at `6faa072`; the other lines unchanged.
+
+---
+
 ## S-099 — 2026-12-13 — the owner's PR #65 rewritten
 
 **Trigger:** the sync reminder after `git fetch`. **Range:** `origin/fix/b-02-monitoring-restore` `2eace77` → `16a126e`, a

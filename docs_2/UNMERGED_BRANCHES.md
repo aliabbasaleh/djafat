@@ -366,7 +366,8 @@ database, connections dropped before `dropdb`, orphan scratch databases swept, a
 fails on the format check only: `docs/ROADMAP.md` not formatted by Prettier (run `49140307662`); it claims 0.42.3 while
 `main` is 0.43.0. Installing the scripts on the server (plan B-02, `OPS-02`) is still to do. _(updated 2026-12-13, sync S-099)_ Rewritten as
 `16a126e` (same base, same content): only its ROADMAP line reformatted — the format check's failure fixed; still 0.42.3,
-so it now conflicts with `main` (0.43.0) and GitHub runs no check on it.
+so it now conflicts with `main` (0.43.0) and GitHub runs no check on it. _(updated 2026-12-13, sync S-100)_ Moved onto `main` as
+`6faa072` (base `3a65cf5`, version 0.43.1; the scripts and tests unchanged): every check passed, mergeable.
 
 ## 3. `claude/compassionate-franklin-k23vcj` (41 commits) — merged into `main` on 2026-11-13 (`46d8cae`, sync S-007); branch deleted on 2026-11-28 (sync S-056)
 

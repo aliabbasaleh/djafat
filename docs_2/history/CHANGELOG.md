@@ -8,6 +8,12 @@ Format: date · what changed · affected areas · verification · newly discover
 
 ---
 
+## 2026-12-13 — Sync S-100: the owner's PR #65 on top of `main`
+
+Same scripts as read in S-098, now on `3a65cf5` as 0.43.1; every check green, mergeable. No finding changed.
+
+---
+
 ## 2026-12-13 — Sync S-099: the owner's PR #65 rewritten
 
 Its ROADMAP line formatted; still 0.42.3, in conflict with `main` (0.43.0). Nothing else changed.
