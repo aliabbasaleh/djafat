@@ -10,6 +10,26 @@ One entry per review of new commits against this documentation, newest first. Th
 
 ---
 
+## S-090 — 2026-12-13 — our FEAT-035 (0.42.0), not pushed
+
+**Trigger:** our own commit. **Range:** `feat/argent-du-pilote` `c224a45..68707bc` — one commit of ours (67 files),
+described by `docs/features/FEAT-035-argent-du-pilote/` (feature, specs, `progress.md` with the Chrome evidence).
+
+- **Added:** the admin Finance page's « Reçus mobile money » tab (list, « Saisir un reçu », « Versement d'un livreur »
+  for admins), the « Espèces » column and « Bloqué » on Livreurs, the courier app's cash band, line and Gains card;
+  SDK functions for five existing routes and `courierCashLevel`; the kit `Select` gets `error` and `helpText`. No route,
+  table or dependency added. Plan F-30, F-31, F-51 ticked; backend needs B-15, B-29 added.
+- **New findings:** [`FE-16`](../FINDINGS.md#fe-16) (360 px tile cuts the amount, courier app) and
+  [`FE-17`](../FINDINGS.md#fe-17) (kit `Input` description), both Low, both already on `main`.
+- **Fixed / Removed:** no finding changed status.
+- **Verified:** `pnpm verify:fast` all green (format, specs, hygiene, arch, lint, typecheck, unit tests on 24 tasks);
+  Chrome on production builds against a private API (details in FEAT-035 `progress.md`). Not run: `verify --full`,
+  a real phone, the hosted CI (not pushed).
+- **Marker:** `HEAD` at `68707bc`; `origin/main` `0eb7736`, `origin/feat/030b-company-documents` `fb3f225`,
+  `origin/feat/option-groups-editable` `22cb8e2` unchanged.
+
+---
+
 ## S-089 — 2026-12-13 — PR #59 merged (0.40.3); PR #58's checks
 
 **Trigger:** the user's « commit, push and merge ». **Range:** `main` `48576e0..0eb7736` — the merge of PR #59, whose

@@ -8,6 +8,14 @@ Format: date · what changed · affected areas · verification · newly discover
 
 ---
 
+## 2026-12-13 — Sync S-090: FEAT-035 (0.42.0), the pilot's money
+
+Our branch `feat/argent-du-pilote`, not pushed: mobile-money receipts and couriers' cash in the admin, cash in the courier
+app (plan F-30, F-31, F-51). `verify:fast` green; checked in Chrome on production builds. New Low findings `FE-16` and
+`FE-17`.
+
+---
+
 ## 2026-12-13 — Sync S-089: 0.40.3 on `main`
 
 PR #59 merged as `0eb7736` (documentation only: the follow-up plan, syncs S-087 and S-088, version 0.40.3). PR #58's
