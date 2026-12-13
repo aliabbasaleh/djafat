@@ -10,6 +10,26 @@ One entry per review of new commits against this documentation, newest first. Th
 
 ---
 
+## S-089 — 2026-12-13 — PR #59 merged (0.40.3); PR #58's checks
+
+**Trigger:** the user's « commit, push and merge ». **Range:** `main` `48576e0..0eb7736` — the merge of PR #59, whose
+commits S-088 already read (`2545f23`, `0a95f03`, `1b484a5`).
+
+- **On `main`:** PR #59 merged as `0eb7736` on green checks (docs « format · specs », gitleaks, audit; the code jobs
+  skipped by scope, no code changed). Version 0.40.3 on `main`; `docs/PLAN-DE-SUIVI.md` and the ROADMAP link to it.
+- **PR #58 (`22cb8e2`), hosted checks:** « lint · typecheck · test · build » fails on `TEST-11` exactly
+  (`menu.spec.ts(25,7) TS2741`, run `49103263798`) — confirmed by CI; « local setup on Windows » fails on a timeout in
+  `Errors.spec.tsx` (SPEC-029-02-SC07, 5 246 ms, run `49103263833`), a third site sign-in file at vitest's limit that
+  `TEST-10`'s fix does not cover — noted on `TEST-10`. Integration, gitleaks and audit pass.
+- **Findings:** no status changed (`TEST-10` and `TEST-11` stay open; notes added).
+- **Branches:** `docs/plan-de-suivi` deleted from GitHub and locally; GitHub has `main` and the owner's
+  `feat/030b-company-documents` (PR #53) and `feat/option-groups-editable` (PR #58). Our 0.40.3 and PR #58's 0.41.0
+  now meet in `package.json` and the ROADMAP: PR #58 updates from `main` once more (plan §5).
+- **Marker:** `HEAD` and `origin/main` at `0eb7736`; `origin/feat/030b-company-documents` at `fb3f225`;
+  `origin/feat/option-groups-editable` at `22cb8e2`.
+
+---
+
 ## S-088 — 2026-12-13 — our follow-up plan (0.40.3) and the owner's PR #58
 
 **Trigger:** the user's « commit, push and merge », and the sync reminder after `git fetch` showed a new remote

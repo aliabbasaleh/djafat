@@ -8,6 +8,14 @@ Format: date · what changed · affected areas · verification · newly discover
 
 ---
 
+## 2026-12-13 — Sync S-089: 0.40.3 on `main`
+
+PR #59 merged as `0eb7736` (documentation only: the follow-up plan, syncs S-087 and S-088, version 0.40.3). PR #58's
+hosted checks confirm `TEST-11`; its Windows job shows a third site sign-in test at the 5 s limit (`Errors.spec.tsx`,
+noted on `TEST-10`).
+
+---
+
 ## 2026-12-13 — Sync S-088: the follow-up plan (0.40.3) and the owner's PR #58
 
 `docs/PLAN-DE-SUIVI.md` added (ours, 0.40.3): the frontend, backend and other tasks, P0 to P3, and the common API

@@ -1622,6 +1622,8 @@ is missing … but required in type 'ManagementOptionGroup'`. Not run by us: the
 - **Fix:** `isActive: true` in that test's `PORTION` group — a frontend file, changed in PR #58 with `mainoufils`'s
   agreement (`docs/PLAN-DE-SUIVI.md`, B-31). For the repository's owner.
 - **Verify:** on the branch, `pnpm --filter @djafat/restaurant typecheck` passes and PR #58's checks are green.
+- **Sync S-089 note (2026-12-13):** hosted CI confirms it on `22cb8e2` — PR #58's « lint · typecheck · test · build »
+  fails at `src/lib/menu.spec.ts(25,7): error TS2741` (run `49103263798`).
 
 ## Low
 
@@ -1911,3 +1913,7 @@ Last updated: 2026-11-17 (sync S-014)
 - **Fix:** make the typing cheap (`userEvent.setup({ delay: null })`, or one `fireEvent.input` per field where typing
   is not what the scenario checks) or give these interaction tests their own time limit — never a weaker assertion.
 - **Verify:** three Windows runs in a row pass, the slowest test well under the limit.
+- **Sync S-089 note (2026-12-13):** a third file is at the limit. On PR #58's Windows run (`22cb8e2`, which holds
+  `main`'s fix), `apps/web/src/components/account/Errors.spec.tsx` SPEC-029-02-SC07 timed out at 5 246 ms (run
+  `49103263833`); the fix covers only `Helpers.spec.tsx` and `Steps.spec.tsx`. The same change is needed there
+  (`docs/PLAN-DE-SUIVI.md` F-70) before the three-run check can count.
