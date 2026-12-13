@@ -10,6 +10,23 @@ One entry per review of new commits against this documentation, newest first. Th
 
 ---
 
+## S-086 — 2026-12-13 — PR #56 merged (0.40.1); the branch deleted; version 0.40.2
+
+**Trigger:** the user's « push commit and merge », then « Push and merge » for this sync. **Range:** `main`
+`45303e8..1df4314` — the merge of PR #56, whose commits S-085 already read (`8bda7fb`, version 0.40.1; `d1d2090`,
+docs_2 only); and `docs/audit-sync-s086` `1df4314..ca58f28` — our version commit 0.40.2 (`docs/ROADMAP.md` and
+`package.json` only).
+
+- **On `main`:** PR #56 merged as `1df4314` on green checks (docs « format · specs », gitleaks, audit; the code jobs
+  skipped by scope, no code changed). Version 0.40.1 on `main`.
+- **Findings:** none changed — the Windows job did not run, so `TEST-10` still has one green Windows run of three.
+- **Branches:** `docs/audit-sync-s085` deleted from GitHub and locally; GitHub has `main` and the owner's
+  `feat/030b-company-documents` (PR #53, open, `fb3f225`).
+- **Marker:** `HEAD` at `ca58f28`; `origin/main` at `1df4314` until this sync's pull request is merged;
+  `origin/feat/030b-company-documents` at `fb3f225`.
+
+---
+
 ## S-085 — 2026-12-13 — PR #55 merged (0.40.0); the branch deleted; version 0.40.1
 
 **Trigger:** the user's « commit, push and merge », then « push commit and merge » for this sync. **Range:** `main`

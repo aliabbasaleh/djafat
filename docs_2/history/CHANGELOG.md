@@ -8,6 +8,12 @@ Format: date · what changed · affected areas · verification · newly discover
 
 ---
 
+## 2026-12-13 — Sync S-086: 0.40.1 on `main`, pushed as 0.40.2
+
+PR #56 merged as `1df4314` (documentation only: the audit sync S-085 and version 0.40.1). Nothing else changed.
+
+---
+
 ## 2026-12-13 — Sync S-085: phase 6 on `main` (0.40.0), pushed as 0.40.1
 
 PR #55 merged as `45303e8` on green checks: the admin console's new pages are on `main`. `DOC-05` resolved (its check
