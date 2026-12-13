@@ -309,6 +309,24 @@ DJAFAT's RCCM and NIF certificates (PDF, JPEG, PNG, 5 MB; step-up for the upload
 (additive), PDF support in the shared storage. The contract is the one `packages/sdk/src/admin-settings.ts` already
 calls. It touches no file of our current work (`apps/courier`, `packages/tokens`, FEAT-033). _(updated 2026-12-12, sync S-081)_ The owner opened PR #53 for it (same commit). _(updated 2026-12-13, sync S-084)_ Still `fb3f225`; it touches no file of FEAT-034 either (`apps/admin`, `packages/sdk`, `packages/ui`). _(updated 2026-12-13, sync S-085)_ Our PR #55 merged as `45303e8` and `feat/console-admin` deleted: GitHub has `main` and this branch.
 
+_(updated 2026-12-13, sync S-088)_ PR #53's only red check (« local setup on Windows », 2026-12-12) is `TEST-10` —
+two site sign-in tests at vitest's 5 s limit (`Helpers.spec.tsx` SC01 and SC02) — fixed on `main` since `45303e8`,
+after the branch's base `979fe4b`: updating the branch from `main` should clear it. Still `fb3f225`.
+
+_(updated 2026-12-13, sync S-088)_ **`feat/option-groups-editable`, new (the owner, 2026-12-13), PR #58** — BRANCH,
+partly run, not merged: `37a912a` from `979fe4b` (19 files, « version 0.39.0 »), then `22cb8e2`, the owner's merge of
+`main` (`48576e0`) taking version 0.41.0 — it differs from Git's own merge only in the two conflicting files
+(`package.json`, `docs/ROADMAP.md`). Adds `POST /option-groups/:id/options` (add a choice), `PATCH /options/:id`
+(rename, reprice, in or out of stock), `POST /option-groups/:id/disable` and `/enable` (a group switched off without
+deleting it or its choices), each behind `menus:write`, the restaurant check (`assertCanManage`) and an audit entry;
+`PATCH /option-groups/:id` gains `selectionType`, `sortOrder` and min/max checks against the stored group; migration
+`0043_product_option_group_active` (one `is_active` column, default true — additive, numbered before `main`'s
+`0044_company_profile` and independent of it); the public menu and product hide switched-off groups; a cart choice in
+a switched-off group is refused (`GROUP_INACTIVE`, `packages/core`); SDK `addOption`, `updateOption`,
+`disableOptionGroup`, `enableOptionGroup` and a required `isActive` on `ManagementOptionGroup`. It is B-31 of
+`docs/PLAN-DE-SUIVI.md` (FEAT-032's list for the owner); the console screen is F-22, ours. The restaurant console's
+typecheck fails on it (`TEST-11`, RUN). No other file of ours is touched.
+
 ## 3. `claude/compassionate-franklin-k23vcj` (41 commits) — merged into `main` on 2026-11-13 (`46d8cae`, sync S-007); branch deleted on 2026-11-28 (sync S-056)
 
 ### What it adds

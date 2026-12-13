@@ -1,0 +1,385 @@
+# Plan de suivi DJAFAT — frontend, backend et le reste
+
+> **Mis à jour le 13 déc. 2026**, sur `main` en 0.40.2 (rien de plus récent sur GitHub ce jour-là).
+> Établi à partir du code lui-même (les 183 routes de l'API, le SDK, les écrans des cinq
+> applications), de [`ROADMAP.md`](ROADMAP.md), des dossiers [`features/`](features/) et de l'audit
+> [`docs_2/`](../docs_2/FINDINGS.md).
+>
+> **Frontend :** `mainoufils` — `apps/web`, `apps/admin`, `apps/restaurant`, `apps/courier`,
+> `apps/mobile`, `packages/ui`, `packages/tokens`.
+> **Backend :** `aliabbasaleh`, propriétaire du dépôt — `apps/api`, `apps/worker`, Prisma,
+> `packages/core`, le serveur.
+> **But :** démarrer le pilote à N'Djamena le plus tôt possible.
+
+**Urgent cette semaine :** A-01 (essai Oracle, **vers le 16 déc.**), B-01 (PR #53), B-31 (PR #58 : une
+ligne de test à ajouter), A-02 (déploiement de la 0.40.x), A-03 (règles du contrat API).
+
+## Comment se servir de ce fichier
+
+- Chaque tâche a un numéro : **F-** frontend, **B-** backend, **A-** le reste (DJAFAT, décisions,
+  serveur). Un numéro ne change jamais, même si la tâche change de place.
+- **Priorités :**
+  - **P0** — bloque le pilote : à finir avant de le démarrer ;
+  - **P1** — complète un écran déjà livré, ou sert dès les premières semaines du pilote ;
+  - **P2** — solidité et confort, avant de grandir ;
+  - **P3** — après le pilote.
+- **« Attend B-xx »** : l'écran ne se finit qu'après cette tâche du backend. En attendant, il fait sans,
+  comme aujourd'hui. **« → F-xx »** sur une ligne du backend : l'écran qui l'attend.
+- **Cocher** une case quand la tâche est fusionnée dans `main` **et** vérifiée pour de vrai (essayée,
+  pas seulement écrite). Celui qui finit une tâche la coche dans sa propre pull request, avec la version.
+- **Suivi proposé :** un point de 15 minutes deux fois par semaine, ce fichier ouvert : ce qui est fini,
+  ce qui bloque, qui prend quoi ensuite.
+- **Le pilote démarre quand toutes les lignes P0 des trois parties sont cochées.**
+
+## 1. Où on en est
+
+| Portail                 | Fait                                                                                                                                                                                                           | Reste surtout                                                                                        |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| Site client             | Prêt pour le pilote : recherche, restaurants, plats, panier sans compte, commande en une page (espèces ou mobile money), « Mes commandes » avec suivi et code, compte, adresses, toutes les connexions         | Essai sur de vrais téléphones, textes légaux définitifs                                              |
+| Console restaurant      | Prête : inscription en 5 étapes, tableau des commandes (sonnerie, refus, pause), menu avec photos et options, horaires, historique, relevé, papiers                                                            | Essai dans un vrai restaurant ; options, versements, notifications (backend)                         |
+| Console admin           | Prête pour le quotidien : accueil, commandes, demandes, livreurs, utilisateurs, remboursements, versements, finance (lecture), quartiers, commande par téléphone, événements bloqués, « Paramètres » en partie | Les écrans de l'argent (reçus mobile money, espèces des livreurs, téléphones SMS) ; infos du support |
+| Application livreur     | Prête : dossier, « En ligne », offre qui sonne, livraison pas à pas avec carte et code, gains, retraits                                                                                                        | Nouvelle construction et essai sur de vrais téléphones, espèces, montant à encaisser (backend)       |
+| Application client Expo | 6 écrans de base                                                                                                                                                                                               | Phase 7, après le pilote                                                                             |
+| Serveur                 | En ligne sur djafat.com ; mis à jour le 12 déc. au soir (routes de la 0.38.0 présentes, page « Événements bloqués » de la 0.40.0 absente)                                                                      | Déployer la 0.40.x, surveillance, essai Oracle                                                       |
+
+## 2. Frontend — à faire par `mainoufils`
+
+Tout ce qui suit se fait avec des routes qui existent déjà, sauf les lignes « Attend B-xx ». Chaque
+nouvel écran ajoute sa fonction au SDK (`packages/sdk`) : jamais d'appel direct à l'API.
+
+### 2.1 Site client (`apps/web`)
+
+- [ ] **F-01** (P0) Essayer tout le parcours sur de vrais téléphones (un Android d'entrée de gamme, un
+      iPhone), sur réseau mobile : visiteur → panier → connexion → commande en espèces, puis en mobile
+      money → suivi → code de livraison. Les phases 1 à 3 de la refonte n'ont jamais été essayées sur un
+      téléphone.
+- [ ] **F-02** (P0) Vérifier dans un navigateur qu'une session dure plus de 15 minutes sans se couper
+      (audit `FE-02`, tâche T-207 : la correction est sur `main`, sa vérification dans le navigateur
+      n'a pas été faite).
+- [ ] **F-03** (P0) Mettre les textes définitifs dans `/conditions`, `/confidentialite`, `/a-propos` et
+      `/contact` (textes provisoires aujourd'hui). Attend A-08.
+- [ ] **F-04** (P1) Finir la vérification du message anglais « Failed to fetch » (audit `FE-15` :
+      correction sur `main` depuis la 0.40.0, vérifiée en partie).
+- [ ] **F-05** (P2) « Se déconnecter de tous les appareils » dans la page Compte (`POST /auth/logout-all`).
+- [ ] **F-06** (P2) Changer d'avis sur un paiement mobile money en attente, par exemple pour passer aux
+      espèces (`POST /payments/:id/cancel`).
+- À brancher quand le backend est prêt :
+  - [ ] **F-07** (P1) Le nom du restaurant dans « Mes commandes », sans relire la liste publique.
+        Attend B-41.
+  - [ ] **F-08** (P1) La recherche par début de mot ; retirer les suggestions faites dans le
+        navigateur. Attend B-40.
+  - [ ] **F-09** (P1) Les opérateurs mobile money et les espèces permises, affichés avant « Commander ».
+        Attend B-43.
+  - [ ] **F-10** (P1) Une note pour le livreur au moment de commander. Attend B-45.
+  - [ ] **F-11** (P1) La notification « Le livreur est parti avec votre commande ». Attend B-46.
+  - [ ] **F-12** (P1) Le contact du support DJAFAT pris de l'API (page Contact, ligne d'aide).
+        Attend B-49.
+  - [ ] **F-13** (P2) L'heure d'arrivée estimée sur la page de la commande. Attend B-42.
+  - [ ] **F-14** (P2) La commande et son paiement en une seule demande (plus de commande « à payer »
+        après un paiement refusé). Attend B-44.
+  - [ ] **F-15** (P3) « Recommander » et le panier du visiteur en une seule demande chacun. Attend B-47.
+
+### 2.2 Console restaurant (`apps/restaurant`)
+
+- [ ] **F-20** (P0) Essayer la console dans un vrai restaurant, sur le téléphone ou la tablette qu'il
+      utilisera : sonnerie (le son s'active au premier toucher), refus, pause, menu, photo d'un plat.
+- [ ] **F-21** (P1) Les notifications du restaurant (cloche). Attend B-30.
+- [ ] **F-22** (P1) Changer, ajouter ou retirer une option dans un groupe existant. Attend B-31. Les
+      fonctions du SDK arrivent avec la PR #58 (`addOption`, `updateOption`, `disableOptionGroup`,
+      `enableOptionGroup`).
+- [ ] **F-23** (P1) Les versements et les ventes par jour dans le Relevé. Attend B-33.
+- [ ] **F-24** (P2) Le retard compté depuis l'acceptation, et non depuis l'arrivée. Attend B-32.
+- [ ] **F-25** (P2) Une pause qui se lève toute seule après une durée choisie. Attend B-34.
+
+### 2.3 Console admin (`apps/admin`)
+
+Nouveaux écrans, routes déjà là :
+
+- [ ] **F-30** (P0) **Reçus mobile money** : la liste, saisir un reçu, le rapprocher d'une commande, le
+      marquer comme versement d'espèces d'un livreur (`GET` et `POST /payments/mobile-money/receipts`,
+      `POST …/receipts/:id/match`, `POST …/receipts/:id/remit`). FEAT-009 prévoyait « l'admin
+      d'abord », mais aucun écran n'existe : un transfert que la lecture des SMS ne reconnaît pas ne peut
+      être rapproché par personne.
+- [ ] **F-31** (P0) **Espèces d'un livreur**, sur la page Livreurs : ce qu'il a sur lui, son plafond,
+      bloqué ou non (`GET /deliveries/couriers/:courierId/cash`). FEAT-010 avait laissé les écrans de
+      côté ; l'écart d'espèces est un chiffre suivi du pilote (objectif : 0 FCFA).
+- [ ] **F-32** (P1) **Téléphones passerelles SMS** et SMS mis de côté (`POST` et
+      `GET /admin/sms-gateways`, `GET /admin/sms-gateways/review`). Déjà sur la feuille de route.
+- [ ] **F-33** (P1) Vérifier de bout en bout l'envoi et le téléchargement des papiers RCCM et NIF dans
+      « Paramètres », dès que B-01 est fusionnée.
+- [ ] **F-34** (P2) Rembourser un paiement depuis le panneau d'une commande (`POST /payments/:id/refund`,
+      rôles finance et admin).
+- [ ] **F-35** (P2) Saisir le relevé d'un opérateur dans Finance (`POST /admin/settlements` : ce que
+      l'opérateur dit avoir versé sur une période, comparé au grand livre).
+- [ ] **F-36** (P2) Désactiver sa double authentification et « Se déconnecter de tous les appareils »
+      (`POST /auth/mfa/disable`, `POST /auth/logout-all`).
+- [ ] **F-37** (P2) Livraisons à la main : voir, créer, annuler une livraison (`GET /deliveries/:id`,
+      `POST /deliveries`, `POST /deliveries/:id/cancel`). Attend B-28 (savoir si ces routes sont faites
+      pour l'équipe).
+
+À brancher quand le backend est prêt :
+
+- [ ] **F-38** (P0) Le livreur d'une commande dans son panneau. Attend B-20.
+- [ ] **F-39** (P1) Chercher une commande par numéro ou par date. Attend B-21.
+- [ ] **F-40** (P1) L'adresse, le paiement et l'historique d'une commande dans son panneau. Attend B-22.
+- [ ] **F-41** (P1) Le nom du restaurant dans la liste des commandes, aussi pour le support. Attend B-23.
+- [ ] **F-42** (P1) « Paramètres » : le mobile money et les contacts enregistrés pour de vrai.
+      Attend B-26.
+- [ ] **F-43** (P2) L'Accueil lit ses nombres et les chiffres du jour en une demande chacun (aujourd'hui
+      jusqu'à dix pages de commandes). Attend B-24.
+- [ ] **F-44** (P2) Relancer un événement bloqué depuis sa page. Attend B-25.
+- [ ] **F-45** (P2) Les notifications de l'équipe (cloche). Attend B-27.
+
+### 2.4 Application livreur (`apps/courier`)
+
+- [ ] **F-50** (P0) Nouvelle construction de l'application (le son et la vibration de la phase 5 :
+      `expo-audio`, permission `VIBRATE`), puis essai sur de vrais Android : offre qui sonne, carte,
+      code, problème signalé. La façon d'installer l'application pour le pilote se décide en A-11.
+- [ ] **F-51** (P0) Montrer au livreur ses espèces : ce qu'il a sur lui, son plafond, et pourquoi il ne
+      reçoit plus d'offres quand il est bloqué (`GET /couriers/me/cash` ; l'application ne montre
+      aujourd'hui que « Espèces à remettre »).
+- [ ] **F-52** (P1) Dire en français, à partir de leur code, les erreurs que le serveur envoie encore en
+      anglais (`DELIVERY_INVALID_STATE`, « Cannot go offline with an active delivery… »). Aucun travail
+      côté serveur.
+- [ ] **F-53** (P0) Le montant à encaisser chez le client, dans la course. Attend B-10.
+- [ ] **F-54** (P1) Signaler un problème avant la récupération ; « Je suis au restaurant » enregistré sur
+      le serveur. Attend B-11.
+- [ ] **F-55** (P1) Revenir tout de suite à l'attente quand une offre expire. Attend B-12.
+- [ ] **F-56** (P2) Mettre Expo à jour (alertes de sécurité de l'outil de construction, tâche T-105).
+- [ ] **F-57** (P2) Changer de fournisseur de fonds de carte si besoin. Attend A-13.
+- [ ] **F-58** (P3) Les offres quand l'application est fermée, la position en arrière-plan. Attend B-14.
+
+### 2.5 Application client Expo (`apps/mobile`) — après le pilote
+
+- [ ] **F-60** (P3) Phase 7 : mettre l'application au niveau du site (commande en une page, mobile
+      money, suivi, compte, connexions, notifications), puis l'arabe (audit `I18N-01`). Les
+      notifications sur le téléphone attendent B-14.
+
+### 2.6 Commun à tous les portails
+
+- [ ] **F-70** (P1) Finir la vérification de `TEST-10` : deux passages Windows de plus (deux tests de
+      connexion du site au bord de la limite de 5 s).
+- [ ] **F-71** (P1) Des tests de bout en bout dans un navigateur : commande → acceptation → livraison →
+      code (audit `TEST-02`, tâche T-602). Aujourd'hui `verify` les dit « indisponibles ».
+- [ ] **F-72** (P1) Mesurer l'accessibilité et la vitesse sur un téléphone d'entrée de gamme en 3G (audit
+      `QA-01`).
+- [ ] **F-73** (P3) Petites dettes : les routes typées jamais vérifiées (`FE-07`) ; revoir puis fermer
+      `FE-06` (petits défauts d'interface, sans doute réglés par la refonte).
+
+### 2.7 Le frontend par objectif
+
+- **Démarrer le pilote (P0) :** F-01, F-02, F-03, F-20, F-30, F-31, F-38, F-50, F-51, F-53.
+- **L'argent juste (espèces et mobile money) :** F-30, F-31, F-51, F-53, F-23, F-34, F-35.
+- **Le support pendant le pilote :** F-38, F-39, F-40, F-41, F-32.
+- **La qualité :** F-02, F-04, F-70, F-71, F-72.
+
+## 3. Backend — à faire par `aliabbasaleh`
+
+Pour chaque nouvelle route, le contrat s'écrit d'abord (§5). Le détail de chaque besoin est dans le
+dossier de la feature citée.
+
+### 3.1 Tout de suite
+
+- [ ] **B-01** (P0) PR #53 (papiers RCCM et NIF) : la mettre à jour depuis `main`, puis la fusionner
+      quand tout est vert. Son échec Windows vient de deux tests de connexion du site (`TEST-10`),
+      corrigés sur `main` après le départ de la branche : la mise à jour devrait suffire.
+- [ ] **B-02** (P0) Installer la surveillance et le contrôle de restauration sur le serveur
+      (`healthcheck.sh`, `restore-check.sh`, prêts depuis la 0.23.1 ; [`38`](38-exploitation-demo.md)).
+
+### 3.2 Pour l'application livreur
+
+- [ ] **B-10** (P0) Le montant en espèces à encaisser chez le client, dans la course (`DeliveryContext`).
+      Sans lui, le livreur ne sait pas combien demander, alors que les espèces sont le paiement principal
+      du pilote. → F-53 (FEAT-033-Q15)
+- [ ] **B-11** (P1) Une route « arrivé au restaurant » (l'état `courier_arrived_restaurant` existe déjà).
+      Aujourd'hui le serveur refuse l'échec avant la récupération : aucun problème ne peut se signaler
+      avant. → F-54 (FEAT-033-Q28)
+- [ ] **B-12** (P1) Le `courierId` dans l'événement `offer_expired`, pour que l'application le reçoive
+      tout de suite. → F-55 (FEAT-033-Q29)
+- [ ] **B-14** (P3) Les notifications sur le téléphone (offres quand l'application est fermée) et la
+      position en arrière-plan (audit `COUR-01`, `NOTIF-01`). → F-58, F-60
+
+### 3.3 Pour la console admin
+
+- [ ] **B-20** (P0) Le livreur d'une commande pour l'équipe : `courierId` dans `GET /orders/:id`, ou une
+      route de l'équipe qui relie une commande à sa livraison. Pendant le pilote, le support doit savoir
+      qui a la commande. → F-38 (SPEC-034-03 v2)
+- [ ] **B-21** (P1) Chercher une commande par numéro ou par date dans `GET /admin/orders` (aujourd'hui :
+      l'étape et le restaurant seulement). → F-39
+- [ ] **B-22** (P1) L'adresse, le paiement et l'historique des états d'une commande, pour l'équipe.
+      → F-40
+- [ ] **B-23** (P1) Le nom du restaurant dans `GET /admin/orders`, ou une liste des restaurants lisible
+      par le support (`GET /admin/restaurants` est réservée aux admins). → F-41
+- [ ] **B-24** (P2) Une route des nombres « à traiter » et une route des chiffres du jour. → F-43
+- [ ] **B-25** (P2) Relancer un événement bloqué de la boîte d'envoi. → F-44
+- [ ] **B-26** (P1) Les routes qui restent de « Paramètres » : `PUT /admin/settings/mobile-money/:providerCode`
+      et `PUT /admin/settings/contacts` (contrat complet :
+      [`SPEC-030-03`](features/FEAT-030-parametres-admin/specs/SPEC-030-03.md)). → F-42
+- [ ] **B-27** (P2) Les notifications pour l'équipe. → F-45
+- [ ] **B-28** (P2) Dire si `GET /deliveries/:id`, `POST /deliveries` et `POST /deliveries/:id/cancel`
+      sont faites pour un écran de l'équipe, et pour quels rôles. → F-37
+
+### 3.4 Pour la console restaurant
+
+- [ ] **B-30** (P1) Les notifications pour les restaurants (l'API ne notifie aujourd'hui que les
+      clients). → F-21
+- [ ] **B-31** (P1) Changer, ajouter ou retirer une option dans un groupe d'options existant. → F-22
+      **En cours (13 déc.) : PR #58, branche `feat/option-groups-editable`, mise à jour depuis `main`
+      en 0.41.0.** Avant la fusion : ajouter `isActive: true` au groupe `PORTION` de
+      `apps/restaurant/src/lib/menu.spec.ts` (ligne 25), sinon la vérification des types de la console
+      restaurant échoue (`TS2741`, constat d'audit `TEST-11`). Cette ligne du frontend se fait dans la
+      PR #58, avec l'accord de `mainoufils`. Si la 0.40.3 arrive sur `main` avant, la PR #58 reprend
+      `main` une fois de plus et garde 0.41.0 (règle des versions, §5).
+- [ ] **B-32** (P2) L'heure d'acceptation d'une commande dans la liste du tableau. → F-24
+- [ ] **B-33** (P0) **Les versements aux restaurants** (audit `PAY-06` : les livreurs sont payés depuis
+      FEAT-014, les restaurants non), puis les ventes par jour et la liste des versements pour le
+      relevé. À défaut pour le démarrage : décider par écrit que les restaurants sont payés à la main
+      pendant le pilote (A-10). → F-23
+- [ ] **B-34** (P2) Une pause qui se lève toute seule après une durée choisie. → F-25
+
+### 3.5 Pour le site client
+
+- [ ] **B-40** (P1) La recherche par début de mot (« pou » ne trouve rien, « poulet » trouve ; audit
+      `API-03`). → F-08
+- [ ] **B-41** (P1) Le nom du restaurant dans `GET /orders/mine`. → F-07
+- [ ] **B-42** (P2) L'heure d'arrivée estimée d'une commande. → F-13
+- [ ] **B-43** (P1) Avant la commande : les moyens de paiement d'un restaurant (`GET /config/payment-methods`
+      demande la ville, que les données publiques d'un restaurant ne donnent pas) et si les espèces sont
+      permises pour ce client et ce montant (FEAT-015). → F-09
+- [ ] **B-44** (P2) La commande et son paiement en une seule demande. → F-14
+- [ ] **B-45** (P1) Une note pour le livreur sur la commande. → F-10
+- [ ] **B-46** (P1) Une notification quand le livreur part avec la commande. → F-11
+- [ ] **B-47** (P3) « Recommander » et le passage du panier d'un visiteur en une seule demande chacun.
+      → F-15
+- [ ] **B-48** (P3) Les textes des notifications envoyés par l'API — à décider ensemble ; sinon les
+      applications gardent leurs textes français, comme aujourd'hui.
+- [ ] **B-49** (P1) Le contact du support DJAFAT lisible par tous, par exemple dans `GET /config/public`
+      une fois B-26 fait. → F-12
+
+### 3.6 Pour la connexion (toutes les applications)
+
+- [ ] **B-50** (P2) Le temps d'attente dans les refus « trop de demandes » et « trop de tentatives » (les
+      écrans disent aujourd'hui un temps fixe). (FEAT-029)
+- [ ] **B-51** (P2) Le nombre d'essais qui restent après un code faux. (FEAT-029)
+
+### 3.7 Solidité du serveur (constats ouverts de l'audit)
+
+Détails, preuves et correction attendue : [`docs_2/FINDINGS.md`](../docs_2/FINDINGS.md).
+
+- [ ] **B-60** (P1) Livraison : aucun moyen de finir une livraison quand le code est bloqué ou expiré
+      (`DLV-02`) ; la récupération n'est pas atomique (`DLV-03`).
+- [ ] **B-61** (P1) Le minimum de commande est affiché mais pas appliqué (`ORD-03`).
+- [ ] **B-62** (P1) Sécurité : n'importe qui peut bloquer la connexion d'un numéro (`SEC-03`) ;
+      `X-Forwarded-For` cru sur parole (`SEC-04`) ; pas de limite générale de requêtes (`SEC-06`).
+- [ ] **B-63** (P1) Les alertes de sécurité des dépendances de production (`DEP-01`).
+- [ ] **B-64** (P1) Le suivi des erreurs (`OBS-01`) et la sonde « prêt » qui répond 200 quand l'API
+      n'est pas prête (`OPS-03`) : la surveillance (B-02) s'appuie dessus.
+- [ ] **B-65** (P1) L'ordre des écritures du règlement des espèces, à vérifier (`PAY-08`).
+- [ ] **B-66** (P1) Revérifier `DLV-01` (un restaurant créé par l'API ne recevait jamais de livreur)
+      depuis l'inscription des restaurants (FEAT-022), puis le fermer ou le corriger.
+- [ ] **B-67** (P2) `SEC-07` (le seul écrivain du grand livre n'est pas imposé par la base), `SEC-08`
+      (jetons encore valables 15 min après une déconnexion), `DLV-04` (empreinte du code de livraison
+      sans clé), `ORD-04` (un restaurateur peut créer d'autres restaurants), `API-01` (erreurs du
+      client répondues en 500), `PAY-09`, `WRK-01` (tâches de fond, nettoyage), `ARCH-01`, `ARCH-02`,
+      `TEST-03` (tests d'intégration du worker hors CI), `AUTH-02` (ce qui reste, à revérifier :
+      suppression de compte).
+- [ ] **B-68** (P2) Les photos sont sur le disque du serveur : un stockage compatible S3 avant de grandir
+      (`STOR-01`, l'image MinIO est verrouillée).
+- [ ] **B-69** (P3) `ORD-05` (frais de livraison par zone), `RT-01` (temps réel sur plusieurs serveurs),
+      `DB-01`, `CI-02`, `OPS-01`, et `SEC-05` avec le frontend (jetons hors de `localStorage`, ce qui
+      demande des cookies côté serveur).
+
+### 3.8 Configuration du serveur (pas de code)
+
+- [ ] **B-70** (P0) Brancher les vrais comptes dès qu'ils existent (A-04 à A-06) : `MOBILE_MONEY_WALLETS`,
+      `SMS_PROVIDER=http`, `WHATSAPP_PROVIDER=cloud` dans `.env.prod` (pas à pas dans
+      [`ROADMAP.md`](ROADMAP.md), « Pour que l'API tourne à 100 % »).
+- [ ] **B-71** (P1) Couper le SMS sur le serveur quand chaque compte de l'équipe a un e-mail vérifié et un
+      mot de passe (`infra/deploy/README.md` §4).
+
+## 4. Le reste — ni frontend ni backend
+
+- [ ] **A-01** (P0, **vers le 16 déc.**) Essai Oracle : le serveur de la démo est payé par les crédits de
+      l'essai et sera repris à la fin, sauf passage en « Pay As You Go » ou déménagement
+      ([`38`](38-exploitation-demo.md) §3). Qui : le titulaire du compte Oracle.
+- [ ] **A-02** (P0) Déployer la 0.40.x (sauvegarde `pg_dump` d'abord, puis `./install.sh` dans
+      `infra/deploy`) : la console admin de la phase 6 n'est pas en ligne. Qui : à décider (les deux
+      ont déjà déployé).
+- [ ] **A-03** (P0, cette semaine) Adopter ensemble les règles du contrat API (§5).
+- [ ] **A-04** (P0) Les numéros marchands réels Airtel Money, Tigo Cash et Moov Money, et des téléphones
+      marchands dédiés ([`39`](39-comptes-externes.md)).
+- [ ] **A-05** (P0) Un fournisseur SMS au Tchad — ou décider que le pilote se connecte par e-mail et
+      WhatsApp seulement.
+- [ ] **A-06** (P1) WhatsApp Business (compte Meta vérifié) et le numéro à utiliser.
+- [ ] **A-07** (P0) Les contrats des restaurants et des livreurs relus par un avocat au Tchad.
+- [ ] **A-08** (P0) Les conditions générales et la politique de confidentialité. → F-03
+- [ ] **A-09** (P0) Signer 5 à 10 restaurants pilotes, recruter 10 à 15 livreurs.
+- [ ] **A-10** (P0) Les décisions du pilote : quartiers, horaires, objectif de commandes par jour,
+      commission des restaurants, paiement des restaurants pendant le pilote (lié à B-33), SMS de
+      confirmation des commandes par téléphone (coût).
+- [ ] **A-11** (P0) Comment les livreurs installent l'application pour le pilote : fichier APK, version
+      web ou magasin d'applications. → F-50
+- [ ] **A-12** (P1) Relever les vraies positions GPS des repères (FEAT-018-Q01).
+- [ ] **A-13** (P2) Un fournisseur de fonds de carte si le serveur gratuit d'OpenStreetMap ne suffit pas
+      (sa règle d'usage limite un usage intensif). → F-57
+- [ ] **A-14** (P3) L'accès à l'API officielle Airtel Money (FEAT-019) : à demander tôt, il servira après
+      le pilote.
+
+## 5. Contrat API commun — travailler en parallèle sans se gêner
+
+### Qui touche quoi
+
+| Partie                                                                                                       | Responsable    | Règle                                                   |
+| ------------------------------------------------------------------------------------------------------------ | -------------- | ------------------------------------------------------- |
+| `apps/web`, `apps/admin`, `apps/restaurant`, `apps/courier`, `apps/mobile`, `packages/ui`, `packages/tokens` | `mainoufils`   | L'autre n'y touche pas sans prévenir                    |
+| `apps/api`, `apps/worker`, Prisma, `packages/core`, `infra/`                                                 | `aliabbasaleh` | L'autre n'y touche pas sans prévenir                    |
+| `packages/sdk`, `packages/types`, `packages/validation`, les specs `features/*/specs/`                       | Les deux       | Changé seulement par une pull request que l'autre relit |
+| `package.json` (version), `ROADMAP.md`, ce fichier                                                           | Les deux       | Voir « Versions » plus bas                              |
+
+### Le chemin d'un nouveau besoin
+
+1. Celui qui a le besoin écrit le contrat dans la spec de la feature : la route, qui peut l'appeler
+   (rôles, double authentification), ce qu'elle reçoit, ce qu'elle renvoie, ses erreurs (code et statut
+   HTTP), avec un exemple.
+2. L'autre le relit et dit oui, ou propose un changement, **avant** de coder.
+3. Frontend : la fonction du SDK avec ses types, puis l'écran. Tant que la route n'existe pas (404),
+   l'écran dit « Bientôt disponible » ou fait sans.
+4. Backend : la route exactement comme écrite, avec un test d'intégration qui envoie l'exemple du
+   contrat.
+5. Chacun coche sa ligne ici quand sa part est fusionnée et vérifiée ; l'écran se vérifie dans un
+   navigateur une fois la route sur `main`.
+
+Ça a déjà marché pour « Paramètres » (FEAT-030) : le contrat et le SDK ont été écrits d'abord
+([`SPEC-030-03`](features/FEAT-030-parametres-admin/specs/SPEC-030-03.md)), puis les routes ont été
+faites sans toucher à un seul fichier du frontend (PR #52 et #53).
+
+### Ce qui fait dériver le contrat aujourd'hui
+
+- Les formes des réponses sont écrites deux fois : dans l'API (par exemple `OrderDto` dans
+  `orders.service.ts`) et à la main dans le SDK. C'est déjà arrivé : le SDK attendait un livreur dans
+  chaque commande, que le serveur n'a jamais envoyé.
+- Swagger (`/v1/docs`) ne tourne qu'en développement et ne décrit presque rien.
+- **Proposition (décision du backend) :** mettre les types des réponses dans `packages/types`, pour que
+  l'API et le SDK importent les mêmes ; et/ou une vérification automatique, `pnpm check:contract`, qui
+  échoue quand le SDK appelle une route que l'API n'a pas. Le relevé du 13 déc. l'a fait à la main :
+  183 routes, dont environ 155 appelées par le SDK ; les autres sont des webhooks, des routes de test,
+  ou les écrans à faire ci-dessus.
+
+### Versions
+
+Chaque envoi change la version du `package.json` racine et ajoute une ligne au journal de
+`ROADMAP.md` : deux pull requests en parallèle s'y croisent toujours. Règle : celui qui fusionne en
+second met sa branche à jour depuis `main` juste avant, et prend alors le numéro suivant.
+
+## 6. Ordre proposé, pour aller le plus vite possible
+
+Proposition, à ajuster au premier point de suivi.
+
+- **Semaine du 14 déc.** — Les urgences : A-01, A-02, A-03, B-01, B-02. Frontend : F-30 et F-31 (les
+  écrans de l'argent, routes déjà là) ; F-01 et F-20 commencés. Backend : B-10, B-20.
+- **Semaine du 21 déc.** — Frontend : F-50, F-51, F-53 (dès B-10), F-38 (dès B-20), F-02, F-32.
+  Backend : B-33 (ou la décision A-10), B-26, B-21, B-22, B-23.
+- **Semaine du 28 déc.** — Toutes les lignes P0 du logiciel finies et vérifiées sur de vrais téléphones.
+  Puis les P1, des deux côtés, dans l'ordre de ce fichier.
+- **Pendant le pilote** — les P1 restants, puis les P2. **Après le pilote** — les P3, dont
+  l'application client Expo (F-60).

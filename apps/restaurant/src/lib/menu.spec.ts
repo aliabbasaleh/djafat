@@ -29,6 +29,7 @@ const PORTION: ManagementOptionGroup = {
   minSelections: 1,
   maxSelections: 1,
   isRequired: true,
+  isActive: true,
   options: [
     { id: 'o1', name: 'Demi', priceDelta: { minor: '-500', currency: 'XAF' }, isAvailable: true },
     { id: 'o2', name: 'Entier', priceDelta: { minor: '0', currency: 'XAF' }, isAvailable: true },
