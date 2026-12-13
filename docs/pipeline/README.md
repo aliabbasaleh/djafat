@@ -7,6 +7,12 @@ planificateur n'a été ajouté. Le code propre au pipeline se limite à des
 vérifications, des rapports et deux petits hooks (`scripts/pipeline/`). Le
 modèle n'est fixé nulle part : c'est celui de la session.
 
+Depuis le 2026-12-13, ce même pipeline est aussi exposé à **GitHub Copilot**
+(VS Code) via `.github/copilot-instructions.md`, `.github/instructions/`,
+`.github/prompts/` et `.github/agents/` — même artefacts, mêmes commandes,
+une seule source par règle. Détails, matrice de compatibilité et limites :
+[`copilot-integration.md`](copilot-integration.md).
+
 ## 1. Flux
 
 ```
@@ -61,6 +67,7 @@ de blocage.
 | `pnpm check:specs`                                                         | features/specs/IDs/captures/brief/liens vers les tests                                                                                                                                 | oui       |
 | `pnpm check:hygiene`                                                       | `.only`, skips non approuvés, suppressions non justifiées                                                                                                                              | oui       |
 | `pnpm check:audit`                                                         | avis de sécurité des dépendances de production comparés à `baselines/audit.json` ; nouvel avis = échec, audit illisible = unavailable                                                  | oui       |
+| `pnpm check:copilot`                                                       | valide le harnais Copilot lui-même : front-matter requis, liens vers les `SKILL.md` non cassés ([détails](copilot-integration.md))                                                     | oui       |
 | `pnpm check:pipeline`                                                      | tests de l'outillage du pipeline (`node --test`, fixtures isolées)                                                                                                                     | oui       |
 | `pnpm format:check` · `lint` · `typecheck` · `test` · `build` · `test:int` | inchangés, réutilisés par `verify`                                                                                                                                                     | non       |
 

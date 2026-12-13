@@ -237,6 +237,7 @@ if (mode === 'fast') {
 step('specs', 'node', ['scripts/pipeline/check-specs.mjs']);
 step('hygiene', 'node', ['scripts/pipeline/check-hygiene.mjs']);
 step('arch', 'node', ['scripts/pipeline/check-arch.mjs']);
+step('copilot-harness', 'node', ['scripts/pipeline/check-copilot-harness.mjs']);
 
 if (mode === 'fast') {
   if (changed.length === 0) {

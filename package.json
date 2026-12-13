@@ -1,6 +1,6 @@
 {
   "name": "djafat",
-  "version": "0.40.3",
+  "version": "0.41.0",
   "private": true,
   "description": "DJAFAT — plateforme de livraison multi-plateforme (Tchad). Monorepo.",
   "engines": {
@@ -20,6 +20,7 @@
     "verify": "node scripts/pipeline/verify.mjs --full",
     "verify:fast": "node scripts/pipeline/verify.mjs --fast",
     "check:arch": "node scripts/pipeline/check-arch.mjs",
+    "check:copilot": "node scripts/pipeline/check-copilot-harness.mjs",
     "check:specs": "node scripts/pipeline/check-specs.mjs",
     "check:hygiene": "node scripts/pipeline/check-hygiene.mjs",
     "check:audit": "node scripts/pipeline/check-audit.mjs",

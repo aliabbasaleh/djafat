@@ -80,6 +80,9 @@ jobs:
       - name: Architecture check
         run: pnpm check:arch
 
+      - name: Copilot harness check
+        run: pnpm check:copilot
+
       - name: Pipeline tooling tests
         run: pnpm check:pipeline
 

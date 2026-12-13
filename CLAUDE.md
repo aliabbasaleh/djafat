@@ -18,7 +18,7 @@ registry, no secrets in Git). Read it before touching `orders`, `payments`,
 
 - `pnpm verify:fast` — after any change, BEFORE saying a task is done (scoped lint/typecheck/unit tests + graph-wide checks).
 - `pnpm verify` — full verification (format, specs, hygiene, architecture, tooling tests, typecheck, lint, test, build, integration when Postgres/Redis are up).
-- Individual: `pnpm format:check` · `pnpm lint` · `pnpm typecheck` · `pnpm test` · `pnpm check:arch` · `pnpm check:specs` · `pnpm check:hygiene` · `pnpm check:pipeline`.
+- Individual: `pnpm format:check` · `pnpm lint` · `pnpm typecheck` · `pnpm test` · `pnpm check:arch` · `pnpm check:specs` · `pnpm check:hygiene` · `pnpm check:copilot` · `pnpm check:pipeline`.
 - Generate the Prisma client once per checkout: `pnpm --filter @djafat/api db:generate`.
 - Integration: `pnpm infra:up && pnpm db:migrate && pnpm db:seed`, export `.env`, then `pnpm --filter @djafat/api test:int`.
 
@@ -59,3 +59,9 @@ Entry points (skills): `/feature-pipeline` (whole flow), `/feature-intake`,
 `/feature-tests`, `/feature-visual`, `/feature-review`, `/feature-pr`, `/feature-resume`.
 Full description: `docs/pipeline/README.md`. Small fixes outside a feature skip
 the pipeline but never `pnpm verify:fast`.
+
+The same pipeline is also exposed to GitHub Copilot (`.github/copilot-instructions.md`,
+`.github/instructions/`, `.github/prompts/`, `.github/agents/`) — same
+artifacts under `docs/features/`, one authoritative source per policy. See
+`docs/pipeline/copilot-integration.md` if a teammate is using Copilot on the
+same feature.
