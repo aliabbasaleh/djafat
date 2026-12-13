@@ -138,6 +138,19 @@ export interface OrderDeliveryContext {
    * contributed to the pool would silently debit OTHER orders' money.
    */
   readonly courierFeeInPool: boolean;
+  /**
+   * B-10 (FEAT-033-Q15): what the courier must collect from the customer at
+   * this delivery — `null` whenever there is nothing left to collect in
+   * cash: prepaid orders (mobile money/card), an order whose cash payment
+   * already succeeded (collected), or a cancelled/failed payment. Backed by
+   * the same `payments` row `payments.service.ts`'s `delivery.delivered`
+   * handler resolves, so this is never a client-side estimate and it stops
+   * being shown the instant collection is recorded, not just at a fixed
+   * point in the delivery flow. There is no partial-payment concept in this
+   * codebase (one `Payment` row per order) — the amount is always the whole
+   * order total, never a remainder.
+   */
+  readonly amountToCollect: Money | null;
   /** Null if the restaurant has no `geom` yet (unusual, but not fatal — docs/25 §6). */
   readonly pickup: GeoPoint | null;
   /** Null if the order's dropoff address was never geocoded (`geocode_status='manual'`, docs/09 B.1) — dispatch flags this for manual ops handling rather than crashing. */

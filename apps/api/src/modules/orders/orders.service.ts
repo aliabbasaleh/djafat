@@ -578,6 +578,8 @@ export class OrdersService implements OrderAmountPort {
         restaurant_id: string;
         customer_id: string;
         currency: string;
+        status: string;
+        total_minor: bigint;
         courier_fee_minor: bigint;
         pickup_lat: number | null;
         pickup_lng: number | null;
@@ -595,7 +597,7 @@ export class OrdersService implements OrderAmountPort {
         dropoff_has_voice_note?: boolean | null;
       }>
     >`
-      SELECT o.id, o.code, o.restaurant_id, o.customer_id, o.currency, o.courier_fee_minor,
+      SELECT o.id, o.code, o.restaurant_id, o.customer_id, o.currency, o.status, o.total_minor, o.courier_fee_minor,
              ST_Y(r.geom::geometry) AS pickup_lat, ST_X(r.geom::geometry) AS pickup_lng,
              ST_Y(o.dropoff_geom::geometry) AS dropoff_lat, ST_X(o.dropoff_geom::geometry) AS dropoff_lng,
              r.name AS restaurant_name, r.address_text AS restaurant_address, r.phone AS restaurant_phone,
@@ -631,6 +633,21 @@ export class OrdersService implements OrderAmountPort {
       where: { customerId: row.customer_id, status: 'delivered', id: { not: row.id } },
     });
 
+    // B-10 (FEAT-033-Q15): the cash to collect, server-computed, never a
+    // frontend estimate. `courierFeeInPool` already tells prepaid apart from
+    // cash (no payments-table read, same reasoning as above); the status
+    // window (`courier_assigned`/`picked_up`/`on_the_way`, same set
+    // `late_cancels` above uses) excludes it once delivered (collected
+    // automatically by `payments`' `delivery.delivered` reaction) or
+    // cancelled/rejected/expired (nothing left to collect) — without needing
+    // to know the payment's own status.
+    const courierHandlingNow =
+      row.status === 'courier_assigned' ||
+      row.status === 'picked_up' ||
+      row.status === 'on_the_way';
+    const amountToCollect =
+      prepaidHistory === null && courierHandlingNow ? money(row.total_minor, row.currency) : null;
+
     return {
       orderId: row.id,
       orderCode: row.code,
@@ -639,6 +656,7 @@ export class OrdersService implements OrderAmountPort {
       currency: row.currency,
       courierFee: money(row.courier_fee_minor, row.currency),
       courierFeeInPool: prepaidHistory !== null,
+      amountToCollect,
       customerIsNew: priorDelivered === 0,
       pickup:
         row.pickup_lat !== null && row.pickup_lng !== null

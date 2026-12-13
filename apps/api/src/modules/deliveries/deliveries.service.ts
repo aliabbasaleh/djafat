@@ -75,12 +75,18 @@ export interface DeliveryDto {
  * callers that put `context` on the wire, so the fix belongs here, not on
  * the port's own type.
  */
-type JsonSafeDeliveryContext = Omit<OrderDeliveryContext, 'courierFee'> & { courierFee: MoneyJson };
+type JsonSafeDeliveryContext = Omit<OrderDeliveryContext, 'courierFee' | 'amountToCollect'> & {
+  courierFee: MoneyJson;
+  amountToCollect: MoneyJson | null;
+};
 
 function toJsonSafeContext(context: OrderDeliveryContext): JsonSafeDeliveryContext {
   return {
     ...context,
     courierFee: toMoneyJson(context.courierFee.minor, context.courierFee.currency),
+    amountToCollect: context.amountToCollect
+      ? toMoneyJson(context.amountToCollect.minor, context.amountToCollect.currency)
+      : null,
   };
 }
 

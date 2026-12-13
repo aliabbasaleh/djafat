@@ -55,6 +55,13 @@ export interface DeliveryContext {
   readonly currency: string;
   readonly courierFee: MoneyJson;
   readonly courierFeeInPool: boolean;
+  /**
+   * B-10 (FEAT-033-Q15): cash to collect from the customer, server-computed —
+   * `null` when there is nothing to collect (prepaid, already collected, or
+   * the order is cancelled/rejected/expired). Never estimate this value on
+   * the client.
+   */
+  readonly amountToCollect: MoneyJson | null;
   readonly pickup: { lat: number; lng: number } | null;
   readonly dropoff: { lat: number; lng: number } | null;
   readonly restaurantName: string;
