@@ -10,6 +10,23 @@ One entry per review of new commits against this documentation, newest first. Th
 
 ---
 
+## S-093 — 2026-12-13 — PR #60 merged (0.42.0, FEAT-035); the branch deleted
+
+**Trigger:** the user's « Push and merge ». **Range:** `main` `0eb7736..c28705d` — the merge of PR #60, whose commits
+S-089 to S-092 already read (`c224a45`, `68707bc`, `2d5dbaa`, `cbbbfd7`, `0526f32`).
+
+- **On `main`:** PR #60 merged as `c28705d` on all-green checks (lint · typecheck · test · build, integration, Windows,
+  gitleaks, audit; the docs job skipped by scope). Version 0.42.0. FEAT-035 on `main`: receipts and couriers' cash in the
+  admin, cash in the courier app; the kit `Select` shows errors. Not deployed.
+- **Findings:** none changed (`FE-16`, `FE-17` open on `main`; `TEST-10` and `TEST-11` as in S-092).
+- **Branches:** `feat/argent-du-pilote` deleted from GitHub and locally; GitHub has `main` and the owner's
+  `feat/030b-company-documents` (PR #53), `feat/option-groups-editable` (PR #58), `feat/copilot-development-harness`.
+  PR #58 and the harness (both 0.41.0) now meet our 0.42.0 in `package.json` and the ROADMAP: each takes the next free
+  number when it updates from `main` (plan §5).
+- **Marker:** `HEAD` and `origin/main` at `c28705d`; the owner's three lines unchanged.
+
+---
+
 ## S-092 — 2026-12-13 — PR #53 updated from `main`; both owner PRs green
 
 **Trigger:** the sync reminder after `git fetch`, before pushing FEAT-035. **Range:** `origin/feat/030b-company-documents`

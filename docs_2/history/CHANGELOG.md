@@ -8,6 +8,12 @@ Format: date · what changed · affected areas · verification · newly discover
 
 ---
 
+## 2026-12-13 — Sync S-093: 0.42.0 on `main`
+
+PR #60 merged as `c28705d` on all-green checks: FEAT-035, the pilot's money (plan F-30, F-31, F-51). Not deployed.
+
+---
+
 ## 2026-12-13 — Sync S-092: the owner's two pull requests green
 
 PR #53 updated from `main` (a clean merge) and PR #58: all their checks pass; `TEST-11` fixed on PR #58's branch.
