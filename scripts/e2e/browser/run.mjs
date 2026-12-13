@@ -235,6 +235,15 @@ async function main() {
     OTP_CHANNELS: 'sms',
     OBJECT_STORAGE_DRIVER: 'filesystem',
     OBJECT_STORAGE_DIR: path.join(CACHE, 'uploads'),
+    // The config requires these even when photos go to the disk (seen in CI, where no .env is
+    // exported): placeholders, never used by the filesystem driver; a value already set is kept.
+    OBJECT_STORAGE_ENDPOINT: process.env.OBJECT_STORAGE_ENDPOINT ?? 'http://localhost:9000',
+    OBJECT_STORAGE_REGION: process.env.OBJECT_STORAGE_REGION ?? 'local',
+    OBJECT_STORAGE_BUCKET: process.env.OBJECT_STORAGE_BUCKET ?? 'djafat-e2e',
+    OBJECT_STORAGE_ACCESS_KEY_ID: process.env.OBJECT_STORAGE_ACCESS_KEY_ID ?? 'e2e',
+    OBJECT_STORAGE_SECRET_ACCESS_KEY: process.env.OBJECT_STORAGE_SECRET_ACCESS_KEY ?? 'e2e',
+    // Simulated payment providers call back the API of this run.
+    PAYMENT_WEBHOOK_BASE_URL: `http://localhost:${PORTS.api}/v1/payments/webhook`,
     SENTRY_DSN: '',
     OTEL_EXPORTER_OTLP_ENDPOINT: '',
   };

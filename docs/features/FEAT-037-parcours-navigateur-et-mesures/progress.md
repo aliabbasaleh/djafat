@@ -53,3 +53,11 @@ l'accessibilité (96 et 98 → 100), le décalage (0,194, 0,14, 0,082 → sous 0
 - L'accueil garde un décalage de 0,076 (une section qui grandit au chargement), sous le seuil de 0,1.
 - Le serveur limite à trois codes de connexion par numéro et par 10 min : entre deux mesures, le compteur a été vidé
   dans le Redis de test.
+
+## Trouvé au premier passage en CI (PR #66)
+
+Le travail `e2e` a échoué : l'API refusait de démarrer (« Invalid environment » : `OBJECT_STORAGE_ENDPOINT`,
+`OBJECT_STORAGE_REGION`, `OBJECT_STORAGE_BUCKET`, `OBJECT_STORAGE_ACCESS_KEY_ID`, `OBJECT_STORAGE_SECRET_ACCESS_KEY`,
+`PAYMENT_WEBHOOK_BASE_URL` exigés). En local, le `.env` de test les donnait. `run.mjs` met des valeurs de remplissage
+quand ils manquent (le stockage sur disque ne s'en sert pas) et l'adresse de rappel des paiements de l'API du test.
+Vérifié en local avec les seules variables du travail de la CI (`env -i`, base neuve) : 2 sur 2. Version 0.44.1.
