@@ -39,7 +39,11 @@ export interface Order {
   readonly status: OrderStatus;
   readonly currency: string;
   readonly restaurantId: string;
-  readonly courierId: string | null;
+  /**
+   * Not sent by `GET /orders/:id` today: the server's `OrderDto` has no courier (FEAT-034 review,
+   * SPEC-034-03 v2 — on the owner's list). Optional so no screen counts on it.
+   */
+  readonly courierId?: string | null;
   readonly subtotal: MoneyJson;
   readonly deliveryFee: MoneyJson;
   readonly commission: MoneyJson;

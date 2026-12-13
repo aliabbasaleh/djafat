@@ -60,6 +60,9 @@ const GROUPS: ReadonlyArray<{ readonly title?: string; readonly items: readonly 
       // FEAT-022 (SPEC-022-09 R3, R4): the neighbourhood list, admins only.
       { label: 'Quartiers', href: '/admin/neighbourhoods', icon: 'map-pinned' },
       { label: 'Sécurité', href: '/admin/security', icon: 'shield-check', access: ['finance'] },
+      // FEAT-034 (SPEC-034-04 R1): what the system could not send — full admins only (the route's
+      // roles), before « Paramètres », which stays the group's last entry (SPEC-030-01 R1).
+      { label: 'Événements bloqués', href: '/admin/events', icon: 'triangle-alert' },
       // FEAT-030 (SPEC-030-01 R1): DJAFAT's settings — full admins only, each change with the code.
       { label: 'Paramètres', href: '/admin/settings', icon: 'settings' },
     ],

@@ -3,11 +3,12 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { ApiClientError, type AdminUserSummary } from '@djafat/sdk';
-import { Heading, Stack, EmptyState, ErrorState, Skeleton, cx } from '@djafat/ui';
+import { Badge, Heading, Icon, Stack, EmptyState, ErrorState, Skeleton, cx } from '@djafat/ui';
 import { Button, Input } from '@/components/ui-client';
 import { DataTable, Pagination } from '@/components/DataTable';
 import { api } from '@/lib/api';
 import { clearSession } from '@/lib/auth-storage';
+import { ACCOUNT_STATUS, ACCOUNT_TONE, wordsOf } from '@/lib/labels';
 import styles from '@/components/ListPage.module.css';
 
 type LoadState = 'loading' | 'ready' | 'error';
@@ -89,7 +90,7 @@ export default function AdminUsersPage() {
 
       {state === 'ready' && items.length === 0 && (
         <EmptyState
-          icon="👤"
+          icon={<Icon name="users" size={24} />}
           title="Aucun utilisateur trouvé"
           message="Essayez une autre recherche."
         />
@@ -103,7 +104,14 @@ export default function AdminUsersPage() {
             columns={[
               { header: 'Téléphone', render: (u) => u.phone },
               { header: 'Nom', render: (u) => u.fullName ?? '—' },
-              { header: 'Statut', render: (u) => u.status },
+              {
+                header: 'Statut',
+                render: (u) => (
+                  <Badge tone={ACCOUNT_TONE[u.status] ?? 'neutral'}>
+                    {wordsOf(ACCOUNT_STATUS, u.status)}
+                  </Badge>
+                ),
+              },
               {
                 header: '',
                 render: (u) => (

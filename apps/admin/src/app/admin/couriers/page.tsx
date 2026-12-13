@@ -1,13 +1,17 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { ApiClientError, type AdminCourierSummary } from '@djafat/sdk';
-import { Heading, Stack, EmptyState, ErrorState, Skeleton, Badge, cx } from '@djafat/ui';
+import { Heading, Icon, Stack, EmptyState, ErrorState, Skeleton, Badge, cx } from '@djafat/ui';
 import { Button, Select, Alert } from '@/components/ui-client';
 import { DataTable, Pagination } from '@/components/DataTable';
 import { api } from '@/lib/api';
 import { clearSession } from '@/lib/auth-storage';
+import { COURIER_STATUS, courierName, wordsOf } from '@/lib/labels';
+import type { Person } from '@/lib/orders';
+import { readPerson } from '@/lib/people';
+import { phoneText } from '@/lib/settings';
 import styles from '@/components/ListPage.module.css';
 
 type LoadState = 'loading' | 'ready' | 'error';
@@ -29,6 +33,9 @@ export default function AdminCouriersPage() {
   const [statusFilter, setStatusFilter] = useState('');
   const [busyId, setBusyId] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
+  // SPEC-034-05 R3: each courier by their name and number, read once per courier.
+  const [people, setPeople] = useState<Readonly<Record<string, Person | null>>>({});
+  const asked = useRef(new Set<string>());
 
   const load = useCallback(
     async (p: number, status: string) => {
@@ -58,6 +65,15 @@ export default function AdminCouriersPage() {
   useEffect(() => {
     void load(1, '');
   }, [load]);
+
+  useEffect(() => {
+    const missing = items.map((c) => c.userId).filter((id) => !asked.current.has(id));
+    if (missing.length === 0) return;
+    missing.forEach((id) => asked.current.add(id));
+    void Promise.all(missing.map(async (id) => [id, await readPerson(id)] as const)).then(
+      (entries) => setPeople((known) => ({ ...known, ...Object.fromEntries(entries) })),
+    );
+  }, [items]);
 
   async function toggleSuspend(c: AdminCourierSummary) {
     const suspending = c.status !== 'suspended';
@@ -92,10 +108,11 @@ export default function AdminCouriersPage() {
           }}
         >
           <option value="">Tous</option>
-          <option value="online">En ligne</option>
-          <option value="offline">Hors ligne</option>
-          <option value="busy">Occupé</option>
-          <option value="suspended">Suspendu</option>
+          {Object.entries(COURIER_STATUS).map(([code, words]) => (
+            <option key={code} value={code}>
+              {words}
+            </option>
+          ))}
         </Select>
       </div>
 
@@ -116,7 +133,7 @@ export default function AdminCouriersPage() {
       )}
 
       {state === 'ready' && items.length === 0 && (
-        <EmptyState icon="🛵" title="Aucun livreur trouvé" />
+        <EmptyState icon={<Icon name="bike" size={24} />} title="Aucun livreur trouvé" />
       )}
 
       {state === 'ready' && items.length > 0 && (
@@ -125,10 +142,28 @@ export default function AdminCouriersPage() {
             keyFor={(c) => c.userId}
             rows={items}
             columns={[
-              { header: 'ID', render: (c) => c.userId },
+              {
+                header: 'Livreur',
+                render: (c) => {
+                  if (!(c.userId in people)) return <Skeleton width={140} height={16} />;
+                  return courierName(c.userId, people[c.userId] ?? null).name;
+                },
+              },
+              {
+                header: 'Téléphone',
+                render: (c) => {
+                  if (!(c.userId in people)) return <Skeleton width={110} height={16} />;
+                  const phone = people[c.userId]?.phone;
+                  return phone ? phoneText(phone) : '—';
+                },
+              },
               {
                 header: 'Statut',
-                render: (c) => <Badge tone={STATUS_TONE[c.status] ?? 'neutral'}>{c.status}</Badge>,
+                render: (c) => (
+                  <Badge tone={STATUS_TONE[c.status] ?? 'neutral'}>
+                    {wordsOf(COURIER_STATUS, c.status)}
+                  </Badge>
+                ),
               },
               {
                 header: '',

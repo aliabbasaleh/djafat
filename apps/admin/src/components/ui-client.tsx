@@ -20,4 +20,5 @@ export {
   CodeInput,
   PasswordInput,
   Switch,
+  Drawer,
 } from '@djafat/ui';

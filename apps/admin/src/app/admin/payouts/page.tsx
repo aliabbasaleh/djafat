@@ -2,10 +2,11 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { ApiClientError, mobileMoneyText, type CourierPayout, type MobileMoney } from '@djafat/sdk';
-import { Heading, Stack, Text, cx } from '@djafat/ui';
+import { Badge, EmptyState, Heading, Icon, Skeleton, Stack, Text, cx } from '@djafat/ui';
 import { Alert, Button, Input } from '@/components/ui-client';
 import { api } from '@/lib/api';
 import { formatMoney } from '@/lib/format';
+import { PAYOUT_STATUS, wordsOf } from '@/lib/labels';
 import styles from '../phone-order/page.module.css';
 
 type StaffPayout = CourierPayout & {
@@ -92,10 +93,18 @@ export default function PayoutsPage() {
       </Button>
       {info && <Alert tone="success">{info}</Alert>}
       {error && <Alert tone="danger">{error}</Alert>}
-      {rows === null && <Text>Chargement…</Text>}
-      {rows?.length === 0 && <Text tone="secondary">Aucun versement à envoyer.</Text>}
+      {rows === null && !error ? <Skeleton height={160} radius="8px" /> : null}
+      {rows?.length === 0 && (
+        <EmptyState
+          icon={<Icon name="hand-coins" size={24} />}
+          title="Aucun versement à envoyer."
+        />
+      )}
       {rows?.map((p) => (
         <section key={p.id} className={cx(styles['card'])} aria-label={`Versement ${p.id}`}>
+          <div>
+            <Badge tone="warning">{wordsOf(PAYOUT_STATUS, p.status)}</Badge>
+          </div>
           <Text weight="bold">
             {p.courier.name ?? 'Livreur'} ·{' '}
             {p.courier.mobileMoney ? mobileMoneyText(p.courier.mobileMoney) : p.courier.phone} ·{' '}

@@ -1,9 +1,10 @@
-import type { RestaurantAvailability, RestaurantProfile } from '@djafat/sdk';
-import type { AppShellStatus, ShellNavGroup, ShellNavItem } from '@djafat/ui';
+import type { RestaurantProfile } from '@djafat/sdk';
+import type { ShellNavGroup, ShellNavItem } from '@djafat/ui';
 
 /**
- * FEAT-026 (SPEC-026-02): what the console's menu shows — its entries, the restaurant's name and
- * state, the number of new orders. The menu itself is `AppShell` of the kit, which reads nothing.
+ * FEAT-026 (SPEC-026-02): what the console's menu shows — its entries and the restaurant's name.
+ * Its state and the number of new orders come from the console itself since FEAT-032
+ * (`lib/pause.ts`, `lib/console-orders.ts`; SPEC-026-02 v3). The menu is `AppShell` of the kit.
  */
 
 const HOME = '/restaurant';
@@ -41,38 +42,12 @@ export function restaurantNav(newOrders: number | null): readonly ShellNavGroup[
   ];
 }
 
-/** R2: green when open; the word is always written, the colour never stands alone. */
-const AVAILABILITY: Record<RestaurantAvailability, AppShellStatus> = {
-  OPEN: { label: 'Ouvert', tone: 'success', href: PROFILE },
-  CLOSED: { label: 'Fermé', tone: 'neutral', href: PROFILE },
-  PAUSED: { label: 'En pause', tone: 'neutral', href: PROFILE },
-  UNAVAILABLE: { label: 'Indisponible', tone: 'neutral', href: PROFILE },
-};
-
-/** R2: the restaurant's name and state; « Restaurant » without a state until it is read, or on error. */
-export function restaurantContext(
-  profile: Pick<RestaurantProfile, 'name' | 'availability'> | null,
-): { readonly title: string; readonly status?: AppShellStatus | undefined } {
-  if (!profile) return { title: 'Restaurant' };
-  return { title: profile.name, status: AVAILABILITY[profile.availability] };
-}
-
-/** The one read the counter needs (`api.restaurant` fits it). */
-export interface NewOrdersReader {
-  readonly orders: {
-    readonly list: (params: {
-      status: string;
-      limit: number;
-    }) => Promise<{ readonly total: unknown }>;
-  };
-}
-
-/** R3, R5: the `total` of the orders waiting for the kitchen; `null` on error — no message. */
-export async function readNewOrders(client: NewOrdersReader): Promise<number | null> {
-  try {
-    const page = await client.orders.list({ status: 'placed', limit: 1 });
-    return typeof page.total === 'number' && Number.isInteger(page.total) ? page.total : null;
-  } catch {
-    return null;
-  }
+/**
+ * R2 (SPEC-026-02 v3): the restaurant's name, « Restaurant » until it is read or on error. Its state
+ * is the console's pause switch since FEAT-032 (SPEC-032-04 R1, `lib/pause.ts`), no longer a link.
+ */
+export function restaurantContext(profile: Pick<RestaurantProfile, 'name'> | null): {
+  readonly title: string;
+} {
+  return { title: profile ? profile.name : 'Restaurant' };
 }

@@ -8,7 +8,7 @@ import {
   type ApplicationType,
   type ApplicationsQueue,
 } from '@djafat/sdk';
-import { Heading, Stack, EmptyState, ErrorState, Skeleton, Text, cx } from '@djafat/ui';
+import { Heading, Icon, Stack, EmptyState, ErrorState, Skeleton, Text, cx } from '@djafat/ui';
 import { Button, Tabs } from '@/components/ui-client';
 import { DataTable } from '@/components/DataTable';
 import { api } from '@/lib/api';
@@ -79,12 +79,10 @@ export default function ApplicationsPage() {
         aria-label="Type de demande"
         activeId={type}
         onChange={choose}
+        countLabel={(n) => `${n} demande${n > 1 ? 's' : ''}`}
         items={[
-          {
-            id: 'restaurant',
-            label: counts ? `Restaurants (${counts.restaurant})` : 'Restaurants',
-          },
-          { id: 'courier', label: counts ? `Livreurs (${counts.courier})` : 'Livreurs' },
+          { id: 'restaurant', label: 'Restaurants', count: counts?.restaurant },
+          { id: 'courier', label: 'Livreurs', count: counts?.courier },
         ]}
       />
 
@@ -105,7 +103,7 @@ export default function ApplicationsPage() {
 
         {state === 'ready' && queue && queue.items.length === 0 && queue.changes.length === 0 && (
           <EmptyState
-            icon="✅"
+            icon={<Icon name="circle-check" size={24} />}
             title={type === 'courier' ? 'Aucun livreur à vérifier' : 'Aucun restaurant à vérifier'}
           />
         )}

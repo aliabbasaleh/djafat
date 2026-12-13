@@ -49,3 +49,10 @@
   gap: calc(var(--djafat-space-3) * 1px);
   flex-wrap: wrap;
 }
+
+/* FEAT-034 (SPEC-034-07 R2): on a phone, every button of the page is 44 px high. */
+@media (max-width: 599px) {
+  .section :is(a, button) {
+    min-height: calc(var(--djafat-touch-target-min) * 1px);
+  }
+}

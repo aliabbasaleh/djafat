@@ -10,6 +10,7 @@ these IDs instead of repeating the detail.
   the hosted CI logs. Environment details: [`TESTING_AND_QUALITY_ASSURANCE.md`](TESTING_AND_QUALITY_ASSURANCE.md) §1.
 - **Vocabulary:** classification and evidence levels are defined in [`README.md`](README.md).
 - **Counts:** 3 Critical · 10 High · 22 Medium · 17 Low = 52 open findings, plus 41 resolved
+  _(updated 2026-12-13, sync S-084: `FE-15`, `DOC-05` and `TEST-10` fixed on `feat/console-admin` (FEAT-034, 0.40.0) — open on `main` until that pull request is merged; counts unchanged)_
   _(updated 2026-12-12, sync S-079: PR #52 merged as `979fe4b` — `API-04` resolved on `main`; the merged branches deleted from GitHub, which keeps only `main`)_
   _(updated 2026-12-12, sync S-078: PR #51 merged as `3776247` — `FE-15` and `DOC-05` open on `main`; the owner's three branches merged on `merge/owner-december` — `API-04` fixed and checked there, resolved when that pull request is merged; new `TEST-10`)_
   _(updated 2026-12-12, sync S-077: new `FE-15` and `DOC-05`, found by FEAT-032's review and checks; `DEP-01`: five advisories published against an unchanged lock file accepted by the user with their reason (`db52a98`); the owner's branches `feat/030c-order-rules` and `feat/outbox-stuck-observability` read — no finding changes)_
@@ -1833,7 +1834,13 @@ Last updated: 2026-11-17 (sync S-014)
 
 ### FE-15
 
-**A network error shows the browser's English « Failed to fetch »** · Needs Improvement · Low · RUN · Status: Open on `main` _(added 2026-12-12, sync S-077)_
+**A network error shows the browser's English « Failed to fetch »** · Needs Improvement · Low · RUN · Status: Open on `main`; fixed on `feat/console-admin` (`659c3c1`), fix present, partly verified _(added 2026-12-12, sync S-077; updated 2026-12-13, sync S-084)_
+
+- **Fix on `feat/console-admin` (FEAT-034, SPEC-034-06):** `packages/sdk/src/http.ts` turns a failed `fetch` into
+  `code: 'NETWORK'` with « Connexion au serveur impossible : vérifiez votre connexion, puis réessayez. », the browser's
+  words kept in `details.cause`; every application shows the SDK's message, the server's own messages unchanged.
+  Checked by `packages/sdk/src/sdk.spec.ts` (SPEC-034-06-SC01) and in the console's production bundle; the **Verify**
+  below (the API stopped, each application) not run yet.
 
 - **Where:** `packages/sdk` turns a failed `fetch` into an `ApiClientError` carrying the browser's own message, and the
   screens show `err.message` (`apps/restaurant/src/lib/application.ts` `errorText`; the same pattern in the other
@@ -1848,7 +1855,11 @@ Last updated: 2026-11-17 (sync S-014)
 
 ### DOC-05
 
-**SPEC-026-02 still describes the status link and the separate count FEAT-032 replaced** · Needs Improvement · Low · CODE · Status: Open on `main` since PR #51 (`3776247`, 0.37.0) _(added 2026-12-12, sync S-077; updated 2026-12-12, sync S-078)_
+**SPEC-026-02 still describes the status link and the separate count FEAT-032 replaced** · Needs Improvement · Low · CODE · Status: Open on `main` since PR #51 (`3776247`, 0.37.0); fixed and checked on `feat/console-admin` (`659c3c1`) _(added 2026-12-12, sync S-077; updated 2026-12-12, sync S-078; updated 2026-12-13, sync S-084)_
+
+- **Fix on `feat/console-admin` (FEAT-034, SPEC-034-06):** SPEC-026-02 v3 marks R2, R3 and R5 replaced by FEAT-032;
+  `readNewOrders`, `NewOrdersReader` and `AVAILABILITY` removed from `restaurant-nav.ts`, the live badge checks kept.
+  **Verify** run: `pnpm check:specs` passes, and the independent review found no live behaviour left without its test.
 
 - **Where:** `docs/features/FEAT-026-navigation-consoles/specs/SPEC-026-02.md` (v2, implemented): R2 (« L'état est un
   lien vers « Profil », où se trouve « Fermer maintenant » »), R3 and R5 (the count read with `GET
@@ -1862,7 +1873,11 @@ Last updated: 2026-11-17 (sync S-014)
 
 ### TEST-10
 
-**Two site sign-in tests run at the 5 s limit on Windows and fail at random** · Needs Improvement · Low · RUN · Status: Open _(added 2026-12-12, sync S-078)_
+**Two site sign-in tests run at the 5 s limit on Windows and fail at random** · Needs Improvement · Low · RUN · Status: Open; fixed on `feat/console-admin` (`659c3c1`), fix present, unverified on Windows _(added 2026-12-12, sync S-078; updated 2026-12-13, sync S-084)_
+
+- **Fix on `feat/console-admin` (FEAT-034, SPEC-034-06):** both files type with `userEvent.setup({ delay: null })`,
+  their checks and vitest's 5 s limit unchanged (a 15 s limit tried first was removed at review). Locally the 11 tests
+  pass, the longest in 0.8 s. The **Verify** below needs three Windows runs.
 
 - **Where:** `apps/web/src/components/account/Helpers.spec.tsx` (SPEC-029-03-SC01, six code boxes typed one by one)
   and `Steps.spec.tsx` (SPEC-029-04-SC02 and SC04, a whole sign-up typed with `userEvent`), under vitest's default

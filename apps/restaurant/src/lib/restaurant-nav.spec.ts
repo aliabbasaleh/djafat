@@ -1,8 +1,7 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import {
   RESTAURANT_TABS,
   newOrdersLabel,
-  readNewOrders,
   restaurantContext,
   restaurantNav,
 } from './restaurant-nav';
@@ -29,43 +28,17 @@ describe('restaurant-nav — le menu de la console restaurant (FEAT-026)', () =>
     expect(RESTAURANT_TABS).toEqual(['/restaurant', '/restaurant/menu', '/restaurant/history']);
   });
 
-  it("SPEC-026-02-SC02 — l'état du restaurant : quatre libellés, lien vers Profil ; vert pour « Ouvert »", () => {
-    const status = (availability: 'OPEN' | 'CLOSED' | 'PAUSED' | 'UNAVAILABLE') =>
-      restaurantContext({ name: 'Chez Fatimé', availability }).status;
-    expect(status('OPEN')).toEqual({
-      label: 'Ouvert',
-      tone: 'success',
-      href: '/restaurant/profile',
-    });
-    expect(status('CLOSED')).toEqual({
-      label: 'Fermé',
-      tone: 'neutral',
-      href: '/restaurant/profile',
-    });
-    expect(status('PAUSED')).toEqual({
-      label: 'En pause',
-      tone: 'neutral',
-      href: '/restaurant/profile',
-    });
-    expect(status('UNAVAILABLE')).toEqual({
-      label: 'Indisponible',
-      tone: 'neutral',
-      href: '/restaurant/profile',
-    });
-    expect(restaurantContext({ name: 'Chez Fatimé', availability: 'OPEN' }).title).toBe(
-      'Chez Fatimé',
-    );
+  it('SPEC-026-02 R2 (v3) — le nom du restaurant ; son état est l’interrupteur de pause (SPEC-032-04)', () => {
+    expect(restaurantContext({ name: 'Chez Fatimé' })).toEqual({ title: 'Chez Fatimé' });
   });
 
   it('SPEC-026-02 R2 — tant que le restaurant n’est pas lu, ou en erreur : « Restaurant », sans état', () => {
     expect(restaurantContext(null)).toEqual({ title: 'Restaurant' });
   });
 
-  it('SPEC-026-02-SC03 — le nombre de commandes nouvelles : le `total` des commandes « placed »', async () => {
-    const list = vi.fn().mockResolvedValue({ items: [{}], page: 1, limit: 1, total: 2 });
-    await expect(readNewOrders({ orders: { list } })).resolves.toBe(2);
-    expect(list).toHaveBeenCalledWith({ status: 'placed', limit: 1 });
-
+  // v3 (DOC-05): the number comes from the console's own reading of its orders (SPEC-032-02 R1, R6),
+  // no longer from `readNewOrders`; the badge on « Commandes » is unchanged.
+  it('SPEC-026-02-SC03 — « Commandes » porte le nombre de commandes nouvelles, lu « 2 nouvelles commandes »', () => {
     const badge = commandes(2).badge!;
     expect(badge.count).toBe(2);
     expect(badge.label(2)).toBe('2 nouvelles commandes');
@@ -79,12 +52,7 @@ describe('restaurant-nav — le menu de la console restaurant (FEAT-026)', () =>
     ).toBe(true);
   });
 
-  it('SPEC-026-02-SC05 — une lecture qui échoue ne donne pas de nombre, et aucun message', async () => {
-    const list = vi.fn().mockRejectedValue(new Error('réseau'));
-    await expect(readNewOrders({ orders: { list } })).resolves.toBeNull();
-    // A reply without a usable total gives no number either.
-    const odd = vi.fn().mockResolvedValue({ items: [], page: 1, limit: 1, total: 'deux' });
-    await expect(readNewOrders({ orders: { list: odd } })).resolves.toBeNull();
+  it('SPEC-026-02-SC05 — sans nombre lu, « Commandes » n’a pas de compteur', () => {
     expect(commandes(null).badge!.count).toBeNull();
   });
 });
