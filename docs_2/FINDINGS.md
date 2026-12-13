@@ -10,6 +10,7 @@ these IDs instead of repeating the detail.
   the hosted CI logs. Environment details: [`TESTING_AND_QUALITY_ASSURANCE.md`](TESTING_AND_QUALITY_ASSURANCE.md) §1.
 - **Vocabulary:** classification and evidence levels are defined in [`README.md`](README.md).
 - **Counts:** 3 Critical · 10 High · 22 Medium · 16 Low = 51 open findings, plus 42 resolved
+  _(updated 2026-12-13, sync S-088: new `TEST-11`, on the owner's branch `feat/option-groups-editable` (PR #58) only — never on `main`, not counted as open; counts unchanged)_
   _(updated 2026-12-13, sync S-085: PR #55 merged as `45303e8` — `DOC-05` resolved on `main`; `FE-15` and `TEST-10` fixed on `main`, their checks not complete)_
   _(updated 2026-12-13, sync S-084: `FE-15`, `DOC-05` and `TEST-10` fixed on `feat/console-admin` (FEAT-034, 0.40.0) — open on `main` until that pull request is merged; counts unchanged)_
   _(updated 2026-12-12, sync S-079: PR #52 merged as `979fe4b` — `API-04` resolved on `main`; the merged branches deleted from GitHub, which keeps only `main`)_
@@ -146,6 +147,7 @@ verified.
 | [FE-15](#fe-15)       | A network error shows the browser's English « Failed to fetch »                             | Needs Improvement   | Low      | RUN      |
 | [DOC-05](#doc-05)     | SPEC-026-02 still describes the status link and the separate count FEAT-032 replaced        | Needs Improvement   | Low      | CODE     |
 | [TEST-10](#test-10)   | Two site sign-in tests run at the 5 s limit on Windows and fail at random                   | Needs Improvement   | Low      | RUN      |
+| [TEST-11](#test-11)   | The owner's PR #58 requires `isActive` on option groups; a restaurant test omits it         | Broken              | Medium   | RUN      |
 
 ---
 
@@ -1602,6 +1604,24 @@ linux/arm64`). The stack started only with MinIO skipped and PostgreSQL forced t
   owner's photo stored public and linked (audit logged), the replaced photo removed only when no other dish shows it and
   never when it is not DJAFAT's, the new file removed when saving fails. Each of three deliberate breaks (always delete,
   no clean-up, no owner check) fails its test; `pnpm --filter @djafat/api typecheck` passes.
+
+### TEST-11
+
+**The owner's PR #58 requires `isActive` on option groups; a restaurant test omits it** · Broken · Medium · RUN · Status: Open on the owner's branch `feat/option-groups-editable` (PR #58) only — never on `main`, not counted as open _(added 2026-12-13, sync S-088)_
+
+- **Where:** commit `37a912a` (kcerha, 2026-12-13) adds a required `readonly isActive: boolean` to
+  `ManagementOptionGroup` in `packages/sdk/src/restaurant.ts`; `apps/restaurant/src/lib/menu.spec.ts` (line 25)
+  declares `const PORTION: ManagementOptionGroup = { … }` without it, and the console's `tsconfig.json` includes
+  `src/**/*.ts`. The owner's merge of `main` into the branch (`22cb8e2`) leaves that file unchanged.
+- **Observed (RUN, 2026-12-13):** in a clean worktree of `37a912a` (frozen install, shared packages built),
+  `pnpm --filter @djafat/restaurant typecheck` fails: `src/lib/menu.spec.ts(25,7): error TS2741: Property 'isActive'
+is missing … but required in type 'ManagementOptionGroup'`. Not run by us: the API's tests, lint, build.
+- **Why it matters:** PR #58's « lint · typecheck · test · build » job cannot pass. Its first commit could not even
+  start the checks (a version conflict with `main`: GitHub runs no `pull_request` workflow while a pull request has
+  conflicts); after `22cb8e2` (0.41.0) they run.
+- **Fix:** `isActive: true` in that test's `PORTION` group — a frontend file, changed in PR #58 with `mainoufils`'s
+  agreement (`docs/PLAN-DE-SUIVI.md`, B-31). For the repository's owner.
+- **Verify:** on the branch, `pnpm --filter @djafat/restaurant typecheck` passes and PR #58's checks are green.
 
 ## Low
 

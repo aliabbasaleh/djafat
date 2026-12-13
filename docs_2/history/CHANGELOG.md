@@ -8,6 +8,21 @@ Format: date · what changed · affected areas · verification · newly discover
 
 ---
 
+## 2026-12-13 — Sync S-088: the follow-up plan (0.40.3) and the owner's PR #58
+
+`docs/PLAN-DE-SUIVI.md` added (ours, 0.40.3): the frontend, backend and other tasks, P0 to P3, and the common API
+contract rules. The owner's new branch `feat/option-groups-editable` (PR #58, 0.41.0 — B-31: editable and switchable
+option groups) read; new `TEST-11` on that branch (the restaurant console's typecheck fails, RUN). The live server seen
+at 0.38.x–0.39.x (read-only).
+
+---
+
+## 2026-12-13 — Sync S-087: 0.40.2 on `main`
+
+PR #57 merged as `48576e0` (documentation only: the audit sync S-086 and version 0.40.2). Nothing else changed.
+
+---
+
 ## 2026-12-13 — Sync S-086: 0.40.1 on `main`, pushed as 0.40.2
 
 PR #56 merged as `1df4314` (documentation only: the audit sync S-085 and version 0.40.1). Nothing else changed.
