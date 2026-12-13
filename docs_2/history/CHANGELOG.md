@@ -8,6 +8,14 @@ Format: date · what changed · affected areas · verification · newly discover
 
 ---
 
+## 2026-12-13 — Sync S-097: FEAT-036 (0.43.0), the SMS gateway phones
+
+Our branch `feat/telephones-sms`, not pushed: the merchant phones and the SMS put aside in the admin (plan F-32).
+`verify:fast` green; checked in Chrome with a simulated phone. Observed: adding a phone needs `SMS_GATEWAY_ENCRYPTION_KEY`
+on the server (plan B-82).
+
+---
+
 ## 2026-12-13 — Sync S-096: 0.42.2 on `main`
 
 PR #63 merged as `f18809e` (documentation only: the audit sync S-095 and version 0.42.2). Nothing else changed.

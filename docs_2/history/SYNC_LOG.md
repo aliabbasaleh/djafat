@@ -10,6 +10,27 @@ One entry per review of new commits against this documentation, newest first. Th
 
 ---
 
+## S-097 — 2026-12-13 — our FEAT-036 (0.43.0), not pushed
+
+**Trigger:** our own commit (« start F-32 »). **Range:** `feat/telephones-sms` `f18809e..53d3759` — `ad50ab0` (S-096,
+docs_2 only) and `53d3759` (ours, 31 files), described by `docs/features/FEAT-036-telephones-sms/` (`progress.md` holds
+the Chrome evidence).
+
+- **Added:** the admin Finance page's « Téléphones SMS » tab (the merchant phones, « Ajouter un téléphone » with the
+  secret shown once, the SMS put aside with « Saisir un reçu »), the Accueil's silent-phones line, the count on the tab;
+  SDK functions for three existing routes (FEAT-016). No route, table or dependency added. Plan F-32 ticked; backend
+  needs B-80 (switch a phone off, new secret), B-81 (mark an SMS handled), B-82 (check `SMS_GATEWAY_ENCRYPTION_KEY` on the
+  server).
+- **Observed (RUN, private environment):** an API without `SMS_GATEWAY_ENCRYPTION_KEY` refuses to add a phone with 503
+  « SMS ingestion is not configured on this server. » (`sms-ingest.service.ts` `key()`); `infra/deploy/gen-secrets.sh`
+  creates the key, so a server set up with it should have one — not checked on djafat.com (plan B-82).
+- **Findings:** none changed.
+- **Verified:** `pnpm verify:fast` all green (24 tasks); Chrome on the production build with a simulated phone sending
+  signed SMS (details in FEAT-036 `progress.md`). Not run: the hosted CI (not pushed), a real Android forwarding app.
+- **Marker:** `HEAD` at `53d3759`; `origin/main` `f18809e` and the owner's lines unchanged.
+
+---
+
 ## S-096 — 2026-12-13 — PR #63 merged (0.42.2); the branch deleted
 
 **Trigger:** the user's « Merge mine ». **Range:** `main` `b87251f..f18809e` — the merge of PR #63, whose commits S-095
