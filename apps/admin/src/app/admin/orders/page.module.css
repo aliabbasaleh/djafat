@@ -1,0 +1,47 @@
+/* FEAT-034 (SPEC-034-02): the Commandes page. */
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.filters {
+  display: grid;
+  grid-template-columns: minmax(0, 360px);
+  gap: calc(var(--djafat-space-3) * 1px);
+}
+
+@media (max-width: 599px) {
+  .filters {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.code {
+  appearance: none;
+  border: none;
+  background: none;
+  padding: 0;
+  min-height: 44px;
+  font: inherit;
+  font-weight: var(--djafat-type-weight-semibold);
+  color: var(--djafat-color-text-brand);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.code:focus-visible {
+  outline: 3px solid var(--djafat-color-focus-ring);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.number {
+  font-variant-numeric: tabular-nums;
+}
+
+.more {
+  display: flex;
+  justify-content: center;
+}

@@ -9,6 +9,7 @@ import { Button, Select, Alert } from '@/components/ui-client';
 import { useStepUp } from '@/components/StepUp';
 import { api } from '@/lib/api';
 import { clearSession } from '@/lib/auth-storage';
+import { ACCOUNT_STATUS, wordsOf } from '@/lib/labels';
 import { StepUpCancelled } from '@/lib/step-up-flow';
 import styles from './page.module.css';
 
@@ -173,7 +174,7 @@ export default function AdminUserDetailPage() {
       <Stack gap="xs">
         <Heading level={1}>{user.fullName ?? user.phone}</Heading>
         <Text tone="secondary">
-          {user.phone} — statut : <strong>{user.status}</strong> — créé le{' '}
+          {user.phone} — statut : <strong>{wordsOf(ACCOUNT_STATUS, user.status)}</strong> — créé le{' '}
           {formatDate(user.createdAt)}
         </Text>
       </Stack>

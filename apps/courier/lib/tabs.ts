@@ -1,6 +1,6 @@
 import type { CourierEarnings, Delivery, DeliveryOffer } from '@djafat/sdk';
 import type { IconName } from '@djafat/tokens/icons';
-import { formatCountdown, formatMoney, secondsRemaining } from './format';
+import { formatMoney } from './format';
 
 /**
  * FEAT-026 (SPEC-026-04): what the courier app's tabs show — pure, so it is tested without a
@@ -21,71 +21,36 @@ export const COURIER_TABS: ReadonlyArray<{
   { name: 'profile', label: 'Profil', icon: 'user-round' },
 ];
 
-/** R6: the bar that keeps a course in view above the tabs. */
-export type LiveBar =
-  | {
-      readonly kind: 'offer';
-      readonly title: string;
-      readonly restaurant: string;
-      readonly place: string;
-      readonly action: 'Voir';
-    }
-  | {
-      readonly kind: 'delivery';
-      readonly title: 'Livraison en cours';
-      readonly restaurant: string;
-      readonly place: string;
-      readonly action: 'Reprendre';
-    };
+/** R6: the bar that keeps the delivery in progress in view above the tabs. */
+export interface LiveBar {
+  readonly kind: 'delivery';
+  readonly title: 'Livraison en cours';
+  readonly restaurant: string;
+  readonly place: string;
+  readonly action: 'Reprendre';
+}
 
 /**
  * Where the course goes (FEAT-026-VIS06: « Chez Fatimé → Moursal »): the delivery address, which
  * starts with the area (« Moursal, Près du marché »), else the name the customer gave it
- * (« Maison ») — the order the Accueil's offer card uses.
+ * (« Maison ») — the order the offer and the Accueil use too.
  */
-const placeOf = (context: DeliveryOffer['context'] | undefined) =>
+export const placeOf = (context: DeliveryOffer['context'] | undefined): string =>
   context?.dropoffAddress ?? context?.dropoffLabel ?? '';
 
-/** R6, R7: an offer whose time has not run out. */
-export function offerWaiting(offer: DeliveryOffer | null, nowMs: number): boolean {
-  return offer !== null && secondsRemaining(offer.expiresAt, nowMs) > 0;
-}
-
 /**
- * R6: an offer still waiting first (time presses), else the delivery in progress, else nothing —
- * and never on the Accueil, which already shows both.
+ * R6 (SPEC-026-04 v3): the delivery in progress, never on the Accueil, which already shows it. An
+ * offer makes no bar: it covers the whole screen (SPEC-033-02, FEAT-033-Q22).
  */
-export function liveBar(
-  tab: CourierTab,
-  offer: DeliveryOffer | null,
-  delivery: Delivery | null,
-  nowMs: number,
-): LiveBar | null {
-  if (tab === 'home') return null;
-  if (offer && offerWaiting(offer, nowMs)) {
-    return {
-      kind: 'offer',
-      title: `Nouvelle course · ${formatCountdown(secondsRemaining(offer.expiresAt, nowMs))}`,
-      restaurant: offer.context.restaurantName,
-      place: placeOf(offer.context),
-      action: 'Voir',
-    };
-  }
-  if (delivery) {
-    return {
-      kind: 'delivery',
-      title: 'Livraison en cours',
-      restaurant: delivery.context?.restaurantName ?? '',
-      place: placeOf(delivery.context),
-      action: 'Reprendre',
-    };
-  }
-  return null;
-}
-
-/** R7: the Accueil tab's name while an offer waits. */
-export function homeTabLabel(waiting: boolean): string {
-  return waiting ? 'Accueil, une course vous attend' : 'Accueil';
+export function liveBar(tab: CourierTab, delivery: Delivery | null): LiveBar | null {
+  if (tab === 'home' || !delivery) return null;
+  return {
+    kind: 'delivery',
+    title: 'Livraison en cours',
+    restaurant: delivery.context?.restaurantName ?? '',
+    place: placeOf(delivery.context),
+    action: 'Reprendre',
+  };
 }
 
 export interface TripLine {
@@ -96,9 +61,20 @@ export interface TripLine {
   readonly fee: string;
 }
 export interface TripDay {
-  readonly heading: string;
+  readonly key: string;
+  /** « Aujourd'hui », « Hier », or the date (« Vendredi 11 décembre »). */
+  readonly title: string;
+  /** « 3 courses · 3 500 FCFA »; « 2 courses affichées » for a day the list may have cut. */
+  readonly summary: string;
   readonly trips: readonly TripLine[];
 }
+
+/**
+ * The server sends the last 50 delivered courses (`HISTORY_LIMIT`,
+ * `apps/api/src/modules/deliveries/courier-earnings.service.ts`): a full list may cut its oldest
+ * day (SPEC-033-06 R5, FEAT-033-Q23).
+ */
+export const HISTORY_LIMIT = 50;
 
 const dayKey = (date: Date) => `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`;
 
@@ -111,15 +87,25 @@ function dayTitle(date: Date, nowMs: number): string {
   return long.charAt(0).toLocaleUpperCase('fr') + long.slice(1);
 }
 
+const plural = (count: number, word: string) => `${count} ${word}${count > 1 ? 's' : ''}`;
+
 /**
- * R3: the delivered courses by day, newest first (« Aujourd'hui », « Hier », then the date), each
- * day headed by its number of courses; each line with the time, the restaurant, the area, the fee.
+ * SPEC-026-04 R3, SPEC-033-06 R4, R5: the delivered courses by day, newest first (« Aujourd'hui »,
+ * « Hier », then the date), each day with its number of courses and their total — added up in
+ * minor units (`BigInt`), never in floating point; each line with the time, the restaurant, the
+ * area, the fee. The oldest day of a full list shows its courses without a total.
  */
 export function tripsByDay(items: CourierEarnings['items'], nowMs: number): readonly TripDay[] {
   const sorted = [...items].sort(
     (a, b) => new Date(b.deliveredAt).getTime() - new Date(a.deliveredAt).getTime(),
   );
-  const days: Array<{ key: string; title: string; trips: TripLine[] }> = [];
+  const days: Array<{
+    key: string;
+    title: string;
+    trips: TripLine[];
+    total: bigint;
+    currency: string;
+  }> = [];
   for (const item of sorted) {
     const date = new Date(item.deliveredAt);
     const key = dayKey(date);
@@ -131,13 +117,39 @@ export function tripsByDay(items: CourierEarnings['items'], nowMs: number): read
       fee: formatMoney(item.fee),
     };
     const last = days.at(-1);
-    if (last && last.key === key) last.trips.push(line);
-    else days.push({ key, title: dayTitle(date, nowMs), trips: [line] });
+    if (last && last.key === key) {
+      last.trips.push(line);
+      last.total += BigInt(item.fee.minor);
+    } else {
+      days.push({
+        key,
+        title: dayTitle(date, nowMs),
+        trips: [line],
+        total: BigInt(item.fee.minor),
+        currency: item.fee.currency,
+      });
+    }
   }
-  return days.map((day) => ({
-    heading: `${day.title} · ${day.trips.length} course${day.trips.length > 1 ? 's' : ''}`,
-    trips: day.trips,
-  }));
+  const full = items.length >= HISTORY_LIMIT;
+  return days.map((day, index) => {
+    const count = day.trips.length;
+    const cut = full && index === days.length - 1;
+    return {
+      key: day.key,
+      title: day.title,
+      summary: cut
+        ? `${plural(count, 'course')} affichée${count > 1 ? 's' : ''}`
+        : `${plural(count, 'course')} · ${formatMoney({ minor: day.total.toString(), currency: day.currency })}`,
+      trips: day.trips,
+    };
+  });
+}
+
+/** SPEC-033-06 R5: the line that ends a full list. */
+export function tripsNote(items: CourierEarnings['items']): string | null {
+  return items.length >= HISTORY_LIMIT
+    ? `Seules les ${HISTORY_LIMIT} dernières courses s'affichent.`
+    : null;
 }
 
 /** R5: the avatar's letters — the first of up to two words of the name; none without a name. */

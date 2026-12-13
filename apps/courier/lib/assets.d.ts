@@ -16,3 +16,12 @@ declare module '*.jpg' {
   const source: ImageSourcePropType;
   export default source;
 }
+
+/**
+ * FEAT-033 (SPEC-033-03, FEAT-033-Q18): `assets/chime.wav`, the offer's chime — Metro turns a
+ * sound import into the asset number `expo-audio` plays.
+ */
+declare module '*.wav' {
+  const source: number;
+  export default source;
+}

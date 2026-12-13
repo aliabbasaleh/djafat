@@ -1,6 +1,8 @@
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import { tokens } from '@djafat/tokens';
+import type { IconName } from '@djafat/tokens/icons';
 import { VARIANT_BG, VARIANT_TEXT, type BigButtonVariant } from '../lib/button-colours';
+import { Icon } from './Icon';
 
 export type { BigButtonVariant } from '../lib/button-colours';
 
@@ -15,10 +17,11 @@ export interface BigButtonProps {
   /** `nativeID` of a visible text that explains it (the browser reads it as aria-describedby). */
   readonly describedBy?: string;
   /**
-   * A picture in front of the label, as decoration (FEAT-023-VIS02: « 🟢 Ouvrir
-   * WhatsApp »): hidden from screen readers, which say the label alone.
+   * A drawn icon in front of the label, as decoration (FEAT-023-VIS02, « Ouvrir
+   * WhatsApp » — an emoji until FEAT-033, SPEC-033-07 R3): hidden from screen
+   * readers, which say the label alone.
    */
-  readonly icon?: string;
+  readonly icon?: IconName;
 }
 
 /**
@@ -42,9 +45,9 @@ export function BigButton({
   return (
     <Pressable
       accessibilityRole="button"
-      // With a picture, the name is the label alone: a button's name is otherwise
-      // made of all its texts, the picture's included.
-      accessibilityLabel={icon ? label : undefined}
+      // The name is the label alone: with a picture (a name is otherwise made of all its
+      // texts), and while loading, when the spinner replaces the words (FEAT-033 review).
+      accessibilityLabel={label}
       accessibilityState={{ disabled: isDisabled }}
       // react-native-web ignores `accessibilityState`: `disabled` is what says « indisponible »
       // in the browser (aria-disabled) — found by FEAT-022's run of the app in the browser.
@@ -64,9 +67,7 @@ export function BigButton({
         <ActivityIndicator color={VARIANT_TEXT[variant]} />
       ) : icon ? (
         <View style={styles.withIcon}>
-          <View aria-hidden>
-            <Text style={[styles.label, text]}>{icon}</Text>
-          </View>
+          <Icon name={icon} color={VARIANT_TEXT[variant]} />
           <Text style={[styles.label, styles.labelBesideIcon, text]}>{label}</Text>
         </View>
       ) : (

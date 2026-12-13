@@ -1,0 +1,59 @@
+/* FEAT-034 (SPEC-034-04): the « Événements bloqués » page. */
+.type {
+  display: grid;
+  gap: 2px;
+}
+
+.code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: calc(var(--djafat-type-size-caption) * 1px);
+  color: var(--djafat-color-text-secondary);
+  overflow-wrap: anywhere;
+}
+
+.number {
+  font-variant-numeric: tabular-nums;
+}
+
+.error {
+  display: grid;
+  justify-items: start;
+  gap: calc(var(--djafat-space-1) * 1px);
+  max-width: 40ch;
+}
+
+.errorText {
+  margin: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+/* R3: two lines until « Voir l’erreur ». */
+.clamped {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+}
+
+.toggle {
+  appearance: none;
+  border: none;
+  background: none;
+  padding: 0;
+  min-height: 44px;
+  font: inherit;
+  font-size: calc(var(--djafat-type-size-small) * 1px);
+  font-weight: var(--djafat-type-weight-semibold);
+  color: var(--djafat-color-text-brand);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.toggle:focus-visible {
+  outline: 3px solid var(--djafat-color-focus-ring);
+  outline-offset: 2px;
+  border-radius: 4px;
+}

@@ -487,6 +487,65 @@ export const ICON_NODES = {
     ['path', { d: 'M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22' }],
     ['path', { d: 'M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2' }],
   ],
+  motorbike: [
+    ['path', { d: 'm18 14-1-3' }],
+    ['path', { d: 'm3 9 6 2a2 2 0 0 1 2-2h2a2 2 0 0 1 1.99 1.81' }],
+    ['path', { d: 'M8 17h3a1 1 0 0 0 1-1 6 6 0 0 1 6-6 1 1 0 0 0 1-1v-.75A5 5 0 0 0 17 5' }],
+    ['circle', { cx: '19', cy: '17', r: '3' }],
+    ['circle', { cx: '5', cy: '17', r: '3' }],
+  ],
+  car: [
+    [
+      'path',
+      {
+        d: 'M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2',
+      },
+    ],
+    ['circle', { cx: '7', cy: '17', r: '2' }],
+    ['path', { d: 'M9 17h6' }],
+    ['circle', { cx: '17', cy: '17', r: '2' }],
+  ],
+  footprints: [
+    [
+      'path',
+      {
+        d: 'M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.37 2 10 3.8 10 5.5c0 3.11-2 5.66-2 8.68V16a2 2 0 1 1-4 0Z',
+      },
+    ],
+    [
+      'path',
+      {
+        d: 'M20 20v-2.38c0-2.12 1.03-3.12 1-5.62-.03-2.72-1.49-6-4.5-6C14.63 6 14 7.8 14 9.5c0 3.11 2 5.66 2 8.68V20a2 2 0 1 0 4 0Z',
+      },
+    ],
+    ['path', { d: 'M16 17h4' }],
+    ['path', { d: 'M4 13h4' }],
+  ],
+  play: [
+    [
+      'path',
+      { d: 'M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z' },
+    ],
+  ],
+  minus: [['path', { d: 'M5 12h14' }]],
+  phone: [
+    [
+      'path',
+      {
+        d: 'M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384',
+      },
+    ],
+  ],
+  'door-open': [
+    ['path', { d: 'M10 21H2' }],
+    ['path', { d: 'M10 3H7a2 2 0 00-2 2v16' }],
+    ['path', { d: 'M14 12h.01' }],
+    [
+      'path',
+      { d: 'M19 21V5a2 2 0 00-1.675-1.974l-6.163-1.013A1 1 0 0010 3v18a1 1 0 001.124.992z' },
+    ],
+    ['path', { d: 'M22 21h-3' }],
+  ],
 } as const satisfies Record<string, IconNode>;
 
 export type IconName = keyof typeof ICON_NODES;
@@ -555,4 +614,11 @@ export const LUCIDE_NAMES: Readonly<Record<IconName, string>> = {
   camera: 'Camera',
   timer: 'Timer',
   hourglass: 'Hourglass',
+  motorbike: 'Motorbike',
+  car: 'Car',
+  footprints: 'Footprints',
+  play: 'Play',
+  minus: 'Minus',
+  phone: 'Phone',
+  'door-open': 'DoorOpen',
 };

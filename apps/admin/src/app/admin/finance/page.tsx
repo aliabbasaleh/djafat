@@ -9,6 +9,7 @@ import { DataTable } from '@/components/DataTable';
 import { api } from '@/lib/api';
 import { clearSession } from '@/lib/auth-storage';
 import { formatMoney } from '@/lib/format';
+import { LEDGER_ACCOUNT, PAYMENT_PROVIDER, SETTLEMENT_STATUS, wordsOf } from '@/lib/labels';
 import styles from './page.module.css';
 
 type LoadState = 'loading' | 'ready' | 'error';
@@ -125,7 +126,17 @@ export default function AdminFinancePage() {
             keyFor={(a) => a.code}
             rows={balances.globalAccounts}
             columns={[
-              { header: 'Compte', render: (a) => a.code },
+              {
+                header: 'Compte',
+                render: (a) => (
+                  <span className={cx(styles['account'])}>
+                    <span>{wordsOf(LEDGER_ACCOUNT, a.code)}</span>
+                    {a.code in LEDGER_ACCOUNT ? (
+                      <code className={cx(styles['code'])}>{a.code}</code>
+                    ) : null}
+                  </span>
+                ),
+              },
               { header: 'Devise', render: (a) => a.currency },
               { header: 'Solde', render: (a) => formatMoney(a.balance) },
             ]}
@@ -134,7 +145,7 @@ export default function AdminFinancePage() {
       </div>
 
       <div className={cx(styles['section'])}>
-        <Text weight="bold">Règlements (settlements)</Text>
+        <Text weight="bold">Règlements</Text>
         {settlements.length === 0 ? (
           <Text size="small" tone="secondary">
             Aucun règlement enregistré.
@@ -144,19 +155,22 @@ export default function AdminFinancePage() {
             keyFor={(s) => s.id}
             rows={settlements}
             columns={[
-              { header: 'Fournisseur', render: (s) => s.providerCode },
+              {
+                header: 'Opérateur',
+                render: (s) => wordsOf(PAYMENT_PROVIDER, s.providerCode),
+              },
               {
                 header: 'Période',
                 render: (s) => `${formatDate(s.periodStart)} – ${formatDate(s.periodEnd)}`,
               },
               { header: 'Net', render: (s) => formatMoney(s.net) },
-              { header: 'Statut', render: (s) => s.status },
+              { header: 'Statut', render: (s) => wordsOf(SETTLEMENT_STATUS, s.status) },
             ]}
           />
         )}
       </div>
 
-      <Alert tone="info" title="Virements (payouts)">
+      <Alert tone="info" title="Virements">
         Non disponible dans cette version — le versement réel vers les restaurants et livreurs sera
         un bloc financier séparé. Le grand livre reste la source de vérité des montants dus.
       </Alert>

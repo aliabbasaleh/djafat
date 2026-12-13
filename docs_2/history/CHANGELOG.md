@@ -8,6 +8,87 @@ Format: date · what changed · affected areas · verification · newly discover
 
 ---
 
+## 2026-12-13 — Sync S-088: the follow-up plan (0.40.3) and the owner's PR #58
+
+`docs/PLAN-DE-SUIVI.md` added (ours, 0.40.3): the frontend, backend and other tasks, P0 to P3, and the common API
+contract rules. The owner's new branch `feat/option-groups-editable` (PR #58, 0.41.0 — B-31: editable and switchable
+option groups) read; new `TEST-11` on that branch (the restaurant console's typecheck fails, RUN). The live server seen
+at 0.38.x–0.39.x (read-only).
+
+---
+
+## 2026-12-13 — Sync S-087: 0.40.2 on `main`
+
+PR #57 merged as `48576e0` (documentation only: the audit sync S-086 and version 0.40.2). Nothing else changed.
+
+---
+
+## 2026-12-13 — Sync S-086: 0.40.1 on `main`, pushed as 0.40.2
+
+PR #56 merged as `1df4314` (documentation only: the audit sync S-085 and version 0.40.1). Nothing else changed.
+
+---
+
+## 2026-12-13 — Sync S-085: phase 6 on `main` (0.40.0), pushed as 0.40.1
+
+PR #55 merged as `45303e8` on green checks: the admin console's new pages are on `main`. `DOC-05` resolved (its check
+re-run on `main`); `FE-15` and `TEST-10` fixed on `main`, their checks not complete (one Windows run of three, the
+slowest test 2.07 s). Our branch deleted; GitHub keeps `main` and the owner's `feat/030b-company-documents` (PR #53).
+
+---
+
+## 2026-12-13 — Sync S-084: phase 6, the admin console (FEAT-034, 0.40.0)
+
+Our commit `659c3c1` on `feat/console-admin`: the admin console's Accueil of what waits and the day in figures,
+Commandes in tabs with a panel per order and cancellation with a reason, the « Événements bloqués » page, French words
+on every page, cards on phones; `FE-15`, `DOC-05` and `TEST-10` fixed on the branch. Checked: unit tests, `verify
+--full` (no new failure, E2E unavailable), Chrome on production builds, an independent review. Learned: the server
+does not give an order's courier to the team (on the owner's list).
+
+---
+
+## 2026-12-12 — Sync S-083: phase 5 on `main` (0.39.1)
+
+PR #54 merged as `999eab8` on green checks (Windows after the fix of S-082): the courier app's new screens are on
+`main`. Our branch deleted; GitHub keeps `main` and the owner's `feat/030b-company-documents` (PR #53). Not tried on a
+phone yet.
+
+---
+
+## 2026-12-12 — Sync S-082: 0.39.1, the courier emoji test on Windows
+
+PR #54's Windows job failed on our new emoji test (paths written with `\`); fixed in `910948b` (0.39.1), checked with
+a deliberate break. Nothing else changed.
+
+---
+
+## 2026-12-12 — Sync S-081: phase 5, the courier app (FEAT-033, 0.39.0)
+
+Our commit `20f9458` on `feat/application-livreur`: the courier app's offer over every screen that rings until it is
+answered, the delivery in four steps with a map, the problem sheet, Gains and Courses explained, drawn icons;
+`expo-audio` added. Checked: unit tests, `verify --full` (no new failure, E2E unavailable), Chrome on the web build.
+Learned: an unanswered offer keeps the courier `busy` until the server's 10 s sweep, without telling their room; no
+failure is possible before pickup. Not tried on a phone.
+
+---
+
+## 2026-12-12 — Sync S-080: the owner's branch for the company's RCCM/NIF documents
+
+The owner pushed `feat/030b-company-documents` (`fb3f225`, FEAT-030.B): upload and 5-minute link for DJAFAT's own RCCM
+and NIF certificates (PDF, JPEG, PNG, 5 MB), step-up for the upload, migration `0045` (additive), PDF accepted by the
+shared storage. Read, not run, not merged; it matches the calls our SDK already makes for the admin « Paramètres »
+page. No finding changes.
+
+---
+
+## 2026-12-12 — Sync S-079: 0.38.0 on `main`; only `main` left
+
+PR #52 merged as `979fe4b` on green checks — the owner's three branches and our SDK fix on `main` (0.38.0); `API-04`
+resolved. The merged branches deleted from GitHub at the user's request (each checked: nothing outside `main`); GitHub
+has only `main`. **Not verified:** the « Paramètres » saves end to end; the deploys.
+
+---
+
 ## 2026-12-12 — Sync S-078: 0.37.0 on `main`; the owner's three branches merged on `merge/owner-december` (0.38.0)
 
 PR #51 merged as `3776247` (FEAT-032 on `main`; its Windows job first failed on two existing site tests timing out at

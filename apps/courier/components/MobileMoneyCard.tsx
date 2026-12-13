@@ -15,6 +15,7 @@ import {
 import { api } from '../lib/api';
 import { BigButton } from './BigButton';
 import { PhoneInput } from './PhoneInput';
+import { IconText } from './IconText';
 
 /**
  * FEAT-022 (SPEC-022-07 R6, SC05): where a validated courier's earnings go,
@@ -112,9 +113,10 @@ export function MobileMoneyCard() {
       <Text style={styles.title}>Numéro Mobile Money</Text>
       <Text style={styles.text}>Vos gains sont envoyés sur : {mobileMoneyText(approved)}</Text>
       {waiting?.mobileMoney && (
-        <Text style={styles.waiting}>
-          ⏳ Nouveau numéro en attente de DJAFAT : {mobileMoneyText(waiting.mobileMoney)}
-        </Text>
+        // FEAT-033 (SPEC-033-07 R2): a drawn hourglass beside the words (an emoji until then).
+        <IconText icon="hourglass" color={tokens.color.state.info} strong>
+          Nouveau numéro en attente de DJAFAT : {mobileMoneyText(waiting.mobileMoney)}
+        </IconText>
       )}
       {message && (
         <Text style={styles.text} accessibilityLiveRegion="polite" aria-live="polite">
@@ -202,7 +204,6 @@ const styles = StyleSheet.create({
   },
   title: { fontSize: tokens.type.size.body, fontWeight: '700', color: tokens.color.text.primary },
   text: { fontSize: tokens.type.size.body, color: tokens.color.text.secondary },
-  waiting: { fontSize: tokens.type.size.body, color: tokens.color.text.primary },
   note: { fontSize: tokens.type.size.label, color: tokens.color.text.secondary },
   error: { fontSize: tokens.type.size.label, color: tokens.color.state.danger },
   form: { gap: tokens.space['2'] },

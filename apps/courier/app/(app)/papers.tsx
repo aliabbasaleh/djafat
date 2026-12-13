@@ -7,6 +7,7 @@ import { ApiClientError, pendingChangeOf, type CourierApplication } from '@djafa
 import { Screen } from '../../components/Screen';
 import { BigButton } from '../../components/BigButton';
 import { PhotoSourceSheet } from '../../components/PhotoSourceSheet';
+import { IconText } from '../../components/IconText';
 import { api } from '../../lib/api';
 import { useAuth } from '../../lib/auth-context';
 import { PHOTO_LABELS, applicationErrorMessage } from '../../lib/application';
@@ -107,9 +108,19 @@ export default function PapersScreen() {
             return (
               <View key={p.kind} style={styles.card}>
                 <Text style={styles.rowTitle}>{PHOTO_LABELS[p.kind]}</Text>
-                <Text style={styles.subtle}>
-                  {waiting ? '⏳' : p.uploaded ? '✅' : '⬜'} {state}
-                </Text>
+                {/* FEAT-033 (SPEC-033-07 R2): the state in words, beside a drawn icon. */}
+                <IconText
+                  icon={waiting ? 'hourglass' : p.uploaded ? 'circle-check' : 'circle'}
+                  color={
+                    waiting
+                      ? tokens.color.state.info
+                      : p.uploaded
+                        ? tokens.color.state.success
+                        : tokens.color.text.muted
+                  }
+                >
+                  {state}
+                </IconText>
                 <BigButton
                   label={`Remplacer : ${PHOTO_LABELS[p.kind]}`}
                   variant="secondary"

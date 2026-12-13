@@ -1,52 +1,63 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'expo-router';
-import { Platform, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Linking, Platform, StyleSheet, Text, View } from 'react-native';
 import { tokens } from '@djafat/tokens';
 import type { Delivery } from '@djafat/sdk';
-import { ApiClientError } from '@djafat/sdk';
+import { ApiClientError, whatsappNumberText } from '@djafat/sdk';
 import { Screen } from '../../components/Screen';
 import { BigButton } from '../../components/BigButton';
-import { Badge } from '../../components/Badge';
+import { CodeBoxes } from '../../components/CodeBoxes';
+import { DeliveryMap } from '../../components/DeliveryMap';
+import { ProblemSheet } from '../../components/ProblemSheet';
+import { IconText } from '../../components/IconText';
+import { StepBar } from '../../components/StepBar';
 import { api } from '../../lib/api';
 import { useAuth } from '../../lib/auth-context';
-import { useForegroundLocationReporting } from '../../lib/location';
+import { inProgress } from '../../lib/home';
+import { useLastPosition } from '../../lib/location';
 import { newIdempotencyKey } from '../../lib/idempotency';
-import { formatMoney } from '../../lib/format';
+import { mapPoints } from '../../lib/map';
+import { canDeclareFailure } from '../../lib/problems';
+import {
+  arrivalsOf,
+  codeComplete,
+  deliverErrorMessage,
+  NO_ARRIVAL,
+  rememberArrival,
+  stepView,
+  type Arrivals,
+} from '../../lib/steps';
 
 type LoadState = 'loading' | 'ready' | 'error' | 'none';
 
-const BEFORE_PICKUP: readonly string[] = [
-  'courier_assigned',
-  'courier_accepted',
-  'pickup_in_progress',
-];
-const AFTER_PICKUP: readonly string[] = ['picked_up', 'on_the_way'];
-
 /**
- * Active delivery (Bloc 11, docs/04 §4.7): go to restaurant → confirm pickup
- * → go to customer → confirm delivery with the 4-digit code the customer
- * reads out. Foreground location reporting runs for as long as this screen
- * is mounted with an active delivery — see `lib/location.ts` for exactly
- * what that does and does not cover.
+ * The delivery in progress (Bloc 11, docs/04 §4.7), one step at a time (FEAT-033, SPEC-033-04):
+ * go to the restaurant → collect the order → go to the customer → hand it over with the 4-digit
+ * code the customer reads out. Each step shows the map, the stop in progress (its name, address,
+ * a call button, the door hint and the voice note at the customer's), and one big action; « Je
+ * suis au restaurant » and « Je suis arrivé » are kept by the phone (FEAT-033-Q14). The position
+ * is reported by `CourierLiveProvider` while the courier is `busy` — see `lib/location.ts`.
  */
 export default function DeliveryScreen() {
   const router = useRouter();
   const { signOut } = useAuth();
+  const position = useLastPosition();
   const [state, setState] = useState<LoadState>('loading');
   const [delivery, setDelivery] = useState<Delivery | null>(null);
+  const [arrivals, setArrivals] = useState<Arrivals>(NO_ARRIVAL);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [code, setCode] = useState('');
-  const [failing, setFailing] = useState(false);
-  const [failReason, setFailReason] = useState('');
+  const [problemOpen, setProblemOpen] = useState(false);
+  const [problemError, setProblemError] = useState<string | null>(null);
   const [noteBusy, setNoteBusy] = useState(false);
   const [noteMsg, setNoteMsg] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     try {
-      const active = await api.courier.deliveries.listActive();
-      const current = active[0] ?? null;
+      const current = inProgress(await api.courier.deliveries.listActive());
       setDelivery(current);
+      if (current) setArrivals(arrivalsOf(current.id));
       setState(current ? 'ready' : 'none');
     } catch (err) {
       if (err instanceof ApiClientError && err.status === 401) {
@@ -61,7 +72,14 @@ export default function DeliveryScreen() {
     void load();
   }, [load]);
 
-  useForegroundLocationReporting(state === 'ready');
+  // The position is reported by `CourierLiveProvider` while the server holds the courier `busy`
+  // (FEAT-033-Q29), whichever screen is open.
+
+  function arrive(where: 'restaurant' | 'customer') {
+    if (!delivery) return;
+    setError(null);
+    setArrivals(rememberArrival(delivery.id, where));
+  }
 
   async function confirmPickup() {
     if (!delivery) return;
@@ -78,15 +96,16 @@ export default function DeliveryScreen() {
   }
 
   async function confirmDelivery() {
-    if (!delivery) return;
+    if (!delivery || !codeComplete(code)) return;
     setBusy(true);
     setError(null);
     try {
       await api.courier.deliveries.deliver(delivery.id, code, newIdempotencyKey());
       // FEAT-026: back to the tabs left open below (the Accueil), or to them when opened directly.
       router.dismissTo('/home');
-    } catch {
-      setError('Code invalide — vérifiez-le auprès du client.');
+    } catch (err) {
+      // R4: only a refused code says « Code invalide » (too many, no network: their own words).
+      setError(deliverErrorMessage(err));
     } finally {
       setBusy(false);
     }
@@ -121,15 +140,17 @@ export default function DeliveryScreen() {
     }
   }
 
-  async function submitFail() {
-    if (!delivery || failReason.trim().length === 0) return;
+  /** SPEC-033-05 R4: the reason chosen and confirmed in the sheet. */
+  async function declareFailure(reason: string) {
+    if (!delivery) return;
     setBusy(true);
-    setError(null);
+    setProblemError(null);
     try {
-      await api.courier.deliveries.fail(delivery.id, failReason.trim(), newIdempotencyKey());
+      await api.courier.deliveries.fail(delivery.id, reason, newIdempotencyKey());
+      setProblemOpen(false);
       router.dismissTo('/home');
     } catch {
-      setError('Échec du signalement — réessayez.');
+      setProblemError('Échec du signalement — réessayez.');
     } finally {
       setBusy(false);
     }
@@ -142,7 +163,8 @@ export default function DeliveryScreen() {
       </Screen>
     );
   }
-  if (state === 'none') {
+  const view = delivery ? stepView(delivery, arrivals) : null;
+  if (state === 'none' || (state === 'ready' && !view)) {
     return (
       <Screen scroll={false}>
         <Text style={styles.subtle}>Aucune livraison en cours.</Text>
@@ -150,7 +172,7 @@ export default function DeliveryScreen() {
       </Screen>
     );
   }
-  if (state === 'error' || !delivery) {
+  if (state === 'error' || !delivery || !view) {
     return (
       <Screen scroll={false}>
         <Text style={styles.subtle}>Connexion au serveur impossible.</Text>
@@ -159,173 +181,209 @@ export default function DeliveryScreen() {
     );
   }
 
-  const beforePickup = BEFORE_PICKUP.includes(delivery.status);
-  const afterPickup = AFTER_PICKUP.includes(delivery.status);
-  const context = delivery.context;
+  const points = mapPoints(delivery.context, view.step, position);
+  const phone = view.stop.phone;
 
   return (
     <Screen>
-      <Badge tone="info" label={beforePickup ? 'Direction le restaurant' : 'Direction le client'} />
-      {beforePickup && context?.customerIsNew && (
-        <Badge tone="warning" label="Nouveau client — appelez-le avant de quitter le restaurant" />
-      )}
+      <View style={styles.stack}>
+        <StepBar view={view} />
 
-      <View style={styles.card}>
-        <Text style={styles.cardLabel}>{beforePickup ? 'Récupérer à' : 'Livrer à'}</Text>
-        <Text style={styles.cardTitle}>
-          {beforePickup ? context?.restaurantName : (context?.dropoffLabel ?? 'Client')}
-        </Text>
-        <Text style={styles.cardDetail}>
-          {beforePickup ? context?.restaurantAddress : context?.dropoffAddress}
-        </Text>
-        {beforePickup && context?.restaurantPhone && (
-          <Text style={styles.cardDetail}>Tél. restaurant : {context.restaurantPhone}</Text>
-        )}
-        {afterPickup && context?.dropoffDoorHint && (
-          <View style={styles.doorHint} accessibilityRole="text">
-            <Text style={styles.doorHintLabel}>Indication pour le portail</Text>
-            <Text style={styles.doorHintText}>{context.dropoffDoorHint}</Text>
+        {/* A new stop starts on the framed view (R5): the scale chosen for the last one does not follow. */}
+        {points.length > 0 ? <DeliveryMap key={view.stop.kind} points={points} /> : null}
+
+        <View style={styles.card}>
+          <Text style={styles.stopKind}>
+            {view.stop.kind === 'restaurant' ? 'Restaurant' : 'Client'}
+          </Text>
+          <Text style={styles.stopName}>{view.stop.name}</Text>
+          {view.stop.address ? (
+            <IconText icon="map-pin" color={tokens.color.text.secondary}>
+              {view.stop.address}
+            </IconText>
+          ) : null}
+          {view.newCustomer ? (
+            <View style={styles.warning}>
+              <IconText icon="phone-call" color={tokens.color.state.warning} strong>
+                {view.newCustomer}
+              </IconText>
+            </View>
+          ) : null}
+          {view.doorHint ? (
+            <View style={styles.doorHint}>
+              <Text style={styles.doorHintLabel}>Indication pour le portail</Text>
+              <IconText icon="door-open" color={tokens.color.text.primary} strong>
+                {view.doorHint}
+              </IconText>
+            </View>
+          ) : null}
+          {phone ? (
+            <View style={styles.call}>
+              <BigButton
+                label={view.stop.callLabel}
+                icon="phone"
+                variant="secondary"
+                hint={whatsappNumberText(phone)}
+                onPress={() => void Linking.openURL(`tel:${phone.replace(/\s+/g, '')}`)}
+              />
+              <Text style={styles.phone}>{whatsappNumberText(phone)}</Text>
+            </View>
+          ) : null}
+          {view.voiceNote ? (
+            <View style={styles.call}>
+              <BigButton
+                label={view.voiceNote}
+                icon="play"
+                variant="secondary"
+                onPress={() => void playVoiceNote()}
+                loading={noteBusy}
+              />
+              {noteMsg ? <Text style={styles.subtle}>{noteMsg}</Text> : null}
+            </View>
+          ) : null}
+          <View style={styles.feeRow}>
+            <Text style={styles.feeLabel}>Gain de la course</Text>
+            <Text style={styles.fee}>{view.fee}</Text>
           </View>
-        )}
-        {afterPickup && context?.dropoffPhone && (
-          <Text style={styles.cardDetail}>Tél. client : {context.dropoffPhone}</Text>
-        )}
-        {afterPickup && context?.dropoffHasVoiceNote && (
-          <View style={styles.noteBox}>
-            <BigButton
-              label="▶ Écouter la note du client"
-              variant="secondary"
-              onPress={() => void playVoiceNote()}
-              loading={noteBusy}
+        </View>
+
+        {error ? (
+          <View style={styles.errorBox} accessibilityRole="alert" aria-live="assertive">
+            <Text style={styles.errorText}>{error}</Text>
+          </View>
+        ) : null}
+
+        {view.action.kind === 'arrive-restaurant' ? (
+          <BigButton label={view.action.label} onPress={() => arrive('restaurant')} />
+        ) : null}
+        {view.action.kind === 'pickup' ? (
+          <BigButton
+            label={view.action.label}
+            onPress={() => void confirmPickup()}
+            loading={busy}
+          />
+        ) : null}
+        {view.action.kind === 'arrive-customer' ? (
+          <BigButton label={view.action.label} onPress={() => arrive('customer')} />
+        ) : null}
+        {view.action.kind === 'code' ? (
+          <View style={styles.code}>
+            <CodeBoxes
+              length={4}
+              value={code}
+              onChange={(typed) => {
+                setCode(typed);
+                setError(null);
+              }}
             />
-            {noteMsg && <Text style={styles.cardDetail}>{noteMsg}</Text>}
+            <Text style={styles.subtle}>Demandez au client son code à 4 chiffres.</Text>
+            <BigButton
+              label={view.action.label}
+              onPress={() => void confirmDelivery()}
+              loading={busy}
+              disabled={!codeComplete(code)}
+            />
           </View>
-        )}
-        <View style={styles.divider} />
-        <Text style={styles.cardLabel}>Gain de cette course</Text>
-        <Text style={styles.fee}>{formatMoney(delivery.courierFee)}</Text>
+        ) : null}
+
+        <BigButton
+          label="Signaler un problème"
+          variant="ghost"
+          onPress={() => {
+            setProblemError(null);
+            setProblemOpen(true);
+          }}
+        />
       </View>
 
-      {error && (
-        <View style={styles.errorBox}>
-          <Text style={styles.errorText}>{error}</Text>
-        </View>
-      )}
-
-      {beforePickup && (
-        <BigButton
-          label="Confirmer la récupération"
-          onPress={() => void confirmPickup()}
-          loading={busy}
-        />
-      )}
-
-      {afterPickup && !failing && (
-        <View style={styles.form}>
-          <Text style={styles.cardLabel}>Code de livraison (donné par le client)</Text>
-          <TextInput
-            style={styles.input}
-            value={code}
-            onChangeText={setCode}
-            placeholder="1234"
-            placeholderTextColor={tokens.color.text.muted}
-            keyboardType="number-pad"
-            maxLength={4}
-          />
-          <BigButton
-            label="Confirmer la livraison"
-            onPress={() => void confirmDelivery()}
-            loading={busy}
-            disabled={code.length !== 4}
-          />
-        </View>
-      )}
-
-      {!failing ? (
-        <BigButton label="Signaler un problème" variant="ghost" onPress={() => setFailing(true)} />
-      ) : (
-        <View style={styles.form}>
-          <Text style={styles.cardLabel}>Motif</Text>
-          <TextInput
-            style={[styles.input, styles.textArea]}
-            value={failReason}
-            onChangeText={setFailReason}
-            placeholder="Client injoignable, adresse introuvable…"
-            placeholderTextColor={tokens.color.text.muted}
-            multiline
-          />
-          <BigButton
-            label="Confirmer l’échec"
-            variant="danger"
-            onPress={() => void submitFail()}
-            loading={busy}
-            disabled={failReason.trim().length === 0}
-          />
-          <BigButton label="Annuler" variant="ghost" onPress={() => setFailing(false)} />
-        </View>
-      )}
+      <ProblemSheet
+        visible={problemOpen}
+        busy={busy}
+        error={problemError}
+        canDeclare={canDeclareFailure(delivery.status)}
+        restaurantPhone={delivery.context?.restaurantPhone ?? null}
+        onCallRestaurant={() => {
+          const number = delivery.context?.restaurantPhone;
+          if (number) void Linking.openURL(`tel:${number.replace(/\s+/g, '')}`);
+        }}
+        onClose={() => setProblemOpen(false)}
+        onConfirm={(reason) => void declareFailure(reason)}
+      />
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  subtle: {
-    fontSize: tokens.type.size.body,
-    color: tokens.color.text.secondary,
-    textAlign: 'center',
-    marginBottom: tokens.space['4'],
-  },
+  stack: { gap: tokens.space['4'] },
+  subtle: { fontSize: tokens.type.size.body, color: tokens.color.text.secondary },
   card: {
-    backgroundColor: tokens.color.bg.surface,
+    gap: tokens.space['3'],
+    padding: tokens.space['4'],
     borderRadius: tokens.radius.lg,
-    padding: tokens.space['5'],
-    marginVertical: tokens.space['4'],
-    gap: tokens.space['1'],
-  },
-  cardLabel: { fontSize: tokens.type.size.label, color: tokens.color.text.muted },
-  cardTitle: { fontSize: tokens.type.size.h1, fontWeight: '700', color: tokens.color.text.primary },
-  cardDetail: { fontSize: tokens.type.size.body, color: tokens.color.text.secondary },
-  divider: {
-    height: 1,
-    backgroundColor: tokens.color.border.default,
-    marginVertical: tokens.space['2'],
-  },
-  fee: { fontSize: tokens.type.size.h1, fontWeight: '700', color: tokens.color.text.brand },
-  form: { gap: tokens.space['3'], marginVertical: tokens.space['4'] },
-  input: {
-    minHeight: 56,
     borderWidth: 1,
     borderColor: tokens.color.border.default,
-    borderRadius: tokens.radius.md,
-    paddingHorizontal: tokens.space['4'],
-    fontSize: tokens.type.size.h2,
-    color: tokens.color.text.primary,
     backgroundColor: tokens.color.bg.surface,
   },
-  textArea: {
-    minHeight: 90,
+  stopKind: {
+    fontSize: tokens.type.size.label,
+    fontWeight: '700',
+    color: tokens.color.text.secondary,
+    textTransform: 'uppercase',
+    letterSpacing: 0.5,
+  },
+  stopName: {
+    fontSize: tokens.type.size.h2,
+    fontWeight: '800',
+    color: tokens.color.text.primary,
+    marginTop: -6,
+  },
+  warning: {
+    padding: tokens.space['3'],
+    borderRadius: tokens.radius.md,
+    backgroundColor: tokens.color.state.warningBg,
+  },
+  doorHint: {
+    gap: tokens.space['1'],
+    padding: tokens.space['3'],
+    borderRadius: tokens.radius.md,
+    backgroundColor: tokens.color.brand.soft,
+  },
+  doorHintLabel: {
+    fontSize: tokens.type.size.label,
+    fontWeight: '700',
+    color: tokens.color.text.brand,
+  },
+  call: { gap: tokens.space['1'] },
+  phone: {
+    fontSize: tokens.type.size.label,
+    color: tokens.color.text.secondary,
+    textAlign: 'center',
+    fontVariant: ['tabular-nums'],
+  },
+  feeRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
     paddingTop: tokens.space['3'],
-    fontSize: tokens.type.size.body,
-    textAlignVertical: 'top',
+    borderTopWidth: 1,
+    borderTopColor: tokens.color.border.default,
+  },
+  feeLabel: { fontSize: tokens.type.size.body, color: tokens.color.text.secondary },
+  fee: {
+    fontSize: tokens.type.size.h2,
+    fontWeight: '800',
+    color: tokens.color.text.primary,
+    fontVariant: ['tabular-nums'],
   },
   errorBox: {
-    backgroundColor: tokens.color.state.dangerBg,
-    borderRadius: tokens.radius.md,
     padding: tokens.space['3'],
-    marginBottom: tokens.space['3'],
+    borderRadius: tokens.radius.md,
+    backgroundColor: tokens.color.state.dangerBg,
   },
-  errorText: { color: tokens.color.state.danger, fontSize: tokens.type.size.body },
-  doorHint: {
-    borderLeftWidth: 4,
-    borderLeftColor: tokens.color.brand.primary,
-    paddingLeft: tokens.space['3'],
-    marginTop: tokens.space['2'],
+  errorText: {
+    fontSize: tokens.type.size.body,
+    fontWeight: '600',
+    color: tokens.color.state.danger,
   },
-  doorHintLabel: { fontSize: tokens.type.size.label, color: tokens.color.text.muted },
-  doorHintText: {
-    fontSize: tokens.type.size.h2,
-    fontWeight: '700',
-    color: tokens.color.text.primary,
-  },
-  noteBox: { marginTop: tokens.space['2'], gap: tokens.space['2'] },
+  code: { gap: tokens.space['3'] },
 });

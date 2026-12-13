@@ -1,5 +1,7 @@
 import { StyleSheet, Text, View } from 'react-native';
 import { tokens } from '@djafat/tokens';
+import type { IconName } from '@djafat/tokens/icons';
+import { Icon } from './Icon';
 
 export type BadgeTone = 'success' | 'warning' | 'danger' | 'info' | 'neutral';
 
@@ -18,11 +20,25 @@ const TONE_TEXT: Record<BadgeTone, string> = {
   neutral: tokens.color.text.secondary,
 };
 
-/** Same "colour is never the only signal" rule as `@djafat/ui`'s web `Badge` — always paired with text. */
-export function Badge({ tone = 'neutral', label }: { tone?: BadgeTone; label: string }) {
+/**
+ * Same "colour is never the only signal" rule as `@djafat/ui`'s web `Badge` — always paired with
+ * text. FEAT-033 (SPEC-033-07 R2): an optional drawn icon before the words, decoration only.
+ */
+export function Badge({
+  tone = 'neutral',
+  label,
+  icon,
+}: {
+  tone?: BadgeTone;
+  label: string;
+  icon?: IconName;
+}) {
   return (
-    <View style={[styles.badge, { backgroundColor: TONE_BG[tone] }]}>
-      <Text style={[styles.label, { color: TONE_TEXT[tone] }]}>{label}</Text>
+    <View style={[styles.badge, icon && styles.withIcon, { backgroundColor: TONE_BG[tone] }]}>
+      {icon ? <Icon name={icon} size={16} color={TONE_TEXT[tone]} /> : null}
+      <Text style={[styles.label, icon && styles.labelBesideIcon, { color: TONE_TEXT[tone] }]}>
+        {label}
+      </Text>
     </View>
   );
 }
@@ -38,4 +54,6 @@ const styles = StyleSheet.create({
     fontSize: tokens.type.size.small,
     fontWeight: '600',
   },
+  withIcon: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  labelBesideIcon: { flexShrink: 1 },
 });

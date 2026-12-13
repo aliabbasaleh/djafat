@@ -6,3 +6,16 @@
   flex-direction: column;
   gap: calc(var(--djafat-space-2) * 1px);
 }
+
+/* FEAT-034 (SPEC-034-05 R2): a ledger account's name, its code small beneath. */
+.account {
+  display: grid;
+  gap: 2px;
+}
+
+.code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: calc(var(--djafat-type-size-caption) * 1px);
+  color: var(--djafat-color-text-secondary);
+  overflow-wrap: anywhere;
+}

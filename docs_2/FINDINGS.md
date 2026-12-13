@@ -9,7 +9,11 @@ these IDs instead of repeating the detail.
   their production builds, HTTP scenarios with `curl`, the three web apps in headless Chrome, and
   the hosted CI logs. Environment details: [`TESTING_AND_QUALITY_ASSURANCE.md`](TESTING_AND_QUALITY_ASSURANCE.md) §1.
 - **Vocabulary:** classification and evidence levels are defined in [`README.md`](README.md).
-- **Counts:** 3 Critical · 10 High · 22 Medium · 18 Low = 53 open findings, plus 40 resolved
+- **Counts:** 3 Critical · 10 High · 22 Medium · 16 Low = 51 open findings, plus 42 resolved
+  _(updated 2026-12-13, sync S-088: new `TEST-11`, on the owner's branch `feat/option-groups-editable` (PR #58) only — never on `main`, not counted as open; counts unchanged)_
+  _(updated 2026-12-13, sync S-085: PR #55 merged as `45303e8` — `DOC-05` resolved on `main`; `FE-15` and `TEST-10` fixed on `main`, their checks not complete)_
+  _(updated 2026-12-13, sync S-084: `FE-15`, `DOC-05` and `TEST-10` fixed on `feat/console-admin` (FEAT-034, 0.40.0) — open on `main` until that pull request is merged; counts unchanged)_
+  _(updated 2026-12-12, sync S-079: PR #52 merged as `979fe4b` — `API-04` resolved on `main`; the merged branches deleted from GitHub, which keeps only `main`)_
   _(updated 2026-12-12, sync S-078: PR #51 merged as `3776247` — `FE-15` and `DOC-05` open on `main`; the owner's three branches merged on `merge/owner-december` — `API-04` fixed and checked there, resolved when that pull request is merged; new `TEST-10`)_
   _(updated 2026-12-12, sync S-077: new `FE-15` and `DOC-05`, found by FEAT-032's review and checks; `DEP-01`: five advisories published against an unchanged lock file accepted by the user with their reason (`db52a98`); the owner's branches `feat/030c-order-rules` and `feat/outbox-stuck-observability` read — no finding changes)_
   _(updated 2026-12-11, sync S-076: the owner's new branch `fix/mail-bienvenue-etapes` (`96d5375`, 2026-12-10) fixes `API-04`'s e-mail and its test — BRANCH, unverified; SPEC-022-03 R6 still says « quatre étapes »)_
@@ -143,6 +147,7 @@ verified.
 | [FE-15](#fe-15)       | A network error shows the browser's English « Failed to fetch »                             | Needs Improvement   | Low      | RUN      |
 | [DOC-05](#doc-05)     | SPEC-026-02 still describes the status link and the separate count FEAT-032 replaced        | Needs Improvement   | Low      | CODE     |
 | [TEST-10](#test-10)   | Two site sign-in tests run at the 5 s limit on Windows and fail at random                   | Needs Improvement   | Low      | RUN      |
+| [TEST-11](#test-11)   | The owner's PR #58 requires `isActive` on option groups; a restaurant test omits it         | Broken              | Medium   | RUN      |
 
 ---
 
@@ -1600,6 +1605,24 @@ linux/arm64`). The stack started only with MinIO skipped and PostgreSQL forced t
   never when it is not DJAFAT's, the new file removed when saving fails. Each of three deliberate breaks (always delete,
   no clean-up, no owner check) fails its test; `pnpm --filter @djafat/api typecheck` passes.
 
+### TEST-11
+
+**The owner's PR #58 requires `isActive` on option groups; a restaurant test omits it** · Broken · Medium · RUN · Status: Open on the owner's branch `feat/option-groups-editable` (PR #58) only — never on `main`, not counted as open _(added 2026-12-13, sync S-088)_
+
+- **Where:** commit `37a912a` (kcerha, 2026-12-13) adds a required `readonly isActive: boolean` to
+  `ManagementOptionGroup` in `packages/sdk/src/restaurant.ts`; `apps/restaurant/src/lib/menu.spec.ts` (line 25)
+  declares `const PORTION: ManagementOptionGroup = { … }` without it, and the console's `tsconfig.json` includes
+  `src/**/*.ts`. The owner's merge of `main` into the branch (`22cb8e2`) leaves that file unchanged.
+- **Observed (RUN, 2026-12-13):** in a clean worktree of `37a912a` (frozen install, shared packages built),
+  `pnpm --filter @djafat/restaurant typecheck` fails: `src/lib/menu.spec.ts(25,7): error TS2741: Property 'isActive'
+is missing … but required in type 'ManagementOptionGroup'`. Not run by us: the API's tests, lint, build.
+- **Why it matters:** PR #58's « lint · typecheck · test · build » job cannot pass. Its first commit could not even
+  start the checks (a version conflict with `main`: GitHub runs no `pull_request` workflow while a pull request has
+  conflicts); after `22cb8e2` (0.41.0) they run.
+- **Fix:** `isActive: true` in that test's `PORTION` group — a frontend file, changed in PR #58 with `mainoufils`'s
+  agreement (`docs/PLAN-DE-SUIVI.md`, B-31). For the repository's owner.
+- **Verify:** on the branch, `pnpm --filter @djafat/restaurant typecheck` passes and PR #58's checks are green.
+
 ## Low
 
 ### FE-05
@@ -1811,7 +1834,7 @@ Last updated: 2026-11-17 (sync S-014)
 
 ### API-04
 
-**The restaurant's welcome e-mail still lists four steps; the console shows five** · Needs Improvement · Low · CODE · Status: Open on `main` since PR #49 (`3601f8f`, 0.36.0); the e-mail fixed on the owner's branch `fix/mail-bienvenue-etapes` (`96d5375`, BRANCH, unverified); merged with our spec update on `merge/owner-december` (`7f6641b`, `820939e`, 0.38.0), checked by `verify --full` — resolved when that pull request is merged _(added 2026-12-07, sync S-075; updated 2026-12-07 and 2026-12-11, sync S-076; 2026-12-12, sync S-078)_
+**The restaurant's welcome e-mail still lists four steps; the console shows five** · Needs Improvement · Low · CODE · Status: Resolved on `main` — PR #52 merged as `979fe4b` (0.38.0) on green checks _(added 2026-12-07, sync S-075; resolved 2026-12-12, sync S-079)_
 
 - **Where:** `apps/api/src/modules/auth/providers/account-notice-text.ts` (lines 91–93): the welcome e-mail of a
   restaurant that signed up says « complétez les quatre étapes » and lists « 2. Horaires et menu », while `1e9b297` made
@@ -1832,7 +1855,13 @@ Last updated: 2026-11-17 (sync S-014)
 
 ### FE-15
 
-**A network error shows the browser's English « Failed to fetch »** · Needs Improvement · Low · RUN · Status: Open on `main` _(added 2026-12-12, sync S-077)_
+**A network error shows the browser's English « Failed to fetch »** · Needs Improvement · Low · RUN · Status: Open — fix on `main` since PR #55 (`45303e8`, 0.40.0), partly verified _(added 2026-12-12, sync S-077; updated 2026-12-13, syncs S-084 and S-085)_
+
+- **Fix on `feat/console-admin` (FEAT-034, SPEC-034-06):** `packages/sdk/src/http.ts` turns a failed `fetch` into
+  `code: 'NETWORK'` with « Connexion au serveur impossible : vérifiez votre connexion, puis réessayez. », the browser's
+  words kept in `details.cause`; every application shows the SDK's message, the server's own messages unchanged.
+  Checked by `packages/sdk/src/sdk.spec.ts` (SPEC-034-06-SC01) and in the console's production bundle; the **Verify**
+  below (the API stopped, each application) not run yet.
 
 - **Where:** `packages/sdk` turns a failed `fetch` into an `ApiClientError` carrying the browser's own message, and the
   screens show `err.message` (`apps/restaurant/src/lib/application.ts` `errorText`; the same pattern in the other
@@ -1847,7 +1876,11 @@ Last updated: 2026-11-17 (sync S-014)
 
 ### DOC-05
 
-**SPEC-026-02 still describes the status link and the separate count FEAT-032 replaced** · Needs Improvement · Low · CODE · Status: Open on `main` since PR #51 (`3776247`, 0.37.0) _(added 2026-12-12, sync S-077; updated 2026-12-12, sync S-078)_
+**SPEC-026-02 still describes the status link and the separate count FEAT-032 replaced** · Needs Improvement · Low · CODE · Status: **Resolved** on `main` by PR #55 (`45303e8`, 0.40.0) — check re-run there: `pnpm check:specs` passes, the dead code gone _(added 2026-12-12, sync S-077; updated 2026-12-12, sync S-078; updated 2026-12-13, syncs S-084 and S-085)_
+
+- **Fix on `feat/console-admin` (FEAT-034, SPEC-034-06):** SPEC-026-02 v3 marks R2, R3 and R5 replaced by FEAT-032;
+  `readNewOrders`, `NewOrdersReader` and `AVAILABILITY` removed from `restaurant-nav.ts`, the live badge checks kept.
+  **Verify** run: `pnpm check:specs` passes, and the independent review found no live behaviour left without its test.
 
 - **Where:** `docs/features/FEAT-026-navigation-consoles/specs/SPEC-026-02.md` (v2, implemented): R2 (« L'état est un
   lien vers « Profil », où se trouve « Fermer maintenant » »), R3 and R5 (the count read with `GET
@@ -1861,7 +1894,11 @@ Last updated: 2026-11-17 (sync S-014)
 
 ### TEST-10
 
-**Two site sign-in tests run at the 5 s limit on Windows and fail at random** · Needs Improvement · Low · RUN · Status: Open _(added 2026-12-12, sync S-078)_
+**Two site sign-in tests run at the 5 s limit on Windows and fail at random** · Needs Improvement · Low · RUN · Status: Open — fix on `main` since PR #55 (`45303e8`, 0.40.0); 1 of the 3 Windows runs passed (slowest test 2.07 s) _(added 2026-12-12, sync S-078; updated 2026-12-13, syncs S-084 and S-085)_
+
+- **Fix on `feat/console-admin` (FEAT-034, SPEC-034-06):** both files type with `userEvent.setup({ delay: null })`,
+  their checks and vitest's 5 s limit unchanged (a 15 s limit tried first was removed at review). Locally the 11 tests
+  pass, the longest in 0.8 s. The **Verify** below needs three Windows runs.
 
 - **Where:** `apps/web/src/components/account/Helpers.spec.tsx` (SPEC-029-03-SC01, six code boxes typed one by one)
   and `Steps.spec.tsx` (SPEC-029-04-SC02 and SC04, a whole sign-up typed with `userEvent`), under vitest's default
