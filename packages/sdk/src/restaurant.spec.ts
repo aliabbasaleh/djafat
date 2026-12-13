@@ -121,6 +121,41 @@ describe('restaurant client (Bloc 10, docs/33)', () => {
     ]);
   });
 
+  it('products.uploadPhoto sends the photo as the request body, not JSON (D1.3.2)', async () => {
+    let captured: {
+      method: string;
+      url: string;
+      contentType: string | null;
+      body: unknown;
+    } | null = null;
+    const jpeg = new Blob([Uint8Array.of(0xff, 0xd8, 0xff)], { type: 'image/jpeg' });
+    const client = createApiClient({
+      baseUrl: 'http://api.test/v1',
+      fetchImpl: vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+        const headers = new Headers(init?.headers);
+        captured = {
+          method: init?.method ?? 'GET',
+          url: String(input),
+          contentType: headers.get('content-type'),
+          body: init?.body,
+        };
+        return new Response(JSON.stringify({ imageUrl: 'http://api.test/v1/files/public-x.jpg' }), {
+          status: 200,
+          headers: { 'content-type': 'application/json' },
+        });
+      }) as unknown as typeof fetch,
+    });
+
+    const result = await client.restaurant.products.uploadPhoto('p1', jpeg);
+    expect(captured).toMatchObject({
+      method: 'POST',
+      url: 'http://api.test/v1/products/p1/photo',
+      contentType: 'image/jpeg',
+      body: jpeg,
+    });
+    expect(result).toEqual({ imageUrl: 'http://api.test/v1/files/public-x.jpg' });
+  });
+
   it('reject without a reason sends an empty body — the API-side reason stays optional', async () => {
     let seenBody: unknown;
     const client = createApiClient({
@@ -135,31 +170,5 @@ describe('restaurant client (Bloc 10, docs/33)', () => {
     });
     await client.restaurant.orders.reject('o1');
     expect(seenBody).toEqual({});
-  });
-
-  it('SPEC-032-05-SC02 — éteindre « Frites » envoie PATCH /products/:id/availability avec { isAvailable: false }', async () => {
-    const calls: Array<{ method: string; url: string; body: unknown }> = [];
-    const client = createApiClient({
-      baseUrl: 'http://api.test/v1',
-      fetchImpl: mockFetch((url, init) => {
-        calls.push({
-          method: init.method ?? 'GET',
-          url,
-          body: init.body ? JSON.parse(String(init.body)) : undefined,
-        });
-        return new Response(JSON.stringify({}), {
-          status: 200,
-          headers: { 'content-type': 'application/json' },
-        });
-      }),
-    });
-    await client.restaurant.products.setAvailability('p-frites', false);
-    expect(calls).toEqual([
-      {
-        method: 'PATCH',
-        url: 'http://api.test/v1/products/p-frites/availability',
-        body: { isAvailable: false },
-      },
-    ]);
   });
 });

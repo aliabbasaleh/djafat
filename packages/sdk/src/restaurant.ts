@@ -56,6 +56,7 @@ export interface ManagementOption {
   readonly name: string;
   readonly priceDelta: MoneyJson;
   readonly isAvailable: boolean;
+  readonly sortOrder?: number;
 }
 
 export interface ManagementOptionGroup {
@@ -65,6 +66,8 @@ export interface ManagementOptionGroup {
   readonly minSelections: number;
   readonly maxSelections: number;
   readonly isRequired: boolean;
+  readonly isActive: boolean;
+  readonly sortOrder?: number;
   readonly options: readonly ManagementOption[];
 }
 
@@ -128,14 +131,30 @@ export interface CreateOptionGroupInput {
   readonly minSelections: number;
   readonly maxSelections: number;
   readonly isRequired: boolean;
-  readonly options: ReadonlyArray<{ name: string; priceDeltaMinor: string }>;
+  readonly sortOrder?: number;
+  readonly options: ReadonlyArray<{ name: string; priceDeltaMinor: string; sortOrder?: number }>;
 }
 
 export interface UpdateOptionGroupInput {
   readonly name?: string;
+  readonly selectionType?: 'single' | 'multiple';
   readonly minSelections?: number;
   readonly maxSelections?: number;
   readonly isRequired?: boolean;
+  readonly sortOrder?: number;
+}
+
+export interface AddOptionInput {
+  readonly name: string;
+  readonly priceDeltaMinor: string;
+  readonly sortOrder?: number;
+}
+
+export interface UpdateOptionInput {
+  readonly name?: string;
+  readonly priceDeltaMinor?: string;
+  readonly isAvailable?: boolean;
+  readonly sortOrder?: number;
 }
 
 export interface RestaurantOrderItemSummary {
@@ -204,6 +223,20 @@ export function createRestaurantClient(http: ApiHttp) {
         http.patch<ManagementOptionGroup>(`/option-groups/${encodeURIComponent(optionGroupId)}`, {
           body: input,
         }),
+      addOption: (optionGroupId: string, input: AddOptionInput) =>
+        http.post<ManagementOption>(`/option-groups/${encodeURIComponent(optionGroupId)}/options`, {
+          body: input,
+        }),
+      updateOption: (optionId: string, input: UpdateOptionInput) =>
+        http.patch<ManagementOption>(`/options/${encodeURIComponent(optionId)}`, { body: input }),
+      disableOptionGroup: (optionGroupId: string) =>
+        http.post<ManagementOptionGroup>(
+          `/option-groups/${encodeURIComponent(optionGroupId)}/disable`,
+        ),
+      enableOptionGroup: (optionGroupId: string) =>
+        http.post<ManagementOptionGroup>(
+          `/option-groups/${encodeURIComponent(optionGroupId)}/enable`,
+        ),
       /** D1.3.2: the product's own photo — public, 5 MB at most; JPEG, PNG or WebP. */
       uploadPhoto: (productId: string, photo: Blob) =>
         http.post<{ imageUrl: string }>(`/products/${encodeURIComponent(productId)}/photo`, {

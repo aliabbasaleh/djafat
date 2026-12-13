@@ -598,6 +598,8 @@ model ProductOptionGroup {
   minSelections Int             @default(0) @map("min_selections")
   maxSelections Int             @default(1) @map("max_selections")
   isRequired    Boolean         @default(false) @map("is_required")
+  /// Group-level on/off switch — independent from ProductOption.isAvailable (D1.3.1.C).
+  isActive      Boolean         @default(true) @map("is_active")
   sortOrder     Int             @default(0) @map("sort_order")
   createdAt     DateTime        @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt     DateTime        @default(now()) @map("updated_at") @db.Timestamptz(6)

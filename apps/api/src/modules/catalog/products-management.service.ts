@@ -1,5 +1,11 @@
 import { randomBytes } from 'node:crypto';
-import { ConflictException, Injectable, Logger, NotFoundException } from '@nestjs/common';
+import {
+  ConflictException,
+  Injectable,
+  Logger,
+  NotFoundException,
+  UnprocessableEntityException,
+} from '@nestjs/common';
 import { PrismaService } from '../../infra/prisma/prisma.service';
 import { AuditService } from '../../common/audit/audit.service';
 import { toMoneyJson } from '../../common/money/money.mapper';
@@ -8,9 +14,11 @@ import { RestaurantsManagementService } from './restaurants-management.service';
 import { publicKeyOf } from './restaurant-application.service';
 import { slugify } from './slugify';
 import type {
+  AddOptionInput,
   CreateOptionGroupInput,
   CreateProductInput,
   UpdateOptionGroupInput,
+  UpdateOptionInput,
   UpdateProductInput,
 } from './dto/product-management.schema';
 
@@ -25,6 +33,15 @@ export interface ProductAdminDto {
   readonly isAvailable: boolean;
 }
 
+export interface OptionAdminDto {
+  readonly id: string;
+  readonly optionGroupId: string;
+  readonly name: string;
+  readonly priceDelta: { minor: string; currency: string };
+  readonly isAvailable: boolean;
+  readonly sortOrder: number;
+}
+
 export interface OptionGroupAdminDto {
   readonly id: string;
   readonly productId: string;
@@ -33,6 +50,9 @@ export interface OptionGroupAdminDto {
   readonly minSelections: number;
   readonly maxSelections: number;
   readonly isRequired: boolean;
+  readonly isActive: boolean;
+  readonly sortOrder: number;
+  readonly options: readonly OptionAdminDto[];
 }
 
 /**
@@ -217,7 +237,7 @@ export class ProductsManagementService {
   ): Promise<OptionGroupAdminDto> {
     const product = await this.getProductOrThrow(productId);
     await this.restaurants.assertCanManage(actorUserId, product.restaurantId, isAdminTier);
-    const group = await this.prisma.$transaction(async (tx) => {
+    const { group, options } = await this.prisma.$transaction(async (tx) => {
       const g = await tx.productOptionGroup.create({
         data: {
           productId,
@@ -226,20 +246,24 @@ export class ProductsManagementService {
           minSelections: input.minSelections,
           maxSelections: input.maxSelections,
           isRequired: input.isRequired,
+          ...(input.sortOrder !== undefined ? { sortOrder: input.sortOrder } : {}),
         },
       });
+      const created = [];
       for (const [i, o] of input.options.entries()) {
-        await tx.productOption.create({
-          data: {
-            optionGroupId: g.id,
-            name: o.name,
-            priceDeltaMinor: o.priceDeltaMinor,
-            currency: product.restaurant.currency,
-            sortOrder: i,
-          },
-        });
+        created.push(
+          await tx.productOption.create({
+            data: {
+              optionGroupId: g.id,
+              name: o.name,
+              priceDeltaMinor: o.priceDeltaMinor,
+              currency: product.restaurant.currency,
+              sortOrder: o.sortOrder ?? i,
+            },
+          }),
+        );
       }
-      return g;
+      return { group: g, options: created };
     });
     await this.audit.log({
       actorUserId,
@@ -248,9 +272,18 @@ export class ProductsManagementService {
       entityId: group.id,
       after: { productId, name: group.name, optionCount: input.options.length },
     });
-    return this.toGroupDto(group);
+    return this.toGroupDto(group, options);
   }
 
+  /**
+   * `minSelections`/`maxSelections`/`selectionType` are re-checked together
+   * against the MERGED (current DB row + this request's fields) state, not
+   * just whatever happens to be present in this one request — a `PATCH`
+   * sending only `minSelections` must still be rejected if it would put the
+   * group above its EXISTING `maxSelections` (D1.3 finding: the DTO-only
+   * refine couldn't see the current row, so this half of the check was
+   * silently skipped before).
+   */
   async updateOptionGroup(
     actorUserId: string,
     groupId: string,
@@ -259,14 +292,36 @@ export class ProductsManagementService {
   ): Promise<OptionGroupAdminDto> {
     const group = await this.getOptionGroupOrThrow(groupId);
     await this.restaurants.assertCanManage(actorUserId, group.product.restaurantId, isAdminTier);
+
+    const merged = {
+      selectionType: input.selectionType ?? group.selectionType,
+      minSelections: input.minSelections ?? group.minSelections,
+      maxSelections: input.maxSelections ?? group.maxSelections,
+    };
+    if (merged.maxSelections < merged.minSelections) {
+      throw new UnprocessableEntityException({
+        code: 'VALIDATION_ERROR',
+        message: 'maxSelections must be >= minSelections.',
+      });
+    }
+    if (merged.selectionType === 'single' && merged.maxSelections !== 1) {
+      throw new UnprocessableEntityException({
+        code: 'VALIDATION_ERROR',
+        message: 'a "single" selection group must have maxSelections === 1.',
+      });
+    }
+
     const updated = await this.prisma.productOptionGroup.update({
       where: { id: groupId },
       data: {
         ...(input.name !== undefined ? { name: input.name } : {}),
+        ...(input.selectionType !== undefined ? { selectionType: input.selectionType } : {}),
         ...(input.minSelections !== undefined ? { minSelections: input.minSelections } : {}),
         ...(input.maxSelections !== undefined ? { maxSelections: input.maxSelections } : {}),
         ...(input.isRequired !== undefined ? { isRequired: input.isRequired } : {}),
+        ...(input.sortOrder !== undefined ? { sortOrder: input.sortOrder } : {}),
       },
+      include: { options: { orderBy: { sortOrder: 'asc' } } },
     });
     await this.audit.log({
       actorUserId,
@@ -274,7 +329,122 @@ export class ProductsManagementService {
       entityType: 'product_option_group',
       entityId: groupId,
     });
-    return this.toGroupDto(updated);
+    return this.toGroupDto(updated, updated.options);
+  }
+
+  /** Adds one choice to an existing group — the group itself is untouched. */
+  async addOption(
+    actorUserId: string,
+    groupId: string,
+    input: AddOptionInput,
+    isAdminTier: boolean,
+  ): Promise<OptionAdminDto> {
+    const group = await this.getOptionGroupOrThrow(groupId);
+    await this.restaurants.assertCanManage(actorUserId, group.product.restaurantId, isAdminTier);
+    const option = await this.prisma.productOption.create({
+      data: {
+        optionGroupId: groupId,
+        name: input.name,
+        priceDeltaMinor: input.priceDeltaMinor,
+        currency: group.product.restaurant.currency,
+        ...(input.sortOrder !== undefined ? { sortOrder: input.sortOrder } : {}),
+      },
+    });
+    await this.audit.log({
+      actorUserId,
+      action: 'PRODUCT_OPTION_ADDED',
+      entityType: 'product_option',
+      entityId: option.id,
+      after: { groupId, name: option.name },
+    });
+    return this.toOptionDto(option);
+  }
+
+  /**
+   * Edits one choice in place: rename, reprice, or take it in/out of stock
+   * (`isAvailable`) — the same lightweight, single-field-friendly pattern as
+   * `Product.patchAvailability`. Setting `isAvailable: false` IS how a
+   * restaurant "removes" a single choice without touching order history:
+   * `@djafat/core`'s `validateProductOptionSelections` already refuses an
+   * unavailable option at cart/checkout time (`UNAVAILABLE_OPTION`), and
+   * `order_item_options.option_id` is `ON DELETE SET NULL` — nothing here
+   * ever hard-deletes a `product_options` row, so a row already referenced
+   * by an open cart (`cart_item_options.option_id` has NO `ON DELETE` clause
+   * — a hard delete would be rejected by Postgres anyway) is never at risk.
+   */
+  async updateOption(
+    actorUserId: string,
+    optionId: string,
+    input: UpdateOptionInput,
+    isAdminTier: boolean,
+  ): Promise<OptionAdminDto> {
+    const option = await this.getOptionOrThrow(optionId);
+    await this.restaurants.assertCanManage(
+      actorUserId,
+      option.optionGroup.product.restaurantId,
+      isAdminTier,
+    );
+    const updated = await this.prisma.productOption.update({
+      where: { id: optionId },
+      data: {
+        ...(input.name !== undefined ? { name: input.name } : {}),
+        ...(input.priceDeltaMinor !== undefined ? { priceDeltaMinor: input.priceDeltaMinor } : {}),
+        ...(input.isAvailable !== undefined ? { isAvailable: input.isAvailable } : {}),
+        ...(input.sortOrder !== undefined ? { sortOrder: input.sortOrder } : {}),
+      },
+    });
+    await this.audit.log({
+      actorUserId,
+      action: 'PRODUCT_OPTION_UPDATED',
+      entityType: 'product_option',
+      entityId: optionId,
+    });
+    return this.toOptionDto(updated);
+  }
+
+  /**
+   * Toggles the group's own `isActive` switch (D1.3.1.C) — ONLY that column.
+   * `ProductOption.isAvailable` belongs to each individual choice and is
+   * never touched here: an option disabled before the group was turned off
+   * must still be disabled after the group is turned back on (the D1.3.1.V
+   * B5 regression this phase corrects).
+   */
+  async disableOptionGroup(
+    actorUserId: string,
+    groupId: string,
+    isAdminTier: boolean,
+  ): Promise<OptionGroupAdminDto> {
+    return this.setGroupActive(actorUserId, groupId, isAdminTier, false);
+  }
+
+  async enableOptionGroup(
+    actorUserId: string,
+    groupId: string,
+    isAdminTier: boolean,
+  ): Promise<OptionGroupAdminDto> {
+    return this.setGroupActive(actorUserId, groupId, isAdminTier, true);
+  }
+
+  private async setGroupActive(
+    actorUserId: string,
+    groupId: string,
+    isAdminTier: boolean,
+    isActive: boolean,
+  ): Promise<OptionGroupAdminDto> {
+    const group = await this.getOptionGroupOrThrow(groupId);
+    await this.restaurants.assertCanManage(actorUserId, group.product.restaurantId, isAdminTier);
+    const updated = await this.prisma.productOptionGroup.update({
+      where: { id: groupId },
+      data: { isActive },
+      include: { options: { orderBy: { sortOrder: 'asc' } } },
+    });
+    await this.audit.log({
+      actorUserId,
+      action: isActive ? 'PRODUCT_OPTION_GROUP_ENABLED' : 'PRODUCT_OPTION_GROUP_DISABLED',
+      entityType: 'product_option_group',
+      entityId: groupId,
+    });
+    return this.toGroupDto(updated, updated.options);
   }
 
   private async getProductOrThrow(id: string) {
@@ -290,12 +460,27 @@ export class ProductsManagementService {
   private async getOptionGroupOrThrow(id: string) {
     const group = await this.prisma.productOptionGroup.findUnique({
       where: { id },
-      include: { product: { select: { restaurantId: true } } },
+      include: {
+        product: { select: { restaurantId: true, restaurant: { select: { currency: true } } } },
+      },
     });
     if (!group) {
       throw new NotFoundException({ code: 'NOT_FOUND', message: `Option group ${id} not found.` });
     }
     return group;
+  }
+
+  private async getOptionOrThrow(id: string) {
+    const option = await this.prisma.productOption.findUnique({
+      where: { id },
+      include: {
+        optionGroup: { select: { product: { select: { restaurantId: true } } } },
+      },
+    });
+    if (!option) {
+      throw new NotFoundException({ code: 'NOT_FOUND', message: `Option ${id} not found.` });
+    }
+    return option;
   }
 
   private async generateUniqueSlug(restaurantId: string, name: string): Promise<string> {
@@ -336,15 +521,28 @@ export class ProductsManagementService {
     };
   }
 
-  private toGroupDto(g: {
-    id: string;
-    productId: string;
-    name: string;
-    selectionType: string;
-    minSelections: number;
-    maxSelections: number;
-    isRequired: boolean;
-  }): OptionGroupAdminDto {
+  private toGroupDto(
+    g: {
+      id: string;
+      productId: string;
+      name: string;
+      selectionType: string;
+      minSelections: number;
+      maxSelections: number;
+      isRequired: boolean;
+      isActive: boolean;
+      sortOrder: number;
+    },
+    options: ReadonlyArray<{
+      id: string;
+      optionGroupId: string;
+      name: string;
+      priceDeltaMinor: bigint;
+      currency: string;
+      isAvailable: boolean;
+      sortOrder: number;
+    }> = [],
+  ): OptionGroupAdminDto {
     return {
       id: g.id,
       productId: g.productId,
@@ -353,6 +551,28 @@ export class ProductsManagementService {
       minSelections: g.minSelections,
       maxSelections: g.maxSelections,
       isRequired: g.isRequired,
+      isActive: g.isActive,
+      sortOrder: g.sortOrder,
+      options: options.map((o) => this.toOptionDto(o)),
+    };
+  }
+
+  private toOptionDto(o: {
+    id: string;
+    optionGroupId: string;
+    name: string;
+    priceDeltaMinor: bigint;
+    currency: string;
+    isAvailable: boolean;
+    sortOrder: number;
+  }): OptionAdminDto {
+    return {
+      id: o.id,
+      optionGroupId: o.optionGroupId,
+      name: o.name,
+      priceDelta: toMoneyJson(o.priceDeltaMinor, o.currency),
+      isAvailable: o.isAvailable,
+      sortOrder: o.sortOrder,
     };
   }
 }

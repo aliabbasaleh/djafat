@@ -47,6 +47,7 @@ export interface CartOptionGroupRecord {
   readonly minSelections: number;
   readonly maxSelections: number;
   readonly isRequired: boolean;
+  readonly isActive: boolean;
   readonly options: readonly CartOptionRecord[];
 }
 
@@ -274,6 +275,7 @@ export class CatalogService {
         minSelections: g.minSelections,
         maxSelections: g.maxSelections,
         isRequired: g.isRequired,
+        isActive: g.isActive,
         options: g.options.map((o) => ({
           id: o.id,
           optionGroupId: o.optionGroupId,
@@ -411,7 +413,7 @@ export class CatalogService {
         products: {
           where: { isActive: true },
           orderBy: { sortOrder: 'asc' },
-          include: { _count: { select: { optionGroups: true } } },
+          include: { _count: { select: { optionGroups: { where: { isActive: true } } } } },
         },
       },
     });
@@ -430,6 +432,7 @@ export class CatalogService {
       where: { id: productId, isActive: true },
       include: {
         optionGroups: {
+          where: { isActive: true },
           orderBy: { sortOrder: 'asc' },
           include: { options: { orderBy: { sortOrder: 'asc' } } },
         },
