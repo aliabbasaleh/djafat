@@ -9,7 +9,14 @@ import { Button } from '@/components/ui-client';
 import { useAdminCounts } from '@/components/AdminCounts';
 import { api } from '@/lib/api';
 import { adminGroups } from '@/lib/admin-nav';
-import { clearSession, getStoredUser, isFullAdmin, type StoredAdminUser } from '@/lib/auth-storage';
+import {
+  clearSession,
+  getStoredUser,
+  isFinance,
+  isFullAdmin,
+  type StoredAdminUser,
+} from '@/lib/auth-storage';
+import { PHONES_TAB_HREF, silentCount, silentLine } from '@/lib/sms-gateways';
 import {
   TODAY_PAGE_SIZE,
   readToday,
@@ -70,6 +77,8 @@ export default function AdminDashboardPage() {
     delivering: undefined,
   });
   const [stuck, setStuck] = useState<Count>(undefined);
+  // FEAT-036 (SPEC-036-03): active merchant phones silent for 5 minutes; null when unreadable.
+  const [silent, setSilent] = useState<number | null>(null);
   // The day's reading stops when the page is left (up to ten pages are read one after another).
   const mounted = useRef(true);
   useEffect(() => {
@@ -90,6 +99,8 @@ export default function AdminDashboardPage() {
   );
   const seesOrders = visible.has('/admin/orders');
   const fullAdmin = isFullAdmin(user);
+  // SPEC-036-03 R1: the phones' route is for admins and finance.
+  const seesPhones = fullAdmin || isFinance(user);
 
   // R3: the day read in the list, newest first, up to the first order before midnight or 10 pages
   // (`lib/home.ts` `readToday`); it stops when the page is left.
@@ -120,13 +131,22 @@ export default function AdminDashboardPage() {
     }
   }, []);
 
+  const readPhones = useCallback(async () => {
+    try {
+      setSilent(silentCount(await api.admin.smsGateways.list()));
+    } catch {
+      setSilent(null);
+    }
+  }, []);
+
   const readAll = useCallback(() => {
     if (seesOrders) {
       void readOrderCounts().then(setOrderCounts);
       void readDay();
     }
     if (fullAdmin) void readStuck();
-  }, [seesOrders, fullAdmin, readDay, readStuck]);
+    if (seesPhones) void readPhones();
+  }, [seesOrders, fullAdmin, seesPhones, readDay, readStuck, readPhones]);
 
   // R5: on opening and when the browser tab comes back. No timer.
   useEffect(() => {
@@ -153,6 +173,7 @@ export default function AdminDashboardPage() {
     visible,
   );
   const stuckText = fullAdmin ? stuckLine(stuck) : null;
+  const silentText = seesPhones && silent !== null ? silentLine(silent) : null;
 
   return (
     <Stack gap="lg">
@@ -168,6 +189,20 @@ export default function AdminDashboardPage() {
           <Link
             href="/admin/events"
             aria-label={`Voir : ${stuckText}`}
+            className={cx(styles['stuckLink'])}
+          >
+            Voir
+          </Link>
+        </div>
+      ) : null}
+
+      {silentText ? (
+        <div className={cx(styles['stuck'])}>
+          <Icon name="smartphone" size={20} />
+          <Text weight="bold">{silentText}</Text>
+          <Link
+            href={PHONES_TAB_HREF}
+            aria-label={`Voir : ${silentText}`}
             className={cx(styles['stuckLink'])}
           >
             Voir

@@ -56,6 +56,7 @@ Validation : `pnpm check:specs`. Matrice de traçabilité :
 | [FEAT-033](FEAT-033-application-livreur/feature.md)            | interface, livreur             | done — construite (0.39.0) — phase 5 : offre plein écran qui sonne, livraison en quatre étapes avec carte, Gains et Courses expliqués                      |
 | [FEAT-034](FEAT-034-console-admin/feature.md)                  | interface, admin               | done — construite (0.40.0) — phase 6 : Accueil de ce qui attend et du jour, commandes en onglets avec leur panneau, événements bloqués, pages à neuf       |
 | [FEAT-035](FEAT-035-argent-du-pilote/feature.md)               | interface, admin, livreur      | done — construite (0.42.0) — l'argent du pilote : reçus mobile money dans la Finance, espèces des livreurs (admin et application)                          |
+| [FEAT-036](FEAT-036-telephones-sms/feature.md)                 | interface, admin               | done — construite (0.43.0) — téléphones SMS : les téléphones marchands, leurs réglages, les SMS mis de côté                                                |
 
 ## Paiement — en pause (2026-11-06)
 

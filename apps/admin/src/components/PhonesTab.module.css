@@ -1,0 +1,92 @@
+/* FEAT-036 (SPEC-036-01, SPEC-036-02): the « Téléphones SMS » tab. */
+.section {
+  display: grid;
+  gap: calc(var(--djafat-space-3) * 1px);
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--djafat-space-3) * 1px);
+}
+
+.smsList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: calc(var(--djafat-space-3) * 1px);
+}
+
+.sms {
+  display: grid;
+  gap: calc(var(--djafat-space-2) * 1px);
+  padding: calc(var(--djafat-space-4) * 1px);
+  border: 1px solid var(--djafat-color-border-default);
+  border-radius: calc(var(--djafat-radius-md) * 1px);
+  background: var(--djafat-color-bg-surface);
+}
+
+.smsHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(var(--djafat-space-2) * 1px);
+}
+
+.body {
+  margin: 0;
+  padding: calc(var(--djafat-space-3) * 1px);
+  border-left: 3px solid var(--djafat-color-border-strong);
+  background: var(--djafat-color-bg-surface-alt);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* The add-phone panel. */
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: calc(var(--djafat-space-2) * 1px);
+  flex-wrap: wrap;
+}
+
+.setup {
+  margin: 0;
+  display: grid;
+  gap: calc(var(--djafat-space-3) * 1px);
+}
+
+.setupLine dt {
+  font-weight: 700;
+  margin-bottom: calc(var(--djafat-space-1) * 1px);
+}
+
+.setupLine dd {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(var(--djafat-space-2) * 1px);
+}
+
+.code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: calc(var(--djafat-type-size-label) * 1px);
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: var(--djafat-color-bg-canvas);
+  overflow-wrap: anywhere;
+  flex: 1 1 220px;
+}
+
+.visuallyQuiet {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

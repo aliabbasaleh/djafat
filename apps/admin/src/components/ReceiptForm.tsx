@@ -41,6 +41,8 @@ interface ReceiptFormProps {
   readonly onClose: () => void;
   /** Recorded: the sentence to show above the list (SPEC-035-01 R5). */
   readonly onRecorded: (message: string) => void;
+  /** FEAT-036 (SPEC-036-02 R3): what is already known (an SMS put aside: its operator, its time). */
+  readonly initial?: Partial<ReceiptFormValues> | undefined;
 }
 
 const blank = (): ReceiptFormValues => ({
@@ -55,8 +57,9 @@ const blank = (): ReceiptFormValues => ({
  * FEAT-035 (SPEC-035-01): « Saisir un reçu » — five fields checked while they are typed
  * (FEAT-029's moments), sent once, the server's refusals said in French under their field.
  */
-export function ReceiptForm({ open, onClose, onRecorded }: ReceiptFormProps) {
-  const [values, setValues] = useState<ReceiptFormValues>(blank);
+export function ReceiptForm({ open, onClose, onRecorded, initial }: ReceiptFormProps) {
+  // Mounted again (a new `key`) for each SMS, so `initial` is read once.
+  const [values, setValues] = useState<ReceiptFormValues>(() => ({ ...blank(), ...initial }));
   const [checks, setChecks] = useState<FieldChecks<ReceiptField>>({});
   const [problems, setProblems] = useState<readonly ReceiptField[]>([]);
   const [busy, setBusy] = useState(false);

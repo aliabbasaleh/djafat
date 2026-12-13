@@ -229,6 +229,41 @@ export interface RemitResult {
   readonly cashHeld: MoneyJson;
 }
 
+/**
+ * FEAT-016 / FEAT-036 (SPEC-036-01): a merchant phone that forwards the operator's SMS, as
+ * `GET /admin/sms-gateways` lists it. `silent`: nothing received for 5 minutes, or never.
+ */
+export interface SmsGateway {
+  readonly id: string;
+  readonly providerCode: string;
+  readonly label: string;
+  readonly active: boolean;
+  readonly lastSeenAt: string | null;
+  readonly silent: boolean;
+}
+
+/** `POST /admin/sms-gateways`: the phone, and its secret — given once, never readable again. */
+export interface RegisteredSmsGateway {
+  readonly id: string;
+  readonly providerCode: string;
+  readonly label: string;
+  readonly secret: string;
+}
+
+/** Why the server put an SMS aside instead of guessing (FEAT-016). */
+export type SmsAsideReason = 'quarantined' | 'unknown_sender' | 'no_template';
+
+/** FEAT-036 (SPEC-036-02): an SMS put aside, `GET /admin/sms-gateways/review` (100 at most, newest first). */
+export interface SmsAside {
+  readonly id: string;
+  readonly deviceId: string;
+  readonly sender: string;
+  readonly body: string;
+  readonly receivedAt: string;
+  /** One of `SmsAsideReason` today; a string, so a reason added later on the server still reads. */
+  readonly outcome: string;
+}
+
 export function createAdminClient(http: ApiHttp) {
   return {
     /** FEAT-022: « Demandes à vérifier » (SPEC-022-07). */
@@ -362,6 +397,16 @@ export function createAdminClient(http: ApiHttp) {
     finance: {
       balances: () => http.get<FinanceBalances>('/admin/finance/balances'),
       settlements: () => http.get<Settlement[]>('/admin/settlements'),
+    },
+    /**
+     * FEAT-016 / FEAT-036: the merchant phones that forward the operator's SMS, adding one (its
+     * secret comes back once), and the SMS the server put aside. Admins and finance.
+     */
+    smsGateways: {
+      list: () => http.get<readonly SmsGateway[]>('/admin/sms-gateways'),
+      register: (input: { readonly providerCode: string; readonly label: string }) =>
+        http.post<RegisteredSmsGateway>('/admin/sms-gateways', { body: input }),
+      review: () => http.get<readonly SmsAside[]>('/admin/sms-gateways/review'),
     },
     /**
      * FEAT-009 / FEAT-010 / FEAT-035 (SPEC-035-01, SPEC-035-02): transfers received on DJAFAT's
