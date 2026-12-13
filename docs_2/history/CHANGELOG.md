@@ -8,6 +8,20 @@ Format: date · what changed · affected areas · verification · newly discover
 
 ---
 
+## 2026-12-13 — Sync S-094: sessions checked in browsers (FE-02), 0.42.1; the owner's B-10
+
+`FE-02` resolved: four web apps kept their session past the 15-minute token in Chrome, events still arriving. Our 0.42.1
+fixes `FE-16`, `FE-17` and extends `TEST-10`'s fix (open until merged). The owner's PR #61 (B-10, cash to collect) read;
+new `TEST-12` on that branch.
+
+---
+
+## 2026-12-13 — Sync S-093: 0.42.0 on `main`
+
+PR #60 merged as `c28705d` on all-green checks: FEAT-035, the pilot's money (plan F-30, F-31, F-51). Not deployed.
+
+---
+
 ## 2026-12-13 — Sync S-092: the owner's two pull requests green
 
 PR #53 updated from `main` (a clean merge) and PR #58: all their checks pass; `TEST-11` fixed on PR #58's branch.

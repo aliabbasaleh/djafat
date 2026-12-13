@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, View, type TextInput } from 'react-native';
 import { tokens } from '@djafat/tokens';
 import {
-  ApiClientError,
   MOBILE_MONEY_CHOICES,
   mobileMoneyErrors,
   mobileMoneyText,
@@ -13,6 +12,7 @@ import {
   type MobileMoney,
 } from '@djafat/sdk';
 import { api } from '../lib/api';
+import { applicationErrorMessage } from '../lib/application';
 import { BigButton } from './BigButton';
 import { PhoneInput } from './PhoneInput';
 import { IconText } from './IconText';
@@ -101,7 +101,8 @@ export function MobileMoneyCard() {
     } catch (err) {
       setError({
         field: null,
-        text: err instanceof ApiClientError ? err.message : 'Envoi impossible pour le moment.',
+        // Plan F-52: the same French words as the application screens.
+        text: applicationErrorMessage(err),
       });
     } finally {
       setBusy(false);

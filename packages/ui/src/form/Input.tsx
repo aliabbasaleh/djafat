@@ -41,7 +41,8 @@ export function Input({
   const id = useId();
   const labelId = `${id}-label`;
   const leadingId = leadingText ? `${id}-leading` : undefined;
-  const helpId = helpText ? `${id}-help` : undefined;
+  // Audit FE-17: the help line hides while an error shows — the field then points at the error only.
+  const helpId = helpText && !error ? `${id}-help` : undefined;
   const errorId = error ? `${id}-error` : undefined;
   const control = (
     <input
@@ -81,7 +82,7 @@ export function Input({
       ) : (
         control
       )}
-      {helpText && !error && (
+      {helpId && (
         <p id={helpId} className={styles['helpText']}>
           {helpText}
         </p>

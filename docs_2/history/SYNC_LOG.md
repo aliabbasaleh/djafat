@@ -10,6 +10,44 @@ One entry per review of new commits against this documentation, newest first. Th
 
 ---
 
+## S-094 — 2026-12-13 — our 0.42.1 (plan F-02 checked, small fixes); the owner's PR #61 (B-10)
+
+**Trigger:** our own commit before pushing (« Commit push and merge »), and the sync reminder after `git fetch`.
+**Range:** `fix/plan-f70-f74-f52` `c28705d..d0eec50` — `0760f82` (S-093, docs_2 only) and `d0eec50` (ours, 14 files);
+`origin/feat/b10-cod-amount-to-collect` `0eb7736..1414633` (one commit of the owner, 12 files).
+
+- **Fixed:** [`FE-02`](../FINDINGS.md#fe-02) resolved on `main` — Verify run in browsers (four apps, 18 min, real 900 s
+  tokens; the courier's offer also checked with 60 s tokens), no code change; [`FE-16`](../FINDINGS.md#fe-16) and
+  [`FE-17`](../FINDINGS.md#fe-17) fixed on our branch (checked in Chrome / by a test), resolved once merged;
+  [`TEST-10`](../FINDINGS.md#test-10) fix extended to `Errors.spec.tsx` (Windows runs still to see).
+- **Added (ours):** the courier app's French words for refusals sent in English (plan F-52, `lib/errors.ts`).
+- **Added (BRANCH, PR #61):** `DeliveryContext.amountToCollect` (plan B-10) — details in
+  [`../UNMERGED_BRANCHES.md`](../UNMERGED_BRANCHES.md). **New finding** [`TEST-12`](../FINDINGS.md#test-12) (RUN):
+  the courier app's typecheck fails on that branch.
+- **Verified:** `pnpm verify:fast` all green on our changes (24 tasks); Chrome checks as above. Not run: the hosted CI
+  for our branch (before push), PR #61's checks (blocked by the version conflict).
+- **Marker:** `HEAD` at `d0eec50`; `origin/main` `c28705d`; `origin/feat/b10-cod-amount-to-collect` followed at
+  `1414633`; the owner's other lines unchanged.
+
+---
+
+## S-093 — 2026-12-13 — PR #60 merged (0.42.0, FEAT-035); the branch deleted
+
+**Trigger:** the user's « Push and merge ». **Range:** `main` `0eb7736..c28705d` — the merge of PR #60, whose commits
+S-089 to S-092 already read (`c224a45`, `68707bc`, `2d5dbaa`, `cbbbfd7`, `0526f32`).
+
+- **On `main`:** PR #60 merged as `c28705d` on all-green checks (lint · typecheck · test · build, integration, Windows,
+  gitleaks, audit; the docs job skipped by scope). Version 0.42.0. FEAT-035 on `main`: receipts and couriers' cash in the
+  admin, cash in the courier app; the kit `Select` shows errors. Not deployed.
+- **Findings:** none changed (`FE-16`, `FE-17` open on `main`; `TEST-10` and `TEST-11` as in S-092).
+- **Branches:** `feat/argent-du-pilote` deleted from GitHub and locally; GitHub has `main` and the owner's
+  `feat/030b-company-documents` (PR #53), `feat/option-groups-editable` (PR #58), `feat/copilot-development-harness`.
+  PR #58 and the harness (both 0.41.0) now meet our 0.42.0 in `package.json` and the ROADMAP: each takes the next free
+  number when it updates from `main` (plan §5).
+- **Marker:** `HEAD` and `origin/main` at `c28705d`; the owner's three lines unchanged.
+
+---
+
 ## S-092 — 2026-12-13 — PR #53 updated from `main`; both owner PRs green
 
 **Trigger:** the sync reminder after `git fetch`, before pushing FEAT-035. **Range:** `origin/feat/030b-company-documents`

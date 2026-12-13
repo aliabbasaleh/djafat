@@ -53,9 +53,9 @@ nouvel écran ajoute sa fonction au SDK (`packages/sdk`) : jamais d'appel direct
       iPhone), sur réseau mobile : visiteur → panier → connexion → commande en espèces, puis en mobile
       money → suivi → code de livraison. Les phases 1 à 3 de la refonte n'ont jamais été essayées sur un
       téléphone.
-- [ ] **F-02** (P0) Vérifier dans un navigateur qu'une session dure plus de 15 minutes sans se couper
+- [x] **F-02** (P0) Vérifier dans un navigateur qu'une session dure plus de 15 minutes sans se couper
       (audit `FE-02`, tâche T-207 : la correction est sur `main`, sa vérification dans le navigateur
-      n'a pas été faite).
+      n'a pas été faite). **Fait (13 déc.)** : vérifié dans Chrome, jetons de 900 s, quatre applications ouvertes 18 min (tableau du restaurant, console admin, application livreur, page d'une commande du site) : chacune renouvelle sa session vers 14 min sans renvoi à la connexion et rouvre sa connexion en direct ; après le renouvellement, une nouvelle commande arrive sur le tableau, l'annulation d'une commande sur la page du client, la liste des commandes se relit dans l'admin, et une offre plein écran arrive au livreur (vu avec des jetons de 60 s). Audit `FE-02` résolu.
 - [ ] **F-03** (P0) Mettre les textes définitifs dans `/conditions`, `/confidentialite`, `/a-propos` et
       `/contact` (textes provisoires aujourd'hui). Attend A-08.
 - [ ] **F-04** (P1) Finir la vérification du message anglais « Failed to fetch » (audit `FE-15` :
@@ -149,10 +149,10 @@ Nouveaux écrans, routes déjà là :
       aujourd'hui que « Espèces à remettre »). **Fait (FEAT-035, 13 déc.)** : bande « Vous ne recevez
       plus d'offres » sur l'Accueil, ligne « Bientôt au plafond » dès 80 %, « Espèces sur vous » dans
       Gains ; vérifié dans Chrome (application web). Le numéro où envoyer : F-59.
-- [ ] **F-52** (P1) Dire en français, à partir de leur code, les erreurs que le serveur envoie encore en
+- [x] **F-52** (P1) Dire en français, à partir de leur code, les erreurs que le serveur envoie encore en
       anglais (`DELIVERY_INVALID_STATE`, « Cannot go offline with an active delivery… »). Aucun travail
-      côté serveur.
-- [ ] **F-53** (P0) Le montant à encaisser chez le client, dans la course. Attend B-10.
+      côté serveur. **Fait (0.42.1, 13 déc.)** : « En ligne », « Retirer maintenant » et le numéro Mobile Money disent les refus en français à partir de leur code (`lib/errors.ts`, 3 tests) ; l'écran empêche déjà ces cas, ils n'arrivent qu'en concurrence.
+- [ ] **F-53** (P0) Le montant à encaisser chez le client, dans la course. Attend B-10. Le champ arrive avec la PR #61 (`amountToCollect`).
 - [ ] **F-54** (P1) Signaler un problème avant la récupération ; « Je suis au restaurant » enregistré sur
       le serveur. Attend B-11.
 - [ ] **F-55** (P1) Revenir tout de suite à l'attente quand une offre expire. Attend B-12.
@@ -170,7 +170,7 @@ Nouveaux écrans, routes déjà là :
 ### 2.6 Commun à tous les portails
 
 - [ ] **F-70** (P1) Finir la vérification de `TEST-10` : deux passages Windows de plus (deux tests de
-      connexion du site au bord de la limite de 5 s).
+      connexion du site au bord de la limite de 5 s). **Correction faite (0.42.1, 13 déc.)** : `Errors.spec.tsx` tape aussi sans délai (7 tests : 740 → 443 ms en local) ; reste à voir trois passages Windows de suite.
 - [ ] **F-71** (P1) Des tests de bout en bout dans un navigateur : commande → acceptation → livraison →
       code (audit `TEST-02`, tâche T-602). Aujourd'hui `verify` les dit « indisponibles ».
 - [ ] **F-72** (P1) Mesurer l'accessibilité et la vitesse sur un téléphone d'entrée de gamme en 3G (audit
@@ -178,9 +178,9 @@ Nouveaux écrans, routes déjà là :
 - [ ] **F-73** (P3) Petites dettes : les routes typées jamais vérifiées (`FE-07`) ; revoir puis fermer
       `FE-06` (petits défauts d'interface, sans doute réglés par la refonte) ; dans le kit, `Input`
       désigne encore son aide cachée quand une erreur s'affiche (`aria-describedby`, vu le 13 déc. ; corrigé
-      dans `Select`).
-- [ ] **F-74** (P2) Application livreur à 360 px : la tuile « Gains aujourd'hui » coupe « 3 000 FC… »
-      (`StatTile`, depuis FEAT-033 ; vu le 13 déc.).
+      dans `Select`). **`Input` corrigé (0.42.1, 13 déc., `FE-17`)** ; restent `FE-07` et `FE-06`.
+- [x] **F-74** (P2) Application livreur à 360 px : la tuile « Gains aujourd'hui » coupe « 3 000 FC… »
+      (`StatTile`, depuis FEAT-033 ; vu le 13 déc.). **Fait (0.42.1, 13 déc.)** : sous 380 px le chiffre passe à 20 px et peut prendre deux lignes ; vérifié dans Chrome à 360 px (« 4 000 FCFA » entier, « 125 000 FCFA » sur deux lignes) et à 390 px (inchangé).
 
 ### 2.7 Le frontend par objectif
 
@@ -207,7 +207,7 @@ dossier de la feature citée.
 
 - [ ] **B-10** (P0) Le montant en espèces à encaisser chez le client, dans la course (`DeliveryContext`).
       Sans lui, le livreur ne sait pas combien demander, alors que les espèces sont le paiement principal
-      du pilote. → F-53 (FEAT-033-Q15)
+      du pilote. → F-53 (FEAT-033-Q15) **En cours (13 déc.) : PR #61, branche `feat/b10-cod-amount-to-collect`** — `DeliveryContext.amountToCollect` (montant ou `null`), calculé par le serveur. Avant la fusion : ajouter `amountToCollect: null` au contexte de `apps/courier/lib/offer.spec.ts` (sinon la vérification des types de l'application livreur échoue, constat `TEST-12`), et la mettre à jour depuis `main` en prenant la version suivante (elle annonce 0.41.0, `main` est en 0.42.x).
 - [ ] **B-11** (P1) Une route « arrivé au restaurant » (l'état `courier_arrived_restaurant` existe déjà).
       Aujourd'hui le serveur refuse l'échec avant la récupération : aucun problème ne peut se signaler
       avant. → F-54 (FEAT-033-Q28)
