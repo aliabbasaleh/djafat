@@ -9,7 +9,8 @@ these IDs instead of repeating the detail.
   their production builds, HTTP scenarios with `curl`, the three web apps in headless Chrome, and
   the hosted CI logs. Environment details: [`TESTING_AND_QUALITY_ASSURANCE.md`](TESTING_AND_QUALITY_ASSURANCE.md) §1.
 - **Vocabulary:** classification and evidence levels are defined in [`README.md`](README.md).
-- **Counts:** 3 Critical · 10 High · 22 Medium · 17 Low = 52 open findings, plus 41 resolved
+- **Counts:** 3 Critical · 10 High · 22 Medium · 16 Low = 51 open findings, plus 42 resolved
+  _(updated 2026-12-13, sync S-085: PR #55 merged as `45303e8` — `DOC-05` resolved on `main`; `FE-15` and `TEST-10` fixed on `main`, their checks not complete)_
   _(updated 2026-12-13, sync S-084: `FE-15`, `DOC-05` and `TEST-10` fixed on `feat/console-admin` (FEAT-034, 0.40.0) — open on `main` until that pull request is merged; counts unchanged)_
   _(updated 2026-12-12, sync S-079: PR #52 merged as `979fe4b` — `API-04` resolved on `main`; the merged branches deleted from GitHub, which keeps only `main`)_
   _(updated 2026-12-12, sync S-078: PR #51 merged as `3776247` — `FE-15` and `DOC-05` open on `main`; the owner's three branches merged on `merge/owner-december` — `API-04` fixed and checked there, resolved when that pull request is merged; new `TEST-10`)_
@@ -1834,7 +1835,7 @@ Last updated: 2026-11-17 (sync S-014)
 
 ### FE-15
 
-**A network error shows the browser's English « Failed to fetch »** · Needs Improvement · Low · RUN · Status: Open on `main`; fixed on `feat/console-admin` (`659c3c1`), fix present, partly verified _(added 2026-12-12, sync S-077; updated 2026-12-13, sync S-084)_
+**A network error shows the browser's English « Failed to fetch »** · Needs Improvement · Low · RUN · Status: Open — fix on `main` since PR #55 (`45303e8`, 0.40.0), partly verified _(added 2026-12-12, sync S-077; updated 2026-12-13, syncs S-084 and S-085)_
 
 - **Fix on `feat/console-admin` (FEAT-034, SPEC-034-06):** `packages/sdk/src/http.ts` turns a failed `fetch` into
   `code: 'NETWORK'` with « Connexion au serveur impossible : vérifiez votre connexion, puis réessayez. », the browser's
@@ -1855,7 +1856,7 @@ Last updated: 2026-11-17 (sync S-014)
 
 ### DOC-05
 
-**SPEC-026-02 still describes the status link and the separate count FEAT-032 replaced** · Needs Improvement · Low · CODE · Status: Open on `main` since PR #51 (`3776247`, 0.37.0); fixed and checked on `feat/console-admin` (`659c3c1`) _(added 2026-12-12, sync S-077; updated 2026-12-12, sync S-078; updated 2026-12-13, sync S-084)_
+**SPEC-026-02 still describes the status link and the separate count FEAT-032 replaced** · Needs Improvement · Low · CODE · Status: **Resolved** on `main` by PR #55 (`45303e8`, 0.40.0) — check re-run there: `pnpm check:specs` passes, the dead code gone _(added 2026-12-12, sync S-077; updated 2026-12-12, sync S-078; updated 2026-12-13, syncs S-084 and S-085)_
 
 - **Fix on `feat/console-admin` (FEAT-034, SPEC-034-06):** SPEC-026-02 v3 marks R2, R3 and R5 replaced by FEAT-032;
   `readNewOrders`, `NewOrdersReader` and `AVAILABILITY` removed from `restaurant-nav.ts`, the live badge checks kept.
@@ -1873,7 +1874,7 @@ Last updated: 2026-11-17 (sync S-014)
 
 ### TEST-10
 
-**Two site sign-in tests run at the 5 s limit on Windows and fail at random** · Needs Improvement · Low · RUN · Status: Open; fixed on `feat/console-admin` (`659c3c1`), fix present, unverified on Windows _(added 2026-12-12, sync S-078; updated 2026-12-13, sync S-084)_
+**Two site sign-in tests run at the 5 s limit on Windows and fail at random** · Needs Improvement · Low · RUN · Status: Open — fix on `main` since PR #55 (`45303e8`, 0.40.0); 1 of the 3 Windows runs passed (slowest test 2.07 s) _(added 2026-12-12, sync S-078; updated 2026-12-13, syncs S-084 and S-085)_
 
 - **Fix on `feat/console-admin` (FEAT-034, SPEC-034-06):** both files type with `userEvent.setup({ delay: null })`,
   their checks and vitest's 5 s limit unchanged (a 15 s limit tried first was removed at review). Locally the 11 tests
