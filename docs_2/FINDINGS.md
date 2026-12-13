@@ -1610,7 +1610,7 @@ linux/arm64`). The stack started only with MinIO skipped and PostgreSQL forced t
 
 ### TEST-11
 
-**The owner's PR #58 requires `isActive` on option groups; a restaurant test omits it** · Broken · Medium · RUN · Status: Open on the owner's branch `feat/option-groups-editable` (PR #58) only — never on `main`, not counted as open _(added 2026-12-13, sync S-088)_
+**The owner's PR #58 requires `isActive` on option groups; a restaurant test omits it** · Broken · Medium · RUN · Status: Fixed on the owner's branch (`c4b361d`, PR #58's checks all green) — never on `main`, not counted as open; closes when PR #58 merges _(added 2026-12-13, sync S-088; updated 2026-12-13, sync S-092)_
 
 - **Where:** commit `37a912a` (kcerha, 2026-12-13) adds a required `readonly isActive: boolean` to
   `ManagementOptionGroup` in `packages/sdk/src/restaurant.ts`; `apps/restaurant/src/lib/menu.spec.ts` (line 25)
@@ -1629,6 +1629,8 @@ is missing … but required in type 'ManagementOptionGroup'`. Not run by us: the
   fails at `src/lib/menu.spec.ts(25,7): error TS2741` (run `49103263798`).
 - **Sync S-091 note (2026-12-13):** fix present on the branch, unverified — the owner's `c4b361d` (his second merge
   of `main`) adds `isActive: true` to `PORTION` in `menu.spec.ts`; PR #58's checks were still running at this sync.
+- **Sync S-092 note (2026-12-13):** verified by CI — on `c4b361d`, « lint · typecheck · test · build », integration and
+  Windows all pass (runs `49116722225`, `49116722155`).
 
 ## Low
 

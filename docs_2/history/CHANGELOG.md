@@ -8,6 +8,12 @@ Format: date · what changed · affected areas · verification · newly discover
 
 ---
 
+## 2026-12-13 — Sync S-092: the owner's two pull requests green
+
+PR #53 updated from `main` (a clean merge) and PR #58: all their checks pass; `TEST-11` fixed on PR #58's branch.
+
+---
+
 ## 2026-12-13 — Sync S-091: the owner's Copilot harness; PR #58 updated
 
 New branch `feat/copilot-development-harness` (Copilot instructions and prompts, `pnpm check:copilot` in `verify` and

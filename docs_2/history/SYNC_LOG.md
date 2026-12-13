@@ -10,6 +10,18 @@ One entry per review of new commits against this documentation, newest first. Th
 
 ---
 
+## S-092 — 2026-12-13 — PR #53 updated from `main`; both owner PRs green
+
+**Trigger:** the sync reminder after `git fetch`, before pushing FEAT-035. **Range:** `origin/feat/030b-company-documents`
+`fb3f225..c493c3b` (the owner's merge of `main` `0eb7736`).
+
+- **Changed:** `c493c3b` is identical to Git's own merge of its parents; the branch keeps 0.40.3.
+- **Verified (CI):** PR #53 all checks pass (Windows included, `TEST-10` no longer hits it); PR #58 (`c4b361d`) all checks
+  pass — [`TEST-11`](../FINDINGS.md#test-11) fixed on the branch, closes when it merges.
+- **Marker:** `origin/feat/030b-company-documents` at `c493c3b`; the other lines unchanged.
+
+---
+
 ## S-091 — 2026-12-13 — the owner's Copilot harness branch; PR #58 updated
 
 **Trigger:** the sync reminder after `git fetch`, before pushing FEAT-035 (« Push and merge »). **Range:**

@@ -342,6 +342,11 @@ front matter required, links to `.claude/skills/*/SKILL.md` must resolve) with i
 mode) and the CI job; `CLAUDE.md` and `docs/pipeline/README.md` mention it. No application code. It claims 0.41.0, like
 PR #58: the second of them to merge takes the next number (`docs/PLAN-DE-SUIVI.md` §5).
 
+_(updated 2026-12-13, sync S-092)_ **PR #53 (`feat/030b-company-documents`)** moved to `c493c3b`, the owner's merge of `main`
+(`0eb7736`): identical to Git's own merge of its parents (no conflict, nothing else changed); still version 0.40.3 in
+`package.json`. All its checks now pass, Windows included — its earlier red was `TEST-10`, fixed on `main`. **PR #58**
+(`c4b361d`): all checks pass; `TEST-11` fixed there.
+
 ## 3. `claude/compassionate-franklin-k23vcj` (41 commits) — merged into `main` on 2026-11-13 (`46d8cae`, sync S-007); branch deleted on 2026-11-28 (sync S-056)
 
 ### What it adds
