@@ -2,16 +2,18 @@ import { useCallback, useState } from 'react';
 import { useFocusEffect } from 'expo-router';
 import { StyleSheet, Text, View } from 'react-native';
 import { tokens } from '@djafat/tokens';
-import type { CourierEarnings, CourierPayout } from '@djafat/sdk';
+import type { CourierCashStatus, CourierEarnings, CourierPayout } from '@djafat/sdk';
 import { ApiClientError } from '@djafat/sdk';
 import { Screen } from '../../../components/Screen';
 import { BigButton } from '../../../components/BigButton';
 import { Badge } from '../../../components/Badge';
+import { CashCard } from '../../../components/CashCard';
 import { MobileMoneyCard } from '../../../components/MobileMoneyCard';
 import { IconText } from '../../../components/IconText';
 import { StatTile } from '../../../components/StatTile';
 import { api } from '../../../lib/api';
 import { useAuth } from '../../../lib/auth-context';
+import { gainsCashCard } from '../../../lib/cash';
 import { earningsView } from '../../../lib/earnings';
 import { formatMoney } from '../../../lib/format';
 
@@ -48,14 +50,21 @@ export default function EarningsScreen() {
   const [state, setState] = useState<LoadState>('loading');
   const [earnings, setEarnings] = useState<CourierEarnings | null>(null);
   const [payouts, setPayouts] = useState<readonly CourierPayout[]>([]);
+  // FEAT-035 (SPEC-035-04 R2, R3): read with the earnings; a failed reading shows no card.
+  const [cash, setCash] = useState<CourierCashStatus | null>(null);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     try {
-      const [e, p] = await Promise.all([api.courier.getEarnings(), api.courier.payouts.list()]);
+      const [e, p, c] = await Promise.all([
+        api.courier.getEarnings(),
+        api.courier.payouts.list(),
+        api.courier.getCash().catch(() => null),
+      ]);
       setEarnings(e);
       setPayouts(p);
+      setCash(c);
       setState('ready');
     } catch (err) {
       if (err instanceof ApiClientError && err.status === 401) {
@@ -91,6 +100,7 @@ export default function EarningsScreen() {
   }
 
   const view = earnings ? earningsView(earnings, payouts) : null;
+  const cashCard = gainsCashCard(cash);
 
   return (
     <Screen tabbed>
@@ -163,6 +173,8 @@ export default function EarningsScreen() {
               </Text>
             )}
           </View>
+
+          {cashCard ? <CashCard card={cashCard} /> : null}
 
           {/* FEAT-022 (SPEC-022-07 R6): where the earnings go, and a new number for DJAFAT. */}
           <MobileMoneyCard />

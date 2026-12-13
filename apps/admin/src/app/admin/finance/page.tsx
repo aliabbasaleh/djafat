@@ -4,7 +4,8 @@ import { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { ApiClientError, type FinanceBalances, type Settlement } from '@djafat/sdk';
 import { Heading, Text, Stack, ErrorState, Skeleton, Alert, cx } from '@djafat/ui';
-import { Button } from '@/components/ui-client';
+import { Button, Tabs } from '@/components/ui-client';
+import { ReceiptsTab } from '@/components/ReceiptsTab';
 import { DataTable } from '@/components/DataTable';
 import { api } from '@/lib/api';
 import { clearSession } from '@/lib/auth-storage';
@@ -25,7 +26,7 @@ function formatDate(iso: string): string {
  * explicitly labelled unavailable rather than a non-functional button
  * pretending otherwise (mandate: "NE PAS créer de faux bouton payout").
  */
-export default function AdminFinancePage() {
+function BalancesPanel() {
   const router = useRouter();
   const [state, setState] = useState<LoadState>('loading');
   const [balances, setBalances] = useState<FinanceBalances | null>(null);
@@ -75,8 +76,6 @@ export default function AdminFinancePage() {
 
   return (
     <Stack gap="lg">
-      <Heading level={1}>Finance</Heading>
-
       <div className={cx(styles['section'])}>
         <Text weight="bold">Soldes restaurants (total)</Text>
         {balances.restaurantTotals.length === 0 ? (
@@ -174,6 +173,36 @@ export default function AdminFinancePage() {
         Non disponible dans cette version — le versement réel vers les restaurants et livreurs sera
         un bloc financier séparé. Le grand livre reste la source de vérité des montants dus.
       </Alert>
+    </Stack>
+  );
+}
+
+type FinanceTab = 'balances' | 'receipts';
+
+const TABS = [
+  { id: 'balances', label: 'Soldes' },
+  { id: 'receipts', label: 'Reçus mobile money' },
+] as const;
+
+/**
+ * FEAT-035 (SPEC-035-01 R1, R2): the Finance page in two tabs — « Soldes », the content it always had,
+ * unchanged, open first; « Reçus mobile money », the transfers DJAFAT's merchant phone received.
+ * Same people as before (finance and admins, `admin-nav.ts`).
+ */
+export default function AdminFinancePage() {
+  const [tab, setTab] = useState<FinanceTab>('balances');
+  return (
+    <Stack gap="lg">
+      <Heading level={1}>Finance</Heading>
+      <Tabs
+        aria-label="Finance"
+        items={TABS}
+        activeId={tab}
+        onChange={(id) => setTab(id === 'receipts' ? 'receipts' : 'balances')}
+      />
+      <div role="tabpanel" id={`tabpanel-${tab}`} aria-labelledby={`tab-${tab}`}>
+        {tab === 'balances' ? <BalancesPanel /> : <ReceiptsTab />}
+      </div>
     </Stack>
   );
 }

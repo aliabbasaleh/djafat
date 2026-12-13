@@ -2,15 +2,17 @@ import { useCallback, useState } from 'react';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { StyleSheet, Text, View } from 'react-native';
 import { tokens } from '@djafat/tokens';
-import { ApiClientError, type CourierEarnings } from '@djafat/sdk';
+import { ApiClientError, type CourierCashStatus, type CourierEarnings } from '@djafat/sdk';
 import { Screen } from '../../../components/Screen';
 import { BigButton } from '../../../components/BigButton';
+import { CashBanner } from '../../../components/CashBanner';
 import { Icon } from '../../../components/Icon';
 import { OnlineSwitch } from '../../../components/OnlineSwitch';
 import { StatTile } from '../../../components/StatTile';
 import { api } from '../../../lib/api';
 import { useAuth } from '../../../lib/auth-context';
 import { useCourierLive } from '../../../lib/courier-live';
+import { HOME_CASH_REFRESH_MS, homeCashBanner } from '../../../lib/cash';
 import { homeView, switchTarget } from '../../../lib/home';
 
 function salutation(): string {
@@ -34,6 +36,25 @@ export default function HomeScreen() {
   const [today, setToday] = useState<CourierEarnings['today'] | null>(null);
   const [busy, setBusy] = useState(false);
   const [refusal, setRefusal] = useState<string | null>(null);
+  // FEAT-035 (SPEC-035-04 R2, R3): the cash held, read on focus then every 60 s; null when unread.
+  const [cash, setCash] = useState<CourierCashStatus | null>(null);
+
+  useFocusEffect(
+    useCallback(() => {
+      let current = true;
+      const read = () =>
+        api.courier.getCash().then(
+          (status) => current && setCash(status),
+          () => current && setCash(null),
+        );
+      void read();
+      const timer = setInterval(() => void read(), HOME_CASH_REFRESH_MS);
+      return () => {
+        current = false;
+        clearInterval(timer);
+      };
+    }, []),
+  );
 
   useFocusEffect(
     useCallback(() => {
@@ -79,6 +100,7 @@ export default function HomeScreen() {
   }
 
   const view = homeView(profile, activeDelivery, today);
+  const cashBanner = homeCashBanner(cash);
 
   return (
     <Screen tabbed>
@@ -86,6 +108,10 @@ export default function HomeScreen() {
         {salutation()}
         {user?.fullName ? `, ${user.fullName}` : ''} 👋
       </Text>
+
+      {cashBanner ? (
+        <CashBanner banner={cashBanner} onOpenGains={() => router.push('/earnings')} />
+      ) : null}
 
       {view.delivery ? (
         <View style={styles.delivery}>
@@ -111,7 +137,8 @@ export default function HomeScreen() {
         onToggle={() => void toggleOnline(switchTarget(view))}
       />
 
-      {view.waiting ? (
+      {/* SPEC-035-04 R7: blocked, the band replaces « En attente de commandes » (it would say the opposite). */}
+      {view.waiting && cashBanner?.kind !== 'blocked' ? (
         <View style={[styles.waiting, view.waiting.title ? styles.waitingOn : null]}>
           {view.waiting.title ? (
             <View style={styles.waitingHead}>

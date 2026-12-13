@@ -95,18 +95,27 @@ nouvel écran ajoute sa fonction au SDK (`packages/sdk`) : jamais d'appel direct
 
 Nouveaux écrans, routes déjà là :
 
-- [ ] **F-30** (P0) **Reçus mobile money** : la liste, saisir un reçu, le rapprocher d'une commande, le
+- [x] **F-30** (P0) **Reçus mobile money** : la liste, saisir un reçu, le rapprocher d'une commande, le
       marquer comme versement d'espèces d'un livreur (`GET` et `POST /payments/mobile-money/receipts`,
       `POST …/receipts/:id/match`, `POST …/receipts/:id/remit`). FEAT-009 prévoyait « l'admin
       d'abord », mais aucun écran n'existe : un transfert que la lecture des SMS ne reconnaît pas ne peut
-      être rapproché par personne.
-- [ ] **F-31** (P0) **Espèces d'un livreur**, sur la page Livreurs : ce qu'il a sur lui, son plafond,
+      être rapproché par personne. **Fait (FEAT-035, 13 déc.)** : onglet « Reçus mobile money » de la page
+      Finance — la liste, « Saisir un reçu » (rapproché seul quand une commande correspond),
+      « Versement d'un livreur » pour les admins ; vérifié dans Chrome. Le rapprochement à la main reste
+      à faire : F-47.
+- [x] **F-31** (P0) **Espèces d'un livreur**, sur la page Livreurs : ce qu'il a sur lui, son plafond,
       bloqué ou non (`GET /deliveries/couriers/:courierId/cash`). FEAT-010 avait laissé les écrans de
-      côté ; l'écart d'espèces est un chiffre suivi du pilote (objectif : 0 FCFA).
+      côté ; l'écart d'espèces est un chiffre suivi du pilote (objectif : 0 FCFA). **Fait (FEAT-035,
+      13 déc.)** : colonne « Espèces » (détenu / plafond, orange dès 80 %) et badge « Bloqué » ; vérifié
+      dans Chrome.
 - [ ] **F-32** (P1) **Téléphones passerelles SMS** et SMS mis de côté (`POST` et
       `GET /admin/sms-gateways`, `GET /admin/sms-gateways/review`). Déjà sur la feuille de route.
 - [ ] **F-33** (P1) Vérifier de bout en bout l'envoi et le téléchargement des papiers RCCM et NIF dans
       « Paramètres », dès que B-01 est fusionnée.
+- [ ] **F-46** (P2) « Versement d'un livreur » pour un compte finance (aujourd'hui les admins seulement).
+      Attend B-29.
+- [ ] **F-47** (P1) Rapprocher à la main un reçu et une commande (route `POST …/receipts/:id/match`
+      existante, mais elle demande le numéro interne du paiement). Attend B-22.
 - [ ] **F-34** (P2) Rembourser un paiement depuis le panneau d'une commande (`POST /payments/:id/refund`,
       rôles finance et admin).
 - [ ] **F-35** (P2) Saisir le relevé d'un opérateur dans Finance (`POST /admin/settlements` : ce que
@@ -135,9 +144,11 @@ Nouveaux écrans, routes déjà là :
 - [ ] **F-50** (P0) Nouvelle construction de l'application (le son et la vibration de la phase 5 :
       `expo-audio`, permission `VIBRATE`), puis essai sur de vrais Android : offre qui sonne, carte,
       code, problème signalé. La façon d'installer l'application pour le pilote se décide en A-11.
-- [ ] **F-51** (P0) Montrer au livreur ses espèces : ce qu'il a sur lui, son plafond, et pourquoi il ne
+- [x] **F-51** (P0) Montrer au livreur ses espèces : ce qu'il a sur lui, son plafond, et pourquoi il ne
       reçoit plus d'offres quand il est bloqué (`GET /couriers/me/cash` ; l'application ne montre
-      aujourd'hui que « Espèces à remettre »).
+      aujourd'hui que « Espèces à remettre »). **Fait (FEAT-035, 13 déc.)** : bande « Vous ne recevez
+      plus d'offres » sur l'Accueil, ligne « Bientôt au plafond » dès 80 %, « Espèces sur vous » dans
+      Gains ; vérifié dans Chrome (application web). Le numéro où envoyer : F-59.
 - [ ] **F-52** (P1) Dire en français, à partir de leur code, les erreurs que le serveur envoie encore en
       anglais (`DELIVERY_INVALID_STATE`, « Cannot go offline with an active delivery… »). Aucun travail
       côté serveur.
@@ -147,6 +158,7 @@ Nouveaux écrans, routes déjà là :
 - [ ] **F-55** (P1) Revenir tout de suite à l'attente quand une offre expire. Attend B-12.
 - [ ] **F-56** (P2) Mettre Expo à jour (alertes de sécurité de l'outil de construction, tâche T-105).
 - [ ] **F-57** (P2) Changer de fournisseur de fonds de carte si besoin. Attend A-13.
+- [ ] **F-59** (P1) Donner au livreur le numéro marchand DJAFAT où envoyer ses espèces. Attend B-15.
 - [ ] **F-58** (P3) Les offres quand l'application est fermée, la position en arrière-plan. Attend B-14.
 
 ### 2.5 Application client Expo (`apps/mobile`) — après le pilote
@@ -164,12 +176,17 @@ Nouveaux écrans, routes déjà là :
 - [ ] **F-72** (P1) Mesurer l'accessibilité et la vitesse sur un téléphone d'entrée de gamme en 3G (audit
       `QA-01`).
 - [ ] **F-73** (P3) Petites dettes : les routes typées jamais vérifiées (`FE-07`) ; revoir puis fermer
-      `FE-06` (petits défauts d'interface, sans doute réglés par la refonte).
+      `FE-06` (petits défauts d'interface, sans doute réglés par la refonte) ; dans le kit, `Input`
+      désigne encore son aide cachée quand une erreur s'affiche (`aria-describedby`, vu le 13 déc. ; corrigé
+      dans `Select`).
+- [ ] **F-74** (P2) Application livreur à 360 px : la tuile « Gains aujourd'hui » coupe « 3 000 FC… »
+      (`StatTile`, depuis FEAT-033 ; vu le 13 déc.).
 
 ### 2.7 Le frontend par objectif
 
-- **Démarrer le pilote (P0) :** F-01, F-02, F-03, F-20, F-30, F-31, F-38, F-50, F-51, F-53.
-- **L'argent juste (espèces et mobile money) :** F-30, F-31, F-51, F-53, F-23, F-34, F-35.
+- **Démarrer le pilote (P0) :** F-01, F-02, F-03, F-20, F-38, F-50, F-53 (faits : F-30, F-31, F-51).
+- **L'argent juste (espèces et mobile money) :** F-53, F-47, F-59, F-23, F-34, F-35, F-46 (faits : F-30,
+  F-31, F-51).
 - **Le support pendant le pilote :** F-38, F-39, F-40, F-41, F-32.
 - **La qualité :** F-02, F-04, F-70, F-71, F-72.
 
@@ -196,6 +213,8 @@ dossier de la feature citée.
       avant. → F-54 (FEAT-033-Q28)
 - [ ] **B-12** (P1) Le `courierId` dans l'événement `offer_expired`, pour que l'application le reçoive
       tout de suite. → F-55 (FEAT-033-Q29)
+- [ ] **B-15** (P1) Les numéros marchands de DJAFAT lisibles par le livreur (pour savoir où envoyer ses
+      espèces ; aujourd'hui seule la page « Paramètres » des admins les lit). → F-59 (FEAT-035-Q04)
 - [ ] **B-14** (P3) Les notifications sur le téléphone (offres quand l'application est fermée) et la
       position en arrière-plan (audit `COUR-01`, `NOTIF-01`). → F-58, F-60
 
@@ -207,7 +226,7 @@ dossier de la feature citée.
 - [ ] **B-21** (P1) Chercher une commande par numéro ou par date dans `GET /admin/orders` (aujourd'hui :
       l'étape et le restaurant seulement). → F-39
 - [ ] **B-22** (P1) L'adresse, le paiement et l'historique des états d'une commande, pour l'équipe.
-      → F-40
+      Le numéro du paiement permettrait aussi de rapprocher un reçu à la main. → F-40, F-47
 - [ ] **B-23** (P1) Le nom du restaurant dans `GET /admin/orders`, ou une liste des restaurants lisible
       par le support (`GET /admin/restaurants` est réservée aux admins). → F-41
 - [ ] **B-24** (P2) Une route des nombres « à traiter » et une route des chiffres du jour. → F-43
@@ -218,6 +237,8 @@ dossier de la feature citée.
 - [ ] **B-27** (P2) Les notifications pour l'équipe. → F-45
 - [ ] **B-28** (P2) Dire si `GET /deliveries/:id`, `POST /deliveries` et `POST /deliveries/:id/cancel`
       sont faites pour un écran de l'équipe, et pour quels rôles. → F-37
+- [ ] **B-29** (P2) La liste des livreurs et leurs noms lisibles par la finance (`GET /admin/couriers`,
+      `GET /admin/users/:id` : admins et support seulement). → F-46 (FEAT-035-Q05)
 
 ### 3.4 Pour la console restaurant
 
