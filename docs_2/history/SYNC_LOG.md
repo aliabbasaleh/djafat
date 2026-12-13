@@ -10,6 +10,39 @@ One entry per review of new commits against this documentation, newest first. Th
 
 ---
 
+## S-088 — 2026-12-13 — our follow-up plan (0.40.3) and the owner's PR #58
+
+**Trigger:** the user's « commit, push and merge », and the sync reminder after `git fetch` showed a new remote
+branch. **Range:** `docs/plan-de-suivi` `48576e0..0a95f03` — `2545f23` (S-087, docs_2 only) and `0a95f03` (ours);
+`origin/feat/option-groups-editable` `979fe4b..22cb8e2` — two commits of the owner (`kcerha`), 2026-12-13: `37a912a`
+(19 files) and `22cb8e2` (his merge of `main`).
+
+- **Added (ours, `0a95f03`):** `docs/PLAN-DE-SUIVI.md` — what is left for the frontend (`mainoufils`), the backend (the
+  owner) and the rest: 109 tasks (F-, B-, A-, P0 to P3), the common API contract rules, an order by week. Built from a
+  match of the 183 API routes against the SDK and the screens (about 155 called through the SDK), the ROADMAP, the
+  feature folders and this audit. `docs/ROADMAP.md` links to it; version 0.40.3.
+- **Added (BRANCH, PR #58):** option groups editable and switchable — four routes, migration `0043` (additive), the
+  public menu hiding switched-off groups, `GROUP_INACTIVE` in the cart check, four SDK functions; details in
+  [`../UNMERGED_BRANCHES.md`](../UNMERGED_BRANCHES.md). B-31 of the plan.
+- **New finding:** [`TEST-11`](../FINDINGS.md#test-11) (RUN on `37a912a`): the restaurant console's typecheck fails —
+  `menu.spec.ts` builds a `ManagementOptionGroup` without the now required `isActive`; unchanged by `22cb8e2`.
+- **Changed:** the owner's merge `22cb8e2` resolved the version conflict with 0.41.0 (our 0.40.3 and his 0.41.0 will
+  meet once more in `package.json` and the ROADMAP: the second to merge updates from `main`, plan §5). PR #58's checks
+  started after it; before it none could run.
+- **PR #53:** its red Windows job is `TEST-10`, fixed on `main` after its base — an update from `main` should clear
+  it. Still `fb3f225`.
+- **Live (read-only, public addresses, 2026-12-13 about 10:50 UTC):** the API up for 14.9 h (restarted about
+  2026-12-12 20:00 UTC); `/v1/admin/settings` and `/v1/admin/outbox/stuck` answer 401 (0.38.0 routes present);
+  `https://admin.djafat.com/admin/events` 404 (FEAT-034, 0.40.0, absent); the site's `/commandes` and `/a-propos`
+  200 — the server runs 0.38.x or 0.39.x, not 0.31.0. `/v1/health` reports `version` « 0.0.0 ».
+- **Fixed / Removed:** nothing on `main`; no finding status changed.
+- **Not verified:** PR #58's API unit and integration tests, lint and build (not run by us); migration `0043` not
+  applied anywhere by us — applying it after `0044` (already on the live database) not checked.
+- **Marker:** `HEAD` at `0a95f03`; `origin/main` stays `48576e0`; `origin/feat/030b-company-documents` at `fb3f225`;
+  `origin/feat/option-groups-editable` followed at `22cb8e2`.
+
+---
+
 ## S-087 — 2026-12-13 — PR #57 merged (0.40.2); the branch deleted
 
 **Trigger:** the user's « Push and merge ». **Range:** `main` `1df4314..48576e0` — the merge of PR #57, whose commits
