@@ -8,6 +8,14 @@ Format: date · what changed · affected areas · verification · newly discover
 
 ---
 
+## 2026-12-12 — Sync S-083: phase 5 on `main` (0.39.1)
+
+PR #54 merged as `999eab8` on green checks (Windows after the fix of S-082): the courier app's new screens are on
+`main`. Our branch deleted; GitHub keeps `main` and the owner's `feat/030b-company-documents` (PR #53). Not tried on a
+phone yet.
+
+---
+
 ## 2026-12-12 — Sync S-082: 0.39.1, the courier emoji test on Windows
 
 PR #54's Windows job failed on our new emoji test (paths written with `\`); fixed in `910948b` (0.39.1), checked with

@@ -10,6 +10,21 @@ One entry per review of new commits against this documentation, newest first. Th
 
 ---
 
+## S-083 — 2026-12-12 — PR #54 merged (0.39.1); the branch deleted
+
+**Trigger:** the user's « Commit push and merge ». **Range:** `main` `979fe4b..999eab8` — the merge of PR #54, whose
+commits S-079 to S-082 already read.
+
+- **On `main`:** PR #54 merged as `999eab8` on green checks (Linux, integration, Windows, gitleaks, audit) — the first
+  run's Windows job failed on our emoji test (S-082) and passed after `910948b`. FEAT-033 (the courier app, phase 5)
+  and version 0.39.1 on `main`; T-627 merged.
+- **Branches:** `feat/application-livreur` deleted from GitHub and locally; GitHub has `main` and the owner's
+  `feat/030b-company-documents` (PR #53, open).
+- **Not verified:** the courier app on a real phone; the deploys since 0.32.0.
+- **Marker:** `HEAD` and `origin/main` at `999eab8`; `origin/feat/030b-company-documents` at `fb3f225`.
+
+---
+
 ## S-082 — 2026-12-12 — our fix for PR #54's Windows check (0.39.1)
 
 **Trigger:** our own commit. **Range:** `feat/application-livreur` `20f9458..910948b`.

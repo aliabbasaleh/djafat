@@ -647,6 +647,19 @@ Every known task, grouped by roadmap phase. Order of execution and the reasoning
 - **Progress** _(updated 2026-11-28, sync S-061)_: RUN — the new tests fail before the fix and pass after; `curl /` lists `aria-labelledby` on the
   three sections.
 
+### T-627 · Interface overhaul, phase 5: the courier app (FEAT-033) _(added 2026-12-12, sync S-083)_
+
+- **Area:** `apps/courier` (Accueil, the offer over every screen with its ring and vibration, the delivery in four steps
+  with a map, the problem sheet, Gains, Courses, Profil, sign-up and papers), `packages/tokens` (icons), `expo-audio`
+  · **Priority:** High · **Why:** the user's « then continue building phase 5 » (2026-12-12) after two rounds of
+  questions · **Owner:** `mainoufils` · **Status:** Merged — PR #54 on green checks (`999eab8`, 0.39.1); a real
+  phone still to come (a new build of the app: native module and permission added)
+- **Done when:** the pull request is merged on green checks; then the app is tried on a real Android phone and an
+  iPhone (the ring heard and the vibration felt, the map's tiles, the offer's window, the keyboard over « Précisez »).
+- **Test:** `docs/features/FEAT-033-application-livreur/` — seven specs, `review.md` (2 major and 10 minor findings
+  fixed), `progress.md` (Chrome on the web build, private environment), `verify --full` without a new failure (E2E
+  unavailable).
+
 ### T-620 · Hash the delivery code with a key _(added 2026-11-28, sync S-062)_
 
 - **Area:** `apps/api/src/modules/deliveries/deliveries.service.ts` (`hashProof`, `proofMatches`, presets), `packages/config` · **Priority:** Low · **Why:** [`DLV-04`](../FINDINGS.md#dlv-04) · **Status:** Not started
