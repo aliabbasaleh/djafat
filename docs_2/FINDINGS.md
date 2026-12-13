@@ -9,7 +9,8 @@ these IDs instead of repeating the detail.
   their production builds, HTTP scenarios with `curl`, the three web apps in headless Chrome, and
   the hosted CI logs. Environment details: [`TESTING_AND_QUALITY_ASSURANCE.md`](TESTING_AND_QUALITY_ASSURANCE.md) §1.
 - **Vocabulary:** classification and evidence levels are defined in [`README.md`](README.md).
-- **Counts:** 3 Critical · 9 High · 22 Medium · 16 Low = 50 open findings, plus 45 resolved
+- **Counts:** 3 Critical · 9 High · 23 Medium · 16 Low = 51 open findings, plus 45 resolved
+  _(updated 2026-12-13, sync S-101: new `FE-18`, Medium, on `main` — first load too heavy for slow 3G, measured by FEAT-037; `TEST-12` fixed on the owner's branch; `TEST-02` and `QA-01` partly addressed on our local branch `feat/parcours-navigateur`)_
   _(updated 2026-12-13, sync S-095: PR #62 merged as `b87251f` — `FE-16` and `FE-17` resolved on `main`)_
   _(updated 2026-12-13, sync S-094: `FE-02` resolved on `main` — the browser part of its Verify run; `FE-16` and `FE-17` fixed on `fix/plan-f70-f74-f52` (0.42.1), open until merged; new `TEST-12`, on the owner's branch `feat/b10-cod-amount-to-collect` only, not counted)_
   _(updated 2026-12-13, sync S-090: new `FE-16` and `FE-17`, both Low and already on `main`, seen in Chrome while checking FEAT-035 — counts 51 → 53 open)_
@@ -154,6 +155,7 @@ verified.
 | [TEST-12](#test-12)   | The owner's PR #61 requires `amountToCollect`; a courier test's offer omits it              | Broken              | Medium   | RUN      |
 | [FE-16](#fe-16)       | At 360 px the courier app's « Gains aujourd'hui » tile cuts the amount (« 3 000 FC… »)      | Broken              | Low      | RUN      |
 | [FE-17](#fe-17)       | A kit `Input` with an error still points its description at the hidden help text            | Needs Improvement   | Low      | RUN      |
+| [FE-18](#fe-18)       | Every page's first load is too heavy for slow 3G: main content after 11–15 s                | Needs Improvement   | Medium   | RUN      |
 
 ---
 
@@ -761,6 +763,13 @@ properties of undefined (reading 'get')` in `new RedisService(undefined)` — Vi
 - **Sync S-021 re-check (2026-11-18), RUN:** partly addressed: the integration suite (97 tests on
   real PostgreSQL and Redis) runs the application's SQL in CI on every pull request. The UI is still
   barely tested — test files per app: web 1, admin 0, restaurant 3, courier 3, mobile 2.
+- _(updated 2026-12-13, sync S-101)_ **Browser suite, RUN locally, on our local branch `feat/parcours-navigateur`
+  (`516c25e`, FEAT-037, 0.44.0), not pushed:** `pnpm test:e2e` builds and starts the API, the worker, the site, both
+  consoles and the courier web app against a test database, then Playwright (Chrome) plays a cash order from the site to
+  « Livrée » (restaurant accepts and marks ready, the courier accepts, picks up and delivers with the customer's code)
+  and an admin's cancel with reason and six-digit code. Passed 5 runs in a row on fresh databases. A CI job runs it on
+  every pull request that touches code — not yet run on GitHub. Not covered yet: mobile money, phone orders, the mobile
+  app. The fix is complete once the CI job has passed on `main`.
 
 ### CI-01
 
@@ -1646,7 +1655,7 @@ is missing … but required in type 'ManagementOptionGroup'`. Not run by us: the
 
 ### TEST-12
 
-**The owner's PR #61 requires `amountToCollect`; a courier test's offer omits it** · Broken · Medium · RUN · Status: Open on the owner's branch `feat/b10-cod-amount-to-collect` (PR #61) only — never on `main`, not counted as open _(added 2026-12-13, sync S-094)_
+**The owner's PR #61 requires `amountToCollect`; a courier test's offer omits it** · Broken · Medium · RUN · Status: Fixed on the owner's branch — `fc1f8be` adds `amountToCollect: null` to the test's context; PR #61's « lint · typecheck · test · build » and Windows checks passed on it (run `49152025123`), open there until merged _(updated 2026-12-13, sync S-101)_; never on `main`, not counted as open _(added 2026-12-13, sync S-094)_
 
 - **Where:** commit `1414633` (kcerha, 2026-12-13, B-10) adds a required `readonly amountToCollect: MoneyJson | null` to
   `DeliveryContext` in `packages/sdk/src/courier.ts`; `apps/courier/lib/offer.spec.ts` builds an offer with
@@ -1658,6 +1667,25 @@ is missing … but required in type 'ManagementOptionGroup'`. Not run by us: the
 - **Fix:** `amountToCollect: null` in that test's context — a frontend line, agreed in `docs/PLAN-DE-SUIVI.md` (B-10),
   made in PR #61 by the owner; then update from `main` with the next free version.
 - **Verify:** on the branch, `pnpm --filter @djafat/courier typecheck` passes and PR #61's checks are green.
+
+### FE-18
+
+**Every page's first load is too heavy for slow 3G: main content after 11–15 s** · Needs Improvement · Medium · RUN · Status: Open on `main` _(added 2026-12-13, sync S-101)_
+
+- **Where:** all web apps. Site: React and Next ≈ 100 KiB compressed, the brand font 59 KiB preloaded on every page,
+  shared code ≈ 80 KiB (forms and phone checks 28 KiB, real-time client 14 KiB, loaded on every page), links' route
+  prefetches. Courier web app: one 1.38 MB JavaScript file (386 KiB compressed) for every screen.
+- **Observed (RUN, 2026-12-13, FEAT-037):** Lighthouse 12.8.2, low-end phone, HTTP cache emptied before each page,
+  production builds of `0.44.0`'s branch on a test stack. Slow 3G (400 ms, 400 kbit/s, CPU ÷4): site pages 380–570 KiB,
+  largest contentful paint 11.6–14.6 s (first paint 3.2–4 s); restaurant board 304 KiB, 11.2 s; courier app 400 KiB,
+  12.1–12.5 s (first paint 9.6 s). Lighthouse's own « slow 4G » profile: 3.2–4.8 s everywhere. Accessibility 100 and
+  layout shift under 0.1 on all nine pages after FEAT-037's fixes.
+- **Why it matters:** N'Djamena's mobile networks are often closer to the 3G profile than to 4G at busy hours; a first
+  visit then shows the page's content after more than 10 s.
+- **Fix:** plan F-75 (site and consoles: font, per-page loading of forms and real-time code, prefetches, cover image,
+  AVIF) and F-76 (courier app split per screen), each change measured before and after with
+  `scripts/e2e/browser/measure.mjs`.
+- **Verify:** the same measurement, cache emptied, under 10 s for the main content of each page on the slow-3G profile.
 
 ## Low
 
@@ -1721,7 +1749,7 @@ is missing … but required in type 'ManagementOptionGroup'`. Not run by us: the
 
 ### QA-01
 
-**Accessibility and performance were not measured** · Needs Verification · Low — no Lighthouse, screen-reader or load test was run. First-load JavaScript is 105–143 kB per route (build output). _Sync S-064 note (2026-12-04), RUN: partly addressed on `feat/refonte-ui-identite` — contrast measured by a unit test (`FE-11`), keyboard focus and layout shift measured in Chrome on the production builds, the latter on a slow network (0 caused by the font; the greeting of a signed-in home page still moves the page by 0.07). Still never run: Lighthouse, a screen reader, a load test._
+**Accessibility and performance were not measured** · Needs Verification · Low — no Lighthouse, screen-reader or load test was run. First-load JavaScript is 105–143 kB per route (build output). _Sync S-064 note (2026-12-04), RUN: partly addressed on `feat/refonte-ui-identite` — contrast measured by a unit test (`FE-11`), keyboard focus and layout shift measured in Chrome on the production builds, the latter on a slow network (0 caused by the font; the greeting of a signed-in home page still moves the page by 0.07). Still never run: Lighthouse, a screen reader, a load test._ _(updated 2026-12-13, sync S-101)_ **Lighthouse RUN (FEAT-037, local branch `feat/parcours-navigateur`, `516c25e`):** nine pages (six of the site, two of the courier app, the restaurant board), low-end phone, slow 3G. First pass: accessibility 96 on the home page (a closed restaurant's badge, 2.51:1) and 98 on a restaurant's page (dish headings skip a level), layout shift 0.08–0.19 on the account, an order and a dish (the footer pushed down) — all fixed there; second pass, HTTP cache emptied per page: accessibility 100 and layout shift under 0.1 everywhere; the first load stays slow, new [`FE-18`](#fe-18). Still never run: a screen reader, a load test.
 
 ### CI-02
 
@@ -1982,3 +2010,5 @@ Last updated: 2026-11-17 (sync S-014)
 - **Sync S-095 note (2026-12-13):** first Windows run with the extended fix (PR #62, run `49126288519`): passed —
   `Errors.spec.tsx` 7 tests in 8.3 s (15.3 s on PR #53's run), `Helpers.spec.tsx` 5 in 6.6 s, `Steps.spec.tsx` 6 in
   11.3 s. Two more runs to see.
+- **Sync S-098 note (2026-12-13):** second Windows run with the extended fix (PR #64, run `49139707600`): passed —
+  `Errors.spec.tsx` 6.9 s, `Helpers.spec.tsx` 6.4 s, `Steps.spec.tsx` 9.7 s. One more run to see.

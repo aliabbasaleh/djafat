@@ -63,6 +63,15 @@ body {
   }
 }
 
+/* FEAT-037 (F-72): the page area fills at least one screen, so the footer starts below it. Pages
+   that load their content in the browser (the account, an order, a dish) used to grow under a
+   visible footer and push it down (Lighthouse layout shift 0.08 to 0.19 on a phone); the footer
+   links were also fetched in advance as soon as they showed. */
+#contenu {
+  min-height: 100vh;
+  min-height: 100svh;
+}
+
 img {
   max-width: 100%;
   height: auto;

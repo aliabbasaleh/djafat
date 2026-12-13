@@ -172,6 +172,26 @@ and delivered with the customer's code; the admin console listed the order. Afte
 was `succeeded` and the ledger balanced. One step failed: the customer has no screen showing the
 delivery code ([`FE-03`](FINDINGS.md#fe-03)). Details: [`UNMERGED_BRANCHES.md`](UNMERGED_BRANCHES.md) §3.5.
 
+### Browser journey and Lighthouse measurements _(added 2026-12-13, sync S-101)_
+
+FEAT-037 (plan F-71, F-72), on our local branch `feat/parcours-navigateur` (`516c25e`, 0.44.0), not pushed yet.
+Environment: a fresh `djafat_e2e` database (migrated, seeded), Redis index 13, throwaway secrets, Chrome 158, Node
+22.23.4; production builds served by `scripts/e2e/browser/run.mjs` (API 3311, site 3310, admin 3312, restaurant 3313,
+courier 3314; the courier app gzip-compressed like production's Caddy).
+
+| Check                                                | Command                                    | Result                                                                                       |
+| ---------------------------------------------------- | ------------------------------------------ | -------------------------------------------------------------------------------------------- |
+| Cash order, site → restaurant → courier → « Livrée » | `pnpm test:e2e` (`order-journey.spec.mjs`) | ✅ 5 runs in a row on fresh databases (SPEC-037-01-SC01)                                     |
+| Admin cancels with reason and six-digit code         | same                                       | ✅ 5 runs (SPEC-037-01-SC02)                                                                 |
+| Everything stopped after the run                     | `lsof` on ports 3310–3314                  | ✅ nothing left                                                                              |
+| Lighthouse, 9 pages, slow 3G, cache emptied          | `node scripts/e2e/browser/measure.mjs`     | Accessibility 100 everywhere; layout shift < 0.1; LCP 11–15 s ([`FE-18`](FINDINGS.md#fe-18)) |
+| Same, Lighthouse's « slow 4G »                       | `measure.mjs --4g`                         | LCP 3.2–4.8 s, performance 81–93                                                             |
+
+Fixed by the feature after the first pass: a closed restaurant's badge faded with its photo (2.51:1), dish names `h4`
+under an `h2`, the site footer pushed down by content loaded in the browser (layout shift up to 0.194), 88 px dish
+photos fetched at 256 px. The first pass kept the HTTP cache between pages (a defect of the script, fixed: its speed
+figures are not comparable with the second pass). Per-page figures: FEAT-037 `progress.md`.
+
 ### Sign-up and sign-in of the four account types _(added 2026-11-27, sync S-055)_
 
 At `b12a118`, now `main` 0.28.3, on a separate stack: the API from its build, the site and the two consoles as
@@ -208,18 +228,18 @@ real e-mail delivery, WhatsApp (off).
 
 ## 7. Gaps
 
-| Gap                                               | Consequence                                            | Task         |
-| ------------------------------------------------- | ------------------------------------------------------ | ------------ |
-| Integration suite cannot run                      | No automated HTTP or database check                    | T-108        |
-| Unit tests run against imitations of the database | SQL errors reach production (it happened: `PAY-03`)    | T-601        |
-| No browser tests                                  | A total front-end outage passed every check (`SDK-01`) | T-602        |
-| Web and admin have no tests                       | Same                                                   | T-602        |
-| Worker integration tests fail and are not in CI   | Job regressions unseen                                 | T-605        |
-| No test on a device                               | Mobile apps unverified                                 | T-210        |
-| No load, soak or failure-injection test           | Capacity and recovery unknown                          | T-301, later |
-| No accessibility or performance measurement       | Unknown on target devices                              | T-506        |
-| No multi-instance test                            | Scaling unproven                                       | T-606        |
-| Coverage measured for one package                 | Blind spots invisible                                  | with T-601   |
+| Gap                                                                                                                                     | Consequence                                                     | Task         |
+| --------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- | ------------ |
+| Integration suite cannot run                                                                                                            | No automated HTTP or database check                             | T-108        |
+| Unit tests run against imitations of the database                                                                                       | SQL errors reach production (it happened: `PAY-03`)             | T-601        |
+| No browser tests _(updated 2026-12-13, sync S-101: the order journey and an admin cancel on our local branch, CI job not yet run)_      | A total front-end outage passed every check (`SDK-01`)          | T-602        |
+| Web and admin have no tests                                                                                                             | Same                                                            | T-602        |
+| Worker integration tests fail and are not in CI                                                                                         | Job regressions unseen                                          | T-605        |
+| No test on a device                                                                                                                     | Mobile apps unverified                                          | T-210        |
+| No load, soak or failure-injection test                                                                                                 | Capacity and recovery unknown                                   | T-301, later |
+| No accessibility or performance measurement _(updated 2026-12-13, sync S-101: Lighthouse run on 9 pages, see §5; no screen reader yet)_ | Unknown on target devices — first load too slow on 3G (`FE-18`) | T-506        |
+| No multi-instance test                                                                                                                  | Scaling unproven                                                | T-606        |
+| Coverage measured for one package                                                                                                       | Blind spots invisible                                           | with T-601   |
 
 ## 8. Definition of "verified" for this project
 

@@ -1,0 +1,186 @@
+// FEAT-037 (F-71, audit TEST-02): the pilot's core in real browsers — four production builds against
+// a real API, worker, PostgreSQL and Redis (started by run.mjs). Sign-ins go through the API (the
+// sign-in screens have their own tests, FEAT-029); everything else is clicked as a person would.
+import { randomUUID } from 'node:crypto';
+import { expect, test } from '@playwright/test';
+import { PHONES, call, signIn, signedInContext, totp } from './support.mjs';
+
+const RESTAURANT = { lat: 12.136, lng: 15.057 };
+
+test.describe.configure({ mode: 'serial' });
+
+/** A cash order placed through the API (the admin's cancel needs one of its own). */
+async function placeCashOrder(customer) {
+  const menu = await call(null, 'GET', '/restaurants/chez-fatime/menu');
+  const fries = (menu.categories ?? menu)
+    .flatMap((c) => c.products ?? [])
+    .find((p) => p.name === 'Frites');
+  await call(customer.access, 'POST', '/carts/items', {
+    productId: fries.id,
+    quantity: 1,
+    selectedOptionIds: [],
+    replaceCart: true,
+  });
+  const { order } = await call(customer.access, 'POST', '/orders', {}, randomUUID());
+  const methods = await call(customer.access, 'GET', `/payments/methods-for-order/${order.id}`);
+  const cash = methods.find((m) => m.providerCode === 'cash');
+  await call(
+    customer.access,
+    'POST',
+    '/payments',
+    { orderId: order.id, providerCode: 'cash', methodCode: cash.methodCode },
+    randomUUID(),
+  );
+  return order;
+}
+
+let customer, owner, courier, admin;
+
+test.beforeAll(async () => {
+  [customer, owner, courier, admin] = await Promise.all([
+    signIn(PHONES.customer),
+    signIn(PHONES.owner),
+    signIn(PHONES.courier),
+    signIn(PHONES.admin),
+  ]);
+  // FEAT-037-AC05: open all day (same open and close time), whatever the hour of the run.
+  await call(owner.access, 'PUT', '/restaurants/me/hours', {
+    hours: [0, 1, 2, 3, 4, 5, 6].map((weekday) => ({ weekday, opensMinutes: 0, closesMinutes: 0 })),
+  });
+  // The courier is available where the restaurant is.
+  await call(courier.access, 'POST', '/couriers/me/status', { status: 'online' }).catch(() => {});
+  await call(courier.access, 'POST', '/couriers/me/location', [
+    {
+      lat: RESTAURANT.lat,
+      lng: RESTAURANT.lng,
+      accuracyM: 10,
+      timestamp: new Date().toISOString(),
+    },
+  ]);
+});
+
+test('SPEC-037-01-SC01 (FEAT-037-AC02) — commande en espèces, acceptée, prête, livrée avec le code, « Livrée » chez le client', async ({
+  browser,
+}) => {
+  test.setTimeout(5 * 60_000);
+
+  // ── The customer orders fries, paid in cash at the door (site, phone size) ──
+  const site = await signedInContext(browser, 'web', customer, {
+    viewport: { width: 390, height: 844 },
+  });
+  const shop = await site.newPage();
+  await shop.goto('/restaurants/chez-fatime');
+  await shop
+    .getByRole('link', { name: /Frites/ })
+    .first()
+    .click();
+  // Wait for the server to keep the dish before leaving the page (seen in a run: the cart was empty).
+  const added = shop.waitForResponse(
+    (r) => r.url().includes('/carts/items') && r.request().method() === 'POST' && r.ok(),
+  );
+  await shop.getByRole('button', { name: 'Ajouter au panier' }).first().click();
+  await added;
+  await shop.goto('/panier');
+  await shop.getByLabel('Espèces à la livraison').check();
+  await shop.getByRole('button', { name: 'Commander', exact: true }).click();
+  await shop.waitForURL(/\/commandes\/[0-9a-f-]{36}$/, { timeout: 30_000 });
+  const orderId = shop.url().split('/').pop();
+  const order = await call(customer.access, 'GET', `/orders/${orderId}`);
+
+  // ── The restaurant accepts it, then marks it ready (console, computer) ──
+  const consoleCtx = await signedInContext(browser, 'restaurant', owner, {
+    viewport: { width: 1366, height: 900 },
+  });
+  const board = await consoleCtx.newPage();
+  await board.goto('/restaurant');
+  const card = board.locator('article, li, section').filter({ hasText: order.code }).first();
+  await expect(card).toBeVisible({ timeout: 30_000 });
+  await card.getByRole('button', { name: 'Accepter' }).click();
+  const preparing = board
+    .locator('article, li, section')
+    .filter({ hasText: order.code })
+    .filter({ has: board.getByRole('button', { name: 'Marquer prête' }) })
+    .first();
+  await expect(preparing).toBeVisible({ timeout: 30_000 });
+  await preparing.getByRole('button', { name: 'Marquer prête' }).click();
+
+  // ── The courier gets the offer, accepts, picks up and delivers with the code (app, phone) ──
+  const app = await signedInContext(browser, 'courier', courier, {
+    viewport: { width: 390, height: 844 },
+    geolocation: { latitude: RESTAURANT.lat, longitude: RESTAURANT.lng },
+    permissions: ['geolocation'],
+  });
+  const phone = await app.newPage();
+  await phone.goto('/home');
+  await call(courier.access, 'POST', '/couriers/me/location', [
+    {
+      lat: RESTAURANT.lat,
+      lng: RESTAURANT.lng,
+      accuracyM: 10,
+      timestamp: new Date().toISOString(),
+    },
+  ]);
+  await phone.getByRole('button', { name: 'Accepter' }).click({ timeout: 60_000 });
+  await phone.getByRole('button', { name: 'Je suis au restaurant' }).click({ timeout: 30_000 });
+  await phone.getByRole('button', { name: 'Commande récupérée' }).click();
+  await phone.getByRole('button', { name: 'Je suis arrivé' }).click({ timeout: 30_000 });
+
+  // The customer reads the code on their order page and gives it to the courier.
+  const codeBox = shop.getByLabel('Code de livraison');
+  await expect(codeBox).toBeVisible({ timeout: 45_000 });
+  const code = (await codeBox.locator('p').nth(1).innerText()).replace(/\D/g, '');
+  expect(code).toMatch(/^\d{4,6}$/);
+  await phone.locator('input').last().fill(code);
+  await phone.getByRole('button', { name: 'Confirmer la livraison' }).click();
+
+  // ── The customer's page says « Livrée » ──
+  await expect(shop.getByText('Livrée').first()).toBeVisible({ timeout: 45_000 });
+  await expect
+    .poll(async () => (await call(customer.access, 'GET', `/orders/${orderId}`)).status, {
+      timeout: 30_000,
+    })
+    .toBe('delivered');
+
+  await Promise.all([site.close(), consoleCtx.close(), app.close()]);
+});
+
+test('SPEC-037-01-SC02 (FEAT-037-AC03) — un admin annule une commande avec une raison et son code à six chiffres', async ({
+  browser,
+}) => {
+  test.setTimeout(3 * 60_000);
+  const order = await placeCashOrder(customer);
+
+  // The admin's second factor, enrolled through the API; the test computes the codes.
+  const { secretBase32 } = await call(admin.access, 'POST', '/auth/mfa/setup');
+  const enrolledAt = Date.now();
+  await call(admin.access, 'POST', '/auth/mfa/verify', { code: totp(secretBase32, enrolledAt) });
+
+  // The step-up window is per session (`markStepUpVerified(sessionId)`): enrolling through the API
+  // opened it for that session only. The browser gets a fresh session, which must ask for the code.
+  const browserSession = await signIn(PHONES.admin);
+  const ctx = await signedInContext(browser, 'admin', browserSession, {
+    viewport: { width: 1366, height: 900 },
+  });
+  const page = await ctx.newPage();
+  await page.goto('/admin/orders');
+  await page.getByText(order.code).first().click({ timeout: 30_000 });
+  await page.getByRole('button', { name: 'Annuler la commande' }).click();
+  await page.getByLabel('Raison').fill('Le client a appelé pour annuler (test du parcours).');
+  await page.getByRole('button', { name: 'Confirmer l’annulation' }).click();
+
+  // A code from a new 30-second window: one already used is refused.
+  const nextWindow = (Math.floor(enrolledAt / 30_000) + 1) * 30_000;
+  if (Date.now() < nextWindow) await page.waitForTimeout(nextWindow - Date.now() + 500);
+  const dialog = page.getByRole('dialog', { name: 'Confirmez avec votre code' });
+  await expect(dialog).toBeVisible();
+  // The field sends the code on its sixth digit (`onComplete`, as on the sign-in screens).
+  await dialog.getByLabel('Code à 6 chiffres').fill(totp(secretBase32));
+  await expect(dialog).toBeHidden();
+
+  await expect
+    .poll(async () => (await call(customer.access, 'GET', `/orders/${order.id}`)).status, {
+      timeout: 30_000,
+    })
+    .toBe('cancelled');
+  await ctx.close();
+});

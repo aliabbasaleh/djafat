@@ -8,6 +8,40 @@ Format: date · what changed · affected areas · verification · newly discover
 
 ---
 
+## 2026-12-13 — Sync S-102: FEAT-037's e2e job fixed for CI (0.44.1)
+
+Its first CI run failed: the API needs storage and payment-callback settings CI does not set; the launcher now fills
+them in. Passed locally with CI's variables only.
+
+---
+
+## 2026-12-13 — Sync S-101: FEAT-037 (0.44.0, ours, not pushed); the owner's PR #61
+
+The order journey and an admin's cancel now run in real browsers (`pnpm test:e2e`, a CI job); Lighthouse measured nine
+pages: accessibility 100 and layout shift under 0.1 after four fixes, first load 11–15 s on slow 3G (new `FE-18`). PR
+#61 moved onto `main` with the door-payment case and the `TEST-12` fix; its integration job fails on its new test.
+
+---
+
+## 2026-12-13 — Sync S-100: the owner's PR #65 on top of `main`
+
+Same scripts as read in S-098, now on `3a65cf5` as 0.43.1; every check green, mergeable. No finding changed.
+
+---
+
+## 2026-12-13 — Sync S-099: the owner's PR #65 rewritten
+
+Its ROADMAP line formatted; still 0.42.3, in conflict with `main` (0.43.0). Nothing else changed.
+
+---
+
+## 2026-12-13 — Sync S-098: 0.43.0 on `main`; the owner's B-02
+
+PR #64 merged as `3a65cf5` on all-green checks (FEAT-036). `TEST-10`: 2 of 3 Windows runs passed. The owner's PR #65
+(monitoring and restore-check scripts) read; its check fails on formatting only.
+
+---
+
 ## 2026-12-13 — Sync S-097: FEAT-036 (0.43.0), the SMS gateway phones
 
 Our branch `feat/telephones-sms`, not pushed: the merchant phones and the SMS put aside in the admin (plan F-32).

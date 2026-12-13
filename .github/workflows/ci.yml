@@ -183,3 +183,80 @@ jobs:
 
       - name: Integration tests
         run: pnpm --filter @djafat/api run test:int
+
+  # FEAT-037 (F-71, audit TEST-02): the order's journey in real browsers — the site, the restaurant
+  # board, the courier app and the admin console built as in production, against a real API, worker,
+  # PostgreSQL and Redis, with every outside provider simulated (scripts/e2e/browser/run.mjs). Same
+  # rule as the other heavy jobs: not on a draft, not on a documentation-only pull request.
+  e2e:
+    name: parcours dans un navigateur (e2e)
+    needs: scope
+    if: needs.scope.outputs.heavy == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgis/postgis:16-3.5
+        env:
+          POSTGRES_USER: djafat
+          POSTGRES_PASSWORD: djafat_ci
+          POSTGRES_DB: djafat
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U djafat" --health-interval 5s
+          --health-timeout 3s --health-retries 20
+      redis:
+        image: redis:7-alpine
+        ports: ['6379:6379']
+        options: >-
+          --health-cmd "redis-cli ping" --health-interval 5s
+          --health-timeout 3s --health-retries 20
+    env:
+      DATABASE_URL: postgresql://djafat:djafat_ci@localhost:5432/djafat?schema=public
+      DIRECT_DATABASE_URL: postgresql://djafat:djafat_ci@localhost:5432/djafat?schema=public
+      REDIS_URL: redis://localhost:6379
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9.15.4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+        env:
+          # The journey uses the runner's Google Chrome (playwright.config.mjs `channel: 'chrome'`).
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+      - run: pnpm --filter @djafat/api run db:generate
+
+      - name: Generate throwaway test secrets
+        run: |
+          for name in OTP_HASH_SECRET JWT_ACCESS_SECRET REFRESH_TOKEN_HASH_SECRET; do
+            echo "$name=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
+          done
+          for name in MFA_ENCRYPTION_KEY DELIVERY_CODE_ENCRYPTION_KEY; do
+            echo "$name=$(openssl rand -base64 32)" >> "$GITHUB_ENV"
+          done
+
+      - name: Build workspace packages used by the API
+        run: pnpm exec turbo run build --filter=@djafat/api^...
+
+      - name: Apply migrations
+        run: pnpm --filter @djafat/api run db:migrate
+
+      - name: Seed
+        run: pnpm --filter @djafat/api run db:seed
+
+      - name: Browser journey
+        run: |
+          google-chrome --version
+          pnpm test:e2e
+
+      - name: Keep the report, traces and server logs
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-report
+          path: .cache/e2e
+          retention-days: 7

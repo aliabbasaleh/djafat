@@ -354,7 +354,28 @@ for a prepaid order, once delivered or cancelled — computed in `orders.service
 apart), carried through `deliveries.service.ts`, typed in `packages/types` (`ports.ts`) and the SDK (`courier.ts`); an
 integration test (`courier-delivery-context.int.spec.ts`, 221 lines) and unit tests; FEAT-033 Q15 and its progress
 updated. The courier app's typecheck fails on it (`TEST-12`, RUN); no check has run (version conflict with `main`).
-The courier screen is our F-53.
+The courier screen is our F-53. _(updated 2026-12-13, sync S-101)_ Moved onto `main` (`3a65cf5`) as `3c4051f` (the same change; only its version
+and ROADMAP lines dropped) and followed by `fc1f8be` (« version 0.43.1 », 11 files): the contract written case by case in
+`docs/08-architecture-paiement.md` §8.14; a customer who claims to have paid at the door by transfer (`settleAtDoor`)
+now emits `payment.door_claimed`, `orders` records it as a marker row in `OrderStatusHistory` (`fromStatus = toStatus`,
+no migration — the owner flags it as a stretch of that table) and `amountToCollect` becomes `null`; `TEST-12` fixed
+(`amountToCollect: null` in `apps/courier/lib/offer.spec.ts`). Checks of run `49152025123`: lint · typecheck · test ·
+build, Windows, gitleaks and audit passed; **integration failed** on its own new test
+(`test/courier-delivery-context.int.spec.ts` line 162, « expected null not to be null »: no offer reached the test's
+courier within its 5 s wait). Both PR #61 and PR #65 now claim 0.43.1.
+
+_(updated 2026-12-13, sync S-098)_ **`fix/b-02-monitoring-restore`, new (the owner, 2026-12-13), PR #65** — BRANCH, read,
+not run by us: `2eace77` from `f18809e` (6 files, « version 0.42.3 »). Plan B-02: `infra/deploy/healthcheck.sh` (the
+one-shot `migrate` service told apart from the permanent ones, an unreadable disk caught, the photo archive required beside
+the dump, `/v1/ready`'s JSON body read instead of its status — `OPS-03`, the probe answering 200 when not ready, noted by
+him, not fixed) and `infra/deploy/restore-check.sh` (a scratch database per run, a real lock, a refusal to touch the real
+database, connections dropped before `dropdb`, orphan scratch databases swept, a result always written); shell tests
+`infra/deploy/test/` (16/16 and 7/8 per his message, run on his machine). Its « lint · typecheck · test · build » job
+fails on the format check only: `docs/ROADMAP.md` not formatted by Prettier (run `49140307662`); it claims 0.42.3 while
+`main` is 0.43.0. Installing the scripts on the server (plan B-02, `OPS-02`) is still to do. _(updated 2026-12-13, sync S-099)_ Rewritten as
+`16a126e` (same base, same content): only its ROADMAP line reformatted — the format check's failure fixed; still 0.42.3,
+so it now conflicts with `main` (0.43.0) and GitHub runs no check on it. _(updated 2026-12-13, sync S-100)_ Moved onto `main` as
+`6faa072` (base `3a65cf5`, version 0.43.1; the scripts and tests unchanged): every check passed, mergeable.
 
 ## 3. `claude/compassionate-franklin-k23vcj` (41 commits) — merged into `main` on 2026-11-13 (`46d8cae`, sync S-007); branch deleted on 2026-11-28 (sync S-056)
 

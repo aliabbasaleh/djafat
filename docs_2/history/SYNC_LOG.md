@@ -10,6 +10,83 @@ One entry per review of new commits against this documentation, newest first. Th
 
 ---
 
+## S-102 — 2026-12-13 — FEAT-037's first CI run; the fix (0.44.1)
+
+**Trigger:** our own commit after PR #66's first checks. **Range:** `feat/parcours-navigateur` `516c25e..bdb6011` (ours, 4
+files). PR #66 (`285b722`): lint · typecheck · test · build, integration, Windows, gitleaks and audit passed; the new
+« parcours dans un navigateur (e2e) » job failed — the API refused to start, its config requiring
+`OBJECT_STORAGE_*` and `PAYMENT_WEBHOOK_BASE_URL`, which the job does not set (locally the test `.env` did).
+**Fixed:** `scripts/e2e/browser/run.mjs` sets placeholders when they are missing (photos on disk, simulated payments).
+**Verified (RUN, local):** the journey with only the CI job's variables (`env -i`, fresh database): 2 of 2. Not yet run
+on GitHub. No finding changed. **Marker:** `HEAD` at `bdb6011`; the other lines unchanged.
+
+---
+
+## S-101 — 2026-12-13 — our FEAT-037 (0.44.0), not pushed; the owner's PR #61 on top of `main`
+
+**Trigger:** our own commit (« Yes sure go on », F-71 and F-72) and the sync reminder after `git fetch`. **Range:**
+`feat/parcours-navigateur` `3a65cf5..516c25e` — `a433388` and `6ebc5d9` (S-098 to S-100, docs_2 only) and `516c25e`
+(ours, 23 files), described by `docs/features/FEAT-037-parcours-navigateur-et-mesures/`;
+`origin/feat/b10-cod-amount-to-collect` `3a65cf5..fc1f8be` (two commits of the owner, `3c4051f` and `fc1f8be`).
+
+- **Added (ours):** `pnpm test:e2e` and `scripts/e2e/browser/` (launcher, Playwright journey, Lighthouse measurement),
+  `@playwright/test` 1.57.0 as a root dev dependency, a CI job « parcours dans un navigateur (e2e) » for pull requests
+  that touch code, `verify`'s e2e step now runs it. Plan F-71 and F-72 ticked, new F-75 and F-76.
+- **Fixed (ours):** a closed restaurant's badge faded with its photo (contrast 2.51:1); dish names `h4` → `h3`; the site
+  footer pushed down while a page loads (`#contenu` at least one screen tall); 88 px dish photos fetched at 256 px
+  (`images.imageSizes` gains 192).
+- **Findings:** new [`FE-18`](../FINDINGS.md#fe-18) (Medium, on `main`): first load 11–15 s on slow 3G.
+  [`TEST-02`](../FINDINGS.md#test-02) and [`QA-01`](../FINDINGS.md#qa-01) partly addressed on our branch (RUN locally).
+  [`TEST-12`](../FINDINGS.md#test-12) fixed on the owner's branch (its CI typecheck passed).
+- **The owner's PR #61:** moved onto `main`, plus the door-payment case of `amountToCollect` (`payment.door_claimed`,
+  marker row in `OrderStatusHistory`) and the `TEST-12` line; claims 0.43.1 like PR #65; its integration job fails on its
+  own new test — details in [`../UNMERGED_BRANCHES.md`](../UNMERGED_BRANCHES.md). Not run by us.
+- **Verified:** `pnpm verify:fast` all green (24 tasks), `pnpm check:pipeline` 78/78, `pnpm check:audit` 0 errors; the
+  journey 5 runs in a row; Lighthouse twice plus once in slow 4G. Not run: the hosted CI (not pushed), a real phone, a
+  screen reader.
+- **Marker:** `HEAD` at `516c25e`; `origin/feat/b10-cod-amount-to-collect` at `fc1f8be`; the other lines unchanged.
+
+---
+
+## S-100 — 2026-12-13 — the owner's PR #65 moved onto `main` (0.43.1)
+
+**Trigger:** the sync reminder after `git fetch`. **Range:** `origin/fix/b-02-monitoring-restore` `16a126e` → `6faa072`, the
+same commit moved onto `main` (`3a65cf5`): `git diff 16a126e 6faa072 -- infra` is empty, so the scripts and their tests
+are those read in S-098; only the version (now 0.43.1) and its ROADMAP line changed. All its checks passed (lint ·
+typecheck · test · build, integration, Windows, gitleaks, audit; docs skipped by scope) and GitHub says it can be merged.
+No finding changed on `main`: `OPS-02` and `OPS-03` stay as they are until it is merged and installed.
+**Marker:** `origin/fix/b-02-monitoring-restore` at `6faa072`; the other lines unchanged.
+
+---
+
+## S-099 — 2026-12-13 — the owner's PR #65 rewritten
+
+**Trigger:** the sync reminder after `git fetch`. **Range:** `origin/fix/b-02-monitoring-restore` `2eace77` → `16a126e`, a
+rewrite of the same commit on the same base `f18809e` (`git range-diff`: only the ROADMAP line, now formatted by
+Prettier). Still version 0.42.3: it conflicts with `main` (0.43.0), so GitHub runs no check on it. No finding changed.
+**Marker:** `origin/fix/b-02-monitoring-restore` at `16a126e`; the other lines unchanged.
+
+---
+
+## S-098 — 2026-12-13 — PR #64 merged (0.43.0); the owner's PR #65 (B-02)
+
+**Trigger:** the user's « Yes push and merge », and the sync reminder after `git fetch`. **Range:** `main`
+`f18809e..3a65cf5` — the merge of PR #64, whose commits S-096 and S-097 already read (`ad50ab0`, `53d3759`, `007e0bc`);
+`origin/fix/b-02-monitoring-restore` `f18809e..2eace77` (one commit of the owner, 6 files).
+
+- **On `main`:** PR #64 merged as `3a65cf5` on all-green checks (lint · typecheck · test · build, integration, Windows,
+  gitleaks, audit; the docs job skipped by scope). Version 0.43.0. FEAT-036 on `main`. Not deployed.
+- **Findings:** [`TEST-10`](../FINDINGS.md#test-10) — second Windows run with the extended fix passed (2 of 3).
+- **Added (BRANCH, PR #65):** the monitoring and restore-check scripts hardened, with shell tests — details in
+  [`../UNMERGED_BRANCHES.md`](../UNMERGED_BRANCHES.md). Its main check fails on Prettier (`docs/ROADMAP.md`) only; it
+  claims 0.42.3, `main` is 0.43.0. `OPS-02` and `OPS-03` unchanged on `main`.
+- **Branches:** `feat/telephones-sms` deleted from GitHub and locally; the owner has PR #53, #58, #61, #65 and the Copilot
+  branch.
+- **Marker:** `HEAD` and `origin/main` at `3a65cf5`; `origin/fix/b-02-monitoring-restore` followed at `2eace77`; the
+  owner's other lines unchanged.
+
+---
+
 ## S-097 — 2026-12-13 — our FEAT-036 (0.43.0), not pushed
 
 **Trigger:** our own commit (« start F-32 »). **Range:** `feat/telephones-sms` `f18809e..53d3759` — `ad50ab0` (S-096,

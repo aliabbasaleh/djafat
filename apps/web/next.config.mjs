@@ -32,6 +32,9 @@ const nextConfig = {
   // Stable since Next.js 15.5 (was `experimental.typedRoutes`).
   typedRoutes: true,
   images: {
+    // FEAT-037 (F-72): 192 added to Next's list — an 88 px dish photo on a phone (×1.75 to ×2) took
+    // the 256 px file; it now takes 192 px, about 45 % fewer pixels (Lighthouse « responsive images »).
+    imageSizes: [16, 32, 48, 64, 96, 128, 192, 256, 384],
     // Seed fixtures only (docs/20 §47) — real restaurant photos go through
     // the ObjectStorage-backed upload path prepared (not built) in Bloc 2
     // (docs/20 §37-§38). `next/image` gives lazy loading + responsive

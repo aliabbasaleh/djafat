@@ -1,6 +1,6 @@
 {
   "name": "djafat",
-  "version": "0.43.0",
+  "version": "0.44.1",
   "private": true,
   "description": "DJAFAT — plateforme de livraison multi-plateforme (Tchad). Monorepo.",
   "engines": {
@@ -17,6 +17,7 @@
     "test": "turbo run test",
     "test:unit": "turbo run test:unit",
     "test:int": "turbo run test:int",
+    "test:e2e": "node scripts/e2e/browser/run.mjs",
     "verify": "node scripts/pipeline/verify.mjs --full",
     "verify:fast": "node scripts/pipeline/verify.mjs --fast",
     "check:arch": "node scripts/pipeline/check-arch.mjs",
@@ -40,6 +41,7 @@
     "@changesets/cli": "2.27.11",
     "@commitlint/cli": "19.6.1",
     "@commitlint/config-conventional": "19.6.0",
+    "@playwright/test": "1.57.0",
     "dependency-cruiser": "17.4.3",
     "eslint": "9.17.0",
     "husky": "9.1.7",
