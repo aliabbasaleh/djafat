@@ -8,6 +8,12 @@ Format: date · what changed · affected areas · verification · newly discover
 
 ---
 
+## 2026-12-13 — Sync S-095: 0.42.1 on `main`
+
+PR #62 merged as `b87251f` on all-green checks: `FE-16` and `FE-17` resolved; `TEST-10` one Windows run of three passed.
+
+---
+
 ## 2026-12-13 — Sync S-094: sessions checked in browsers (FE-02), 0.42.1; the owner's B-10
 
 `FE-02` resolved: four web apps kept their session past the 15-minute token in Chrome, events still arriving. Our 0.42.1
