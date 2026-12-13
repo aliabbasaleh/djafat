@@ -1,6 +1,6 @@
 # Plan de suivi DJAFAT — frontend, backend et le reste
 
-> **Mis à jour le 13 déc. 2026**, sur `main` en 0.40.2 (rien de plus récent sur GitHub ce jour-là).
+> **Mis à jour le 13 déc. 2026**, sur `main` en 0.43.0 ; dernières cases cochées avec la 0.44.0 (F-71, F-72).
 > Établi à partir du code lui-même (les 183 routes de l'API, le SDK, les écrans des cinq
 > applications), de [`ROADMAP.md`](ROADMAP.md), des dossiers [`features/`](features/) et de l'audit
 > [`docs_2/`](../docs_2/FINDINGS.md).
@@ -173,14 +173,23 @@ Nouveaux écrans, routes déjà là :
 
 - [ ] **F-70** (P1) Finir la vérification de `TEST-10` : deux passages Windows de plus (deux tests de
       connexion du site au bord de la limite de 5 s). **Correction faite (0.42.1, 13 déc.)** : `Errors.spec.tsx` tape aussi sans délai (7 tests : 740 → 443 ms en local) ; reste à voir trois passages Windows de suite.
-- [ ] **F-71** (P1) Des tests de bout en bout dans un navigateur : commande → acceptation → livraison →
-      code (audit `TEST-02`, tâche T-602). Aujourd'hui `verify` les dit « indisponibles ».
-- [ ] **F-72** (P1) Mesurer l'accessibilité et la vitesse sur un téléphone d'entrée de gamme en 3G (audit
-      `QA-01`).
+- [x] **F-71** (P1) Des tests de bout en bout dans un navigateur : commande → acceptation → livraison →
+      code (audit `TEST-02`, tâche T-602). Aujourd'hui `verify` les dit « indisponibles ». **Fait (0.44.0, 13 déc., FEAT-037)** : `pnpm test:e2e` construit et lance l'API, le worker, le site, les deux consoles et l'application livreur contre une base de test, puis Playwright (Chrome) joue la commande en espèces du site jusqu'à « Livrée » (restaurant, livreur, code) et l'annulation par un admin avec son code à six chiffres ; un travail de la CI le lance sur chaque pull request qui touche du code, `verify --full` aussi quand la base répond. Vert 5 fois de suite en local sur une base neuve. Prochains parcours possibles : mobile money, commande par téléphone.
+- [x] **F-72** (P1) Mesurer l'accessibilité et la vitesse sur un téléphone d'entrée de gamme en 3G (audit
+      `QA-01`). **Fait (0.44.0, 13 déc., FEAT-037)** : Lighthouse sur 9 pages (site, application livreur, tableau du restaurant), `node scripts/e2e/browser/measure.mjs` ; accessibilité 100 partout après correction (badge « Fermé temporairement » illisible sur l'accueil, titres des plats `h4` → `h3`) ; décalage de mise en page sous 0,1 partout (le pied de page poussé sur le compte, une commande et un plat : 0,19 → 0,001) ; photos de plat d'un tiers plus légères. Reste la vitesse du premier chargement : F-75, F-76.
 - [ ] **F-73** (P3) Petites dettes : les routes typées jamais vérifiées (`FE-07`) ; revoir puis fermer
       `FE-06` (petits défauts d'interface, sans doute réglés par la refonte) ; dans le kit, `Input`
       désigne encore son aide cachée quand une erreur s'affiche (`aria-describedby`, vu le 13 déc. ; corrigé
       dans `Select`). **`Input` corrigé (0.42.1, 13 déc., `FE-17`)** ; restent `FE-07` et `FE-06`.
+- [ ] **F-75** (P1) Alléger le premier chargement du site et des consoles. Mesuré le 13 déc. (FEAT-037,
+      cache vide, téléphone d'entrée de gamme) : 380 à 570 Kio par page du site, contenu principal en 11 à 15 s en
+      3G lente (3,2 à 4,8 s en 4G lente) ; tableau du restaurant 304 Kio, 11 s. Pistes, à mesurer une à une avant
+      et après (`measure.mjs`) : la police (59 Kio préchargée sur chaque page), le code des formulaires et des
+      numéros (28 Kio) et le temps réel (14 Kio) chargés sur toutes les pages au lieu des seules qui s'en servent,
+      les pages préchargées par les liens, la photo de couverture (750 px), le format AVIF.
+- [ ] **F-76** (P2) Découper l'application livreur web : un seul fichier de 1,38 Mo (386 Kio compressé) pour
+      tous ses écrans ; contenu principal en 12 s en 3G lente, 3,8 s en 4G lente (FEAT-037). Charger chaque écran
+      à part (`expo-router`), retirer ce que le web n'utilise pas.
 - [x] **F-74** (P2) Application livreur à 360 px : la tuile « Gains aujourd'hui » coupe « 3 000 FC… »
       (`StatTile`, depuis FEAT-033 ; vu le 13 déc.). **Fait (0.42.1, 13 déc.)** : sous 380 px le chiffre passe à 20 px et peut prendre deux lignes ; vérifié dans Chrome à 360 px (« 4 000 FCFA » entier, « 125 000 FCFA » sur deux lignes) et à 390 px (inchangé).
 
@@ -190,7 +199,7 @@ Nouveaux écrans, routes déjà là :
 - **L'argent juste (espèces et mobile money) :** F-53, F-47, F-59, F-23, F-34, F-35, F-46 (faits : F-30,
   F-31, F-51).
 - **Le support pendant le pilote :** F-38, F-39, F-40, F-41, F-32.
-- **La qualité :** F-02, F-04, F-70, F-71, F-72.
+- **La qualité :** F-02, F-04, F-70, F-71, F-72, F-75, F-76 (faits : F-02, F-71, F-72).
 
 ## 3. Backend — à faire par `aliabbasaleh`
 

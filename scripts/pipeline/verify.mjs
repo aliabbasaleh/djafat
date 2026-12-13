@@ -299,12 +299,28 @@ if (mode === 'fast') {
       });
     }
   }
-  if (wanted('e2e'))
-    record({
-      id: 'e2e',
-      status: 'unavailable',
-      detail: 'no versioned E2E suite yet — the 19-step pilot is a manual runbook (docs/36 §6.4)',
-    });
+  // FEAT-037 (F-71): the order's journey in real browsers (scripts/e2e/browser). It needs the same
+  // PostgreSQL and Redis as test:int, migrated and seeded — never a database that matters.
+  if (wanted('e2e')) {
+    const db = process.env.DATABASE_URL;
+    const redis = process.env.REDIS_URL;
+    if (!db || !redis) {
+      record({
+        id: 'e2e',
+        status: 'unavailable',
+        detail:
+          'DATABASE_URL / REDIS_URL not exported (pnpm infra:up, then export .env — docs/36 §0.1)',
+      });
+    } else if (!(await canConnect(db)) || !(await canConnect(redis))) {
+      record({
+        id: 'e2e',
+        status: 'unavailable',
+        detail: 'Postgres or Redis not reachable (pnpm infra:up)',
+      });
+    } else {
+      step('e2e', 'pnpm', ['test:e2e']);
+    }
+  }
 }
 
 // ---------------------------------------------------------------------------

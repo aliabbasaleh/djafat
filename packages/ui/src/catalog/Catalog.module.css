@@ -262,7 +262,10 @@
   contrast, so the card stays readable (and accessible) while clearly reading
   as unavailable at a glance.
 */
-.cardClosed .imageWrap {
+/* The badge sits on the photo (`.badgeWrap` inside `.imageWrap`): dim the photo itself, never the
+   wrapper, or the badge fades with it (FEAT-037, Lighthouse: white on #bf9e73 = 2.51:1). */
+.cardClosed .image,
+.cardClosed .imageFallback {
   opacity: 0.55;
 }
 .cardClosed:hover {

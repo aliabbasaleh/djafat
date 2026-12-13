@@ -50,7 +50,7 @@ export function ProductCard({
           )}
         </div>
         <div className={styles['productGridBody']}>
-          <h4 className={styles['productName']}>{name}</h4>
+          <h3 className={styles['productName']}>{name}</h3>
           {description && <p className={styles['productDesc']}>{description}</p>}
           <p className={styles['productPrice']}>{priceLabel}</p>
           {!isAvailable && (
@@ -67,7 +67,7 @@ export function ProductCard({
       className={cx(styles['productRow'], !isAvailable && styles['unavailable'], className)}
     >
       <div className={styles['productText']}>
-        <h4 className={styles['productName']}>{name}</h4>
+        <h3 className={styles['productName']}>{name}</h3>
         {description && <p className={styles['productDesc']}>{description}</p>}
         <p className={styles['productPrice']}>
           {priceLabel}
