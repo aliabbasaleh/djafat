@@ -8,6 +8,14 @@ Format: date · what changed · affected areas · verification · newly discover
 
 ---
 
+## 2026-12-13 — Sync S-101: FEAT-037 (0.44.0, ours, not pushed); the owner's PR #61
+
+The order journey and an admin's cancel now run in real browsers (`pnpm test:e2e`, a CI job); Lighthouse measured nine
+pages: accessibility 100 and layout shift under 0.1 after four fixes, first load 11–15 s on slow 3G (new `FE-18`). PR
+#61 moved onto `main` with the door-payment case and the `TEST-12` fix; its integration job fails on its new test.
+
+---
+
 ## 2026-12-13 — Sync S-100: the owner's PR #65 on top of `main`
 
 Same scripts as read in S-098, now on `3a65cf5` as 0.43.1; every check green, mergeable. No finding changed.

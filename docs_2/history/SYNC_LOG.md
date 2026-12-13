@@ -10,6 +10,32 @@ One entry per review of new commits against this documentation, newest first. Th
 
 ---
 
+## S-101 — 2026-12-13 — our FEAT-037 (0.44.0), not pushed; the owner's PR #61 on top of `main`
+
+**Trigger:** our own commit (« Yes sure go on », F-71 and F-72) and the sync reminder after `git fetch`. **Range:**
+`feat/parcours-navigateur` `3a65cf5..516c25e` — `a433388` and `6ebc5d9` (S-098 to S-100, docs_2 only) and `516c25e`
+(ours, 23 files), described by `docs/features/FEAT-037-parcours-navigateur-et-mesures/`;
+`origin/feat/b10-cod-amount-to-collect` `3a65cf5..fc1f8be` (two commits of the owner, `3c4051f` and `fc1f8be`).
+
+- **Added (ours):** `pnpm test:e2e` and `scripts/e2e/browser/` (launcher, Playwright journey, Lighthouse measurement),
+  `@playwright/test` 1.57.0 as a root dev dependency, a CI job « parcours dans un navigateur (e2e) » for pull requests
+  that touch code, `verify`'s e2e step now runs it. Plan F-71 and F-72 ticked, new F-75 and F-76.
+- **Fixed (ours):** a closed restaurant's badge faded with its photo (contrast 2.51:1); dish names `h4` → `h3`; the site
+  footer pushed down while a page loads (`#contenu` at least one screen tall); 88 px dish photos fetched at 256 px
+  (`images.imageSizes` gains 192).
+- **Findings:** new [`FE-18`](../FINDINGS.md#fe-18) (Medium, on `main`): first load 11–15 s on slow 3G.
+  [`TEST-02`](../FINDINGS.md#test-02) and [`QA-01`](../FINDINGS.md#qa-01) partly addressed on our branch (RUN locally).
+  [`TEST-12`](../FINDINGS.md#test-12) fixed on the owner's branch (its CI typecheck passed).
+- **The owner's PR #61:** moved onto `main`, plus the door-payment case of `amountToCollect` (`payment.door_claimed`,
+  marker row in `OrderStatusHistory`) and the `TEST-12` line; claims 0.43.1 like PR #65; its integration job fails on its
+  own new test — details in [`../UNMERGED_BRANCHES.md`](../UNMERGED_BRANCHES.md). Not run by us.
+- **Verified:** `pnpm verify:fast` all green (24 tasks), `pnpm check:pipeline` 78/78, `pnpm check:audit` 0 errors; the
+  journey 5 runs in a row; Lighthouse twice plus once in slow 4G. Not run: the hosted CI (not pushed), a real phone, a
+  screen reader.
+- **Marker:** `HEAD` at `516c25e`; `origin/feat/b10-cod-amount-to-collect` at `fc1f8be`; the other lines unchanged.
+
+---
+
 ## S-100 — 2026-12-13 — the owner's PR #65 moved onto `main` (0.43.1)
 
 **Trigger:** the sync reminder after `git fetch`. **Range:** `origin/fix/b-02-monitoring-restore` `16a126e` → `6faa072`, the

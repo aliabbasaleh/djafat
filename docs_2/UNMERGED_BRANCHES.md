@@ -354,7 +354,15 @@ for a prepaid order, once delivered or cancelled — computed in `orders.service
 apart), carried through `deliveries.service.ts`, typed in `packages/types` (`ports.ts`) and the SDK (`courier.ts`); an
 integration test (`courier-delivery-context.int.spec.ts`, 221 lines) and unit tests; FEAT-033 Q15 and its progress
 updated. The courier app's typecheck fails on it (`TEST-12`, RUN); no check has run (version conflict with `main`).
-The courier screen is our F-53.
+The courier screen is our F-53. _(updated 2026-12-13, sync S-101)_ Moved onto `main` (`3a65cf5`) as `3c4051f` (the same change; only its version
+and ROADMAP lines dropped) and followed by `fc1f8be` (« version 0.43.1 », 11 files): the contract written case by case in
+`docs/08-architecture-paiement.md` §8.14; a customer who claims to have paid at the door by transfer (`settleAtDoor`)
+now emits `payment.door_claimed`, `orders` records it as a marker row in `OrderStatusHistory` (`fromStatus = toStatus`,
+no migration — the owner flags it as a stretch of that table) and `amountToCollect` becomes `null`; `TEST-12` fixed
+(`amountToCollect: null` in `apps/courier/lib/offer.spec.ts`). Checks of run `49152025123`: lint · typecheck · test ·
+build, Windows, gitleaks and audit passed; **integration failed** on its own new test
+(`test/courier-delivery-context.int.spec.ts` line 162, « expected null not to be null »: no offer reached the test's
+courier within its 5 s wait). Both PR #61 and PR #65 now claim 0.43.1.
 
 _(updated 2026-12-13, sync S-098)_ **`fix/b-02-monitoring-restore`, new (the owner, 2026-12-13), PR #65** — BRANCH, read,
 not run by us: `2eace77` from `f18809e` (6 files, « version 0.42.3 »). Plan B-02: `infra/deploy/healthcheck.sh` (the
