@@ -5,9 +5,10 @@
 # Change these lines ONLY as the last step of an incremental audit sync (docs_2/README.md §3),
 # and name the sync below.
 # Commits that change only docs_2/ are never reported, so recording a review is silent.
-# Last sync: S-093 (2026-12-13)
-c28705d40510f1035a6c0df1bcd54f485b090986 HEAD
+# Last sync: S-094 (2026-12-13)
+d0eec506ea03f0f760aa42adeb74466a3abfd01b HEAD
 c28705d40510f1035a6c0df1bcd54f485b090986 origin/main
 c493c3b26be9305eb0d9c7886cb8ee0bd6023d30 origin/feat/030b-company-documents
 c4b361d05983f21f7d0bf60207237da218eb4f1f origin/feat/option-groups-editable
 1014ec1d0a1ff58131a67229826be245a06a4888 origin/feat/copilot-development-harness
+14146336e42c26cdcf92e4513ff2bed4f060b036 origin/feat/b10-cod-amount-to-collect

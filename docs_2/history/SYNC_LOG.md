@@ -10,6 +10,27 @@ One entry per review of new commits against this documentation, newest first. Th
 
 ---
 
+## S-094 — 2026-12-13 — our 0.42.1 (plan F-02 checked, small fixes); the owner's PR #61 (B-10)
+
+**Trigger:** our own commit before pushing (« Commit push and merge »), and the sync reminder after `git fetch`.
+**Range:** `fix/plan-f70-f74-f52` `c28705d..d0eec50` — `0760f82` (S-093, docs_2 only) and `d0eec50` (ours, 14 files);
+`origin/feat/b10-cod-amount-to-collect` `0eb7736..1414633` (one commit of the owner, 12 files).
+
+- **Fixed:** [`FE-02`](../FINDINGS.md#fe-02) resolved on `main` — Verify run in browsers (four apps, 18 min, real 900 s
+  tokens; the courier's offer also checked with 60 s tokens), no code change; [`FE-16`](../FINDINGS.md#fe-16) and
+  [`FE-17`](../FINDINGS.md#fe-17) fixed on our branch (checked in Chrome / by a test), resolved once merged;
+  [`TEST-10`](../FINDINGS.md#test-10) fix extended to `Errors.spec.tsx` (Windows runs still to see).
+- **Added (ours):** the courier app's French words for refusals sent in English (plan F-52, `lib/errors.ts`).
+- **Added (BRANCH, PR #61):** `DeliveryContext.amountToCollect` (plan B-10) — details in
+  [`../UNMERGED_BRANCHES.md`](../UNMERGED_BRANCHES.md). **New finding** [`TEST-12`](../FINDINGS.md#test-12) (RUN):
+  the courier app's typecheck fails on that branch.
+- **Verified:** `pnpm verify:fast` all green on our changes (24 tasks); Chrome checks as above. Not run: the hosted CI
+  for our branch (before push), PR #61's checks (blocked by the version conflict).
+- **Marker:** `HEAD` at `d0eec50`; `origin/main` `c28705d`; `origin/feat/b10-cod-amount-to-collect` followed at
+  `1414633`; the owner's other lines unchanged.
+
+---
+
 ## S-093 — 2026-12-13 — PR #60 merged (0.42.0, FEAT-035); the branch deleted
 
 **Trigger:** the user's « Push and merge ». **Range:** `main` `0eb7736..c28705d` — the merge of PR #60, whose commits

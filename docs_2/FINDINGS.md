@@ -9,7 +9,8 @@ these IDs instead of repeating the detail.
   their production builds, HTTP scenarios with `curl`, the three web apps in headless Chrome, and
   the hosted CI logs. Environment details: [`TESTING_AND_QUALITY_ASSURANCE.md`](TESTING_AND_QUALITY_ASSURANCE.md) §1.
 - **Vocabulary:** classification and evidence levels are defined in [`README.md`](README.md).
-- **Counts:** 3 Critical · 10 High · 22 Medium · 18 Low = 53 open findings, plus 42 resolved
+- **Counts:** 3 Critical · 9 High · 22 Medium · 18 Low = 52 open findings, plus 43 resolved
+  _(updated 2026-12-13, sync S-094: `FE-02` resolved on `main` — the browser part of its Verify run; `FE-16` and `FE-17` fixed on `fix/plan-f70-f74-f52` (0.42.1), open until merged; new `TEST-12`, on the owner's branch `feat/b10-cod-amount-to-collect` only, not counted)_
   _(updated 2026-12-13, sync S-090: new `FE-16` and `FE-17`, both Low and already on `main`, seen in Chrome while checking FEAT-035 — counts 51 → 53 open)_
   _(updated 2026-12-13, sync S-088: new `TEST-11`, on the owner's branch `feat/option-groups-editable` (PR #58) only — never on `main`, not counted as open; counts unchanged)_
   _(updated 2026-12-13, sync S-085: PR #55 merged as `45303e8` — `DOC-05` resolved on `main`; `FE-15` and `TEST-10` fixed on `main`, their checks not complete)_
@@ -149,6 +150,7 @@ verified.
 | [DOC-05](#doc-05)     | SPEC-026-02 still describes the status link and the separate count FEAT-032 replaced        | Needs Improvement   | Low      | CODE     |
 | [TEST-10](#test-10)   | Two site sign-in tests run at the 5 s limit on Windows and fail at random                   | Needs Improvement   | Low      | RUN      |
 | [TEST-11](#test-11)   | The owner's PR #58 requires `isActive` on option groups; a restaurant test omits it         | Broken              | Medium   | RUN      |
+| [TEST-12](#test-12)   | The owner's PR #61 requires `amountToCollect`; a courier test's offer omits it              | Broken              | Medium   | RUN      |
 | [FE-16](#fe-16)       | At 360 px the courier app's « Gains aujourd'hui » tile cuts the amount (« 3 000 FC… »)      | Broken              | Low      | RUN      |
 | [FE-17](#fe-17)       | A kit `Input` with an error still points its description at the hidden help text            | Needs Improvement   | Low      | RUN      |
 
@@ -661,7 +663,7 @@ regenerator-runtime/runtime` from `react-native`. Because `turbo run build` incl
 
 ### FE-02
 
-**No token refresh anywhere: every session ends after 15 minutes** · Partially Completed · High · CODE · Status: Open — fix merged into `main` (pull request #20, `e78a6d8`, sync S-034), the browser part of Verify not run yet; fix verified on `fix/token-refresh` (version 0.22.1), verified there (sync S-028)
+**No token refresh anywhere: every session ends after 15 minutes** · Partially Completed · High · CODE · Status: Resolved on `main` — the browser part of Verify run on 2026-12-13 (sync S-094, below); earlier: fix merged into `main` (pull request #20, `e78a6d8`, sync S-034); fix verified on `fix/token-refresh` (version 0.22.1), verified there (sync S-028)
 
 - **Where:** `apps/*/src/lib/auth-storage.ts`, `apps/courier|mobile/lib/auth-*`; `packages/sdk/src/http.ts`.
 - **Observed (code):** all five apps store the refresh token and never use it; on 401 the pages
@@ -685,6 +687,15 @@ regenerator-runtime/runtime` from `react-native`. Because `turbo run build` incl
   the React hooks themselves in a browser or on a device. The "implementation on the unmerged branch" this
   finding mentioned no longer exists (that branch was merged; no refresh code was on `main`).
 - **Sync S-034 (2026-11-18), merges:** Merged as #20 (`e78a6d8`): the SDK renewal and the socket reconnection were verified live against the API; the React hooks themselves were not run in a browser, so the 20-minute browser session of Verify is still to do.
+
+- **Sync S-094 (2026-12-13), RUN — Verify done in browsers:** production builds of `main` (`c28705d`) against a private API
+  (`JWT_ACCESS_TTL_SECONDS=900`), headless Chrome, four apps opened together and left 18 minutes: the restaurant board,
+  the admin console, the courier web app, a customer's order page. Each renewed its session at about 14.4 min
+  (`/auth/refresh` 200 after a 401) without going to its sign-in page, and its realtime socket closed and reopened.
+  After the renewal: an order placed at 17.5 min appeared on the board; the order page switched live to « Commande
+  annulée » (cancelled by the server 14 s after the renewal); the admin's « Commandes » read the new order. The
+  courier's offer screen was confirmed in a second run with 60 s tokens: renewal at 62 s, the full-screen offer
+  (« Accepter ») 2 s after the order was marked ready. Plan F-02.
 
 ### FE-03
 
@@ -1632,11 +1643,26 @@ is missing … but required in type 'ManagementOptionGroup'`. Not run by us: the
 - **Sync S-092 note (2026-12-13):** verified by CI — on `c4b361d`, « lint · typecheck · test · build », integration and
   Windows all pass (runs `49116722225`, `49116722155`).
 
+### TEST-12
+
+**The owner's PR #61 requires `amountToCollect`; a courier test's offer omits it** · Broken · Medium · RUN · Status: Open on the owner's branch `feat/b10-cod-amount-to-collect` (PR #61) only — never on `main`, not counted as open _(added 2026-12-13, sync S-094)_
+
+- **Where:** commit `1414633` (kcerha, 2026-12-13, B-10) adds a required `readonly amountToCollect: MoneyJson | null` to
+  `DeliveryContext` in `packages/sdk/src/courier.ts`; `apps/courier/lib/offer.spec.ts` builds an offer with
+  `satisfies DeliveryOffer` and its context has no `amountToCollect`.
+- **Observed (RUN, 2026-12-13):** in a clean worktree of `1414633` (frozen install, shared packages built),
+  `pnpm --filter @djafat/courier typecheck` fails: `lib/offer.spec.ts(27,5): error TS2375 … not assignable to type
+'DeliveryContext'`, then four TS2345 on the calls (lines 50, 68, 74, 78). The branch's checks have not run yet: PR #61
+  conflicts with `main` on the version (it says 0.41.0, `main` is 0.42.x).
+- **Fix:** `amountToCollect: null` in that test's context — a frontend line, agreed in `docs/PLAN-DE-SUIVI.md` (B-10),
+  made in PR #61 by the owner; then update from `main` with the next free version.
+- **Verify:** on the branch, `pnpm --filter @djafat/courier typecheck` passes and PR #61's checks are green.
+
 ## Low
 
 ### FE-16
 
-**At 360 px the courier app's « Gains aujourd'hui » tile cuts the amount (« 3 000 FC… »)** · Broken · Low · RUN · Status: Open _(added 2026-12-13, sync S-090)_
+**At 360 px the courier app's « Gains aujourd'hui » tile cuts the amount (« 3 000 FC… »)** · Broken · Low · RUN · Status: Open — fixed on `fix/plan-f70-f74-f52` (0.42.1, plan F-74): 20 px under 380 px, two lines at most; checked in Chrome at 360 px (« 4 000 FCFA » whole, « 125 000 FCFA » on two lines) and 390 px (unchanged); resolved once merged _(added 2026-12-13, sync S-090; updated 2026-12-13, sync S-094)_
 
 - **Where:** `apps/courier/components/StatTile.tsx` (FEAT-033), the two tiles of the Accueil side by side.
 - **Observed (RUN, 2026-12-13):** courier web build, Chrome at 360×780, private environment: « Gains aujourd'hui »
@@ -1648,7 +1674,7 @@ is missing … but required in type 'ManagementOptionGroup'`. Not run by us: the
 
 ### FE-17
 
-**A kit `Input` with an error still points its description at the hidden help text** · Needs Improvement · Low · RUN · Status: Open _(added 2026-12-13, sync S-090)_
+**A kit `Input` with an error still points its description at the hidden help text** · Needs Improvement · Low · RUN · Status: Open — fixed on `fix/plan-f70-f74-f52` (0.42.1): `helpId` only when the help is rendered, with a test (`Input.spec.tsx`); resolved once merged _(added 2026-12-13, sync S-090; updated 2026-12-13, sync S-094)_
 
 - **Where:** `packages/ui/src/form/Input.tsx`: `helpId` is set whenever `helpText` is given, but the help paragraph
   is not rendered while an error shows, so `aria-describedby` names an element that does not exist.
@@ -1950,3 +1976,5 @@ Last updated: 2026-11-17 (sync S-014)
   `main`'s fix), `apps/web/src/components/account/Errors.spec.tsx` SPEC-029-02-SC07 timed out at 5 246 ms (run
   `49103263833`); the fix covers only `Helpers.spec.tsx` and `Steps.spec.tsx`. The same change is needed there
   (`docs/PLAN-DE-SUIVI.md` F-70) before the three-run check can count.
+- **Sync S-094 note (2026-12-13):** `Errors.spec.tsx` now types with `delay: null` too, on `fix/plan-f70-f74-f52`
+  (0.42.1): its 7 tests 740 → 443 ms locally, the checks and the 5 s limit unchanged. Three Windows runs still to see.

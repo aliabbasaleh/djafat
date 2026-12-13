@@ -347,6 +347,15 @@ _(updated 2026-12-13, sync S-092)_ **PR #53 (`feat/030b-company-documents`)** mo
 `package.json`. All its checks now pass, Windows included — its earlier red was `TEST-10`, fixed on `main`. **PR #58**
 (`c4b361d`): all checks pass; `TEST-11` fixed there.
 
+_(updated 2026-12-13, sync S-094)_ **`feat/b10-cod-amount-to-collect`, new (the owner, 2026-12-13), PR #61** — BRANCH,
+partly run, not merged: `1414633` from `0eb7736` (12 files, « version 0.41.0 »). Plan B-10: `DeliveryContext.amountToCollect`
+— the whole order total while a cash order is with its courier (`courier_assigned`, `picked_up`, `on_the_way`), `null`
+for a prepaid order, once delivered or cancelled — computed in `orders.service.ts` (`courierFeeInPool` tells prepaid
+apart), carried through `deliveries.service.ts`, typed in `packages/types` (`ports.ts`) and the SDK (`courier.ts`); an
+integration test (`courier-delivery-context.int.spec.ts`, 221 lines) and unit tests; FEAT-033 Q15 and its progress
+updated. The courier app's typecheck fails on it (`TEST-12`, RUN); no check has run (version conflict with `main`).
+The courier screen is our F-53.
+
 ## 3. `claude/compassionate-franklin-k23vcj` (41 commits) — merged into `main` on 2026-11-13 (`46d8cae`, sync S-007); branch deleted on 2026-11-28 (sync S-056)
 
 ### What it adds
