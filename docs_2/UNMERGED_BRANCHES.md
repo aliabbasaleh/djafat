@@ -307,7 +307,7 @@ _(updated 2026-12-12, sync S-080)_ **`feat/030b-company-documents`, new (the own
 run, not merged, no pull request: `fb3f225` (FEAT-030.B), `POST`/`GET /admin/settings/company/documents/:kind` for
 DJAFAT's RCCM and NIF certificates (PDF, JPEG, PNG, 5 MB; step-up for the upload), migration `0045_company_documents`
 (additive), PDF support in the shared storage. The contract is the one `packages/sdk/src/admin-settings.ts` already
-calls. It touches no file of our current work (`apps/courier`, `packages/tokens`, FEAT-033). _(updated 2026-12-12, sync S-081)_ The owner opened PR #53 for it (same commit). _(updated 2026-12-13, sync S-084)_ Still `fb3f225`; it touches no file of FEAT-034 either (`apps/admin`, `packages/sdk`, `packages/ui`).
+calls. It touches no file of our current work (`apps/courier`, `packages/tokens`, FEAT-033). _(updated 2026-12-12, sync S-081)_ The owner opened PR #53 for it (same commit). _(updated 2026-12-13, sync S-084)_ Still `fb3f225`; it touches no file of FEAT-034 either (`apps/admin`, `packages/sdk`, `packages/ui`). _(updated 2026-12-13, sync S-085)_ Our PR #55 merged as `45303e8` and `feat/console-admin` deleted: GitHub has `main` and this branch.
 
 ## 3. `claude/compassionate-franklin-k23vcj` (41 commits) — merged into `main` on 2026-11-13 (`46d8cae`, sync S-007); branch deleted on 2026-11-28 (sync S-056)
 

@@ -8,6 +8,14 @@ Format: date · what changed · affected areas · verification · newly discover
 
 ---
 
+## 2026-12-13 — Sync S-085: phase 6 on `main` (0.40.0), pushed as 0.40.1
+
+PR #55 merged as `45303e8` on green checks: the admin console's new pages are on `main`. `DOC-05` resolved (its check
+re-run on `main`); `FE-15` and `TEST-10` fixed on `main`, their checks not complete (one Windows run of three, the
+slowest test 2.07 s). Our branch deleted; GitHub keeps `main` and the owner's `feat/030b-company-documents` (PR #53).
+
+---
+
 ## 2026-12-13 — Sync S-084: phase 6, the admin console (FEAT-034, 0.40.0)
 
 Our commit `659c3c1` on `feat/console-admin`: the admin console's Accueil of what waits and the day in figures,

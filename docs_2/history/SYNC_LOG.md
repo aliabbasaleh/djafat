@@ -10,6 +10,30 @@ One entry per review of new commits against this documentation, newest first. Th
 
 ---
 
+## S-085 — 2026-12-13 — PR #55 merged (0.40.0); the branch deleted; version 0.40.1
+
+**Trigger:** the user's « commit, push and merge », then « push commit and merge » for this sync. **Range:** `main`
+`999eab8..45303e8` — the merge of PR #55, whose commits S-083 and S-084 already read (`2125375`, `659c3c1`,
+`041e979`); and `docs/audit-sync-s085` `45303e8..8bda7fb` — our version commit 0.40.1 (`docs/ROADMAP.md` and
+`package.json` only: the version line and the journal row for this push).
+
+- **On `main`:** PR #55 merged as `45303e8` on green checks (Linux « lint · typecheck · test · build », integration,
+  Windows, gitleaks, audit). FEAT-034 (the admin console, phase 6) and version 0.40.0 on `main`; T-628 merged.
+- **Resolved on `main`:** `DOC-05` — its check re-run on `45303e8`: `pnpm check:specs` passes (0 errors), `readNewOrders`
+  and `restaurant-nav.ts`'s `AVAILABILITY` table gone (the profile page's own `AVAILABILITY_LABEL` and `_TONE` are live
+  and unrelated).
+- **Fix on `main`, not yet resolved:** `FE-15` (the French network message; its check — the API stopped, each
+  application — not run); `TEST-10` (first Windows run on PR #55: `Helpers.spec.tsx` 4.1 s for 5 tests and
+  `Steps.spec.tsx` 7.0 s for 6, the slowest test 2.07 s — SPEC-029-03-SC01, 4.4 to 5.3 s before; two more Windows
+  runs to go).
+- **Branches:** `feat/console-admin` deleted from GitHub and locally; GitHub has `main` and the owner's
+  `feat/030b-company-documents` (PR #53, open, `fb3f225`).
+- **Not verified:** the admin console on a real phone; the deploys since 0.32.0.
+- **Marker:** `HEAD` at `8bda7fb`; `origin/main` at `45303e8` until this sync's pull request is merged;
+  `origin/feat/030b-company-documents` at `fb3f225`.
+
+---
+
 ## S-084 — 2026-12-13 — our FEAT-034 commit (admin console, 0.40.0)
 
 **Trigger:** our own commit, as the procedure asks (« Our own commits count too »).
