@@ -10,6 +10,20 @@ One entry per review of new commits against this documentation, newest first. Th
 
 ---
 
+## S-096 — 2026-12-13 — PR #63 merged (0.42.2); the branch deleted
+
+**Trigger:** the user's « Merge mine ». **Range:** `main` `b87251f..f18809e` — the merge of PR #63, whose commits S-095
+already read (`98147bf`, version 0.42.2; `39632c3`, docs_2 only).
+
+- **On `main`:** PR #63 merged as `f18809e` on green checks (docs « format · specs », gitleaks, audit; the code jobs
+  skipped by scope, no code changed). Version 0.42.2.
+- **Findings:** none changed.
+- **Branches:** `docs/audit-sync-s095` deleted from GitHub and locally; the owner's four branches unchanged (PR #53,
+  #58, #61, and the Copilot harness without a pull request) — not merged, at the user's choice (« Merge mine »).
+- **Marker:** `HEAD` and `origin/main` at `f18809e`; the owner's lines unchanged.
+
+---
+
 ## S-095 — 2026-12-13 — PR #62 merged (0.42.1); the branch deleted; version 0.42.2
 
 **Trigger:** the user's « Commit push and merge ». **Range:** `main` `c28705d..b87251f` — the merge of PR #62, whose

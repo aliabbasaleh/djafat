@@ -8,6 +8,12 @@ Format: date · what changed · affected areas · verification · newly discover
 
 ---
 
+## 2026-12-13 — Sync S-096: 0.42.2 on `main`
+
+PR #63 merged as `f18809e` (documentation only: the audit sync S-095 and version 0.42.2). Nothing else changed.
+
+---
+
 ## 2026-12-13 — Sync S-095: 0.42.1 on `main`
 
 PR #62 merged as `b87251f` on all-green checks: `FE-16` and `FE-17` resolved; `TEST-10` one Windows run of three passed.
