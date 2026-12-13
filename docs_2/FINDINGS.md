@@ -770,6 +770,9 @@ properties of undefined (reading 'get')` in `new RedisService(undefined)` — Vi
   and an admin's cancel with reason and six-digit code. Passed 5 runs in a row on fresh databases. A CI job runs it on
   every pull request that touches code — not yet run on GitHub. Not covered yet: mobile money, phone orders, the mobile
   app. The fix is complete once the CI job has passed on `main`.
+- _(updated 2026-12-13, sync S-103)_ **On `main`:** PR #66 merged as `b1f49ea` (0.44.1); the CI job « parcours dans un
+  navigateur (e2e) » passed on its first hosted run (`49154819301`). The UI is now checked end to end for the order
+  journey and an admin cancel; other journeys and the mobile app still are not.
 
 ### CI-01
 

@@ -10,6 +10,26 @@ One entry per review of new commits against this documentation, newest first. Th
 
 ---
 
+## S-103 — 2026-12-13 — PR #66 merged (0.44.1)
+
+**Trigger:** the user's « push and merge ». **Range:** `main` `3a65cf5..b1f49ea` — the merge of PR #66, whose commits
+S-098 to S-102 already read (`a433388`, `6ebc5d9`, `516c25e`, `285b722`, `bdb6011`, `17108fb`).
+
+- **On `main`:** PR #66 merged as `b1f49ea` on all-green checks of `17108fb` (lint · typecheck · test · build,
+  integration, Windows, the new « parcours dans un navigateur (e2e) », gitleaks, audit; docs skipped by scope). Version
+  0.44.1. FEAT-037 on `main`. Not deployed.
+- **Findings:** [`TEST-02`](../FINDINGS.md#test-02) — the browser suite now runs in CI on every pull request that touches
+  code; its first hosted run passed (run `49154819301`), so the UI part is addressed for the order journey and an admin
+  cancel; still open for the other journeys (mobile money, phone orders) and the mobile app.
+  [`QA-01`](../FINDINGS.md#qa-01) — the Lighthouse measurement and its fixes are on `main`; screen reader and load test
+  still never run. [`FE-18`](../FINDINGS.md#fe-18) unchanged (open).
+- **Branches:** `feat/parcours-navigateur` deleted from GitHub and locally; the checkout is detached at `b1f49ea` (the
+  other worktree holds `main`). The owner's PR #61 and #65 both claim 0.43.1, below `main`'s 0.44.1: each takes the next
+  free number when it updates from `main`.
+- **Marker:** `HEAD` and `origin/main` at `b1f49ea`; the owner's lines unchanged.
+
+---
+
 ## S-102 — 2026-12-13 — FEAT-037's first CI run; the fix (0.44.1)
 
 **Trigger:** our own commit after PR #66's first checks. **Range:** `feat/parcours-navigateur` `516c25e..bdb6011` (ours, 4

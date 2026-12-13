@@ -8,6 +8,13 @@ Format: date · what changed · affected areas · verification · newly discover
 
 ---
 
+## 2026-12-13 — Sync S-103: 0.44.1 on `main`
+
+PR #66 merged as `b1f49ea` on all-green checks, the new browser job included (FEAT-037: the order journey in real
+browsers, Lighthouse measurements and four fixes). `TEST-02` addressed for the order journey; `FE-18` open.
+
+---
+
 ## 2026-12-13 — Sync S-102: FEAT-037's e2e job fixed for CI (0.44.1)
 
 Its first CI run failed: the API needs storage and payment-callback settings CI does not set; the launcher now fills
