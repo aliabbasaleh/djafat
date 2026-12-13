@@ -8,6 +8,35 @@ Format: date · what changed · affected areas · verification · newly discover
 
 ---
 
+## 2026-12-13 — Sync S-092: the owner's two pull requests green
+
+PR #53 updated from `main` (a clean merge) and PR #58: all their checks pass; `TEST-11` fixed on PR #58's branch.
+
+---
+
+## 2026-12-13 — Sync S-091: the owner's Copilot harness; PR #58 updated
+
+New branch `feat/copilot-development-harness` (Copilot instructions and prompts, `pnpm check:copilot` in `verify` and
+CI, 0.41.0) read, not run. PR #58 updated from `main` with the `TEST-11` fix (unverified at this sync).
+
+---
+
+## 2026-12-13 — Sync S-090: FEAT-035 (0.42.0), the pilot's money
+
+Our branch `feat/argent-du-pilote`, not pushed: mobile-money receipts and couriers' cash in the admin, cash in the courier
+app (plan F-30, F-31, F-51). `verify:fast` green; checked in Chrome on production builds. New Low findings `FE-16` and
+`FE-17`.
+
+---
+
+## 2026-12-13 — Sync S-089: 0.40.3 on `main`
+
+PR #59 merged as `0eb7736` (documentation only: the follow-up plan, syncs S-087 and S-088, version 0.40.3). PR #58's
+hosted checks confirm `TEST-11`; its Windows job shows a third site sign-in test at the 5 s limit (`Errors.spec.tsx`,
+noted on `TEST-10`).
+
+---
+
 ## 2026-12-13 — Sync S-088: the follow-up plan (0.40.3) and the owner's PR #58
 
 `docs/PLAN-DE-SUIVI.md` added (ours, 0.40.3): the frontend, backend and other tasks, P0 to P3, and the common API

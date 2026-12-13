@@ -10,6 +10,77 @@ One entry per review of new commits against this documentation, newest first. Th
 
 ---
 
+## S-092 — 2026-12-13 — PR #53 updated from `main`; both owner PRs green
+
+**Trigger:** the sync reminder after `git fetch`, before pushing FEAT-035. **Range:** `origin/feat/030b-company-documents`
+`fb3f225..c493c3b` (the owner's merge of `main` `0eb7736`).
+
+- **Changed:** `c493c3b` is identical to Git's own merge of its parents; the branch keeps 0.40.3.
+- **Verified (CI):** PR #53 all checks pass (Windows included, `TEST-10` no longer hits it); PR #58 (`c4b361d`) all checks
+  pass — [`TEST-11`](../FINDINGS.md#test-11) fixed on the branch, closes when it merges.
+- **Marker:** `origin/feat/030b-company-documents` at `c493c3b`; the other lines unchanged.
+
+---
+
+## S-091 — 2026-12-13 — the owner's Copilot harness branch; PR #58 updated
+
+**Trigger:** the sync reminder after `git fetch`, before pushing FEAT-035 (« Push and merge »). **Range:**
+`origin/feat/copilot-development-harness` `0eb7736..1014ec1` (one commit of the owner, 26 files);
+`origin/feat/option-groups-editable` `22cb8e2..c4b361d` (his merge of `main`).
+
+- **Added (BRANCH, not run):** the GitHub Copilot harness and `pnpm check:copilot` in `verify` and CI; no application
+  code — details in [`../UNMERGED_BRANCHES.md`](../UNMERGED_BRANCHES.md).
+- **Fixed (BRANCH, unverified):** [`TEST-11`](../FINDINGS.md#test-11) — `isActive: true` added in `c4b361d`; PR #58's
+  checks still running.
+- **Changed:** `c4b361d` compared with Git's own merge: only the two conflicted files and the test line differ; both
+  journal rows kept.
+- **Overlap with our `feat/argent-du-pilote`:** `package.json` and `docs/ROADMAP.md` (version lines) only. Three branches
+  now claim a version: PR #58 and the harness 0.41.0, ours 0.42.0.
+- **Marker:** `HEAD` `68707bc`, `origin/main` `0eb7736`, `origin/feat/030b-company-documents` `fb3f225` unchanged;
+  `origin/feat/option-groups-editable` at `c4b361d`; `origin/feat/copilot-development-harness` followed at `1014ec1`.
+
+---
+
+## S-090 — 2026-12-13 — our FEAT-035 (0.42.0), not pushed
+
+**Trigger:** our own commit. **Range:** `feat/argent-du-pilote` `c224a45..68707bc` — one commit of ours (67 files),
+described by `docs/features/FEAT-035-argent-du-pilote/` (feature, specs, `progress.md` with the Chrome evidence).
+
+- **Added:** the admin Finance page's « Reçus mobile money » tab (list, « Saisir un reçu », « Versement d'un livreur »
+  for admins), the « Espèces » column and « Bloqué » on Livreurs, the courier app's cash band, line and Gains card;
+  SDK functions for five existing routes and `courierCashLevel`; the kit `Select` gets `error` and `helpText`. No route,
+  table or dependency added. Plan F-30, F-31, F-51 ticked; backend needs B-15, B-29 added.
+- **New findings:** [`FE-16`](../FINDINGS.md#fe-16) (360 px tile cuts the amount, courier app) and
+  [`FE-17`](../FINDINGS.md#fe-17) (kit `Input` description), both Low, both already on `main`.
+- **Fixed / Removed:** no finding changed status.
+- **Verified:** `pnpm verify:fast` all green (format, specs, hygiene, arch, lint, typecheck, unit tests on 24 tasks);
+  Chrome on production builds against a private API (details in FEAT-035 `progress.md`). Not run: `verify --full`,
+  a real phone, the hosted CI (not pushed).
+- **Marker:** `HEAD` at `68707bc`; `origin/main` `0eb7736`, `origin/feat/030b-company-documents` `fb3f225`,
+  `origin/feat/option-groups-editable` `22cb8e2` unchanged.
+
+---
+
+## S-089 — 2026-12-13 — PR #59 merged (0.40.3); PR #58's checks
+
+**Trigger:** the user's « commit, push and merge ». **Range:** `main` `48576e0..0eb7736` — the merge of PR #59, whose
+commits S-088 already read (`2545f23`, `0a95f03`, `1b484a5`).
+
+- **On `main`:** PR #59 merged as `0eb7736` on green checks (docs « format · specs », gitleaks, audit; the code jobs
+  skipped by scope, no code changed). Version 0.40.3 on `main`; `docs/PLAN-DE-SUIVI.md` and the ROADMAP link to it.
+- **PR #58 (`22cb8e2`), hosted checks:** « lint · typecheck · test · build » fails on `TEST-11` exactly
+  (`menu.spec.ts(25,7) TS2741`, run `49103263798`) — confirmed by CI; « local setup on Windows » fails on a timeout in
+  `Errors.spec.tsx` (SPEC-029-02-SC07, 5 246 ms, run `49103263833`), a third site sign-in file at vitest's limit that
+  `TEST-10`'s fix does not cover — noted on `TEST-10`. Integration, gitleaks and audit pass.
+- **Findings:** no status changed (`TEST-10` and `TEST-11` stay open; notes added).
+- **Branches:** `docs/plan-de-suivi` deleted from GitHub and locally; GitHub has `main` and the owner's
+  `feat/030b-company-documents` (PR #53) and `feat/option-groups-editable` (PR #58). Our 0.40.3 and PR #58's 0.41.0
+  now meet in `package.json` and the ROADMAP: PR #58 updates from `main` once more (plan §5).
+- **Marker:** `HEAD` and `origin/main` at `0eb7736`; `origin/feat/030b-company-documents` at `fb3f225`;
+  `origin/feat/option-groups-editable` at `22cb8e2`.
+
+---
+
 ## S-088 — 2026-12-13 — our follow-up plan (0.40.3) and the owner's PR #58
 
 **Trigger:** the user's « commit, push and merge », and the sync reminder after `git fetch` showed a new remote

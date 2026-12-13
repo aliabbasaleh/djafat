@@ -1,0 +1,21 @@
+/* FEAT-035 (SPEC-035-03 R3): the state and « Bloqué » side by side; the cash, coloured by level. */
+.badges {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: calc(var(--djafat-space-1) * 1px);
+}
+
+.cash {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.cash-near {
+  color: var(--djafat-color-state-warning);
+  font-weight: 700;
+}
+
+.cash-blocked {
+  color: var(--djafat-color-state-danger);
+  font-weight: 700;
+}

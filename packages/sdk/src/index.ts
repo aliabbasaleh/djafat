@@ -29,6 +29,7 @@ export * from './admin-settings.js';
 export * from './applications.js';
 export * from './restaurant.js';
 export * from './courier.js';
+export * from './courier-cash.js';
 
 export interface HealthResponse {
   readonly status: 'ok';

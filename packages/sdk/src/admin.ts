@@ -4,6 +4,7 @@ import type { Order } from './orders.js';
 import type { CourierPayout } from './payouts.js';
 import { createApplicationsAdminClient, type MobileMoney } from './applications.js';
 import { createAdminSettingsClient } from './admin-settings.js';
+import type { CourierCashStatus } from './courier-cash.js';
 
 /**
  * Bloc 9 — admin operations client bindings (docs/30). Every route here is
@@ -191,6 +192,43 @@ export interface StuckEvents {
   readonly limit: number;
 }
 
+/**
+ * FEAT-009 / FEAT-035 (SPEC-035-01): a transfer received on DJAFAT's merchant phone, as
+ * `GET /payments/mobile-money/receipts` lists it (`unmatched` ones, newest first, 200 at most).
+ */
+export interface MobileMoneyReceipt {
+  readonly id: string;
+  readonly providerCode: string;
+  readonly transactionRef: string;
+  readonly amount: MoneyJson;
+  readonly senderPhone: string;
+  readonly receivedAt: string;
+  readonly status: string;
+  readonly paymentId: string | null;
+}
+
+/** `POST /payments/mobile-money/receipts` (`RecordReceiptSchema`, strict). */
+export interface RecordReceiptInput {
+  readonly providerCode: string;
+  readonly transactionRef: string;
+  readonly amount: MoneyJson;
+  readonly senderPhone: string;
+  /** ISO 8601, with its offset. */
+  readonly receivedAt: string;
+}
+
+/** `matchedPaymentId`: the payment this transfer settled at once, when exactly one fitted. */
+export interface RecordReceiptResult {
+  readonly receipt: MobileMoneyReceipt;
+  readonly matchedPaymentId: string | null;
+}
+
+/** FEAT-010 (SPEC-010-02) / SPEC-035-02: what the courier still holds after the remittance. */
+export interface RemitResult {
+  readonly receiptId: string;
+  readonly cashHeld: MoneyJson;
+}
+
 export function createAdminClient(http: ApiHttp) {
   return {
     /** FEAT-022: « Demandes à vérifier » (SPEC-022-07). */
@@ -245,6 +283,9 @@ export function createAdminClient(http: ApiHttp) {
         http.post(`/admin/couriers/${encodeURIComponent(userId)}/suspend`),
       reinstate: (userId: string) =>
         http.post(`/admin/couriers/${encodeURIComponent(userId)}/reinstate`),
+      /** SPEC-035-03: the cash a courier holds, the ceiling, blocked or not (FEAT-010's route). */
+      cash: (userId: string) =>
+        http.get<CourierCashStatus>(`/deliveries/couriers/${encodeURIComponent(userId)}/cash`),
     },
     orders: {
       list: (
@@ -321,6 +362,24 @@ export function createAdminClient(http: ApiHttp) {
     finance: {
       balances: () => http.get<FinanceBalances>('/admin/finance/balances'),
       settlements: () => http.get<Settlement[]>('/admin/settlements'),
+    },
+    /**
+     * FEAT-009 / FEAT-010 / FEAT-035 (SPEC-035-01, SPEC-035-02): transfers received on DJAFAT's
+     * merchant phone — the unused ones, recording one (matched at once when one payment fits), and
+     * marking one as a courier's cash remittance. Staff roles; the server decides each right.
+     */
+    receipts: {
+      list: () =>
+        http.get<{ readonly receipts: readonly MobileMoneyReceipt[] }>(
+          '/payments/mobile-money/receipts',
+        ),
+      record: (input: RecordReceiptInput) =>
+        http.post<RecordReceiptResult>('/payments/mobile-money/receipts', { body: input }),
+      remit: (receiptId: string, courierId: string) =>
+        http.post<RemitResult>(
+          `/payments/mobile-money/receipts/${encodeURIComponent(receiptId)}/remit`,
+          { body: { courierId } },
+        ),
     },
     /** FEAT-030 (SPEC-030-03): « Paramètres » — routes proposed to the owner, not on the server yet. */
     settings: createAdminSettingsClient(http),

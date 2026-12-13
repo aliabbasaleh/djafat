@@ -9,7 +9,8 @@ these IDs instead of repeating the detail.
   their production builds, HTTP scenarios with `curl`, the three web apps in headless Chrome, and
   the hosted CI logs. Environment details: [`TESTING_AND_QUALITY_ASSURANCE.md`](TESTING_AND_QUALITY_ASSURANCE.md) §1.
 - **Vocabulary:** classification and evidence levels are defined in [`README.md`](README.md).
-- **Counts:** 3 Critical · 10 High · 22 Medium · 16 Low = 51 open findings, plus 42 resolved
+- **Counts:** 3 Critical · 10 High · 22 Medium · 18 Low = 53 open findings, plus 42 resolved
+  _(updated 2026-12-13, sync S-090: new `FE-16` and `FE-17`, both Low and already on `main`, seen in Chrome while checking FEAT-035 — counts 51 → 53 open)_
   _(updated 2026-12-13, sync S-088: new `TEST-11`, on the owner's branch `feat/option-groups-editable` (PR #58) only — never on `main`, not counted as open; counts unchanged)_
   _(updated 2026-12-13, sync S-085: PR #55 merged as `45303e8` — `DOC-05` resolved on `main`; `FE-15` and `TEST-10` fixed on `main`, their checks not complete)_
   _(updated 2026-12-13, sync S-084: `FE-15`, `DOC-05` and `TEST-10` fixed on `feat/console-admin` (FEAT-034, 0.40.0) — open on `main` until that pull request is merged; counts unchanged)_
@@ -148,6 +149,8 @@ verified.
 | [DOC-05](#doc-05)     | SPEC-026-02 still describes the status link and the separate count FEAT-032 replaced        | Needs Improvement   | Low      | CODE     |
 | [TEST-10](#test-10)   | Two site sign-in tests run at the 5 s limit on Windows and fail at random                   | Needs Improvement   | Low      | RUN      |
 | [TEST-11](#test-11)   | The owner's PR #58 requires `isActive` on option groups; a restaurant test omits it         | Broken              | Medium   | RUN      |
+| [FE-16](#fe-16)       | At 360 px the courier app's « Gains aujourd'hui » tile cuts the amount (« 3 000 FC… »)      | Broken              | Low      | RUN      |
+| [FE-17](#fe-17)       | A kit `Input` with an error still points its description at the hidden help text            | Needs Improvement   | Low      | RUN      |
 
 ---
 
@@ -1607,7 +1610,7 @@ linux/arm64`). The stack started only with MinIO skipped and PostgreSQL forced t
 
 ### TEST-11
 
-**The owner's PR #58 requires `isActive` on option groups; a restaurant test omits it** · Broken · Medium · RUN · Status: Open on the owner's branch `feat/option-groups-editable` (PR #58) only — never on `main`, not counted as open _(added 2026-12-13, sync S-088)_
+**The owner's PR #58 requires `isActive` on option groups; a restaurant test omits it** · Broken · Medium · RUN · Status: Fixed on the owner's branch (`c4b361d`, PR #58's checks all green) — never on `main`, not counted as open; closes when PR #58 merges _(added 2026-12-13, sync S-088; updated 2026-12-13, sync S-092)_
 
 - **Where:** commit `37a912a` (kcerha, 2026-12-13) adds a required `readonly isActive: boolean` to
   `ManagementOptionGroup` in `packages/sdk/src/restaurant.ts`; `apps/restaurant/src/lib/menu.spec.ts` (line 25)
@@ -1622,8 +1625,40 @@ is missing … but required in type 'ManagementOptionGroup'`. Not run by us: the
 - **Fix:** `isActive: true` in that test's `PORTION` group — a frontend file, changed in PR #58 with `mainoufils`'s
   agreement (`docs/PLAN-DE-SUIVI.md`, B-31). For the repository's owner.
 - **Verify:** on the branch, `pnpm --filter @djafat/restaurant typecheck` passes and PR #58's checks are green.
+- **Sync S-089 note (2026-12-13):** hosted CI confirms it on `22cb8e2` — PR #58's « lint · typecheck · test · build »
+  fails at `src/lib/menu.spec.ts(25,7): error TS2741` (run `49103263798`).
+- **Sync S-091 note (2026-12-13):** fix present on the branch, unverified — the owner's `c4b361d` (his second merge
+  of `main`) adds `isActive: true` to `PORTION` in `menu.spec.ts`; PR #58's checks were still running at this sync.
+- **Sync S-092 note (2026-12-13):** verified by CI — on `c4b361d`, « lint · typecheck · test · build », integration and
+  Windows all pass (runs `49116722225`, `49116722155`).
 
 ## Low
+
+### FE-16
+
+**At 360 px the courier app's « Gains aujourd'hui » tile cuts the amount (« 3 000 FC… »)** · Broken · Low · RUN · Status: Open _(added 2026-12-13, sync S-090)_
+
+- **Where:** `apps/courier/components/StatTile.tsx` (FEAT-033), the two tiles of the Accueil side by side.
+- **Observed (RUN, 2026-12-13):** courier web build, Chrome at 360×780, private environment: « Gains aujourd'hui »
+  shows « 3 000 FC… » and « 4 000 FC… » (captures `docs/features/FEAT-035-argent-du-pilote/assets/exec-livreur-accueil-*-360.png`);
+  at 390 px the amount fits.
+- **Why it matters:** the day's earnings are what a courier checks most; a cut amount reads as wrong.
+- **Fix:** let the value shrink or wrap (or the two tiles stack) under about 380 px; plan `docs/PLAN-DE-SUIVI.md` F-74.
+- **Verify:** at 360 px, « 10 000 FCFA » reads whole in the tile.
+
+### FE-17
+
+**A kit `Input` with an error still points its description at the hidden help text** · Needs Improvement · Low · RUN · Status: Open _(added 2026-12-13, sync S-090)_
+
+- **Where:** `packages/ui/src/form/Input.tsx`: `helpId` is set whenever `helpText` is given, but the help paragraph
+  is not rendered while an error shows, so `aria-describedby` names an element that does not exist.
+- **Observed (RUN):** the same code copied into `Select` (FEAT-035) failed its new test
+  (`packages/ui/src/form/Select.spec.tsx`: expected the error id alone, got « help error »); fixed there, `Input` left
+  as it was.
+- **Why it matters:** screen readers skip a missing id, so nothing is read wrong; it is noise, and a trap for the next
+  copy.
+- **Fix:** set `helpId` only when the help is rendered (`helpText && !error`), as `Select` now does; plan F-73.
+- **Verify:** an `Input` test like `Select.spec.tsx`'s second case passes.
 
 ### FE-05
 
@@ -1911,3 +1946,7 @@ Last updated: 2026-11-17 (sync S-014)
 - **Fix:** make the typing cheap (`userEvent.setup({ delay: null })`, or one `fireEvent.input` per field where typing
   is not what the scenario checks) or give these interaction tests their own time limit — never a weaker assertion.
 - **Verify:** three Windows runs in a row pass, the slowest test well under the limit.
+- **Sync S-089 note (2026-12-13):** a third file is at the limit. On PR #58's Windows run (`22cb8e2`, which holds
+  `main`'s fix), `apps/web/src/components/account/Errors.spec.tsx` SPEC-029-02-SC07 timed out at 5 246 ms (run
+  `49103263833`); the fix covers only `Helpers.spec.tsx` and `Steps.spec.tsx`. The same change is needed there
+  (`docs/PLAN-DE-SUIVI.md` F-70) before the three-run check can count.

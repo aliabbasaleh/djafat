@@ -2,17 +2,29 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { ApiClientError, type AdminCourierSummary } from '@djafat/sdk';
-import { Heading, Icon, Stack, EmptyState, ErrorState, Skeleton, Badge, cx } from '@djafat/ui';
+import { ApiClientError, type AdminCourierSummary, type CourierCashStatus } from '@djafat/sdk';
+import {
+  Heading,
+  Icon,
+  Stack,
+  EmptyState,
+  ErrorState,
+  Skeleton,
+  Badge,
+  VisuallyHidden,
+  cx,
+} from '@djafat/ui';
 import { Button, Select, Alert } from '@/components/ui-client';
 import { DataTable, Pagination } from '@/components/DataTable';
 import { api } from '@/lib/api';
 import { clearSession } from '@/lib/auth-storage';
+import { cashCell } from '@/lib/cash';
 import { COURIER_STATUS, courierName, wordsOf } from '@/lib/labels';
 import type { Person } from '@/lib/orders';
 import { readPerson } from '@/lib/people';
 import { phoneText } from '@/lib/settings';
 import styles from '@/components/ListPage.module.css';
+import cashStyles from './page.module.css';
 
 type LoadState = 'loading' | 'ready' | 'error';
 const LIMIT = 20;
@@ -36,6 +48,9 @@ export default function AdminCouriersPage() {
   // SPEC-034-05 R3: each courier by their name and number, read once per courier.
   const [people, setPeople] = useState<Readonly<Record<string, Person | null>>>({});
   const asked = useRef(new Set<string>());
+  // FEAT-035 (SPEC-035-03 R1): each courier's cash, read once per courier; null when unreadable.
+  const [cash, setCash] = useState<Readonly<Record<string, CourierCashStatus | null>>>({});
+  const askedCash = useRef(new Set<string>());
 
   const load = useCallback(
     async (p: number, status: string) => {
@@ -73,6 +88,15 @@ export default function AdminCouriersPage() {
     void Promise.all(missing.map(async (id) => [id, await readPerson(id)] as const)).then(
       (entries) => setPeople((known) => ({ ...known, ...Object.fromEntries(entries) })),
     );
+  }, [items]);
+
+  useEffect(() => {
+    const missing = items.map((c) => c.userId).filter((id) => !askedCash.current.has(id));
+    if (missing.length === 0) return;
+    missing.forEach((id) => askedCash.current.add(id));
+    void Promise.all(
+      missing.map(async (id) => [id, await api.admin.couriers.cash(id).catch(() => null)] as const),
+    ).then((entries) => setCash((known) => ({ ...known, ...Object.fromEntries(entries) })));
   }, [items]);
 
   async function toggleSuspend(c: AdminCourierSummary) {
@@ -160,10 +184,26 @@ export default function AdminCouriersPage() {
               {
                 header: 'Statut',
                 render: (c) => (
-                  <Badge tone={STATUS_TONE[c.status] ?? 'neutral'}>
-                    {wordsOf(COURIER_STATUS, c.status)}
-                  </Badge>
+                  <span className={cx(cashStyles['badges'])}>
+                    <Badge tone={STATUS_TONE[c.status] ?? 'neutral'}>
+                      {wordsOf(COURIER_STATUS, c.status)}
+                    </Badge>
+                    {cash[c.userId]?.blocked ? <Badge tone="danger">Bloqué</Badge> : null}
+                  </span>
                 ),
+              },
+              {
+                header: 'Espèces',
+                render: (c) => {
+                  if (!(c.userId in cash)) return <Skeleton width={120} height={16} />;
+                  const cell = cashCell(cash[c.userId] ?? null);
+                  return (
+                    <span className={cx(cashStyles['cash'], cashStyles[`cash-${cell.level}`])}>
+                      {cell.text}
+                      {cell.spoken ? <VisuallyHidden>, {cell.spoken}</VisuallyHidden> : null}
+                    </span>
+                  );
+                },
               },
               {
                 header: '',

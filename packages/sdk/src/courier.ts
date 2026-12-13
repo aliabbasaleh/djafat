@@ -2,6 +2,7 @@ import type { MoneyJson, Role } from '@djafat/types';
 import type { ApiHttp } from './http.js';
 import type { OwnerBalance } from './admin.js';
 import type { CourierPayout } from './payouts.js';
+import type { CourierCashStatus } from './courier-cash.js';
 import { createCourierApplicationClient } from './applications.js';
 
 /**
@@ -131,6 +132,8 @@ export function createCourierClient(http: ApiHttp) {
     application: createCourierApplicationClient(http),
     getBalance: () => http.get<readonly OwnerBalance[]>('/couriers/me/balance'),
     getEarnings: () => http.get<CourierEarnings>('/couriers/me/earnings'),
+    /** FEAT-010 / SPEC-035-04: the cash held, the ceiling, and whether offers are paused. */
+    getCash: () => http.get<CourierCashStatus>('/couriers/me/cash'),
     payouts: {
       list: () => http.get<readonly CourierPayout[]>('/couriers/me/payouts'),
       /** Withdraw the whole net now (from the minimum up; Airtel fee on the courier). */

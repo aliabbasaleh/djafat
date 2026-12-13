@@ -1,0 +1,25 @@
+/* FEAT-035 (SPEC-035-01): the form's buttons, side by side, the main one last. */
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: calc(var(--djafat-space-2) * 1px);
+  flex-wrap: wrap;
+}
+
+/* FEAT-035 (SPEC-035-02): the couriers to choose from, one per line, 44 px each. */
+.holders {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: calc(var(--djafat-space-1) * 1px);
+}
+
+.holders > label {
+  min-height: 44px;
+}
+
+.legend {
+  font-weight: 700;
+  margin-bottom: calc(var(--djafat-space-2) * 1px);
+}
