@@ -30,6 +30,7 @@ export interface ManagementOptionGroupDto {
   readonly minSelections: number;
   readonly maxSelections: number;
   readonly isRequired: boolean;
+  readonly isActive: boolean;
   readonly options: readonly ManagementOptionDto[];
 }
 
@@ -183,6 +184,7 @@ export class MenuCategoriesService {
           minSelections: g.minSelections,
           maxSelections: g.maxSelections,
           isRequired: g.isRequired,
+          isActive: g.isActive,
           options: g.options.map((o) => ({
             id: o.id,
             name: o.name,

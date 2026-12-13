@@ -264,6 +264,7 @@ function burgerProduct(overrides: Partial<CartProductRecord> = {}): CartProductR
         minSelections: 1,
         maxSelections: 1,
         isRequired: true,
+        isActive: true,
         options: [
           {
             id: 'o1',
@@ -449,6 +450,16 @@ describe('CartsService.addItem (docs/22 §2.1, §3-§6)', () => {
     const svc = new CartsService(db, catalogStub(product), pricingStub(), platformStub());
     await expect(
       svc.addItem('u1', { productId: PRODUCT_ID, quantity: 1, selectedOptionIds: ['o2'] }),
+    ).rejects.toThrow(UnprocessableEntityException);
+  });
+
+  it('rejects a selection from an INACTIVE group, even though the option itself is isAvailable (D1.3.1.C)', async () => {
+    const db = makeFakeDb();
+    const product = burgerProduct();
+    (product.optionGroups[0] as { isActive: boolean }).isActive = false;
+    const svc = new CartsService(db, catalogStub(product), pricingStub(), platformStub());
+    await expect(
+      svc.addItem('u1', { productId: PRODUCT_ID, quantity: 1, selectedOptionIds: ['o1'] }),
     ).rejects.toThrow(UnprocessableEntityException);
   });
 
@@ -754,6 +765,25 @@ describe('CartsService.loadAndValidateCartForCheckout / computeQuote (docs/22 §
       false;
     (catalog.getCartEligibleProducts as ReturnType<typeof vi.fn>).mockResolvedValue([
       stillAvailableProduct,
+    ]);
+
+    await expect(svc.computeQuote('u1')).rejects.toThrow(ConflictException);
+  });
+
+  // ── D1.3.1.C §6 — a group disabled by the restaurant AFTER an item was
+  // added to the cart must block the quote/checkout with an explicit error,
+  // and never price the now-inactive group's supplement. ──
+  it('a group disabled between add-time and checkout refuses the quote (GROUP_INACTIVE), never silently pricing it', async () => {
+    const db = makeFakeDb();
+    const catalog = catalogStub();
+    const svc = new CartsService(db, catalog, pricingStub(), platformStub());
+    await svc.addItem('u1', { productId: PRODUCT_ID, quantity: 1, selectedOptionIds: ['o1'] });
+
+    // The restaurant disabled the WHOLE group after this item was already in the cart.
+    const productWithGroupDisabled = burgerProduct();
+    (productWithGroupDisabled.optionGroups[0] as { isActive: boolean }).isActive = false;
+    (catalog.getCartEligibleProducts as ReturnType<typeof vi.fn>).mockResolvedValue([
+      productWithGroupDisabled,
     ]);
 
     await expect(svc.computeQuote('u1')).rejects.toThrow(ConflictException);

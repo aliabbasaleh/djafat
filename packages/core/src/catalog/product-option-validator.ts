@@ -17,6 +17,8 @@ export interface OptionGroupLike {
   readonly minSelections: number;
   readonly maxSelections: number;
   readonly isRequired: boolean;
+  /** Group-level on/off switch, independent from each option's `isAvailable` (D1.3.1.C). */
+  readonly isActive: boolean;
   readonly options: readonly OptionLike[];
 }
 
@@ -25,7 +27,8 @@ export type OptionValidationErrorCode =
   | 'MIN_SELECTIONS'
   | 'MAX_SELECTIONS'
   | 'UNAVAILABLE_OPTION'
-  | 'UNKNOWN_OPTION';
+  | 'UNKNOWN_OPTION'
+  | 'GROUP_INACTIVE';
 
 export interface OptionValidationError {
   readonly groupId: string;
@@ -48,6 +51,24 @@ export function validateProductOptionSelections(
 
   for (const group of groups) {
     const selected = selections.get(group.id) ?? [];
+
+    if (!group.isActive) {
+      // Inactive groups are no longer presented to the client and never
+      // block checkout on their own (no REQUIRED/MIN_SELECTIONS here) — but
+      // a selection carried over from before the group was disabled (e.g.
+      // already sitting in an open cart) must be refused explicitly rather
+      // than silently kept or priced.
+      for (const optionId of selected) {
+        errors.push({
+          groupId: group.id,
+          optionId,
+          code: 'GROUP_INACTIVE',
+          message: `Group "${group.id}" is inactive — option ${optionId} can no longer be selected.`,
+        });
+      }
+      continue;
+    }
+
     const availableIds = new Set(group.options.filter((o) => o.isAvailable).map((o) => o.id));
     const allIds = new Set(group.options.map((o) => o.id));
 

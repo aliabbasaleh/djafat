@@ -346,6 +346,165 @@ describe('full flow — owner creates restaurant -> category -> product -> optio
   });
 });
 
+describe('option groups — CRUD, activation and isolation (D1.3.1.C)', () => {
+  async function newScopedOwner(): Promise<{ access: string; restaurantId: string }> {
+    const phone = `+2356600${Math.floor(1000 + Math.random() * 8999)}`;
+    let owner = await loginViaOtp(phone);
+    await grantRole(owner.user.id, 'restaurant_owner');
+    owner = await loginViaOtp(phone);
+    const city = await prisma.city.findFirstOrThrow();
+    const suffix = randomUUID().slice(0, 8);
+    const restaurant = await request(server)
+      .post('/v1/restaurants')
+      .set('Authorization', `Bearer ${owner.access}`)
+      .send({ cityId: city.id, name: `Resto ${suffix}`, description: 'Un resto de test.' })
+      .expect(201);
+    await scopeRoleToRestaurant(owner.user.id, 'restaurant_owner', restaurant.body.id as string);
+    owner = await loginViaOtp(phone); // refresh JWT scope claim
+    return { access: owner.access, restaurantId: restaurant.body.id as string };
+  }
+
+  async function productWithGroup(access: string, restaurantId: string) {
+    const category = await request(server)
+      .post(`/v1/restaurants/${restaurantId}/categories`)
+      .set('Authorization', `Bearer ${access}`)
+      .send({ name: 'Plats' })
+      .expect(201);
+    const product = await request(server)
+      .post(`/v1/restaurants/${restaurantId}/products`)
+      .set('Authorization', `Bearer ${access}`)
+      .send({ categoryId: category.body.id, name: 'Riz au poulet', priceMinor: '3000' })
+      .expect(201);
+    const group = await request(server)
+      .post(`/v1/products/${product.body.id}/option-groups`)
+      .set('Authorization', `Bearer ${access}`)
+      .send({
+        name: 'Portion',
+        selectionType: 'single',
+        minSelections: 1,
+        maxSelections: 1,
+        isRequired: true,
+        options: [
+          { name: 'Demi', priceDeltaMinor: '-500' },
+          { name: 'Entier', priceDeltaMinor: '0' },
+        ],
+      })
+      .expect(201);
+    return { productId: product.body.id as string, groupId: group.body.id as string };
+  }
+
+  it('adds an option, edits it, disables and re-enables the group — real HTTP round trip', async () => {
+    const owner = await newScopedOwner();
+    const { groupId } = await productWithGroup(owner.access, owner.restaurantId);
+
+    const added = await request(server)
+      .post(`/v1/option-groups/${groupId}/options`)
+      .set('Authorization', `Bearer ${owner.access}`)
+      .send({ name: 'Familial', priceDeltaMinor: '1500' })
+      .expect(201);
+    const optionId = added.body.id as string;
+    expect(added.body.priceDelta.minor).toBe('1500');
+
+    const updated = await request(server)
+      .patch(`/v1/options/${optionId}`)
+      .set('Authorization', `Bearer ${owner.access}`)
+      .send({ isAvailable: false })
+      .expect(200);
+    expect(updated.body.isAvailable).toBe(false);
+
+    const disabled = await request(server)
+      .post(`/v1/option-groups/${groupId}/disable`)
+      .set('Authorization', `Bearer ${owner.access}`)
+      .expect(201);
+    expect(disabled.body.isActive).toBe(false);
+    // Disabling the group never touches an individual option's own isAvailable.
+    expect(
+      (disabled.body.options as Array<{ id: string; isAvailable: boolean }>).find(
+        (o) => o.id === optionId,
+      )?.isAvailable,
+    ).toBe(false);
+
+    const reenabled = await request(server)
+      .post(`/v1/option-groups/${groupId}/enable`)
+      .set('Authorization', `Bearer ${owner.access}`)
+      .expect(201);
+    expect(reenabled.body.isActive).toBe(true);
+    expect(
+      (reenabled.body.options as Array<{ id: string; isAvailable: boolean }>).find(
+        (o) => o.id === optionId,
+      )?.isAvailable,
+    ).toBe(false); // still disabled from its own update — survives the group round trip
+  });
+
+  it('a disabled group is no longer offered on the public menu, but stays visible to its owner', async () => {
+    const owner = await newScopedOwner();
+    const { productId, groupId } = await productWithGroup(owner.access, owner.restaurantId);
+    await request(server)
+      .patch(`/v1/restaurants/${owner.restaurantId}`)
+      .set('Authorization', `Bearer ${owner.access}`)
+      .send({ status: 'active' })
+      .expect(200);
+
+    await request(server)
+      .post(`/v1/option-groups/${groupId}/disable`)
+      .set('Authorization', `Bearer ${owner.access}`)
+      .expect(201);
+
+    // The public catalogue never lists an inactive group at all (docs/20 §19).
+    const publicView = await request(server).get(`/v1/products/${productId}`).expect(200);
+    const groups = publicView.body.optionGroups as Array<{ id: string }>;
+    expect(groups.find((g) => g.id === groupId)).toBeUndefined();
+
+    // ...but its own owner, via the management surface, still sees it (disabled, not gone).
+    const ownerMenu = await request(server)
+      .get('/v1/restaurants/me/menu')
+      .set('Authorization', `Bearer ${owner.access}`)
+      .expect(200);
+    const ownerGroups = (
+      ownerMenu.body as Array<{
+        products: Array<{ optionGroups: Array<{ id: string; isActive: boolean }> }>;
+      }>
+    )
+      .flatMap((c) => c.products)
+      .flatMap((p) => p.optionGroups);
+    expect(ownerGroups.find((g) => g.id === groupId)?.isActive).toBe(false);
+  });
+
+  it('isolation: a second restaurant owner cannot add, edit or disable options on a group they do not own', async () => {
+    const ownerA = await newScopedOwner();
+    const { groupId } = await productWithGroup(ownerA.access, ownerA.restaurantId);
+    const ownerB = await newScopedOwner();
+
+    await request(server)
+      .post(`/v1/option-groups/${groupId}/options`)
+      .set('Authorization', `Bearer ${ownerB.access}`)
+      .send({ name: 'Intrus', priceDeltaMinor: '0' })
+      .expect(403);
+
+    await request(server)
+      .post(`/v1/option-groups/${groupId}/disable`)
+      .set('Authorization', `Bearer ${ownerB.access}`)
+      .expect(403);
+  });
+
+  it('rejects a malformed option payload (empty name, unknown field) with 422, never 500', async () => {
+    const owner = await newScopedOwner();
+    const { groupId } = await productWithGroup(owner.access, owner.restaurantId);
+
+    await request(server)
+      .post(`/v1/option-groups/${groupId}/options`)
+      .set('Authorization', `Bearer ${owner.access}`)
+      .send({ name: '', priceDeltaMinor: '0' })
+      .expect(422);
+
+    await request(server)
+      .post(`/v1/option-groups/${groupId}/options`)
+      .set('Authorization', `Bearer ${owner.access}`)
+      .send({ name: 'Ok', priceDeltaMinor: '0', unknownField: true })
+      .expect(422);
+  });
+});
+
 describe('ownership & RBAC (docs/20 §10, §21, §51)', () => {
   it('the owner can update their own restaurant', async () => {
     const owner = await loginViaOtp(RESTAURANT_OWNER_PHONE);

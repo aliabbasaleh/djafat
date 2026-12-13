@@ -245,6 +245,36 @@ describe('option validation (docs/22 §4)', () => {
       .expect(422);
     expect(res.body.error.code).toBe('VALIDATION_ERROR');
   });
+
+  it('rejects a selection from a group the restaurant has disabled (D1.3.1.C, real HTTP + Postgres)', async () => {
+    const auth = await freshAuth();
+    const restaurant = await prisma.restaurant.findFirstOrThrow({ where: { slug: 'chez-fatime' } });
+    const poulet = await prisma.product.findFirstOrThrow({
+      where: { restaurantId: restaurant.id, name: 'Poulet braisé' },
+    });
+    const group = await prisma.productOptionGroup.findFirstOrThrow({
+      where: { productId: poulet.id, name: 'Portion' },
+    });
+    const option = await prisma.productOption.findFirstOrThrow({
+      where: { optionGroupId: group.id },
+    });
+    // Simulates the restaurant disabling the whole group (seeded fixture,
+    // restored in `finally` — other tests in this file rely on it staying on).
+    await prisma.productOptionGroup.update({ where: { id: group.id }, data: { isActive: false } });
+    try {
+      const res = await request(server)
+        .post('/v1/carts/items')
+        .set('Authorization', auth)
+        .send({ productId: poulet.id, quantity: 1, selectedOptionIds: [option.id] })
+        .expect(422);
+      expect(res.body.error.code).toBe('VALIDATION_ERROR');
+    } finally {
+      await prisma.productOptionGroup.update({
+        where: { id: group.id },
+        data: { isActive: true },
+      });
+    }
+  });
 });
 
 describe('quantity bounds (docs/22 §5)', () => {

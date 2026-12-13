@@ -558,6 +558,7 @@ export class CartsService {
       minSelections: g.minSelections,
       maxSelections: g.maxSelections,
       isRequired: g.isRequired,
+      isActive: g.isActive,
       options: g.options.map((o) => ({ id: o.id, isAvailable: o.isAvailable })),
     }));
     return validateProductOptionSelections(groupsLike, selections).errors;

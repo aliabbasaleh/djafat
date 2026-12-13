@@ -35,14 +35,18 @@ import {
   type UpdateMenuCategoryInput,
 } from './dto/menu-category.schema';
 import {
+  AddOptionSchema,
   CreateOptionGroupSchema,
   CreateProductSchema,
   UpdateOptionGroupSchema,
+  UpdateOptionSchema,
   UpdateProductAvailabilitySchema,
   UpdateProductSchema,
+  type AddOptionInput,
   type CreateOptionGroupInput,
   type CreateProductInput,
   type UpdateOptionGroupInput,
+  type UpdateOptionInput,
   type UpdateProductAvailabilityInput,
   type UpdateProductInput,
 } from './dto/product-management.schema';
@@ -296,6 +300,67 @@ export class CatalogManagementController {
       actor.userId,
       id,
       body,
+      actor.permissions.includes('admin:write'),
+    );
+  }
+
+  /** Adds one choice to an existing group (D1.3.1) — the group's own fields are untouched. */
+  @Post('option-groups/:id/options')
+  @RequireAuth()
+  @RequirePermission('menus:write')
+  addOption(
+    @CurrentActor() actor: AuthenticatedActor,
+    @Param('id') groupId: string,
+    @Body(new ZodValidationPipe(AddOptionSchema)) body: AddOptionInput,
+  ) {
+    return this.products.addOption(
+      actor.userId,
+      groupId,
+      body,
+      actor.permissions.includes('admin:write'),
+    );
+  }
+
+  /** Renames, reprices, or takes one choice in/out of stock (D1.3.1). */
+  @Patch('options/:id')
+  @RequireAuth()
+  @RequirePermission('menus:write')
+  updateOption(
+    @CurrentActor() actor: AuthenticatedActor,
+    @Param('id') id: string,
+    @Body(new ZodValidationPipe(UpdateOptionSchema)) body: UpdateOptionInput,
+  ) {
+    return this.products.updateOption(
+      actor.userId,
+      id,
+      body,
+      actor.permissions.includes('admin:write'),
+    );
+  }
+
+  /**
+   * "Remove a group" without deleting it (D1.3.1.C): flips the group's own
+   * `isActive` switch, leaving each option's `isAvailable` untouched.
+   * Reversible via the symmetric `enable` route.
+   */
+  @Post('option-groups/:id/disable')
+  @RequireAuth()
+  @RequirePermission('menus:write')
+  disableOptionGroup(@CurrentActor() actor: AuthenticatedActor, @Param('id') id: string) {
+    return this.products.disableOptionGroup(
+      actor.userId,
+      id,
+      actor.permissions.includes('admin:write'),
+    );
+  }
+
+  @Post('option-groups/:id/enable')
+  @RequireAuth()
+  @RequirePermission('menus:write')
+  enableOptionGroup(@CurrentActor() actor: AuthenticatedActor, @Param('id') id: string) {
+    return this.products.enableOptionGroup(
+      actor.userId,
+      id,
       actor.permissions.includes('admin:write'),
     );
   }

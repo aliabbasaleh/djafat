@@ -10,6 +10,7 @@ const sizeGroup: OptionGroupLike = {
   minSelections: 1,
   maxSelections: 1,
   isRequired: true,
+  isActive: true,
   options: [
     { id: 'small', isAvailable: true },
     { id: 'medium', isAvailable: true },
@@ -23,6 +24,7 @@ const sauceGroup: OptionGroupLike = {
   minSelections: 0,
   maxSelections: 2,
   isRequired: false,
+  isActive: true,
   options: [
     { id: 'mayo', isAvailable: true },
     { id: 'chili', isAvailable: true },
@@ -129,5 +131,50 @@ describe('validateProductOptionSelections', () => {
 
   it('a product with no option groups at all is trivially valid', () => {
     expect(validateProductOptionSelections([], sel([]))).toEqual({ valid: true, errors: [] });
+  });
+
+  // ── D1.3.1.C §6 — an inactive group never blocks checkout on its own, but
+  // a stale selection carried over from before it was disabled is refused ──
+  describe('isActive (D1.3.1.C)', () => {
+    const inactiveRequiredGroup: OptionGroupLike = { ...sizeGroup, isActive: false };
+    const inactiveOptionalGroup: OptionGroupLike = { ...sauceGroup, isActive: false };
+
+    it('an inactive REQUIRED group with zero selections does not block the order', () => {
+      const result = validateProductOptionSelections([inactiveRequiredGroup], sel([]));
+      expect(result).toEqual({ valid: true, errors: [] });
+    });
+
+    it('an inactive group with a STALE selection (e.g. left over in an open cart) is rejected explicitly', () => {
+      const result = validateProductOptionSelections(
+        [inactiveRequiredGroup],
+        sel([['size', ['medium']]]),
+      );
+      expect(result.valid).toBe(false);
+      expect(result.errors).toEqual([
+        {
+          groupId: 'size',
+          optionId: 'medium',
+          code: 'GROUP_INACTIVE',
+          message: expect.any(String),
+        },
+      ]);
+    });
+
+    it('an inactive OPTIONAL group with a stale selection is rejected the same way', () => {
+      const result = validateProductOptionSelections(
+        [inactiveOptionalGroup],
+        sel([['sauce', ['mayo']]]),
+      );
+      expect(result.valid).toBe(false);
+      expect(result.errors.map((e) => e.code)).toEqual(['GROUP_INACTIVE']);
+    });
+
+    it('an individually-unavailable option stays rejected even once its group is reactivated', () => {
+      // "large" is isAvailable:false on sizeGroup regardless of the group's own isActive.
+      const reactivated: OptionGroupLike = { ...sizeGroup, isActive: true };
+      const result = validateProductOptionSelections([reactivated], sel([['size', ['large']]]));
+      expect(result.valid).toBe(false);
+      expect(result.errors[0]?.code).toBe('UNAVAILABLE_OPTION');
+    });
   });
 });
