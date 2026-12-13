@@ -1,5 +1,122 @@
-.card {
+/* FEAT-034 (SPEC-034-01): the Accueil. */
+.section {
+  display: grid;
+  gap: calc(var(--djafat-space-3) * 1px);
+}
+
+/* R4: the stuck events' line, in the warning colours of the kit's Alert. */
+.stuck {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--djafat-space-2) * 1px);
+  padding: calc(var(--djafat-space-3) * 1px) calc(var(--djafat-space-4) * 1px);
+  border: 1px solid var(--djafat-color-state-warning);
+  border-radius: calc(var(--djafat-radius-md) * 1px);
+  background: var(--djafat-color-state-warning-bg);
+  color: var(--djafat-color-text-primary);
+}
+
+.stuckLink {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 calc(var(--djafat-space-2) * 1px);
+  font-weight: var(--djafat-type-weight-semibold);
+  color: var(--djafat-color-text-brand);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* R2: one line per thing that waits, each a link to its page. */
+.todo {
+  list-style: none;
+  margin: 0;
+  padding: 0;
   border: 1px solid var(--djafat-color-border-default);
   border-radius: calc(var(--djafat-radius-md) * 1px);
+  background: var(--djafat-color-bg-surface);
+  overflow: hidden;
+}
+
+.todo li + li {
+  border-top: 1px solid var(--djafat-color-border-default);
+}
+
+.todoLink {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--djafat-space-3) * 1px);
+  min-height: 56px;
+  padding: calc(var(--djafat-space-2) * 1px) calc(var(--djafat-space-4) * 1px);
+  color: var(--djafat-color-text-primary);
+  text-decoration: none;
+}
+
+.todoLink:hover {
+  background: var(--djafat-color-bg-surface-hover);
+}
+
+.todoLink:focus-visible,
+.stuckLink:focus-visible {
+  outline: 3px solid var(--djafat-color-focus-ring);
+  outline-offset: -3px;
+}
+
+.todoLabel {
+  flex: 1;
+  min-width: 0;
+}
+
+.todoCount {
+  font-weight: var(--djafat-type-weight-bold);
+  font-size: calc(var(--djafat-type-size-h3) * 1px);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Zero: shown, set back. */
+.zero .todoCount {
+  font-weight: var(--djafat-type-weight-regular);
+  color: var(--djafat-color-text-muted);
+}
+
+.chevron {
+  color: var(--djafat-color-text-muted);
+}
+
+/* R3: the day in four tiles; two per row on a phone. */
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+  gap: calc(var(--djafat-space-3) * 1px);
+  margin: 0;
+}
+
+@media (max-width: 599px) {
+  .tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.tile {
+  display: grid;
+  gap: calc(var(--djafat-space-1) * 1px);
+  align-content: start;
   padding: calc(var(--djafat-space-4) * 1px);
+  border: 1px solid var(--djafat-color-border-default);
+  border-radius: calc(var(--djafat-radius-md) * 1px);
+  background: var(--djafat-color-bg-surface);
+}
+
+.tileLabel {
+  font-size: calc(var(--djafat-type-size-small) * 1px);
+  color: var(--djafat-color-text-secondary);
+}
+
+.tileValue {
+  margin: 0;
+  font-size: calc(var(--djafat-type-size-h2) * 1px);
+  font-weight: var(--djafat-type-weight-bold);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
 }

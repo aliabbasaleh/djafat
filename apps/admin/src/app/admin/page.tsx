@@ -1,29 +1,158 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import { Stack, Grid, Greeting, Text, cx } from '@djafat/ui';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { ApiClientError } from '@djafat/sdk';
+import { Greeting, Heading, Icon, Skeleton, Stack, Text, cx, type IconName } from '@djafat/ui';
 import { Button } from '@/components/ui-client';
-import { getStoredUser, type StoredAdminUser } from '@/lib/auth-storage';
+import { useAdminCounts } from '@/components/AdminCounts';
+import { api } from '@/lib/api';
+import { adminGroups } from '@/lib/admin-nav';
+import { clearSession, getStoredUser, isFullAdmin, type StoredAdminUser } from '@/lib/auth-storage';
+import {
+  TODAY_PAGE_SIZE,
+  readToday,
+  stuckLine,
+  todayTiles,
+  todoLines,
+  type Count,
+  type HomeCounts,
+  type TodayTile,
+} from '@/lib/home';
 import styles from './page.module.css';
 
-const SECTIONS = [
-  { label: 'Utilisateurs', href: '/admin/users', description: 'Rôles, suspension, recherche.' },
-  { label: 'Restaurants', href: '/admin/restaurants', description: 'Statuts et soldes.' },
-  { label: 'Livreurs', href: '/admin/couriers', description: 'Statuts, suspension, soldes.' },
-  { label: 'Commandes', href: '/admin/orders', description: 'Recherche opérationnelle.' },
-  {
-    label: 'Finance',
-    href: '/admin/finance',
-    description: 'Soldes et règlements (lecture seule).',
-  },
-];
+/** Each line of « À traiter » with the icon of its page in the menu. */
+const TODO_ICON: Readonly<Record<keyof HomeCounts, IconName>> = {
+  applications: 'clipboard-check',
+  refunds: 'undo-2',
+  payouts: 'hand-coins',
+  newOrders: 'receipt-text',
+  delivering: 'bike',
+  stuck: 'triangle-alert',
+};
 
+const DELIVERING = ['courier_assigned', 'picked_up', 'on_the_way'] as const;
+
+type OrderCounts = Pick<HomeCounts, 'newOrders' | 'delivering'>;
+type Today =
+  | { readonly kind: 'loading' }
+  | { readonly kind: 'error' }
+  | { readonly kind: 'ready'; readonly tiles: readonly TodayTile[] };
+
+async function totalOf(status: string): Promise<number> {
+  return (await api.admin.orders.list({ status, limit: 1 })).total;
+}
+
+/** R2: the orders that wait for the restaurant, and those on their way; `null` when unreadable. */
+async function readOrderCounts(): Promise<OrderCounts> {
+  const [newOrders, delivering] = await Promise.all([
+    totalOf('placed').catch(() => null),
+    Promise.all(DELIVERING.map(totalOf))
+      .then((totals) => totals.reduce((sum, n) => sum + n, 0))
+      .catch(() => null),
+  ]);
+  return { newOrders, delivering };
+}
+
+/**
+ * The Accueil (FEAT-034, SPEC-034-01): the greeting, what waits for the team (« À traiter »), the
+ * day in figures (« Aujourd’hui », from midnight in N'Djamena) and, when the system could not send
+ * something, the stuck events' line. The menu's three counts come from the layout (shared, not
+ * read twice); the others are read on opening and when the browser tab comes back.
+ */
 export default function AdminDashboardPage() {
+  const router = useRouter();
+  const shared = useAdminCounts();
   const [user, setUser] = useState<StoredAdminUser | null>(null);
+  const [orderCounts, setOrderCounts] = useState<OrderCounts>({
+    newOrders: undefined,
+    delivering: undefined,
+  });
+  const [stuck, setStuck] = useState<Count>(undefined);
+  // The day's reading stops when the page is left (up to ten pages are read one after another).
+  const mounted = useRef(true);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
+  const [today, setToday] = useState<Today>({ kind: 'loading' });
 
   useEffect(() => {
     setUser(getStoredUser());
   }, []);
+
+  const visible = useMemo(
+    () => new Set(adminGroups(user).flatMap((group) => group.items.map((item) => item.href))),
+    [user],
+  );
+  const seesOrders = visible.has('/admin/orders');
+  const fullAdmin = isFullAdmin(user);
+
+  // R3: the day read in the list, newest first, up to the first order before midnight or 10 pages
+  // (`lib/home.ts` `readToday`); it stops when the page is left.
+  const readDay = useCallback(async () => {
+    try {
+      const figures = await readToday(
+        (page) => api.admin.orders.list({ page, limit: TODAY_PAGE_SIZE }),
+        Date.now(),
+        () => mounted.current,
+      );
+      if (figures && mounted.current) setToday({ kind: 'ready', tiles: todayTiles(figures) });
+    } catch (err) {
+      if (err instanceof ApiClientError && err.status === 401) {
+        clearSession();
+        router.replace('/login');
+        return;
+      }
+      if (mounted.current) setToday({ kind: 'error' });
+    }
+  }, [router]);
+
+  // R4: the stuck events' total (admins only: the route's roles).
+  const readStuck = useCallback(async () => {
+    try {
+      setStuck((await api.admin.outbox.stuck({ limit: 1 })).total);
+    } catch {
+      setStuck(null);
+    }
+  }, []);
+
+  const readAll = useCallback(() => {
+    if (seesOrders) {
+      void readOrderCounts().then(setOrderCounts);
+      void readDay();
+    }
+    if (fullAdmin) void readStuck();
+  }, [seesOrders, fullAdmin, readDay, readStuck]);
+
+  // R5: on opening and when the browser tab comes back. No timer.
+  useEffect(() => {
+    if (user === null) return;
+    readAll();
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') readAll();
+    };
+    document.addEventListener('visibilitychange', onVisible);
+    return () => document.removeEventListener('visibilitychange', onVisible);
+  }, [user, readAll]);
+
+  // The menu's counts: « … » until the layout has read them once, « — » if it could not.
+  const menu = (key: keyof typeof shared.counts): Count =>
+    shared.read.has(key) ? shared.counts[key] : undefined;
+  const lines = todoLines(
+    {
+      applications: menu('applications'),
+      refunds: menu('refunds'),
+      payouts: menu('payouts'),
+      ...orderCounts,
+      stuck,
+    },
+    visible,
+  );
+  const stuckText = fullAdmin ? stuckLine(stuck) : null;
 
   return (
     <Stack gap="lg">
@@ -31,21 +160,79 @@ export default function AdminDashboardPage() {
         name={user?.fullName ?? null}
         message="Ravi de vous revoir — voici un aperçu de DJAFAT aujourd'hui."
       />
-      <Grid minItemWidth={220} gap="md">
-        {SECTIONS.map((s) => (
-          <div key={s.href} className={cx(styles['card'])}>
-            <Stack gap="xs">
-              <Text weight="bold">{s.label}</Text>
-              <Text size="small" tone="secondary">
-                {s.description}
-              </Text>
-              <Button href={s.href} variant="secondary" size="sm">
-                Ouvrir
-              </Button>
+
+      {stuckText ? (
+        <div className={cx(styles['stuck'])}>
+          <Icon name="triangle-alert" size={20} />
+          <Text weight="bold">{stuckText}</Text>
+          <Link
+            href="/admin/events"
+            aria-label={`Voir : ${stuckText}`}
+            className={cx(styles['stuckLink'])}
+          >
+            Voir
+          </Link>
+        </div>
+      ) : null}
+
+      {lines.length > 0 ? (
+        <section aria-labelledby="todo-title" className={cx(styles['section'])}>
+          <Heading level={2} id="todo-title">
+            À traiter
+          </Heading>
+          <ul className={cx(styles['todo'])}>
+            {lines.map((line) => (
+              <li key={line.key}>
+                <Link
+                  href={line.href}
+                  aria-label={line.a11y}
+                  className={cx(styles['todoLink'], line.zero && styles['zero'])}
+                >
+                  <Icon name={TODO_ICON[line.key]} size={20} />
+                  <span className={cx(styles['todoLabel'])}>{line.label}</span>
+                  <span className={cx(styles['todoCount'])}>{line.count}</span>
+                  <Icon name="chevron-right" size={16} className={cx(styles['chevron'])} />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
+      {seesOrders ? (
+        <section aria-labelledby="today-title" className={cx(styles['section'])}>
+          <Heading level={2} id="today-title">
+            Aujourd’hui
+          </Heading>
+          {today.kind === 'loading' ? (
+            <div className={cx(styles['tiles'])}>
+              {[0, 1, 2, 3].map((i) => (
+                <Skeleton key={i} height={84} />
+              ))}
+            </div>
+          ) : null}
+          {today.kind === 'error' ? (
+            <Stack gap="sm">
+              <Text tone="secondary">Connexion au serveur impossible.</Text>
+              <div>
+                <Button variant="secondary" size="sm" onClick={() => void readDay()}>
+                  Réessayer
+                </Button>
+              </div>
             </Stack>
-          </div>
-        ))}
-      </Grid>
+          ) : null}
+          {today.kind === 'ready' ? (
+            <dl className={cx(styles['tiles'])}>
+              {today.tiles.map((tile) => (
+                <div key={tile.label} className={cx(styles['tile'])}>
+                  <dt className={cx(styles['tileLabel'])}>{tile.label}</dt>
+                  <dd className={cx(styles['tileValue'])}>{tile.value}</dd>
+                </div>
+              ))}
+            </dl>
+          ) : null}
+        </section>
+      ) : null}
     </Stack>
   );
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { ApiClientError, createApiClient } from './index.js';
+import { ApiClientError, createApiClient, NETWORK_MESSAGE } from './index.js';
 
 function mockFetch(handler: (url: string, init: RequestInit) => Response): typeof fetch {
   return vi.fn(async (input: RequestInfo | URL, init?: RequestInit) =>
@@ -72,6 +72,23 @@ describe('createApiClient', () => {
     const err = await client.health().catch((e: unknown) => e);
     expect(err).toBeInstanceOf(ApiClientError);
     expect((err as ApiClientError).code).toBe('NETWORK');
+  });
+
+  it('SPEC-034-06-SC01 — une coupure réseau se dit en français ; « Failed to fetch » reste dans `details`', async () => {
+    const client = createApiClient({
+      baseUrl: 'http://api.test/v1',
+      fetchImpl: mockFetch(() => {
+        throw new TypeError('Failed to fetch');
+      }),
+    });
+    const err = (await client.health().catch((e: unknown) => e)) as ApiClientError;
+    expect(err).toMatchObject({
+      status: 0,
+      code: 'NETWORK',
+      message: 'Connexion au serveur impossible : vérifiez votre connexion, puis réessayez.',
+      details: { cause: 'Failed to fetch' },
+    });
+    expect(err.message).toBe(NETWORK_MESSAGE);
   });
 });
 
