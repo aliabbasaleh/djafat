@@ -8,6 +8,12 @@ Format: date · what changed · affected areas · verification · newly discover
 
 ---
 
+## 2026-12-13 — Sync S-087: 0.40.2 on `main`
+
+PR #57 merged as `48576e0` (documentation only: the audit sync S-086 and version 0.40.2). Nothing else changed.
+
+---
+
 ## 2026-12-13 — Sync S-086: 0.40.1 on `main`, pushed as 0.40.2
 
 PR #56 merged as `1df4314` (documentation only: the audit sync S-085 and version 0.40.1). Nothing else changed.

@@ -10,6 +10,20 @@ One entry per review of new commits against this documentation, newest first. Th
 
 ---
 
+## S-087 — 2026-12-13 — PR #57 merged (0.40.2); the branch deleted
+
+**Trigger:** the user's « Push and merge ». **Range:** `main` `1df4314..48576e0` — the merge of PR #57, whose commits
+S-086 already read (`ca58f28`, version 0.40.2; `7536831`, docs_2 only).
+
+- **On `main`:** PR #57 merged as `48576e0` on green checks (docs « format · specs », gitleaks, audit; the code jobs
+  skipped by scope, no code changed). Version 0.40.2 on `main`.
+- **Findings:** none changed (`TEST-10` still one green Windows run of three).
+- **Branches:** `docs/audit-sync-s086` deleted from GitHub and locally; GitHub has `main` and the owner's
+  `feat/030b-company-documents` (PR #53, open, `fb3f225`).
+- **Marker:** `HEAD` and `origin/main` at `48576e0`; `origin/feat/030b-company-documents` at `fb3f225`.
+
+---
+
 ## S-086 — 2026-12-13 — PR #56 merged (0.40.1); the branch deleted; version 0.40.2
 
 **Trigger:** the user's « push commit and merge », then « Push and merge » for this sync. **Range:** `main`
