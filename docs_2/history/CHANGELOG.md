@@ -8,6 +8,13 @@ Format: date · what changed · affected areas · verification · newly discover
 
 ---
 
+## 2026-12-13 — Sync S-102: FEAT-037's e2e job fixed for CI (0.44.1)
+
+Its first CI run failed: the API needs storage and payment-callback settings CI does not set; the launcher now fills
+them in. Passed locally with CI's variables only.
+
+---
+
 ## 2026-12-13 — Sync S-101: FEAT-037 (0.44.0, ours, not pushed); the owner's PR #61
 
 The order journey and an admin's cancel now run in real browsers (`pnpm test:e2e`, a CI job); Lighthouse measured nine

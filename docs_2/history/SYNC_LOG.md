@@ -10,6 +10,18 @@ One entry per review of new commits against this documentation, newest first. Th
 
 ---
 
+## S-102 — 2026-12-13 — FEAT-037's first CI run; the fix (0.44.1)
+
+**Trigger:** our own commit after PR #66's first checks. **Range:** `feat/parcours-navigateur` `516c25e..bdb6011` (ours, 4
+files). PR #66 (`285b722`): lint · typecheck · test · build, integration, Windows, gitleaks and audit passed; the new
+« parcours dans un navigateur (e2e) » job failed — the API refused to start, its config requiring
+`OBJECT_STORAGE_*` and `PAYMENT_WEBHOOK_BASE_URL`, which the job does not set (locally the test `.env` did).
+**Fixed:** `scripts/e2e/browser/run.mjs` sets placeholders when they are missing (photos on disk, simulated payments).
+**Verified (RUN, local):** the journey with only the CI job's variables (`env -i`, fresh database): 2 of 2. Not yet run
+on GitHub. No finding changed. **Marker:** `HEAD` at `bdb6011`; the other lines unchanged.
+
+---
+
 ## S-101 — 2026-12-13 — our FEAT-037 (0.44.0), not pushed; the owner's PR #61 on top of `main`
 
 **Trigger:** our own commit (« Yes sure go on », F-71 and F-72) and the sync reminder after `git fetch`. **Range:**
