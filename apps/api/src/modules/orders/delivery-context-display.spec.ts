@@ -22,9 +22,19 @@ import type { UsersService } from '../users/users.service';
  * `deliveries`→`orders`/`catalog` table join.
  */
 
-function build(row: Record<string, unknown> | null, hasPrepaidHistory: boolean) {
+function build(
+  row: Record<string, unknown> | null,
+  hasPrepaidHistory: boolean,
+  hasDoorClaimedHistory = false,
+) {
   const queryRaw = vi.fn().mockResolvedValue(row ? [row] : []);
-  const findFirst = vi.fn().mockResolvedValue(hasPrepaidHistory ? { id: 'hist-1' } : null);
+  const findFirst = vi.fn().mockImplementation((args: { where: { reason?: unknown } }) => {
+    const reason = args.where.reason as { startsWith?: string } | undefined;
+    if (reason?.startsWith === 'payment.door_claimed:') {
+      return Promise.resolve(hasDoorClaimedHistory ? { id: 'hist-door-1' } : null);
+    }
+    return Promise.resolve(hasPrepaidHistory ? { id: 'hist-1' } : null);
+  });
   const prisma = {
     $queryRaw: queryRaw,
     orderStatusHistory: { findFirst },
@@ -169,4 +179,13 @@ describe('OrdersService.getDeliveryContext — amountToCollect (B-10)', () => {
     expect(ctx.amountToCollect?.minor).toBe(12345n);
     expect(ctx.amountToCollect?.currency).toBe('XAF');
   });
+
+  it.each(['courier_assigned', 'picked_up', 'on_the_way'])(
+    'SC07 — claimed paid at the door by transfer (%s): never shows cash to collect (docs/08 §8.14)',
+    async (status) => {
+      const orders = build(baseRow({ status, total_minor: 7500n }), false, true);
+      const ctx = await orders.getDeliveryContext('order-1');
+      expect(ctx.amountToCollect).toBeNull();
+    },
+  );
 });

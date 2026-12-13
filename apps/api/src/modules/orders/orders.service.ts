@@ -628,25 +628,37 @@ export class OrdersService implements OrderAmountPort {
       },
       select: { id: true },
     });
+    // B-10 (docs/08 §8.14): the customer claimed, at the door, to have paid by
+    // transfer instead of cash (`settleAtDoor`) — not a real status
+    // transition, so `fromStatus = toStatus` here; a marker row, same
+    // reason-string convention as `prepaidHistory` above (DAG: no payments read).
+    const doorClaimedHistory = await this.prisma.orderStatusHistory.findFirst({
+      where: { orderId, reason: { startsWith: 'payment.door_claimed:' } },
+      select: { id: true },
+    });
     // FEAT-015: a customer with no delivered order yet — the courier calls first.
     const priorDelivered = await this.prisma.order.count({
       where: { customerId: row.customer_id, status: 'delivered', id: { not: row.id } },
     });
 
-    // B-10 (FEAT-033-Q15): the cash to collect, server-computed, never a
-    // frontend estimate. `courierFeeInPool` already tells prepaid apart from
-    // cash (no payments-table read, same reasoning as above); the status
+    // B-10 (FEAT-033-Q15, docs/08 §8.14): the cash to collect, server-computed,
+    // never a frontend estimate. `courierFeeInPool` already tells prepaid apart
+    // from cash (no payments-table read, same reasoning as above); the status
     // window (`courier_assigned`/`picked_up`/`on_the_way`, same set
     // `late_cancels` above uses) excludes it once delivered (collected
     // automatically by `payments`' `delivery.delivered` reaction) or
     // cancelled/rejected/expired (nothing left to collect) — without needing
-    // to know the payment's own status.
+    // to know the payment's own status. `doorClaimedHistory` excludes it once
+    // the customer says they already paid by transfer at the door, even before
+    // that transfer is actually matched.
     const courierHandlingNow =
       row.status === 'courier_assigned' ||
       row.status === 'picked_up' ||
       row.status === 'on_the_way';
     const amountToCollect =
-      prepaidHistory === null && courierHandlingNow ? money(row.total_minor, row.currency) : null;
+      prepaidHistory === null && doorClaimedHistory === null && courierHandlingNow
+        ? money(row.total_minor, row.currency)
+        : null;
 
     return {
       orderId: row.id,
@@ -1289,6 +1301,38 @@ export class OrdersService implements OrderAmountPort {
       },
     });
     this.logger.log(`order ${payload.orderId} placed (payment ${payload.paymentId} on delivery)`);
+  }
+
+  /**
+   * B-10 (docs/08 §8.14): the customer claimed, at the door, to have paid by
+   * transfer instead of cash (`settleAtDoor`) — stops `getDeliveryContext`
+   * from still showing cash to collect on this order. Not a real status
+   * transition (no such column exists on `orders`), so this writes a marker
+   * row with `fromStatus = toStatus` — same reason-string convention as
+   * `markPlacedFromPayment`/`markPlacedForDelivery` above, just without an
+   * actual change of status. Idempotent on replay: a second marker for the
+   * same payment is harmless (only its existence is ever read), but checked
+   * first anyway to avoid piling up duplicates.
+   */
+  @OnEvent('payment.door_claimed')
+  async markDoorClaimed(payload: { orderId: string; paymentId: string }): Promise<void> {
+    const reason = `payment.door_claimed:${payload.paymentId}`;
+    const already = await this.prisma.orderStatusHistory.findFirst({
+      where: { orderId: payload.orderId, reason },
+      select: { id: true },
+    });
+    if (already) return;
+    const order = await this.prisma.order.findUnique({
+      where: { id: payload.orderId },
+      select: { status: true },
+    });
+    if (!order) return;
+    await this.prisma.orderStatusHistory.create({
+      data: { orderId: payload.orderId, fromStatus: order.status, toStatus: order.status, reason },
+    });
+    this.logger.log(
+      `order ${payload.orderId}: payment ${payload.paymentId} claimed paid at the door`,
+    );
   }
 
   /**

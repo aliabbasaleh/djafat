@@ -55,6 +55,37 @@ afterAll(async () => {
   await app?.close();
 });
 
+const ADMIN_PHONE = '+23566000007'; // seeded (apps/api/prisma/seed.ts)
+
+/**
+ * This seeded courier (`+23566000002`) is shared with other integration
+ * files (`walking-skeleton`, `admin-rbac`), each expected to leave it free
+ * for the next one. A test that fails mid-flight before reaching its own
+ * cleanup can leave a dangling active delivery behind. `GET :id/code` is
+ * `@RequireRole('customer')`-only (ownership-checked), so a courier cannot
+ * read it to self-complete a stray delivery of an unknown customer's order —
+ * self-heal instead as an admin would, via the real `admin_force_cancel`
+ * transition (`picked_up`/`on_the_way` included), rather than assuming
+ * whatever ran earlier left things clean.
+ */
+async function freeCourierOfAnyDanglingDelivery(courierAccess: string): Promise<void> {
+  const listing = await request(server)
+    .get('/v1/couriers/me/deliveries')
+    .set('Authorization', `Bearer ${courierAccess}`)
+    .expect(200);
+  const dangling = listing.body as Array<{ id: string }>;
+  if (dangling.length === 0) return;
+  const { access: adminAccess } = await loginViaOtp(ADMIN_PHONE);
+  for (const d of dangling) {
+    await request(server)
+      .post(`/v1/deliveries/${d.id}/cancel`)
+      .set('Authorization', `Bearer ${adminAccess}`)
+      .set('idempotency-key', `int-b10-cleanup-cancel-${randomUUID()}`)
+      .send({ reason: 'B-10 test cleanup: dangling delivery from an earlier run' })
+      .expect((r) => expect([200, 409]).toContain(r.status));
+  }
+}
+
 describe('B-10 — amountToCollect over a real cash-on-delivery order', () => {
   it('SC01 — a courier handling an active cash order sees the exact amount to collect', async () => {
     const { access: customerAccess } = await loginViaOtp(CUSTOMER_PHONE);
@@ -63,6 +94,7 @@ describe('B-10 — amountToCollect over a real cash-on-delivery order', () => {
     const courierId = (
       await prisma.user.findFirstOrThrow({ where: { phone: COURIER_PHONE }, select: { id: true } })
     ).id;
+    await freeCourierOfAnyDanglingDelivery(courierAccess);
 
     const restaurant = await prisma.restaurant.findFirstOrThrow({ where: { slug: 'chez-fatime' } });
     const poulet = await prisma.product.findFirstOrThrow({

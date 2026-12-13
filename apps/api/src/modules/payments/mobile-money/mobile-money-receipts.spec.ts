@@ -191,6 +191,7 @@ function harness(paymentsSeed: PaymentRow[] = []) {
       return { paymentId, orderId: p.orderId };
     }),
     emitSucceeded: vi.fn(),
+    emitDoorClaimed: vi.fn(),
   } as unknown as PaymentsService;
 
   const registry = new PaymentProviderRegistry([
@@ -369,7 +370,7 @@ describe('Airtel at the door — a cash-on-delivery payment settled by transfer'
   });
 
   it('transfer not recorded yet: pending; recording it later matches this door payment automatically', async () => {
-    const { service, receipts, payments } = harness([doorPayment()]);
+    const { service, receipts, payments, paymentsService } = harness([doorPayment()]);
     const first = await service.settleAtDoor('pay-1', {
       providerCode: 'airtel_money',
       transactionRef: 'CI251107.1432.A81234',
@@ -377,6 +378,13 @@ describe('Airtel at the door — a cash-on-delivery payment settled by transfer'
     });
     expect(first.outcome).toBe('pending');
     expect(payments[0]?.metadata).toMatchObject({ doorWallet: 'airtel_money' });
+    // B-10 (docs/08 §8.14): `orders` must be told the instant the claim is
+    // made, not only once the transfer is matched — the courier's app must
+    // stop showing cash to collect from this moment, even while `pending`.
+    expect(paymentsService.emitDoorClaimed).toHaveBeenCalledWith({
+      paymentId: 'pay-1',
+      orderId: 'ord-1',
+    });
     const rec = await service.recordReceipt({ ...transfer, receivedAt: AT('14:41') }, 'u-finance');
     expect(rec.matchedPaymentId).toBe('pay-1');
     expect(payments[0]).toMatchObject({ providerCode: 'airtel_money', status: 'succeeded' });

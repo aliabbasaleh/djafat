@@ -280,6 +280,9 @@ export class MobileMoneyReceiptsService {
         } as Prisma.InputJsonValue,
       },
     });
+    // B-10: tell `orders` right away, not only once the transfer is matched —
+    // the courier's app must stop showing cash to collect from this moment.
+    this.payments.emitDoorClaimed({ paymentId: payment.id, orderId: payment.orderId });
     const asWallet = { ...payment, providerCode: input.providerCode };
     const decision = decideTransferMatch(
       this.toPending(asWallet),
