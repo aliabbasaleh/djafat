@@ -9,7 +9,8 @@ these IDs instead of repeating the detail.
   their production builds, HTTP scenarios with `curl`, the three web apps in headless Chrome, and
   the hosted CI logs. Environment details: [`TESTING_AND_QUALITY_ASSURANCE.md`](TESTING_AND_QUALITY_ASSURANCE.md) §1.
 - **Vocabulary:** classification and evidence levels are defined in [`README.md`](README.md).
-- **Counts:** 3 Critical · 9 High · 22 Medium · 18 Low = 52 open findings, plus 43 resolved
+- **Counts:** 3 Critical · 9 High · 22 Medium · 16 Low = 50 open findings, plus 45 resolved
+  _(updated 2026-12-13, sync S-095: PR #62 merged as `b87251f` — `FE-16` and `FE-17` resolved on `main`)_
   _(updated 2026-12-13, sync S-094: `FE-02` resolved on `main` — the browser part of its Verify run; `FE-16` and `FE-17` fixed on `fix/plan-f70-f74-f52` (0.42.1), open until merged; new `TEST-12`, on the owner's branch `feat/b10-cod-amount-to-collect` only, not counted)_
   _(updated 2026-12-13, sync S-090: new `FE-16` and `FE-17`, both Low and already on `main`, seen in Chrome while checking FEAT-035 — counts 51 → 53 open)_
   _(updated 2026-12-13, sync S-088: new `TEST-11`, on the owner's branch `feat/option-groups-editable` (PR #58) only — never on `main`, not counted as open; counts unchanged)_
@@ -1662,7 +1663,7 @@ is missing … but required in type 'ManagementOptionGroup'`. Not run by us: the
 
 ### FE-16
 
-**At 360 px the courier app's « Gains aujourd'hui » tile cuts the amount (« 3 000 FC… »)** · Broken · Low · RUN · Status: Open — fixed on `fix/plan-f70-f74-f52` (0.42.1, plan F-74): 20 px under 380 px, two lines at most; checked in Chrome at 360 px (« 4 000 FCFA » whole, « 125 000 FCFA » on two lines) and 390 px (unchanged); resolved once merged _(added 2026-12-13, sync S-090; updated 2026-12-13, sync S-094)_
+**At 360 px the courier app's « Gains aujourd'hui » tile cuts the amount (« 3 000 FC… »)** · Broken · Low · RUN · Status: Resolved on `main` — PR #62 merged as `b87251f` (0.42.1, sync S-095); fixed on `fix/plan-f70-f74-f52` (0.42.1, plan F-74): 20 px under 380 px, two lines at most; checked in Chrome at 360 px (« 4 000 FCFA » whole, « 125 000 FCFA » on two lines) and 390 px (unchanged); resolved once merged _(added 2026-12-13, sync S-090; updated 2026-12-13, sync S-094)_
 
 - **Where:** `apps/courier/components/StatTile.tsx` (FEAT-033), the two tiles of the Accueil side by side.
 - **Observed (RUN, 2026-12-13):** courier web build, Chrome at 360×780, private environment: « Gains aujourd'hui »
@@ -1674,7 +1675,7 @@ is missing … but required in type 'ManagementOptionGroup'`. Not run by us: the
 
 ### FE-17
 
-**A kit `Input` with an error still points its description at the hidden help text** · Needs Improvement · Low · RUN · Status: Open — fixed on `fix/plan-f70-f74-f52` (0.42.1): `helpId` only when the help is rendered, with a test (`Input.spec.tsx`); resolved once merged _(added 2026-12-13, sync S-090; updated 2026-12-13, sync S-094)_
+**A kit `Input` with an error still points its description at the hidden help text** · Needs Improvement · Low · RUN · Status: Resolved on `main` — PR #62 merged as `b87251f` (0.42.1, sync S-095); fixed on `fix/plan-f70-f74-f52` (0.42.1): `helpId` only when the help is rendered, with a test (`Input.spec.tsx`); resolved once merged _(added 2026-12-13, sync S-090; updated 2026-12-13, sync S-094)_
 
 - **Where:** `packages/ui/src/form/Input.tsx`: `helpId` is set whenever `helpText` is given, but the help paragraph
   is not rendered while an error shows, so `aria-describedby` names an element that does not exist.
@@ -1978,3 +1979,6 @@ Last updated: 2026-11-17 (sync S-014)
   (`docs/PLAN-DE-SUIVI.md` F-70) before the three-run check can count.
 - **Sync S-094 note (2026-12-13):** `Errors.spec.tsx` now types with `delay: null` too, on `fix/plan-f70-f74-f52`
   (0.42.1): its 7 tests 740 → 443 ms locally, the checks and the 5 s limit unchanged. Three Windows runs still to see.
+- **Sync S-095 note (2026-12-13):** first Windows run with the extended fix (PR #62, run `49126288519`): passed —
+  `Errors.spec.tsx` 7 tests in 8.3 s (15.3 s on PR #53's run), `Helpers.spec.tsx` 5 in 6.6 s, `Steps.spec.tsx` 6 in
+  11.3 s. Two more runs to see.

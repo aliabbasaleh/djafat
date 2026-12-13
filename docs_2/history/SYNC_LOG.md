@@ -10,6 +10,22 @@ One entry per review of new commits against this documentation, newest first. Th
 
 ---
 
+## S-095 — 2026-12-13 — PR #62 merged (0.42.1); the branch deleted; version 0.42.2
+
+**Trigger:** the user's « Commit push and merge ». **Range:** `main` `c28705d..b87251f` — the merge of PR #62, whose
+commits S-093 and S-094 already read (`0760f82`, `d0eec50`, `df066ed`).
+
+- **On `main`:** PR #62 merged as `b87251f` on all-green checks (lint · typecheck · test · build, integration, Windows,
+  gitleaks, audit; the docs job skipped by scope). Version 0.42.1. Not deployed.
+- **Findings:** [`FE-16`](../FINDINGS.md#fe-16) and [`FE-17`](../FINDINGS.md#fe-17) resolved on `main` (50 open, 45
+  resolved); [`TEST-10`](../FINDINGS.md#test-10): one Windows run of three with the extended fix, passed.
+- **Branches:** `fix/plan-f70-f74-f52` deleted from GitHub and locally; the owner's four branches unchanged (PR #53,
+  #58, #61, and the Copilot harness without a pull request).
+- **Ours:** `98147bf` — version 0.42.2 and its ROADMAP line, for the push of this sync (the user's « Commit and push »).
+- **Marker:** `HEAD` at `98147bf`, `origin/main` at `b87251f`; the owner's lines unchanged.
+
+---
+
 ## S-094 — 2026-12-13 — our 0.42.1 (plan F-02 checked, small fixes); the owner's PR #61 (B-10)
 
 **Trigger:** our own commit before pushing (« Commit push and merge »), and the sync reminder after `git fetch`.
