@@ -5,6 +5,9 @@
   "license": "UNLICENSED",
   "type": "commonjs",
   "main": "./dist/index.js",
+  "sideEffects": [
+    "**/*.css"
+  ],
   "types": "./dist/index.d.ts",
   "exports": {
     ".": {

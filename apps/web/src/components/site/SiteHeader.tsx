@@ -1,6 +1,6 @@
 'use client';
 
-import Link from 'next/link';
+import { PageLink as Link } from '@djafat/ui';
 import { usePathname } from 'next/navigation';
 import { BrandLogo, type BrandImageSource } from '@djafat/ui';
 import { CartIndicator } from '@/components/CartIndicator';

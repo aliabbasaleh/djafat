@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState, type ChangeEvent } from 'react';
-import Link from 'next/link';
+import { PageLink as Link } from '@djafat/ui';
 import { ndjamenaDate } from '@djafat/core';
 import { WHATSAPP_TEXT, afterSignup, whatsappForeignIntro, type SignedIn } from '@djafat/sdk';
 import { StepIn, SuccessCheck, Text } from '@djafat/ui';

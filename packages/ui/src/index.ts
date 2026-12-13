@@ -53,6 +53,7 @@ export * from './navigation/Breadcrumb.js';
 export * from './navigation/Footer.js';
 export * from './navigation/Header.js';
 export * from './navigation/MobileNav.js';
+export * from './navigation/PageLink.js';
 export * from './navigation/Tabs.js';
 
 // Overlay

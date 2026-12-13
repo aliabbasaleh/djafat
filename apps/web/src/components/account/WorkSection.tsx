@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import Link from 'next/link';
+import { PageLink as Link } from '@djafat/ui';
 import { ndjamenaDate } from '@djafat/core';
 import type { MeProfile } from '@djafat/sdk';
 import { Stack, Text, cx } from '@djafat/ui';

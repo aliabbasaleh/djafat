@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import { PageLink as Link } from '@djafat/ui';
 import { Container, Heading, Stack, Text } from '@djafat/ui';
 
 export const metadata: Metadata = {

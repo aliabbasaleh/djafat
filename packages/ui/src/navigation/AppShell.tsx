@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import Link from 'next/link';
+import { PageLink as Link } from './PageLink.js';
 import { usePathname } from 'next/navigation';
 import { BrandLogo, type BrandImageSource } from '../brand/BrandLogo.js';
 import { Icon } from '../icons/Icon.js';

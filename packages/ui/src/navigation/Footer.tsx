@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import { PageLink as Link } from './PageLink.js';
 import { BrandLogo, type BrandImageSource } from '../brand/BrandLogo.js';
 import styles from './Navigation.module.css';
 

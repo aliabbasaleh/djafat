@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import Link from 'next/link';
+import { PageLink as Link } from '@djafat/ui';
 import { usePathname } from 'next/navigation';
 import type { Address } from '@djafat/sdk';
 import { Popover, VisuallyHidden, cx } from '@djafat/ui';

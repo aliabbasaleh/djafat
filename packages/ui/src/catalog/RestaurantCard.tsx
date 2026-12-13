@@ -1,6 +1,6 @@
 import Image from 'next/image';
 import { tokens } from '@djafat/tokens';
-import Link from 'next/link';
+import { PageLink as Link } from '../navigation/PageLink.js';
 import type { RestaurantAvailabilityStatus } from '@djafat/types';
 import { Icon } from '../icons/Icon.js';
 import { cx } from '../utils/cx.js';

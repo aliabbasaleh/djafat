@@ -1,6 +1,6 @@
 # Plan de suivi DJAFAT — frontend, backend et le reste
 
-> **Mis à jour le 13 déc. 2026**, sur `main` en 0.43.0 ; dernières cases cochées avec la 0.44.0 (F-71, F-72).
+> **Mis à jour le 13 déc. 2026**, sur `main` en 0.44.1 ; dernière case cochée avec la 0.45.0 (F-75).
 > Établi à partir du code lui-même (les 183 routes de l'API, le SDK, les écrans des cinq
 > applications), de [`ROADMAP.md`](ROADMAP.md), des dossiers [`features/`](features/) et de l'audit
 > [`docs_2/`](../docs_2/FINDINGS.md).
@@ -181,15 +181,31 @@ Nouveaux écrans, routes déjà là :
       `FE-06` (petits défauts d'interface, sans doute réglés par la refonte) ; dans le kit, `Input`
       désigne encore son aide cachée quand une erreur s'affiche (`aria-describedby`, vu le 13 déc. ; corrigé
       dans `Select`). **`Input` corrigé (0.42.1, 13 déc., `FE-17`)** ; restent `FE-07` et `FE-06`.
-- [ ] **F-75** (P1) Alléger le premier chargement du site et des consoles. Mesuré le 13 déc. (FEAT-037,
+- [x] **F-75** (P1) Alléger le premier chargement du site et des consoles. Mesuré le 13 déc. (FEAT-037,
       cache vide, téléphone d'entrée de gamme) : 380 à 570 Kio par page du site, contenu principal en 11 à 15 s en
       3G lente (3,2 à 4,8 s en 4G lente) ; tableau du restaurant 304 Kio, 11 s. Pistes, à mesurer une à une avant
       et après (`measure.mjs`) : la police (59 Kio préchargée sur chaque page), le code des formulaires et des
       numéros (28 Kio) et le temps réel (14 Kio) chargés sur toutes les pages au lieu des seules qui s'en servent,
       les pages préchargées par les liens, la photo de couverture (750 px), le format AVIF.
+      **Fait (0.45.0, 13 déc., FEAT-038), site et console restaurant** : police réduite (59 → 37 Kio, même dessin),
+      code commun chargé seulement là où il sert (site −15 à −58 Kio par page, console −17 Kio), rien de chargé
+      d'avance quand le téléphone dit sa connexion lente, photos AVIF (moitié moins lourdes), vignettes du menu de la
+      console optimisées (733 → 258 Kio). Dans un navigateur ralenti pour de vrai : accueil 5,3 → 4,2 s, restaurant
+      11,5 → 6,3 s, plat 10,9 → 7,3 s, panier 13,8 → 12,8 s, compte 12,2 → 11,1 s, tableau 11,0 → 10,8 s. Pas encore
+      sous 10 s : le panier, la commande, le compte et la console → F-77, F-78, F-79, B-83. Retirés après mesure :
+      styles dans la page, couverture plus légère. La console admin reste à faire (après la PR #53).
 - [ ] **F-76** (P2) Découper l'application livreur web : un seul fichier de 1,38 Mo (386 Kio compressé) pour
       tous ses écrans ; contenu principal en 12 s en 3G lente, 3,8 s en 4G lente (FEAT-037). Charger chaque écran
       à part (`expo-router`), retirer ce que le web n'utilise pas.
+- [ ] **F-77** (P1) Ne lire le panier et les adresses qu'une fois par page : aujourd'hui la barre du haut et la
+      page les demandent chacune (vu le 13 déc., FEAT-038) ; sur le panier, le contenu attend sa propre lecture,
+      1,5 s de plus en 3G lente. Partager la lecture entre la barre et la page.
+- [ ] **F-78** (P2) Banc de mesure comme la production : `run.mjs` sert les pages en HTTP/1.1 (6 téléchargements à
+      la fois), la production en HTTP/2 par Caddy ; mesurer derrière un mandataire HTTP/2 (TLS local) pour que
+      `measure.mjs` et `FE-18` disent les vrais chiffres.
+- [ ] **F-79** (P2) La console restaurant n'affiche rien avant son code (premier affichage à 9 s en 3G lente) :
+      envoyer le cadre de la page (menu, titre, squelette) depuis le serveur et ne garder que les données côté
+      navigateur.
 - [x] **F-74** (P2) Application livreur à 360 px : la tuile « Gains aujourd'hui » coupe « 3 000 FC… »
       (`StatTile`, depuis FEAT-033 ; vu le 13 déc.). **Fait (0.42.1, 13 déc.)** : sous 380 px le chiffre passe à 20 px et peut prendre deux lignes ; vérifié dans Chrome à 360 px (« 4 000 FCFA » entier, « 125 000 FCFA » sur deux lignes) et à 390 px (inchangé).
 
@@ -199,7 +215,7 @@ Nouveaux écrans, routes déjà là :
 - **L'argent juste (espèces et mobile money) :** F-53, F-47, F-59, F-23, F-34, F-35, F-46 (faits : F-30,
   F-31, F-51).
 - **Le support pendant le pilote :** F-38, F-39, F-40, F-41, F-32.
-- **La qualité :** F-02, F-04, F-70, F-71, F-72, F-75, F-76 (faits : F-02, F-71, F-72).
+- **La qualité :** F-02, F-04, F-70, F-71, F-72, F-75, F-76, F-77, F-78, F-79 (faits : F-02, F-71, F-72, F-75).
 
 ## 3. Backend — à faire par `aliabbasaleh`
 
@@ -297,6 +313,10 @@ dossier de la feature citée.
       applications gardent leurs textes français, comme aujourd'hui.
 - [ ] **B-49** (P1) Le contact du support DJAFAT lisible par tous, par exemple dans `GET /config/public`
       une fois B-26 fait. → F-12
+- [ ] **B-83** (P1) Laisser les navigateurs garder les autorisations CORS : l'API n'envoie pas
+      `Access-Control-Max-Age` (vu le 13 déc., FEAT-038), donc le navigateur redemande l'autorisation (une
+      requête `OPTIONS`) avant presque chaque appel, un aller-retour de plus (0,4 s en 3G lente). Une ligne dans la
+      configuration CORS de l'API (`maxAge`, par exemple 7200 s, le plafond de Chrome). → F-77
 
 ### 3.6 Pour la connexion (toutes les applications)
 
