@@ -647,6 +647,18 @@ Every known task, grouped by roadmap phase. Order of execution and the reasoning
 - **Progress** _(updated 2026-11-28, sync S-061)_: RUN — the new tests fail before the fix and pass after; `curl /` lists `aria-labelledby` on the
   three sections.
 
+### T-628 · Interface overhaul, phase 6: the admin console (FEAT-034) _(added 2026-12-13, sync S-084)_
+
+- **Area:** `apps/admin` (Accueil, Commandes with tabs and a panel, « Événements bloqués », every other page restyled),
+  `packages/sdk` (network message, `outbox.stuck`), `packages/ui` (tab list), with `FE-15`, `DOC-05` and `TEST-10` ·
+  **Priority:** High · **Why:** the user's phase 6 request (2026-12-12) after three rounds of questions ·
+  **Owner:** `mainoufils` · **Status:** Committed on `feat/console-admin` (`659c3c1`, 0.40.0); pull request to open
+- **Done when:** the pull request is merged on green checks (Linux and Windows); `TEST-10` then needs three green
+  Windows runs.
+- **Test:** `docs/features/FEAT-034-console-admin/` — seven specs, `review.md` (1 major re-specified, 9 minors and 8
+  notes fixed), `progress.md` (Chrome on production builds, private environment), `verify --full` without a new
+  failure (E2E unavailable).
+
 ### T-627 · Interface overhaul, phase 5: the courier app (FEAT-033) _(added 2026-12-12, sync S-083)_
 
 - **Area:** `apps/courier` (Accueil, the offer over every screen with its ring and vibration, the delivery in four steps

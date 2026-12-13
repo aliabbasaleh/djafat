@@ -10,6 +10,41 @@ One entry per review of new commits against this documentation, newest first. Th
 
 ---
 
+## S-084 — 2026-12-13 — our FEAT-034 commit (admin console, 0.40.0)
+
+**Trigger:** our own commit, as the procedure asks (« Our own commits count too »).
+**Range:** `feat/console-admin` `999eab8..659c3c1` — `2125375` (S-083, docs_2 only) and `659c3c1` (FEAT-034, phase 6 of
+the interface overhaul, version 0.40.0).
+
+- **Added (CODE + RUN, ours, interfaces only):** the admin console's new Accueil (what waits for the team with counts and
+  links, the day in four tiles read from the order list, the stuck events' line), Commandes in eight tabs by step with
+  their count (a « Étape » select under 600 px, the user's choice), the restaurant chosen by name, « Afficher plus »
+  without duplicates, a panel per order with « Annuler la commande » (reason and second factor, full admins only), a
+  read-only « Événements bloqués » page over the existing `GET /admin/outbox/stuck` (new SDK wrapper), French words for
+  the codes on the other pages, couriers by name and number, cards and 44 px targets on phones, drawn icons. No file
+  under `apps/api`, `apps/worker`, `packages/core`, no migration. `verify --full` without new failure (E2E
+  unavailable); checked in Chrome on production builds (private environment); independent review: 1 major (below), 9
+  minors and 9 notes, fixed but for three rare cases.
+- **Fixed on `feat/console-admin` (open on `main` until the pull request is merged):** `FE-15` — one French message for
+  network failures in the SDK (unit test; the finding's own check, the API stopped in each application, not run);
+  `DOC-05` — SPEC-026-02 v3, `readNewOrders` and `AVAILABILITY` removed with their dead tests (`check:specs` passes, the
+  review found no live behaviour without its test); `TEST-10` — the two site test files type with `delay: null`, same
+  checks and limit (11 tests locally, the longest 0.8 s; its check needs three Windows runs).
+- **Changed:** the kit's tab list (`packages/ui`) now contains its hidden count words — they widened pages at 600 to
+  905 px (seen in the admin console); the restaurant board and the site's account tabs were not re-captured. The SDK's
+  `Order.courierId` becomes optional.
+- **Learned (for the owner, not findings of the code we changed):** `GET /orders/:id` does not give the courier
+  (`OrderDto` has no `courierId`, although our SDK type declared one) and no staff route maps an order to its delivery,
+  so the panel cannot show who delivers; `GET /admin/restaurants` is for `admin` and `super_admin` only, so support
+  reads the public catalogue (published restaurants); a `failed` outbox row is still retried every 5 minutes. On the
+  roadmap's backend line, with the order search, the order's address, payment and history, and the counts in one route.
+- **Owner:** PR #53 (`feat/030b-company-documents`, `fb3f225`) unchanged; it touches no file of FEAT-034.
+- **Not verified:** the Windows runs for `TEST-10`; the console on a real phone; the deploys since 0.32.0.
+- **Marker:** `HEAD` at `659c3c1`; `origin/main` stays at `999eab8` until the merge; `origin/feat/030b-company-documents`
+  at `fb3f225`.
+
+---
+
 ## S-083 — 2026-12-12 — PR #54 merged (0.39.1); the branch deleted
 
 **Trigger:** the user's « Commit push and merge ». **Range:** `main` `979fe4b..999eab8` — the merge of PR #54, whose

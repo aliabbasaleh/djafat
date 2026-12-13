@@ -8,6 +8,16 @@ Format: date · what changed · affected areas · verification · newly discover
 
 ---
 
+## 2026-12-13 — Sync S-084: phase 6, the admin console (FEAT-034, 0.40.0)
+
+Our commit `659c3c1` on `feat/console-admin`: the admin console's Accueil of what waits and the day in figures,
+Commandes in tabs with a panel per order and cancellation with a reason, the « Événements bloqués » page, French words
+on every page, cards on phones; `FE-15`, `DOC-05` and `TEST-10` fixed on the branch. Checked: unit tests, `verify
+--full` (no new failure, E2E unavailable), Chrome on production builds, an independent review. Learned: the server
+does not give an order's courier to the team (on the owner's list).
+
+---
+
 ## 2026-12-12 — Sync S-083: phase 5 on `main` (0.39.1)
 
 PR #54 merged as `999eab8` on green checks (Windows after the fix of S-082): the courier app's new screens are on
