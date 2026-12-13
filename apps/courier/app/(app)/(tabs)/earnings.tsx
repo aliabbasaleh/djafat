@@ -15,6 +15,7 @@ import { api } from '../../../lib/api';
 import { useAuth } from '../../../lib/auth-context';
 import { gainsCashCard } from '../../../lib/cash';
 import { earningsView } from '../../../lib/earnings';
+import { payoutErrorMessage } from '../../../lib/errors';
 import { formatMoney } from '../../../lib/format';
 
 type LoadState = 'loading' | 'ready' | 'error';
@@ -91,9 +92,8 @@ export default function EarningsScreen() {
       );
       await load();
     } catch (err) {
-      setMessage(
-        err instanceof ApiClientError ? err.message : 'Retrait impossible pour le moment.',
-      );
+      // Plan F-52: the server's refusal, in French from its code.
+      setMessage(payoutErrorMessage(err));
     } finally {
       setBusy(false);
     }

@@ -62,4 +62,12 @@ describe('Input (docs/21 §4 — `label` is mandatory, never a placeholder subst
     const input = screen.getByRole('textbox', { name: /indicatif \+235/ });
     expect(input).toHaveAttribute('aria-describedby', 'page-hint');
   });
+
+  it('audit FE-17 — with an error, the field points at the error only, not at the hidden help text', () => {
+    render(<Input label="Montant" helpText="En FCFA" error="Indiquez le montant reçu." />);
+    const input = screen.getByLabelText('Montant');
+    const alert = screen.getByRole('alert');
+    expect(input.getAttribute('aria-describedby')).toBe(alert.id);
+    expect(screen.queryByText('En FCFA')).toBeNull();
+  });
 });

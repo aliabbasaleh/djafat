@@ -2,7 +2,7 @@ import { useCallback, useState } from 'react';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { StyleSheet, Text, View } from 'react-native';
 import { tokens } from '@djafat/tokens';
-import { ApiClientError, type CourierCashStatus, type CourierEarnings } from '@djafat/sdk';
+import type { CourierCashStatus, CourierEarnings } from '@djafat/sdk';
 import { Screen } from '../../../components/Screen';
 import { BigButton } from '../../../components/BigButton';
 import { CashBanner } from '../../../components/CashBanner';
@@ -13,6 +13,7 @@ import { api } from '../../../lib/api';
 import { useAuth } from '../../../lib/auth-context';
 import { useCourierLive } from '../../../lib/courier-live';
 import { HOME_CASH_REFRESH_MS, homeCashBanner } from '../../../lib/cash';
+import { statusErrorMessage } from '../../../lib/errors';
 import { homeView, switchTarget } from '../../../lib/home';
 
 function salutation(): string {
@@ -76,7 +77,8 @@ export default function HomeScreen() {
       await api.courier.setStatus(target);
     } catch (err) {
       // R7: the server's reason, then the state read again.
-      setRefusal(err instanceof ApiClientError ? err.message : 'Connexion au serveur impossible.');
+      // Plan F-52: the server's reason, in French from its code.
+      setRefusal(statusErrorMessage(err));
     } finally {
       await reload();
       setBusy(false);

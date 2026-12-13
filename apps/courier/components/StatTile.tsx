@@ -1,5 +1,6 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { tokens } from '@djafat/tokens';
+import { STAT_VALUE_LINES, statValueSize } from '../lib/stat-tile';
 
 /**
  * FEAT-033 (SPEC-033-01 R3, SPEC-033-06 R1): one figure of the day or the week, read in one go
@@ -16,6 +17,8 @@ export function StatTile({
   sub?: string | null;
   a11y?: string;
 }) {
+  // Plan F-74 / FE-16: smaller under 380 px, two lines at most — never « 4 000 FC… ».
+  const { width } = useWindowDimensions();
   return (
     <View
       style={styles.tile}
@@ -23,7 +26,11 @@ export function StatTile({
       accessibilityLabel={a11y ?? `${label}, ${value}${sub ? `, ${sub}` : ''}`}
     >
       <Text style={styles.label}>{label}</Text>
-      <Text style={styles.value} numberOfLines={1} adjustsFontSizeToFit>
+      <Text
+        style={[styles.value, { fontSize: statValueSize(width) }]}
+        numberOfLines={STAT_VALUE_LINES}
+        adjustsFontSizeToFit
+      >
         {value}
       </Text>
       {sub ? <Text style={styles.sub}>{sub}</Text> : null}
@@ -44,7 +51,6 @@ const styles = StyleSheet.create({
   },
   label: { fontSize: tokens.type.size.label, color: tokens.color.text.secondary },
   value: {
-    fontSize: 24,
     fontWeight: '800',
     color: tokens.color.text.primary,
     fontVariant: ['tabular-nums'],
