@@ -170,6 +170,27 @@ export interface TypedNeighbourhood {
   readonly restaurants: number;
 }
 
+/** FEAT-034 (SPEC-034-04): one event the outbox gave up on. */
+export interface StuckEvent {
+  readonly id: string;
+  /** What it is about: `order`, `payment`, `delivery`… */
+  readonly aggregate: string;
+  readonly aggregateId: string;
+  /** `order.placed`, `payment.succeeded`… */
+  readonly eventType: string;
+  readonly attempts: number;
+  readonly lastError: string | null;
+  readonly createdAt: string;
+  readonly nextAttemptAt: string;
+}
+
+export interface StuckEvents {
+  readonly rows: readonly StuckEvent[];
+  readonly total: number;
+  readonly page: number;
+  readonly limit: number;
+}
+
 export function createAdminClient(http: ApiHttp) {
   return {
     /** FEAT-022: « Demandes à vérifier » (SPEC-022-07). */
@@ -288,6 +309,14 @@ export function createAdminClient(http: ApiHttp) {
           `/admin/phone-orders/${encodeURIComponent(orderId)}/transfer`,
           { body: { transactionRef } },
         ),
+    },
+    /**
+     * FEAT-034 (SPEC-034-04): the events the system could not send after several tries
+     * (`status: failed` in the outbox), oldest first — read only, admins (the owner's route).
+     */
+    outbox: {
+      stuck: (params: { page?: number; limit?: number } = {}) =>
+        http.get<StuckEvents>('/admin/outbox/stuck', { query: { ...params } }),
     },
     finance: {
       balances: () => http.get<FinanceBalances>('/admin/finance/balances'),

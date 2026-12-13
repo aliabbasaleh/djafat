@@ -10,6 +10,172 @@ One entry per review of new commits against this documentation, newest first. Th
 
 ---
 
+## S-086 — 2026-12-13 — PR #56 merged (0.40.1); the branch deleted; version 0.40.2
+
+**Trigger:** the user's « push commit and merge », then « Push and merge » for this sync. **Range:** `main`
+`45303e8..1df4314` — the merge of PR #56, whose commits S-085 already read (`8bda7fb`, version 0.40.1; `d1d2090`,
+docs_2 only); and `docs/audit-sync-s086` `1df4314..ca58f28` — our version commit 0.40.2 (`docs/ROADMAP.md` and
+`package.json` only).
+
+- **On `main`:** PR #56 merged as `1df4314` on green checks (docs « format · specs », gitleaks, audit; the code jobs
+  skipped by scope, no code changed). Version 0.40.1 on `main`.
+- **Findings:** none changed — the Windows job did not run, so `TEST-10` still has one green Windows run of three.
+- **Branches:** `docs/audit-sync-s085` deleted from GitHub and locally; GitHub has `main` and the owner's
+  `feat/030b-company-documents` (PR #53, open, `fb3f225`).
+- **Marker:** `HEAD` at `ca58f28`; `origin/main` at `1df4314` until this sync's pull request is merged;
+  `origin/feat/030b-company-documents` at `fb3f225`.
+
+---
+
+## S-085 — 2026-12-13 — PR #55 merged (0.40.0); the branch deleted; version 0.40.1
+
+**Trigger:** the user's « commit, push and merge », then « push commit and merge » for this sync. **Range:** `main`
+`999eab8..45303e8` — the merge of PR #55, whose commits S-083 and S-084 already read (`2125375`, `659c3c1`,
+`041e979`); and `docs/audit-sync-s085` `45303e8..8bda7fb` — our version commit 0.40.1 (`docs/ROADMAP.md` and
+`package.json` only: the version line and the journal row for this push).
+
+- **On `main`:** PR #55 merged as `45303e8` on green checks (Linux « lint · typecheck · test · build », integration,
+  Windows, gitleaks, audit). FEAT-034 (the admin console, phase 6) and version 0.40.0 on `main`; T-628 merged.
+- **Resolved on `main`:** `DOC-05` — its check re-run on `45303e8`: `pnpm check:specs` passes (0 errors), `readNewOrders`
+  and `restaurant-nav.ts`'s `AVAILABILITY` table gone (the profile page's own `AVAILABILITY_LABEL` and `_TONE` are live
+  and unrelated).
+- **Fix on `main`, not yet resolved:** `FE-15` (the French network message; its check — the API stopped, each
+  application — not run); `TEST-10` (first Windows run on PR #55: `Helpers.spec.tsx` 4.1 s for 5 tests and
+  `Steps.spec.tsx` 7.0 s for 6, the slowest test 2.07 s — SPEC-029-03-SC01, 4.4 to 5.3 s before; two more Windows
+  runs to go).
+- **Branches:** `feat/console-admin` deleted from GitHub and locally; GitHub has `main` and the owner's
+  `feat/030b-company-documents` (PR #53, open, `fb3f225`).
+- **Not verified:** the admin console on a real phone; the deploys since 0.32.0.
+- **Marker:** `HEAD` at `8bda7fb`; `origin/main` at `45303e8` until this sync's pull request is merged;
+  `origin/feat/030b-company-documents` at `fb3f225`.
+
+---
+
+## S-084 — 2026-12-13 — our FEAT-034 commit (admin console, 0.40.0)
+
+**Trigger:** our own commit, as the procedure asks (« Our own commits count too »).
+**Range:** `feat/console-admin` `999eab8..659c3c1` — `2125375` (S-083, docs_2 only) and `659c3c1` (FEAT-034, phase 6 of
+the interface overhaul, version 0.40.0).
+
+- **Added (CODE + RUN, ours, interfaces only):** the admin console's new Accueil (what waits for the team with counts and
+  links, the day in four tiles read from the order list, the stuck events' line), Commandes in eight tabs by step with
+  their count (a « Étape » select under 600 px, the user's choice), the restaurant chosen by name, « Afficher plus »
+  without duplicates, a panel per order with « Annuler la commande » (reason and second factor, full admins only), a
+  read-only « Événements bloqués » page over the existing `GET /admin/outbox/stuck` (new SDK wrapper), French words for
+  the codes on the other pages, couriers by name and number, cards and 44 px targets on phones, drawn icons. No file
+  under `apps/api`, `apps/worker`, `packages/core`, no migration. `verify --full` without new failure (E2E
+  unavailable); checked in Chrome on production builds (private environment); independent review: 1 major (below), 9
+  minors and 9 notes, fixed but for three rare cases.
+- **Fixed on `feat/console-admin` (open on `main` until the pull request is merged):** `FE-15` — one French message for
+  network failures in the SDK (unit test; the finding's own check, the API stopped in each application, not run);
+  `DOC-05` — SPEC-026-02 v3, `readNewOrders` and `AVAILABILITY` removed with their dead tests (`check:specs` passes, the
+  review found no live behaviour without its test); `TEST-10` — the two site test files type with `delay: null`, same
+  checks and limit (11 tests locally, the longest 0.8 s; its check needs three Windows runs).
+- **Changed:** the kit's tab list (`packages/ui`) now contains its hidden count words — they widened pages at 600 to
+  905 px (seen in the admin console); the restaurant board and the site's account tabs were not re-captured. The SDK's
+  `Order.courierId` becomes optional.
+- **Learned (for the owner, not findings of the code we changed):** `GET /orders/:id` does not give the courier
+  (`OrderDto` has no `courierId`, although our SDK type declared one) and no staff route maps an order to its delivery,
+  so the panel cannot show who delivers; `GET /admin/restaurants` is for `admin` and `super_admin` only, so support
+  reads the public catalogue (published restaurants); a `failed` outbox row is still retried every 5 minutes. On the
+  roadmap's backend line, with the order search, the order's address, payment and history, and the counts in one route.
+- **Owner:** PR #53 (`feat/030b-company-documents`, `fb3f225`) unchanged; it touches no file of FEAT-034.
+- **Not verified:** the Windows runs for `TEST-10`; the console on a real phone; the deploys since 0.32.0.
+- **Marker:** `HEAD` at `659c3c1`; `origin/main` stays at `999eab8` until the merge; `origin/feat/030b-company-documents`
+  at `fb3f225`.
+
+---
+
+## S-083 — 2026-12-12 — PR #54 merged (0.39.1); the branch deleted
+
+**Trigger:** the user's « Commit push and merge ». **Range:** `main` `979fe4b..999eab8` — the merge of PR #54, whose
+commits S-079 to S-082 already read.
+
+- **On `main`:** PR #54 merged as `999eab8` on green checks (Linux, integration, Windows, gitleaks, audit) — the first
+  run's Windows job failed on our emoji test (S-082) and passed after `910948b`. FEAT-033 (the courier app, phase 5)
+  and version 0.39.1 on `main`; T-627 merged.
+- **Branches:** `feat/application-livreur` deleted from GitHub and locally; GitHub has `main` and the owner's
+  `feat/030b-company-documents` (PR #53, open).
+- **Not verified:** the courier app on a real phone; the deploys since 0.32.0.
+- **Marker:** `HEAD` and `origin/main` at `999eab8`; `origin/feat/030b-company-documents` at `fb3f225`.
+
+---
+
+## S-082 — 2026-12-12 — our fix for PR #54's Windows check (0.39.1)
+
+**Trigger:** our own commit. **Range:** `feat/application-livreur` `20f9458..910948b`.
+
+- **Fixed (CODE + RUN, ours):** PR #54's « local setup on Windows » job failed in `apps/courier/lib/courier-emoji.spec.ts`
+  — the check that keeps the greeting's « 👋 » only in the Accueil compared the path with `/`, Windows writes `\`.
+  `910948b` compares paths from `apps/courier` with `/` everywhere (version 0.39.1); a stray emoji elsewhere still
+  fails the test (deliberate break). The Linux, integration, gitleaks and audit jobs had passed.
+- **Added / Removed / Changed:** nothing else. **Findings:** none changed.
+- **Marker:** `HEAD` at `910948b`.
+
+---
+
+## S-081 — 2026-12-12 — our FEAT-033 commit (0.39.0); the owner opened PR #53
+
+**Trigger:** our own commit, as the procedure asks (« Our own commits count too »).
+**Range:** `feat/application-livreur` `979fe4b..20f9458` — `5b0b686` (S-079 and S-080, docs_2 only) and `20f9458`
+(FEAT-033, phase 5 of the interface overhaul, version 0.39.0).
+
+- **Added (CODE + RUN, ours, interfaces only):** the courier app's new screens — Accueil with the « En ligne » switch and
+  the day in two tiles, the offer over every screen that rings and vibrates every 4 s, the delivery in four steps with
+  a map drawn from OpenStreetMap tiles, the problem sheet, Gains explained, Courses with day totals, drawn icons; the
+  dependency `expo-audio` ~0.4.9 (no new advisory, `check:audit`), Android `VIBRATE`, `RECORD_AUDIO` blocked; seven
+  Lucide icons in `packages/tokens`. No file under `apps/api`, `apps/worker`, `packages/core`, no migration.
+  `verify --full` without new failure (E2E unavailable); checked in Chrome on the web build (private environment).
+- **Learned (for the owner, not findings of the code we changed):** the dispatcher marks a courier `busy` while an offer
+  waits and frees them only in its 10 s sweep, whose `offer_expired` event carries no `courierId` (the app now reads
+  again); no route marks the courier « arrived at the restaurant », so a failure cannot be declared before pickup
+  (`failed` only from `pickup_in_progress`, `picked_up`, `on_the_way`); the cash to collect is not in the course.
+  Written in `docs/features/FEAT-033-application-livreur/progress.md` and on the roadmap's backend line.
+- **Owner:** PR #53 opened on `feat/030b-company-documents` — the same `fb3f225` read in S-080, no new commit.
+- **Fixed / Removed:** nothing on `main`.
+- **Not verified:** the courier app on a real phone (chime, vibration, the tiles' header, `Modal`, the Android manifest).
+- **Marker:** `HEAD` at `20f9458`; `origin/main` stays at `979fe4b` until the merge; `origin/feat/030b-company-documents`
+  at `fb3f225`.
+
+---
+
+## S-080 — 2026-12-12 — the owner's new branch `feat/030b-company-documents`
+
+**Trigger:** the sync reminder after `git fetch` showed a new remote branch.
+**Range:** `origin/feat/030b-company-documents` `979fe4b..fb3f225` — one commit of the owner (`kcerha`), 2026-12-12,
+16 files under `apps/api` (BRANCH: read, not run, not merged, no pull request).
+
+- **Added (BRANCH):** `POST /admin/settings/company/documents/:kind` (`rccm` or `nif`; auth, step-up, `admin` or
+  `super_admin`; the body is the file: PDF, JPEG or PNG, 5 MB at most, 413/415 otherwise) and `GET` of the same path
+  (a 5-minute link, `admin` or `super_admin`). Migration `0045_company_documents`: four nullable columns on
+  `company_profile` (key and sent date of each document) — additive. Storage: `PhotoStorage.storeDocument`, a PDF
+  signature check, the binary-body allow-list extended; the photo routes unchanged. Unit tests added beside each part.
+- **Matches our SDK:** the paths, the raw body, the `{ url, expiresInSeconds }` link and `company.rccmDocument` /
+  `nifDocument` `{ uploadedAt }` are those `packages/sdk/src/admin-settings.ts` (FEAT-030) already calls — read, not
+  run. The admin « Paramètres » page would save the documents once this is on `main`.
+- **Noted, not a finding:** a PDF is stored as sent (no metadata cleaning exists for that format, the commit says so);
+  only admins can send one, behind step-up.
+- **Fixed / Removed / Changed:** nothing on `main`; no finding changes.
+- **Not verified:** nothing was run (not merged); migration `0045` not applied anywhere by us.
+- **Marker:** `HEAD` and `origin/main` stay at `979fe4b`; `origin/feat/030b-company-documents` followed at `fb3f225`.
+
+---
+
+## S-079 — 2026-12-12 — PR #52 merged (0.38.0); every merged branch deleted
+
+**Trigger:** the user's « merge it to main and delete after merging them to main, remain only with main updated ».
+**Range:** `main` `3776247..979fe4b` — the merge of PR #52, whose commits S-078 already read.
+
+- **Fixed:** `API-04` resolved on `main` (the e-mail with five steps, SPEC-022-03 v4).
+- **Added / Changed / Removed:** nothing beyond S-078's record.
+- **Branches:** `merge/owner-december` and the owner's `fix/mail-bienvenue-etapes`, `feat/030c-order-rules`,
+  `feat/outbox-stuck-observability` deleted from GitHub (none had a commit outside `main`); GitHub marked PR #50 merged.
+  Eight old local branches, all merged, deleted. GitHub has only `main`.
+- **Not verified:** the « Paramètres » saves end to end; the deploys since 0.32.0.
+- **Marker:** `HEAD` and `origin/main` at `979fe4b`; the deleted branches' lines removed.
+
+---
+
 ## S-078 — 2026-12-12 — PR #51 merged (0.37.0); the owner's three branches merged on our branch (0.38.0, same push)
 
 **Trigger:** the user's « sync so that I can have all the latest push done by my friend » and « Merge all three ».

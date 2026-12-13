@@ -68,8 +68,9 @@ async function countsOf(groups: ReturnType<typeof adminGroups>, client: AdminCou
 }
 
 describe('adminGroups — le menu de la console admin (FEAT-026)', () => {
-  // FEAT-030 (SPEC-030-01 R1) adds « Paramètres » at the end of « Réglages »: thirteen pages since.
-  it('SPEC-026-03-SC01 — un administrateur voit les treize pages (« Paramètres » depuis FEAT-030), en cinq groupes, dans cet ordre', () => {
+  // FEAT-030 (SPEC-030-01 R1) adds « Paramètres » at the end of « Réglages », FEAT-034 (SPEC-034-04 R1,
+  // v2) « Événements bloqués » just before it: fourteen pages since (SPEC-026-03 v2).
+  it('SPEC-026-03-SC01 — un administrateur voit les quatorze pages (« Paramètres » depuis FEAT-030, « Événements bloqués » depuis FEAT-034), en cinq groupes, dans cet ordre', () => {
     for (const roles of [['admin'], ['super_admin']]) {
       const groups = adminGroups(user(...roles));
       expect(groups.map((group) => group.title ?? null)).toEqual([
@@ -99,6 +100,7 @@ describe('adminGroups — le menu de la console admin (FEAT-026)', () => {
         [
           ['Quartiers', '/admin/neighbourhoods', 'map-pinned'],
           ['Sécurité', '/admin/security', 'shield-check'],
+          ['Événements bloqués', '/admin/events', 'triangle-alert'],
           ['Paramètres', '/admin/settings', 'settings'],
         ],
       ]);
@@ -113,6 +115,13 @@ describe('adminGroups — le menu de la console admin (FEAT-026)', () => {
     expect(groups.map((group) => group.title)).toEqual(['Opérations']);
     expect(hrefs(groups)).toEqual(['/admin/phone-order', '/admin/orders']);
     expect(firstAllowedHref(groups)).toBe('/admin/phone-order');
+  });
+
+  it('SPEC-034-04-SC03 — « Événements bloqués » pour les admins seulement, ni support ni finance', () => {
+    expect(hrefs(adminGroups(user('admin')))).toContain('/admin/events');
+    expect(hrefs(adminGroups(user('super_admin')))).toContain('/admin/events');
+    expect(hrefs(adminGroups(user('support')))).not.toContain('/admin/events');
+    expect(hrefs(adminGroups(user('finance')))).not.toContain('/admin/events');
   });
 
   it('SPEC-026-03-SC03 — la finance voit Finance, Remboursements et Sécurité ; elle commence à Finance', () => {

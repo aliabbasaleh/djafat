@@ -7,11 +7,8 @@ import {
   StyleSheet,
   Text,
   View,
-  type StyleProp,
-  type TextStyle,
 } from 'react-native';
 import {
-  WHATSAPP_ICON,
   WHATSAPP_TEXT,
   accountErrorMessage,
   waitForWhatsapp,
@@ -26,8 +23,10 @@ import {
   type WhatsappOutcomeView,
 } from '@djafat/sdk';
 import { tokens } from '@djafat/tokens';
+import type { IconName } from '@djafat/tokens/icons';
 import { api } from '../lib/api';
 import { BigButton } from './BigButton';
+import { Icon } from './Icon';
 
 type Shown =
   | { readonly kind: 'loading' }
@@ -42,11 +41,15 @@ interface WhatsappLoginProps {
   readonly onBack: () => void;
 }
 
-/** A picture in front of a text, never read aloud (SPEC-023-05 R9). */
-function Picture({ icon, style }: { readonly icon: string; readonly style: StyleProp<TextStyle> }) {
+/**
+ * A drawn icon in front of a text, never read aloud (SPEC-023-05 R9). FEAT-033 (SPEC-033-07 R3):
+ * the courier app draws them — the SDK's emoji pictures stay for the web and the customer app
+ * until their phases.
+ */
+function Picture({ icon, color }: { readonly icon: IconName; readonly color: string }) {
   return (
-    <View aria-hidden>
-      <Text style={style}>{icon}</Text>
+    <View aria-hidden style={styles.picture}>
+      <Icon name={icon} size={20} color={color} />
     </View>
   );
 }
@@ -189,12 +192,12 @@ export function WhatsappLogin(props: WhatsappLoginProps) {
           </Text>
           <Text style={styles.label}>{WHATSAPP_TEXT.step2}</Text>
           <View style={[styles.line, styles.box]}>
-            <Picture icon={WHATSAPP_ICON.warning} style={styles.boxText} />
+            <Picture icon="triangle-alert" color={tokens.color.text.primary} />
             <Text style={[styles.boxText, styles.lineText]}>{WHATSAPP_TEXT.warning}</Text>
           </View>
           <BigButton
             label={WHATSAPP_TEXT.open}
-            icon={WHATSAPP_ICON.open}
+            icon="message-circle"
             onPress={() => void Linking.openURL(shown.code.link)}
           />
           <Text style={styles.hint}>{whatsappDesktopHint(shown.code.number)}</Text>
@@ -204,8 +207,10 @@ export function WhatsappLogin(props: WhatsappLoginProps) {
         <View aria-live="polite" style={[styles.line, shown.kind === 'outcome' && styles.box]}>
           {shown.kind === 'code' || shown.kind === 'outcome' ? (
             <Picture
-              icon={shown.kind === 'code' ? WHATSAPP_ICON.waiting : WHATSAPP_ICON.warning}
-              style={shown.kind === 'outcome' ? styles.boxText : styles.hint}
+              icon={shown.kind === 'code' ? 'hourglass' : 'triangle-alert'}
+              color={
+                shown.kind === 'outcome' ? tokens.color.text.primary : tokens.color.text.secondary
+              }
             />
           ) : null}
           <Text style={[shown.kind === 'outcome' ? styles.boxText : styles.hint, styles.lineText]}>
@@ -242,6 +247,7 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   line: { flexDirection: 'row', gap: tokens.space['2'] },
+  picture: { paddingTop: 1 },
   lineText: { flexShrink: 1 },
   box: {
     padding: tokens.space['3'],

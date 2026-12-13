@@ -1,5 +1,8 @@
 /* ---- Tabs ---- */
 .tabList {
+  /* The tabs' hidden count words (`VisuallyHidden`, absolutely placed) stay inside the scrolling
+     list: without a containing block here they widened the whole page (FEAT-034, 905 px). */
+  position: relative;
   display: flex;
   gap: calc(var(--djafat-space-1) * 1px);
   border-bottom: 1px solid var(--djafat-color-border-default);

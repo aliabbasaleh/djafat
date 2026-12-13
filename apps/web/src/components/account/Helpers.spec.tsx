@@ -7,6 +7,12 @@ import { LoginPanel } from './LoginPanel';
 import { RegisterPanel } from './RegisterPanel';
 import { field, fillAccount } from './signup-test-kit';
 
+/**
+ * Audit TEST-10 (FEAT-034, SPEC-034-06 R3): these tests type whole forms through `userEvent`; with
+ * its default 0 ms delay between keys they took 4.4 to 5.3 s on the hosted Windows runner, against
+ * vitest's 5 s. They type without any delay now (`delay: null`); the checks and the limit are
+ * unchanged.
+ */
 vi.mock('@/lib/api', async () => ({ api: (await import('@/test/fake-api')).fakeApi }));
 
 function renderCustomerSignup() {
@@ -35,7 +41,7 @@ beforeEach(() => {
 
 describe('SPEC-029-03 — les aides à la saisie', () => {
   it('SPEC-029-03-SC01 — six cases sur un seul champ ; le code part au sixième chiffre, sans clic', async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     const code = await reachTheCode(user);
     expect(code).toHaveAttribute('autocomplete', 'one-time-code');
     expect(code).toHaveAttribute('inputmode', 'numeric');
@@ -49,7 +55,7 @@ describe('SPEC-029-03 — les aides à la saisie', () => {
   });
 
   it('SPEC-029-03-SC02 — coller « 482 915 » remplit les six cases et vérifie le code', async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     const code = await reachTheCode(user);
     fireEvent.change(code, { target: { value: '482 915' } });
     expect(code).toHaveValue('482915');
@@ -59,7 +65,7 @@ describe('SPEC-029-03 — les aides à la saisie', () => {
   });
 
   it('SPEC-029-03-SC03 — « Modifier l’adresse e-mail » revient au champ de l’e-mail, l’adresse toujours écrite', async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     render(<LoginPanel methods={null} onSignedIn={vi.fn()} />);
     await user.click(screen.getByRole('button', { name: /E-mail/ }));
     await user.type(screen.getByRole('textbox', { name: 'E-mail' }), 'abakar@gmail.com');
@@ -71,7 +77,7 @@ describe('SPEC-029-03 — les aides à la saisie', () => {
   });
 
   it('SPEC-029-03-SC04 — les règles du nouveau mot de passe se cochent pendant la saisie, sans message rouge', async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     renderCustomerSignup();
     await user.type(field.name(), 'Abakar Mahamat');
     await user.type(field.password(), 'abakarmahamat1');
@@ -85,7 +91,7 @@ describe('SPEC-029-03 — les aides à la saisie', () => {
   });
 
   it('SPEC-029-03-SC08 — le numéro tapé se groupe dans le champ, clavier numérique', async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     renderCustomerSignup();
     await user.type(field.phone(), '66123456');
     expect(field.phone()).toHaveValue('66 12 34 56');

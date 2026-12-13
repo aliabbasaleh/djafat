@@ -5,6 +5,7 @@ import type { Route } from 'next';
 import { useRouter, usePathname } from 'next/navigation';
 import { Container, cx, type ShellNavGroup } from '@djafat/ui';
 import { AppShell } from '@/components/ui-client';
+import { AdminCountsProvider } from '@/components/AdminCounts';
 import { StepUpProvider } from '@/components/StepUp';
 import { api } from '@/lib/api';
 import { getStoredUser, hasAdminAccess } from '@/lib/auth-storage';
@@ -41,6 +42,9 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   // The account's roles as one string: a page change that finds the same roles changes nothing.
   const [roles, setRoles] = useState<string | null>(null);
   const [counts, setCounts] = useState<AdminCounts>(NO_COUNTS);
+  // FEAT-034: the counts read at least once (the Accueil's « … » until then).
+  const [readKeys, setReadKeys] = useState<ReadonlySet<keyof AdminCounts>>(new Set());
+  const shared = useMemo(() => ({ counts, read: readKeys }), [counts, readKeys]);
   const account = useMemo(() => (roles === null ? null : { roles: roles.split(' ') }), [roles]);
   const groups = useMemo<readonly ShellNavGroup[]>(() => adminGroups(account), [account]);
 
@@ -54,23 +58,27 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     setRoles(user?.roles.join(' ') ?? '');
     setUserName(user?.fullName ?? null);
     // Support lands on the phone order screen, finance on the finance page:
-    // the first page of their job.
+    // the first page of their job. FEAT-034: nothing of the forbidden page renders (nor reads)
+    // while the redirect runs — the Accueil read the orders for support before it.
     if (
       !isAllowedPath(
         pathname,
         allowed.flatMap((group) => group.items),
       )
     ) {
+      setChecked(false);
       router.replace(firstAllowedHref(allowed) as Route);
+      return;
     }
     setChecked(true);
   }, [router, pathname]);
 
   // R4, R6: only the counters of the pages the account sees; each one on its own, none on error.
   const readCounts = useCallback(() => {
-    void readAdminCounts(api.admin, groups, (key, count) =>
-      setCounts((current) => ({ ...current, [key]: count })),
-    );
+    void readAdminCounts(api.admin, groups, (key, count) => {
+      setCounts((current) => ({ ...current, [key]: count }));
+      setReadKeys((current) => (current.has(key) ? current : new Set([...current, key])));
+    });
   }, [groups]);
 
   // R5: read on opening and at every page change…
@@ -106,7 +114,9 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       account={{ name: userName, role: accountRole(account), onSignOut: logout }}
     >
       <Container className={cx(styles['main'])}>
-        <StepUpProvider>{children}</StepUpProvider>
+        <StepUpProvider>
+          <AdminCountsProvider value={shared}>{children}</AdminCountsProvider>
+        </StepUpProvider>
       </Container>
     </AppShell>
   );

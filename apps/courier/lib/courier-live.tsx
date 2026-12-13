@@ -1,11 +1,19 @@
-import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
-import { useFocusEffect } from 'expo-router';
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react';
 import type { CourierApplication, CourierProfile, Delivery, DeliveryOffer } from '@djafat/sdk';
 import { ApiClientError } from '@djafat/sdk';
 import { api } from './api';
 import { useAuth } from './auth-context';
 import { useForegroundLocationReporting } from './location';
 import { useCourierRealtime } from './realtime';
+import { inProgress, reportsPosition } from './home';
 
 export type LiveState = 'loading' | 'ready' | 'error';
 
@@ -38,10 +46,13 @@ async function applicationOrNone(): Promise<CourierApplication | null> {
 
 /**
  * FEAT-026 (SPEC-026-04 R8): the courier's profile, offer and delivery in progress, loaded once
- * for the tabs — the Accueil and the bar above the tabs read the same data, with one realtime
- * subscription (`courier:{id}`, a hint to read again, never applied directly). Moved from the
- * Accueil, where it lived before the tabs; while the courier is online their position is
- * reported whatever the tab, as when the Accueil stayed open under the other screens.
+ * — the Accueil, the bar above the tabs and the offer read the same data, with one realtime
+ * subscription (`courier:{id}`, a hint to read again, never applied directly). While the courier
+ * is online their position is reported whatever the screen.
+ *
+ * FEAT-033 (SPEC-033-02 R1, FEAT-033-Q25): mounted by `app/(app)/_layout.tsx`, above every screen
+ * of the app, so the offer covers them all (the papers too); the tabs read again each time they
+ * come back in front (`app/(app)/(tabs)/_layout.tsx`).
  */
 export function CourierLiveProvider({ children }: { children: ReactNode }) {
   const { signOut } = useAuth();
@@ -51,10 +62,15 @@ export function CourierLiveProvider({ children }: { children: ReactNode }) {
   const [offer, setOffer] = useState<DeliveryOffer | null>(null);
   const [activeDelivery, setActiveDelivery] = useState<Delivery | null>(null);
   const [now, setNow] = useState(() => Date.now());
-  // Dispatch only offers a course to a courier whose position is fresh: report it while online.
-  useForegroundLocationReporting(profile?.status === 'online');
+  // Dispatch only offers a course to a courier whose position is fresh: report it while online,
+  // and while the server holds the courier `busy` — during a delivery, and while an offer waits
+  // (FEAT-033-Q29). The delivery screen relies on this too.
+  useForegroundLocationReporting(reportsPosition(profile?.status));
+  /** The last read asked: an older answer arriving after a newer one is dropped (FEAT-033 review). */
+  const lastRead = useRef(0);
 
   const reload = useCallback(async () => {
+    const read = ++lastRead.current;
     try {
       const [p, offers, active, app] = await Promise.all([
         api.courier.getProfile(),
@@ -62,10 +78,11 @@ export function CourierLiveProvider({ children }: { children: ReactNode }) {
         api.courier.deliveries.listActive(),
         applicationOrNone(),
       ]);
+      if (read !== lastRead.current) return;
       setProfile(p);
       setApplication(app);
       setOffer(offers[0] ?? null);
-      setActiveDelivery(active[0] ?? null);
+      setActiveDelivery(inProgress(active));
       setNow(Date.now());
       setState('ready');
     } catch (err) {
@@ -73,27 +90,27 @@ export function CourierLiveProvider({ children }: { children: ReactNode }) {
         await signOut();
         return;
       }
+      if (read !== lastRead.current) return;
       setState('error');
     }
     // `signOut` keeps its identity (a `useCallback` without dependencies in `auth-context`).
   }, [signOut]);
 
-  // Read when the tabs open, and each time the courier comes back to them (from the delivery,
-  // the papers): what changed meanwhile shows at once.
-  useFocusEffect(
-    useCallback(() => {
-      void reload();
-    }, [reload]),
-  );
+  // Read once when the app opens; the tabs read again each time they come back in front.
+  useEffect(() => {
+    void reload();
+  }, [reload]);
 
   useCourierRealtime(reload);
 
-  // The countdown's tick, only while an offer is there.
+  // The countdown's tick, only while an offer is there — kept across reads of the same offer (each
+  // read brings a new object), so the ring's rhythm does not jump.
+  const offerId = offer?.id ?? null;
   useEffect(() => {
-    if (!offer) return;
+    if (!offerId) return;
     const tick = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(tick);
-  }, [offer]);
+  }, [offerId]);
 
   return (
     <CourierLiveContext.Provider

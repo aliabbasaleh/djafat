@@ -65,6 +65,10 @@ export function webLocksMutex(name: string): <T>(fn: () => Promise<T>) => Promis
   };
 }
 
+/** FEAT-034 (SPEC-034-06 R1, FE-15): what a network failure says, in every application. */
+export const NETWORK_MESSAGE =
+  'Connexion au serveur impossible : vérifiez votre connexion, puis réessayez.';
+
 /** Typed error mirroring the API's `{ error: { code, message, traceId } }` envelope. */
 export class ApiClientError extends Error {
   public readonly status: number;
@@ -247,10 +251,14 @@ export class ApiHttp {
         ...(options.signal ? { signal: options.signal } : {}),
       });
     } catch (cause) {
+      // FEAT-034 (SPEC-034-06 R1, audit FE-15): the screens show `message`, so a network failure
+      // says it in French in every application; the browser's own words (« Failed to fetch »)
+      // stay in `details` for diagnosis.
       throw new ApiClientError({
         status: 0,
         code: 'NETWORK',
-        message: cause instanceof Error ? cause.message : 'Network request failed',
+        message: NETWORK_MESSAGE,
+        details: { cause: cause instanceof Error ? cause.message : String(cause) },
       });
     }
 

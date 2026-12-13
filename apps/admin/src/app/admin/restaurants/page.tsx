@@ -3,12 +3,13 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { ApiClientError, type AdminRestaurantSummary, type OwnerBalance } from '@djafat/sdk';
-import { Heading, Stack, EmptyState, ErrorState, Skeleton, Badge, cx } from '@djafat/ui';
+import { Heading, Icon, Stack, EmptyState, ErrorState, Skeleton, Badge, cx } from '@djafat/ui';
 import { Button, Input } from '@/components/ui-client';
 import { DataTable, Pagination } from '@/components/DataTable';
 import { api } from '@/lib/api';
 import { clearSession } from '@/lib/auth-storage';
 import { formatMoney } from '@/lib/format';
+import { RESTAURANT_STATUS, wordsOf } from '@/lib/labels';
 import styles from '@/components/ListPage.module.css';
 
 type LoadState = 'loading' | 'ready' | 'error';
@@ -101,7 +102,7 @@ export default function AdminRestaurantsPage() {
 
       {state === 'ready' && items.length === 0 && (
         <EmptyState
-          icon="🍽️"
+          icon={<Icon name="store" size={24} />}
           title="Aucun restaurant trouvé"
           message="Essayez une autre recherche."
         />
@@ -117,7 +118,9 @@ export default function AdminRestaurantsPage() {
               {
                 header: 'Statut',
                 render: (r) => (
-                  <Badge tone={r.status === 'active' ? 'success' : 'neutral'}>{r.status}</Badge>
+                  <Badge tone={r.status === 'active' ? 'success' : 'neutral'}>
+                    {wordsOf(RESTAURANT_STATUS, r.status)}
+                  </Badge>
                 ),
               },
               {

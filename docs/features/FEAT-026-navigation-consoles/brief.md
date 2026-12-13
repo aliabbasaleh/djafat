@@ -1,13 +1,13 @@
 ---
 feature: FEAT-026
-specs: [SPEC-026-01@1, SPEC-026-02@2, SPEC-026-03@1, SPEC-026-04@2]
+specs: [SPEC-026-01@1, SPEC-026-02@3, SPEC-026-03@2, SPEC-026-04@3]
 ---
 
 # FEAT-026 — Brief d'exécution
 
 ## Sources
 
-- Feature : `feature.md` (confirmée le 2026-12-05) — Specs : `specs/SPEC-026-01.md` à `SPEC-026-04.md` (01 et 03 en v1, 02 et 04 en v2)
+- Feature : `feature.md` (confirmée le 2026-12-05) — Specs : `specs/SPEC-026-01.md` à `SPEC-026-04.md` (01 en v1, 02 en v3 — DOC-05, FEAT-034 —, 03 en v2 — les pages ajoutées —, 04 en v3 — FEAT-033 : l'offre en plein écran, le total du jour)
 - Références visuelles : FEAT-026-VIS03 à VIS06 (`assets/navigation-attendu-*.png`), faisant foi
 - Décisions et hypothèses : `clarifications.md` (FEAT-026-Q01 à Q16)
 - Règles : `CLAUDE.md`, `docs/pipeline/architecture-policy.md`, `docs/pipeline/quality-rules.md` ; FEAT-025 (logo et
@@ -45,24 +45,26 @@ Aucun fichier de `apps/api`, `apps/worker`, `packages/core`, `packages/sdk` ni d
 
 ## Stratégie de test dérivée des specs
 
-| Scénario                                  | Niveau                        | Fichier de test                                  | Oracle (ce que la spec exige)                                                                     |
-| ----------------------------------------- | ----------------------------- | ------------------------------------------------ | ------------------------------------------------------------------------------------------------- |
-| SPEC-026-01-SC01 à SC03                   | composant (jsdom)             | `packages/ui/src/navigation/AppShell.spec.tsx`   | onglets + « Plus » ; panneau « Plus » avec les autres entrées et « Déconnexion » ; bouton Menu    |
-| SPEC-026-01-SC04                          | composant                     | `AppShell.spec.tsx`                              | Échap / bouton / choix ferment ; le focus revient au bouton                                       |
-| SPEC-026-01-SC05, SC06                    | composant                     | `AppShell.spec.tsx`                              | forme `rail` : noms courts et « Quitter » ; menu latéral : groupes, personne, déconnexion         |
-| SPEC-026-01-SC07, SC08                    | logique pure + composant      | `shell-nav.spec.ts`, `AppShell.spec.tsx`         | détail allume sa liste, accueil exact ; 0 caché, « 3 » lu avec sa phrase, « 99+ »                 |
-| SPEC-026-01-SC09                          | composant                     | `AppShell.spec.tsx`                              | premier lien « Aller au contenu » vers `#contenu`                                                 |
-| SPEC-026-01-SC10                          | Chrome, constructions de prod | `progress.md`                                    | largeur du document = fenêtre aux 7 tailles ; 2 gestes ; fin de page visible                      |
-| SPEC-026-02-SC01, SC02                    | logique pure                  | `apps/restaurant/src/lib/restaurant-nav.spec.ts` | ordre des entrées, onglets ; libellés des quatre états, lien Profil                               |
-| SPEC-026-02-SC03, SC05                    | logique (faux client)         | `restaurant-nav.spec.ts`                         | `total` de `status=placed` ; phrase ; erreur → pas de nombre                                      |
-| SPEC-026-02-SC04                          | Chrome, environnement privé   | `progress.md`                                    | une commande passée pendant la page Menu fait monter le compteur                                  |
-| SPEC-026-02-SC06                          | revue                         | `review.md`                                      | aucun fichier backend dans le diff                                                                |
-| SPEC-026-03-SC01 à SC04                   | logique pure                  | `apps/admin/src/lib/admin-nav.spec.ts`           | groupes et ordre ; support, finance ; première page ; `isAllowedPath`                             |
-| SPEC-026-03-SC05 à SC07                   | logique (faux client)         | `admin-nav.spec.ts`                              | 3 / 1 / 1 et phrases ; seules les lectures permises ; une erreur n'efface que son nombre          |
-| SPEC-026-03-SC08                          | Chrome                        | `progress.md`                                    | largeur = fenêtre à 1024 et 1366 px                                                               |
-| SPEC-026-04-SC02                          | logique pure                  | `apps/courier/lib/tabs.spec.ts`                  | « Aujourd'hui · 4 courses », « Hier · 2 courses », lignes complètes                               |
-| SPEC-026-04-SC05 à SC07                   | logique pure                  | `tabs.spec.ts`                                   | offre avant livraison, décompte, disparition à 0 ; livraison → « Reprendre » ; jamais sur Accueil |
-| SPEC-026-04-SC01, SC03, SC04, SC08 à SC10 | Chrome, `build:web`           | `progress.md`                                    | onglets, Gains sans courses, Profil, écrans sans onglets, colonne de 480 px, 2 gestes             |
+| Scénario                                  | Niveau                        | Fichier de test                                  | Oracle (ce que la spec exige)                                                                       |
+| ----------------------------------------- | ----------------------------- | ------------------------------------------------ | --------------------------------------------------------------------------------------------------- |
+| SPEC-026-01-SC01 à SC03                   | composant (jsdom)             | `packages/ui/src/navigation/AppShell.spec.tsx`   | onglets + « Plus » ; panneau « Plus » avec les autres entrées et « Déconnexion » ; bouton Menu      |
+| SPEC-026-01-SC04                          | composant                     | `AppShell.spec.tsx`                              | Échap / bouton / choix ferment ; le focus revient au bouton                                         |
+| SPEC-026-01-SC05, SC06                    | composant                     | `AppShell.spec.tsx`                              | forme `rail` : noms courts et « Quitter » ; menu latéral : groupes, personne, déconnexion           |
+| SPEC-026-01-SC07, SC08                    | logique pure + composant      | `shell-nav.spec.ts`, `AppShell.spec.tsx`         | détail allume sa liste, accueil exact ; 0 caché, « 3 » lu avec sa phrase, « 99+ »                   |
+| SPEC-026-01-SC09                          | composant                     | `AppShell.spec.tsx`                              | premier lien « Aller au contenu » vers `#contenu`                                                   |
+| SPEC-026-01-SC10                          | Chrome, constructions de prod | `progress.md`                                    | largeur du document = fenêtre aux 7 tailles ; 2 gestes ; fin de page visible                        |
+| SPEC-026-02-SC01                          | logique pure                  | `apps/restaurant/src/lib/restaurant-nav.spec.ts` | ordre des entrées et des onglets                                                                    |
+| SPEC-026-02-SC02                          | revue                         | —                                                | (v3) remplacé par l'interrupteur de pause, SPEC-032-04 R1 (`pause.spec.ts`)                         |
+| SPEC-026-02-SC03, SC05                    | logique (faux client)         | `restaurant-nav.spec.ts`                         | (v3) le compteur et sa phrase ; pas de compteur avant la première lecture                           |
+| SPEC-026-02-SC04                          | Chrome, environnement privé   | `progress.md`                                    | une commande passée pendant la page Menu fait monter le compteur                                    |
+| SPEC-026-02-SC06                          | revue                         | `review.md`                                      | aucun fichier backend dans le diff                                                                  |
+| SPEC-026-03-SC01 à SC04                   | logique pure                  | `apps/admin/src/lib/admin-nav.spec.ts`           | groupes et ordre ; support, finance ; première page ; `isAllowedPath`                               |
+| SPEC-026-03-SC05 à SC07                   | logique (faux client)         | `admin-nav.spec.ts`                              | 3 / 1 / 1 et phrases ; seules les lectures permises ; une erreur n'efface que son nombre            |
+| SPEC-026-03-SC08                          | Chrome                        | `progress.md`                                    | largeur = fenêtre à 1024 et 1366 px                                                                 |
+| SPEC-026-04-SC02                          | logique pure                  | `apps/courier/lib/tabs.spec.ts`                  | « Aujourd'hui », « 4 courses · 6 000 FCFA », « Hier », « 2 courses · 3 000 FCFA », lignes complètes |
+| SPEC-026-04-SC06, SC07                    | logique pure                  | `tabs.spec.ts`                                   | pas de barre pour une offre ; livraison → « Reprendre » ; jamais sur Accueil                        |
+| SPEC-026-04-SC05                          | Chrome, `build:web`           | `progress.md` de FEAT-033                        | l'offre couvre Gains, ni barre ni repère                                                            |
+| SPEC-026-04-SC01, SC03, SC04, SC08 à SC10 | Chrome, `build:web`           | `progress.md`                                    | onglets, Gains sans courses, Profil, écrans sans onglets, colonne de 480 px, 2 gestes               |
 
 ## Commandes de vérification
 

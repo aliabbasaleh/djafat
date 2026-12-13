@@ -206,3 +206,11 @@
   flex: none;
   margin-top: 1px;
 }
+
+/* FEAT-034 (SPEC-034-07 R2): on a phone, the shortcuts and each section's buttons are 44 px high. */
+@media (max-width: 599px) {
+  .chip,
+  .section :is(a, button) {
+    min-height: calc(var(--djafat-touch-target-min) * 1px);
+  }
+}

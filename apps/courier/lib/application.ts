@@ -8,6 +8,7 @@ import {
   type MobileMoneyProvider,
 } from '@djafat/core';
 import { ApiClientError, type CourierApplication } from '@djafat/sdk';
+import type { IconName } from '@djafat/tokens/icons';
 
 /**
  * FEAT-022 (SPEC-022-06, FEAT-022-VIS05): what « Avant votre première course »
@@ -39,12 +40,15 @@ export const VEHICLE_LABELS: Readonly<Record<CourierVehicle, string>> = {
   a_pied: 'À pied',
 };
 
-/** The mark beside « Véhicule : … » — decoration only, the label says it in words. */
-export const VEHICLE_MARKS: Readonly<Record<CourierVehicle, string>> = {
-  moto: '🛵',
-  voiture: '🚗',
-  velo: '🚲',
-  a_pied: '🚶',
+/**
+ * The icon beside « Véhicule : … » — decoration only, the label says it in words (FEAT-033,
+ * SPEC-033-07 R2: drawn icons, no emoji).
+ */
+export const VEHICLE_ICONS: Readonly<Record<CourierVehicle, IconName>> = {
+  moto: 'motorbike',
+  voiture: 'car',
+  velo: 'bike',
+  a_pied: 'footprints',
 };
 
 export const PROVIDER_LABELS: Readonly<Record<MobileMoneyProvider, string>> = {
@@ -56,12 +60,15 @@ export const PROVIDER_LABELS: Readonly<Record<MobileMoneyProvider, string>> = {
 export function applicationBanner(application: CourierApplication): {
   tone: 'info' | 'warning' | 'danger' | 'success';
   text: string;
+  /** SPEC-022-06 v5 R6: the drawn hourglass of a file in review (an emoji until then). */
+  icon?: IconName;
 } {
   switch (application.status) {
     case 'pending_review':
       return {
         tone: 'info',
-        text: '⏳ Dossier en vérification : vous recevrez un e-mail dès que DJAFAT l’aura vérifié.',
+        text: 'Dossier en vérification : vous recevrez un e-mail dès que DJAFAT l’aura vérifié.',
+        icon: 'hourglass',
       };
     case 'rejected':
       return {
@@ -112,9 +119,12 @@ export function photosOfItem(
   return application.photos.filter((p) => courierItemOfDocument(p.kind) === item);
 }
 
-/** « Fait » or « À faire »: every item says its state in words, not only with ✅ or ⬜. */
-export function itemState(done: boolean): { mark: string; words: string } {
-  return done ? { mark: '✅', words: 'Fait' } : { mark: '⬜', words: 'À faire' };
+/**
+ * « Fait » or « À faire »: every item says its state in words, beside a drawn tick or circle
+ * (SPEC-022-06 v5, SPEC-033-07 R2 — they were emoji).
+ */
+export function itemState(done: boolean): { icon: IconName; words: 'Fait' | 'À faire' } {
+  return done ? { icon: 'circle-check', words: 'Fait' } : { icon: 'circle', words: 'À faire' };
 }
 
 /** What a refused change means for the courier, in their words. */

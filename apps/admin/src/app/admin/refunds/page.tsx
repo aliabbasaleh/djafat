@@ -3,20 +3,26 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { ApiClientError, type OpenRefund } from '@djafat/sdk';
-import { Heading, Stack, Text, Skeleton, ErrorState, EmptyState, Badge } from '@djafat/ui';
+import {
+  Heading,
+  Icon,
+  Stack,
+  Text,
+  Skeleton,
+  ErrorState,
+  EmptyState,
+  Badge,
+  cx,
+} from '@djafat/ui';
 import { Alert, Button, Input } from '@/components/ui-client';
 import { useStepUp } from '@/components/StepUp';
 import { api } from '@/lib/api';
 import { clearSession } from '@/lib/auth-storage';
 import { formatMoney } from '@/lib/format';
+import { PAYMENT_PROVIDER, REFUND_STATUS, wordsOf } from '@/lib/labels';
+import { phoneText } from '@/lib/settings';
 import { StepUpCancelled } from '@/lib/step-up-flow';
-
-const PROVIDER_NAMES: Record<string, string> = {
-  airtel_money: 'Airtel Money',
-  tigo_cash: 'Tigo Cash',
-  moov_money: 'Moov Money',
-  mock: 'Test (mock)',
-};
+import styles from '../phone-order/page.module.css';
 
 function formatDate(iso: string): string {
   return new Date(iso).toLocaleString('fr-FR', { dateStyle: 'medium', timeStyle: 'short' });
@@ -95,20 +101,28 @@ export default function RefundsPage() {
       )}
       {!refunds && !loadError && <Skeleton height={160} radius="8px" />}
       {refunds?.length === 0 && (
-        <EmptyState icon="✅" title="Aucun remboursement en attente" message="Tout est à jour." />
+        <EmptyState
+          icon={<Icon name="circle-check" size={24} />}
+          title="Aucun remboursement en attente"
+          message="Tout est à jour."
+        />
       )}
 
       {refunds?.map((refund) => (
-        <Stack key={refund.id} gap="sm">
+        <section
+          key={refund.id}
+          className={cx(styles['card'])}
+          aria-label={`Remboursement de la commande ${refund.orderCode ?? refund.orderId}`}
+        >
           <Text weight="bold">
             {formatMoney(refund.amount)} — commande {refund.orderCode ?? refund.orderId}{' '}
             <Badge tone={refund.status === 'failed' ? 'danger' : 'warning'}>
-              {refund.status === 'failed' ? 'refusé par le fournisseur' : 'à envoyer'}
+              {wordsOf(REFUND_STATUS, refund.status)}
             </Badge>
           </Text>
           <Text size="small">
-            {PROVIDER_NAMES[refund.providerCode] ?? refund.providerCode}
-            {refund.payerPhone ? ` · payé depuis le ${refund.payerPhone}` : ''} ·{' '}
+            {wordsOf(PAYMENT_PROVIDER, refund.providerCode)}
+            {refund.payerPhone ? ` · payé depuis le ${phoneText(refund.payerPhone)}` : ''} ·{' '}
             {formatDate(refund.createdAt)}
           </Text>
           <Text size="small" tone="secondary">
@@ -138,7 +152,7 @@ export default function RefundsPage() {
               </div>
             </Stack>
           </form>
-        </Stack>
+        </section>
       ))}
     </Stack>
   );

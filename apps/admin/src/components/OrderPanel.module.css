@@ -1,0 +1,81 @@
+/* FEAT-034 (SPEC-034-03): the order's panel. */
+.panel {
+  max-width: 100%;
+}
+
+.state {
+  display: flex;
+}
+
+.people,
+.amounts,
+.times {
+  display: grid;
+  gap: calc(var(--djafat-space-1) * 1px);
+  margin: 0;
+}
+
+.people > div,
+.amounts > div,
+.times > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  column-gap: calc(var(--djafat-space-3) * 1px);
+}
+
+.people dt,
+.amounts dt,
+.times dt {
+  color: var(--djafat-color-text-secondary);
+}
+
+.people dd,
+.amounts dd,
+.times dd {
+  margin: 0;
+  text-align: right;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+
+.dishes {
+  list-style: none;
+  margin: calc(var(--djafat-space-2) * 1px) 0 0;
+  padding: 0;
+  display: grid;
+  gap: calc(var(--djafat-space-2) * 1px);
+}
+
+.dish {
+  display: flex;
+  justify-content: space-between;
+  gap: calc(var(--djafat-space-3) * 1px);
+}
+
+.options {
+  display: block;
+  font-size: calc(var(--djafat-type-size-small) * 1px);
+  color: var(--djafat-color-text-secondary);
+}
+
+.amount {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.total {
+  padding-top: calc(var(--djafat-space-2) * 1px);
+  border-top: 1px solid var(--djafat-color-border-default);
+  font-weight: var(--djafat-type-weight-bold);
+}
+
+.total dt {
+  color: var(--djafat-color-text-primary);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--djafat-space-2) * 1px);
+}

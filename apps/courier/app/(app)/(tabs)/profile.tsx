@@ -6,14 +6,15 @@ import { Screen } from '../../../components/Screen';
 import { Icon } from '../../../components/Icon';
 import { useAuth } from '../../../lib/auth-context';
 import { useCourierLive } from '../../../lib/courier-live';
-import { VEHICLE_LABELS } from '../../../lib/application';
+import { VEHICLE_ICONS, VEHICLE_LABELS } from '../../../lib/application';
 import { initialsOf } from '../../../lib/tabs';
 
 /**
  * « Profil » (FEAT-026, SPEC-026-04 R5): the person (name or « Livreur », number), « Mes papiers »
  * (FEAT-022, SPEC-022-07 R6: replace a paper once validated), the vehicle of the sign-up when
  * there is one — none for a courier created by the team — and « Déconnexion », moved from the
- * Accueil.
+ * Accueil. FEAT-033 (SPEC-033-07 R1): the person on an identity card, the vehicle with its own
+ * icon.
  */
 export default function ProfileScreen() {
   const router = useRouter();
@@ -21,7 +22,9 @@ export default function ProfileScreen() {
   const { application } = useCourierLive();
   const name = user?.fullName?.trim() ? user.fullName.trim() : null;
   const letters = initialsOf(name);
-  const vehicle = application?.vehicle ? VEHICLE_LABELS[application.vehicle] : null;
+  const vehicle = application?.vehicle
+    ? { label: VEHICLE_LABELS[application.vehicle], icon: VEHICLE_ICONS[application.vehicle] }
+    : null;
 
   return (
     <Screen tabbed>
@@ -55,11 +58,11 @@ export default function ProfileScreen() {
           <View
             style={[styles.item, styles.itemNext]}
             accessible
-            accessibilityLabel={`Véhicule : ${vehicle}`}
+            accessibilityLabel={`Véhicule : ${vehicle.label}`}
           >
-            <Icon name="bike" color={tokens.color.text.secondary} />
+            <Icon name={vehicle.icon} color={tokens.color.text.secondary} />
             <Text style={styles.itemText}>Véhicule</Text>
-            <Text style={styles.value}>{vehicle}</Text>
+            <Text style={styles.value}>{vehicle.label}</Text>
           </View>
         )}
       </View>
@@ -85,7 +88,12 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 14,
+    padding: tokens.space['4'],
     marginBottom: tokens.space['4'],
+    borderRadius: tokens.radius.lg,
+    borderWidth: 1,
+    borderColor: tokens.color.border.default,
+    backgroundColor: tokens.color.bg.surface,
   },
   avatar: {
     width: 56,

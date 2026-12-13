@@ -35,3 +35,74 @@
   gap: calc(var(--djafat-space-3) * 1px);
   margin-top: calc(var(--djafat-space-3) * 1px);
 }
+
+/* FEAT-034 (SPEC-034-05 R4): the rows as cards under 600 px. */
+.cards {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: calc(var(--djafat-space-3) * 1px);
+}
+
+.card {
+  display: grid;
+  gap: calc(var(--djafat-space-2) * 1px);
+  padding: calc(var(--djafat-space-4) * 1px);
+  border: 1px solid var(--djafat-color-border-default);
+  border-radius: calc(var(--djafat-radius-lg) * 1px);
+  background: var(--djafat-color-bg-surface);
+  min-width: 0;
+}
+
+.cardTitle {
+  font-weight: var(--djafat-type-weight-bold);
+  color: var(--djafat-color-text-primary);
+  overflow-wrap: anywhere;
+}
+
+.fields {
+  display: grid;
+  gap: calc(var(--djafat-space-1) * 1px);
+  margin: 0;
+}
+
+.field {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  column-gap: calc(var(--djafat-space-3) * 1px);
+}
+
+.field dt {
+  font-size: calc(var(--djafat-type-size-small) * 1px);
+  color: var(--djafat-color-text-secondary);
+}
+
+.field dd {
+  margin: 0;
+  text-align: right;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+
+.cardActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--djafat-space-2) * 1px);
+  padding-top: calc(var(--djafat-space-2) * 1px);
+  border-top: 1px solid var(--djafat-color-border-default);
+}
+
+/* FEAT-034 (SPEC-034-07 R2): on a phone, every button and link of a card, and the page buttons,
+   are 44 px high at least (the kit's small buttons are 36 px). */
+.card :is(a, button) {
+  min-height: calc(var(--djafat-touch-target-min) * 1px);
+}
+
+@media (max-width: 599px) {
+  .pagination :is(a, button) {
+    min-height: calc(var(--djafat-touch-target-min) * 1px);
+  }
+}
