@@ -5,12 +5,14 @@ import { useRouter } from 'next/navigation';
 import { ApiClientError, type FinanceBalances, type Settlement } from '@djafat/sdk';
 import { Heading, Text, Stack, ErrorState, Skeleton, Alert, cx } from '@djafat/ui';
 import { Button, Tabs } from '@/components/ui-client';
+import { PhonesTab } from '@/components/PhonesTab';
 import { ReceiptsTab } from '@/components/ReceiptsTab';
 import { DataTable } from '@/components/DataTable';
 import { api } from '@/lib/api';
 import { clearSession } from '@/lib/auth-storage';
 import { formatMoney } from '@/lib/format';
 import { LEDGER_ACCOUNT, PAYMENT_PROVIDER, SETTLEMENT_STATUS, wordsOf } from '@/lib/labels';
+import { financeTabFromSearch, silentCount, type FinanceTabId } from '@/lib/sms-gateways';
 import styles from './page.module.css';
 
 type LoadState = 'loading' | 'ready' | 'error';
@@ -177,31 +179,51 @@ function BalancesPanel() {
   );
 }
 
-type FinanceTab = 'balances' | 'receipts';
-
-const TABS = [
-  { id: 'balances', label: 'Soldes' },
-  { id: 'receipts', label: 'Reçus mobile money' },
-] as const;
-
 /**
- * FEAT-035 (SPEC-035-01 R1, R2): the Finance page in two tabs — « Soldes », the content it always had,
- * unchanged, open first; « Reçus mobile money », the transfers DJAFAT's merchant phone received.
- * Same people as before (finance and admins, `admin-nav.ts`).
+ * FEAT-035 (SPEC-035-01 R1, R2) and FEAT-036 (SPEC-036-01 R1): the Finance page in three tabs —
+ * « Soldes », the content it always had, open first; « Reçus mobile money »; « Téléphones SMS », the
+ * merchant phones that forward the operators' SMS. A link opens a tab (`?onglet=telephones`, from the
+ * Accueil). Same people as before (finance and admins, `admin-nav.ts`).
  */
 export default function AdminFinancePage() {
-  const [tab, setTab] = useState<FinanceTab>('balances');
+  const [tab, setTab] = useState<FinanceTabId>('balances');
+  // SPEC-036-03 R4 (v2): finance has no Accueil (« Tableau de bord » is for admins), so the silent
+  // phones are counted on their tab, where finance lands; null while unread or unreadable.
+  const [silent, setSilent] = useState<number | null>(null);
+  useEffect(() => {
+    setTab(financeTabFromSearch(window.location.search));
+    api.admin.smsGateways.list().then(
+      (phones) => setSilent(silentCount(phones)),
+      () => setSilent(null),
+    );
+  }, []);
+  const tabs = [
+    { id: 'balances', label: 'Soldes' },
+    { id: 'receipts', label: 'Reçus mobile money' },
+    {
+      id: 'phones',
+      label: 'Téléphones SMS',
+      ...(silent ? { count: silent, alert: true } : {}),
+    },
+  ];
   return (
     <Stack gap="lg">
       <Heading level={1}>Finance</Heading>
       <Tabs
         aria-label="Finance"
-        items={TABS}
+        items={tabs}
+        countLabel={(n) => `${n} téléphone${n > 1 ? 's' : ''} silencieux`}
         activeId={tab}
-        onChange={(id) => setTab(id === 'receipts' ? 'receipts' : 'balances')}
+        onChange={(id) => setTab(id === 'receipts' || id === 'phones' ? id : 'balances')}
       />
       <div role="tabpanel" id={`tabpanel-${tab}`} aria-labelledby={`tab-${tab}`}>
-        {tab === 'balances' ? <BalancesPanel /> : <ReceiptsTab />}
+        {tab === 'balances' ? (
+          <BalancesPanel />
+        ) : tab === 'receipts' ? (
+          <ReceiptsTab />
+        ) : (
+          <PhonesTab />
+        )}
       </div>
     </Stack>
   );

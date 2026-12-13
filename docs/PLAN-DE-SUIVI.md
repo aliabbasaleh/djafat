@@ -108,14 +108,16 @@ Nouveaux écrans, routes déjà là :
       côté ; l'écart d'espèces est un chiffre suivi du pilote (objectif : 0 FCFA). **Fait (FEAT-035,
       13 déc.)** : colonne « Espèces » (détenu / plafond, orange dès 80 %) et badge « Bloqué » ; vérifié
       dans Chrome.
-- [ ] **F-32** (P1) **Téléphones passerelles SMS** et SMS mis de côté (`POST` et
-      `GET /admin/sms-gateways`, `GET /admin/sms-gateways/review`). Déjà sur la feuille de route.
+- [x] **F-32** (P1) **Téléphones passerelles SMS** et SMS mis de côté (`POST` et
+      `GET /admin/sms-gateways`, `GET /admin/sms-gateways/review`). Déjà sur la feuille de route. **Fait (FEAT-036, 13 déc.)** : troisième onglet « Téléphones SMS » de la page Finance — les téléphones avec leur état (« Actif », « Silencieux », « Désactivé »), « Ajouter un téléphone » avec ses réglages et son secret montrés une fois, les SMS mis de côté avec « Saisir un reçu » prérempli ; « N téléphone(s) SMS silencieux » sur l'Accueil des admins, le nombre sur l'onglet pour la finance ; vérifié dans Chrome avec un téléphone simulé (SMS signés). Restent : F-48, F-49.
 - [ ] **F-33** (P1) Vérifier de bout en bout l'envoi et le téléchargement des papiers RCCM et NIF dans
       « Paramètres », dès que B-01 est fusionnée.
 - [ ] **F-46** (P2) « Versement d'un livreur » pour un compte finance (aujourd'hui les admins seulement).
       Attend B-29.
 - [ ] **F-47** (P1) Rapprocher à la main un reçu et une commande (route `POST …/receipts/:id/match`
       existante, mais elle demande le numéro interne du paiement). Attend B-22.
+- [ ] **F-48** (P1) Désactiver un téléphone SMS ou changer son secret (téléphone perdu). Attend B-80.
+- [ ] **F-49** (P2) Marquer un SMS mis de côté comme traité, ou le relier au reçu saisi. Attend B-81.
 - [ ] **F-34** (P2) Rembourser un paiement depuis le panneau d'une commande (`POST /payments/:id/refund`,
       rôles finance et admin).
 - [ ] **F-35** (P2) Saisir le relevé d'un opérateur dans Finance (`POST /admin/settlements` : ce que
@@ -239,6 +241,16 @@ dossier de la feature citée.
       sont faites pour un écran de l'équipe, et pour quels rôles. → F-37
 - [ ] **B-29** (P2) La liste des livreurs et leurs noms lisibles par la finance (`GET /admin/couriers`,
       `GET /admin/users/:id` : admins et support seulement). → F-46 (FEAT-035-Q05)
+
+### 3.3 bis Pour les téléphones SMS (admin, FEAT-036)
+
+- [ ] **B-80** (P1) Désactiver un téléphone SMS et lui donner un nouveau secret : aujourd'hui aucune route ne le fait, et le
+      secret d'un téléphone perdu reste valable. → F-48
+- [ ] **B-81** (P2) Marquer un SMS mis de côté comme traité (ou le relier au reçu saisi) : aujourd'hui il reste dans la liste
+      (100 au plus). → F-49
+- [ ] **B-82** (P1) Vérifier que `SMS_GATEWAY_ENCRYPTION_KEY` est réglée sur le serveur (`infra/deploy/gen-secrets.sh` la
+      crée) : sans elle, « Ajouter un téléphone » est refusé (503, « SMS ingestion is not configured », vu le 13 déc. sur
+      l'environnement de test).
 
 ### 3.4 Pour la console restaurant
 

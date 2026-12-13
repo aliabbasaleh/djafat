@@ -3,6 +3,9 @@ import { clearSession, getAccessToken, getRefreshToken, updateTokens } from './a
 
 const baseUrl = process.env['NEXT_PUBLIC_API_BASE_URL'] ?? 'http://localhost:3001/v1';
 
+/** FEAT-036: the API's address, for what a merchant phone is told to call. */
+export const apiBaseUrl = baseUrl;
+
 /** Same boundary as `apps/web`'s `lib/api.ts` — frontend code never imports a backend package directly. */
 export const api = createApiClient({
   baseUrl,
