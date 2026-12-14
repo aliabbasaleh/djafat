@@ -432,6 +432,19 @@ export class PaymentsService {
     return { paymentId: payment.id, orderId: payment.order_id };
   }
 
+  /**
+   * B-10: the customer claims they paid at the door by transfer instead of
+   * cash — before the transfer is even matched (`settleAtDoor`). `orders`
+   * needs this to stop showing cash to collect on this order (DAG: it reacts
+   * to the event, never reads `payments`' tables, same as `payment.succeeded`).
+   */
+  emitDoorClaimed(outcome: { paymentId: string; orderId: string }): void {
+    this.events.emit('payment.door_claimed', {
+      paymentId: outcome.paymentId,
+      orderId: outcome.orderId,
+    });
+  }
+
   /** Fast, same-process reaction — call AFTER commit (docs/05 §5.4). */
   emitSucceeded(outcome: { paymentId: string; orderId: string }): void {
     this.events.emit('payment.succeeded', {

@@ -578,6 +578,8 @@ export class OrdersService implements OrderAmountPort {
         restaurant_id: string;
         customer_id: string;
         currency: string;
+        status: string;
+        total_minor: bigint;
         courier_fee_minor: bigint;
         pickup_lat: number | null;
         pickup_lng: number | null;
@@ -595,7 +597,7 @@ export class OrdersService implements OrderAmountPort {
         dropoff_has_voice_note?: boolean | null;
       }>
     >`
-      SELECT o.id, o.code, o.restaurant_id, o.customer_id, o.currency, o.courier_fee_minor,
+      SELECT o.id, o.code, o.restaurant_id, o.customer_id, o.currency, o.status, o.total_minor, o.courier_fee_minor,
              ST_Y(r.geom::geometry) AS pickup_lat, ST_X(r.geom::geometry) AS pickup_lng,
              ST_Y(o.dropoff_geom::geometry) AS dropoff_lat, ST_X(o.dropoff_geom::geometry) AS dropoff_lng,
              r.name AS restaurant_name, r.address_text AS restaurant_address, r.phone AS restaurant_phone,
@@ -626,10 +628,37 @@ export class OrdersService implements OrderAmountPort {
       },
       select: { id: true },
     });
+    // B-10 (docs/08 §8.14): the customer claimed, at the door, to have paid by
+    // transfer instead of cash (`settleAtDoor`) — not a real status
+    // transition, so `fromStatus = toStatus` here; a marker row, same
+    // reason-string convention as `prepaidHistory` above (DAG: no payments read).
+    const doorClaimedHistory = await this.prisma.orderStatusHistory.findFirst({
+      where: { orderId, reason: { startsWith: 'payment.door_claimed:' } },
+      select: { id: true },
+    });
     // FEAT-015: a customer with no delivered order yet — the courier calls first.
     const priorDelivered = await this.prisma.order.count({
       where: { customerId: row.customer_id, status: 'delivered', id: { not: row.id } },
     });
+
+    // B-10 (FEAT-033-Q15, docs/08 §8.14): the cash to collect, server-computed,
+    // never a frontend estimate. `courierFeeInPool` already tells prepaid apart
+    // from cash (no payments-table read, same reasoning as above); the status
+    // window (`courier_assigned`/`picked_up`/`on_the_way`, same set
+    // `late_cancels` above uses) excludes it once delivered (collected
+    // automatically by `payments`' `delivery.delivered` reaction) or
+    // cancelled/rejected/expired (nothing left to collect) — without needing
+    // to know the payment's own status. `doorClaimedHistory` excludes it once
+    // the customer says they already paid by transfer at the door, even before
+    // that transfer is actually matched.
+    const courierHandlingNow =
+      row.status === 'courier_assigned' ||
+      row.status === 'picked_up' ||
+      row.status === 'on_the_way';
+    const amountToCollect =
+      prepaidHistory === null && doorClaimedHistory === null && courierHandlingNow
+        ? money(row.total_minor, row.currency)
+        : null;
 
     return {
       orderId: row.id,
@@ -639,6 +668,8 @@ export class OrdersService implements OrderAmountPort {
       currency: row.currency,
       courierFee: money(row.courier_fee_minor, row.currency),
       courierFeeInPool: prepaidHistory !== null,
+      amountToCollect,
+      doorTransferDeclared: doorClaimedHistory !== null,
       customerIsNew: priorDelivered === 0,
       pickup:
         row.pickup_lat !== null && row.pickup_lng !== null
@@ -1109,16 +1140,21 @@ export class OrdersService implements OrderAmountPort {
     const history = await this.prisma.orderStatusHistory.findMany({
       where: { orderId },
       orderBy: { createdAt: 'asc' },
-      select: { toStatus: true, actorRole: true, reason: true },
+      select: { fromStatus: true, toStatus: true, actorRole: true, reason: true },
     });
-    const last = history.at(-1);
+    // `payment.door_claimed` (B-10) writes a same-status marker row
+    // (fromStatus === toStatus) — never a real transition, so it must never
+    // be mistaken for the row that actually ended the order: only a real
+    // transition can tell operations who/why an order ended (PAY-04's refund
+    // reason text, `automaticRefundReason`).
+    const lastRealTransition = history.filter((h) => h.fromStatus !== h.toStatus).at(-1);
     return {
       orderId,
       orderCode: order.code,
       status: order.status as OrderStatusString,
       reachedPreparation: history.some((h) => h.toStatus === 'preparing'),
-      endedByRole: last?.actorRole ?? null,
-      endReason: last?.reason ?? null,
+      endedByRole: lastRealTransition?.actorRole ?? null,
+      endReason: lastRealTransition?.reason ?? null,
     };
   }
 
@@ -1271,6 +1307,38 @@ export class OrdersService implements OrderAmountPort {
       },
     });
     this.logger.log(`order ${payload.orderId} placed (payment ${payload.paymentId} on delivery)`);
+  }
+
+  /**
+   * B-10 (docs/08 §8.14): the customer claimed, at the door, to have paid by
+   * transfer instead of cash (`settleAtDoor`) — stops `getDeliveryContext`
+   * from still showing cash to collect on this order. Not a real status
+   * transition (no such column exists on `orders`), so this writes a marker
+   * row with `fromStatus = toStatus` — same reason-string convention as
+   * `markPlacedFromPayment`/`markPlacedForDelivery` above, just without an
+   * actual change of status. Idempotent on replay: a second marker for the
+   * same payment is harmless (only its existence is ever read), but checked
+   * first anyway to avoid piling up duplicates.
+   */
+  @OnEvent('payment.door_claimed')
+  async markDoorClaimed(payload: { orderId: string; paymentId: string }): Promise<void> {
+    const reason = `payment.door_claimed:${payload.paymentId}`;
+    const already = await this.prisma.orderStatusHistory.findFirst({
+      where: { orderId: payload.orderId, reason },
+      select: { id: true },
+    });
+    if (already) return;
+    const order = await this.prisma.order.findUnique({
+      where: { id: payload.orderId },
+      select: { status: true },
+    });
+    if (!order) return;
+    await this.prisma.orderStatusHistory.create({
+      data: { orderId: payload.orderId, fromStatus: order.status, toStatus: order.status, reason },
+    });
+    this.logger.log(
+      `order ${payload.orderId}: payment ${payload.paymentId} claimed paid at the door`,
+    );
   }
 
   /**

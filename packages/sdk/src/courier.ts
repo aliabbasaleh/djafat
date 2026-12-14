@@ -55,6 +55,21 @@ export interface DeliveryContext {
   readonly currency: string;
   readonly courierFee: MoneyJson;
   readonly courierFeeInPool: boolean;
+  /**
+   * B-10 (FEAT-033-Q15): cash to collect from the customer, server-computed —
+   * `null` when there is nothing to collect (prepaid, already collected, or
+   * the order is cancelled/rejected/expired). Never estimate this value on
+   * the client.
+   */
+  readonly amountToCollect: MoneyJson | null;
+  /**
+   * B-10 follow-up: `true` when the customer declared, from their own
+   * device, having paid by transfer at the door — not yet matched against a
+   * received transfer. `amountToCollect` is `null` either way; this is what
+   * tells "nothing to collect" apart from "verified paid" (never assume the
+   * second from the first).
+   */
+  readonly doorTransferDeclared: boolean;
   readonly pickup: { lat: number; lng: number } | null;
   readonly dropoff: { lat: number; lng: number } | null;
   readonly restaurantName: string;

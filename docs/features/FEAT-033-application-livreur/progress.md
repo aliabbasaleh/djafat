@@ -87,7 +87,9 @@ de l'inscription.
 
 ## Liste pour le propriétaire du dépôt (serveur)
 
-- Le montant en espèces à encaisser chez le client n'est pas dans la course (`DeliveryContext`) (FEAT-033-Q15).
+- ~~Le montant en espèces à encaisser chez le client n'est pas dans la course (`DeliveryContext`) (FEAT-033-Q15).~~
+  **fait (B-10)** : `DeliveryContext.amountToCollect`, backend livré (branche `feat/b10-cod-amount-to-collect`) ;
+  ticket frontend F-53 transmis.
 - Aucune route « arrivé au restaurant » (`courier_arrived_restaurant` existe dans la machine d'états) : le livreur ne
   peut signaler aucun problème avant la récupération (FEAT-033-Q28).
 - Les offres quand l'application est fermée demandent des notifications envoyées par le serveur.
