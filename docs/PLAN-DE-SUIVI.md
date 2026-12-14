@@ -130,7 +130,11 @@ Nouveaux écrans, routes déjà là :
 
 À brancher quand le backend est prêt :
 
-- [ ] **F-38** (P0) Le livreur d'une commande dans son panneau. Attend B-20.
+- [ ] **F-38** (P0) Le livreur d'une commande dans son panneau. Contrat proposé, en attente
+      de validation CTO (`docs/30-bloc-9-admin-operations-security.md` §12) : `courierId`
+      sur `GET /orders/:id`, puis `GET /admin/users/:id` (déjà utilisé pour le client) pour
+      le nom et le numéro. Peut démarrer dès la validation du §12.5, sans attendre
+      l'implémentation réelle du champ.
 - [ ] **F-39** (P1) Chercher une commande par numéro ou par date. Attend B-21.
 - [ ] **F-40** (P1) L'adresse, le paiement et l'historique d'une commande dans son panneau. Attend B-22.
 - [ ] **F-41** (P1) Le nom du restaurant dans la liste des commandes, aussi pour le support. Attend B-23.
@@ -231,9 +235,7 @@ dossier de la feature citée.
 
 ### 3.3 Pour la console admin
 
-- [ ] **B-20** (P0) Le livreur d'une commande pour l'équipe : `courierId` dans `GET /orders/:id`, ou une
-      route de l'équipe qui relie une commande à sa livraison. Pendant le pilote, le support doit savoir
-      qui a la commande. → F-38 (SPEC-034-03 v2)
+- [ ] **B-20** (P0) Le livreur d'une commande pour l'équipe. Contrat écrit (`docs/30-bloc-9-admin-operations-security.md` §12, 14 déc. 2026) : un champ `courierId` (texte ou vide) ajouté à `OrderDto` (`GET /orders/:id`, inchangé par ailleurs), résolu via `DELIVERY_TRACKING_PORT` déjà existant (DAG respecté, aucune route nouvelle) ; le nom et le numéro restent résolus par le front via `GET /admin/users/:id`, déjà utilisé pour le client. Un point reste à trancher avant implémentation (§12.5 : `courierId` exposé à TOUT lecteur d'`OrderDto`, y compris le client propriétaire — un identifiant opaque, jamais résolu sans `users:read`) ; implémentation dans une branche indépendante une fois tranché. → F-38 (SPEC-034-03 v2)
 - [ ] **B-21** (P1) Chercher une commande par numéro ou par date dans `GET /admin/orders` (aujourd'hui :
       l'étape et le restaurant seulement). → F-39
 - [ ] **B-22** (P1) L'adresse, le paiement et l'historique des états d'une commande, pour l'équipe.
