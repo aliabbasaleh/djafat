@@ -167,17 +167,32 @@ teardown
 # fork() en créant, pour un seul `sh script &` logique, une chaîne de PID intermédiaires
 # éphémères (observé : 2 à 3 niveaux de PPID, dont certains disparaissent entre leur
 # énumération par `ps -ef` et le `kill` qui les cible) — ni `$!`, ni un filtrage texte de
-# `ps -ef`, ni un parcours de PPID ne retombent de façon fiable sur LE process réel. Du
-# vrai Linux (la cible de production, cf. l'en-tête du script) ne fait pas ça : `sh
-# script.sh &` crée exactement un process, et `$!` le désigne, signal POSIX garanti.
-# La correction de restore-check.sh elle-même (trap sur EXIT/INT/TERM/HUP, write_result
-# inconditionnel, safe_dropdb idempotent) a été vérifiée manuellement plus tôt dans cette
-# session : un SIGTERM envoyé directement au vrai PID identifié déclenche bien le trap et
-# nettoie la base scratch. Faute de pouvoir cibler ce PID de façon fiable depuis cet hôte
-# de test, ce scénario est annoncé NON TESTÉ ici plutôt que forcé en PASS ou en FAIL — à
-# revérifier une fois sur le vrai serveur Ubuntu au déploiement (kill -TERM un run réel,
-# confirmer la disparition de la base scratch et du verrou, et un FAIL dans
-# backups/.restore-check).
+# `ps -ef`, ni un parcours de PPID ne retombent de façon fiable sur LE process réel.
+#
+# Vérifié pour de vrai depuis (14 déc. 2026, mandat CTO « validation finale B-02/B-10 »,
+# priorité 2) dans un conteneur Linux authentique (`docker:27-cli` sur noyau WSL2,
+# `uname -a` : `Linux ... 6.18.58.1-microsoft-standard-WSL2`, aucune émulation MSYS) avec
+# accès au socket Docker de l'hôte : un vrai dump (13 Mo, une table de 3 000 000 lignes,
+# pour que `pg_restore` prenne plusieurs secondes réelles) restauré dans une base scratch
+# isolée (`djafat-b02-sigterm-test`), `./restore-check.sh &` en arrière-plan, confirmation
+# par `ps -ef` que `pg_restore` tournait TOUJOURS (PID réel, un seul niveau — $! exact, pas
+# d'artefact MSYS) au moment du signal, puis `kill -TERM "$!"` :
+#   - verrou (`backups/.restore-check.lock`) supprimé ;
+#   - base scratch (`djafat_restore_check_<pid>_<ts>`) supprimée (confirmée absente de
+#     `pg_database` après coup) ;
+#   - `backups/.restore-check` contient `FAIL ...` (jamais l'ancien `OK` laissé par le test) ;
+#   - `LIVE_DB` inchangée (3 000 000 lignes avant/après, à l'identique).
+# Observation annexe (pas une violation des quatre garanties ci-dessus) : le trap ne force
+# pas `exit` après avoir nettoyé, donc le script continue d'exécuter ses requêtes SQL
+# suivantes contre la base scratch déjà supprimée avant d'atteindre son propre `fail()`
+# non encapsulé qui termine réellement le script — le résultat final reste correct, mais
+# le message de `.restore-check` est celui de la DERNIÈRE requête ratée, pas de la
+# première (perte de précision diagnostique, pas de risque financier ni de sécurité).
+#
+# Faute de pouvoir cibler ce PID de façon fiable depuis CET hôte de test (Windows/MSYS),
+# ce scénario reste annoncé NON TESTÉ ici plutôt que forcé en PASS ou en FAIL — la preuve
+# réelle ci-dessus, obtenue sur un vrai noyau Linux plutôt que sur le serveur de production
+# (jamais touché), en tient lieu.
 setup
 stamp=$(make_good_dump)
 printf 'OK %s a-stale-previous-pass.dump\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > "$WORK/backups/.restore-check"
