@@ -1,6 +1,6 @@
 {
   "name": "djafat",
-  "version": "0.44.2",
+  "version": "0.44.3",
   "private": true,
   "description": "DJAFAT — plateforme de livraison multi-plateforme (Tchad). Monorepo.",
   "engines": {

@@ -32,6 +32,7 @@ function fakeContext(orderId: string): OrderDeliveryContext {
     courierFee: { minor: 1000n, currency: 'XAF' },
     courierFeeInPool: true,
     amountToCollect: null,
+    doorTransferDeclared: false,
     pickup: { lat: 12.1, lng: 15.0 },
     dropoff: { lat: 12.2, lng: 15.1 },
     restaurantName: `Restaurant for ${orderId}`,

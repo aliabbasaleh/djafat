@@ -212,10 +212,16 @@ describe('B-10 — amountToCollect over a real cash-on-delivery order', () => {
       .set('Authorization', `Bearer ${courierAccess}`)
       .expect(200);
     const mine = (
-      listing.body as Array<{ id: string; context: { amountToCollect: unknown } }>
+      listing.body as Array<{
+        id: string;
+        context: { amountToCollect: unknown; doorTransferDeclared: boolean };
+      }>
     ).find((d) => d.id === deliveryId);
     expect(mine).toBeDefined();
     expect(mine!.context.amountToCollect).toEqual({ minor: totalMinor, currency });
+    // CTO review of payment.door_claimed: a plain cash order with no door
+    // claim must read as "to collect", never ambiguous with "declared paid".
+    expect(mine!.context.doorTransferDeclared).toBe(false);
 
     // Complete the delivery: (a) frees the courier for other tests sharing
     // this seeded fixture, (b) real proof that collection, once it happens

@@ -140,6 +140,7 @@ describe('OrdersService.getDeliveryContext — amountToCollect (B-10)', () => {
       const orders = build(baseRow({ status, total_minor: 7500n }), false);
       const ctx = await orders.getDeliveryContext('order-1');
       expect(ctx.amountToCollect).toEqual({ minor: 7500n, currency: 'XAF' });
+      expect(ctx.doorTransferDeclared).toBe(false);
     },
   );
 
@@ -147,6 +148,7 @@ describe('OrdersService.getDeliveryContext — amountToCollect (B-10)', () => {
     const orders = build(baseRow({ status: 'courier_assigned' }), true);
     const ctx = await orders.getDeliveryContext('order-1');
     expect(ctx.amountToCollect).toBeNull();
+    expect(ctx.doorTransferDeclared).toBe(false);
   });
 
   it('SC03 — delivered: the cash was already collected automatically, no longer shown', async () => {
@@ -186,6 +188,21 @@ describe('OrdersService.getDeliveryContext — amountToCollect (B-10)', () => {
       const orders = build(baseRow({ status, total_minor: 7500n }), false, true);
       const ctx = await orders.getDeliveryContext('order-1');
       expect(ctx.amountToCollect).toBeNull();
+      // CTO review of payment.door_claimed: `null` here must never be read as
+      // "verified paid" — this flag is what lets a courier/screen tell a mere
+      // declaration apart from genuinely confirmed collection (SC02, SC03).
+      expect(ctx.doorTransferDeclared).toBe(true);
     },
   );
+
+  it('SC08 — "nothing to collect" is not one fact: prepaid/collected vs. declared-but-unverified stay distinguishable', async () => {
+    const prepaid = build(baseRow({ status: 'courier_assigned' }), true, false);
+    const declared = build(baseRow({ status: 'courier_assigned' }), false, true);
+    const prepaidCtx = await prepaid.getDeliveryContext('order-1');
+    const declaredCtx = await declared.getDeliveryContext('order-1');
+    expect(prepaidCtx.amountToCollect).toBeNull();
+    expect(declaredCtx.amountToCollect).toBeNull();
+    expect(prepaidCtx.doorTransferDeclared).toBe(false);
+    expect(declaredCtx.doorTransferDeclared).toBe(true);
+  });
 });

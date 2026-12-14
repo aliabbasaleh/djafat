@@ -669,6 +669,7 @@ export class OrdersService implements OrderAmountPort {
       courierFee: money(row.courier_fee_minor, row.currency),
       courierFeeInPool: prepaidHistory !== null,
       amountToCollect,
+      doorTransferDeclared: doorClaimedHistory !== null,
       customerIsNew: priorDelivered === 0,
       pickup:
         row.pickup_lat !== null && row.pickup_lng !== null
@@ -1139,16 +1140,21 @@ export class OrdersService implements OrderAmountPort {
     const history = await this.prisma.orderStatusHistory.findMany({
       where: { orderId },
       orderBy: { createdAt: 'asc' },
-      select: { toStatus: true, actorRole: true, reason: true },
+      select: { fromStatus: true, toStatus: true, actorRole: true, reason: true },
     });
-    const last = history.at(-1);
+    // `payment.door_claimed` (B-10) writes a same-status marker row
+    // (fromStatus === toStatus) — never a real transition, so it must never
+    // be mistaken for the row that actually ended the order: only a real
+    // transition can tell operations who/why an order ended (PAY-04's refund
+    // reason text, `automaticRefundReason`).
+    const lastRealTransition = history.filter((h) => h.fromStatus !== h.toStatus).at(-1);
     return {
       orderId,
       orderCode: order.code,
       status: order.status as OrderStatusString,
       reachedPreparation: history.some((h) => h.toStatus === 'preparing'),
-      endedByRole: last?.actorRole ?? null,
-      endReason: last?.reason ?? null,
+      endedByRole: lastRealTransition?.actorRole ?? null,
+      endReason: lastRealTransition?.reason ?? null,
     };
   }
 

@@ -151,6 +151,20 @@ export interface OrderDeliveryContext {
    * order total, never a remainder.
    */
   readonly amountToCollect: Money | null;
+  /**
+   * B-10 follow-up (CTO review): `true` exactly when the customer has
+   * DECLARED, from their own device (`POST /payments/:id/mobile-money/door`,
+   * `@RequireRole('customer')`), that they paid by transfer at the door —
+   * before that transfer is matched against any received receipt. The
+   * payment itself stays `pending` throughout (never flips to `succeeded` on
+   * the declaration alone, never affects `order.status`). `amountToCollect`
+   * is `null` while this is `true`, same as once collection is genuinely
+   * confirmed — this field is what lets the courier (and any screen built on
+   * this context) tell the two apart: "nothing to collect" is NOT the same
+   * fact as "verified paid". A courier who doubts the claim still has
+   * grounds to wait or follow up rather than trusting a bare `null`.
+   */
+  readonly doorTransferDeclared: boolean;
   /** Null if the restaurant has no `geom` yet (unusual, but not fatal — docs/25 §6). */
   readonly pickup: GeoPoint | null;
   /** Null if the order's dropoff address was never geocoded (`geocode_status='manual'`, docs/09 B.1) — dispatch flags this for manual ops handling rather than crashing. */

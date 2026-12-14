@@ -62,6 +62,14 @@ export interface DeliveryContext {
    * the client.
    */
   readonly amountToCollect: MoneyJson | null;
+  /**
+   * B-10 follow-up: `true` when the customer declared, from their own
+   * device, having paid by transfer at the door — not yet matched against a
+   * received transfer. `amountToCollect` is `null` either way; this is what
+   * tells "nothing to collect" apart from "verified paid" (never assume the
+   * second from the first).
+   */
+  readonly doorTransferDeclared: boolean;
   readonly pickup: { lat: number; lng: number } | null;
   readonly dropoff: { lat: number; lng: number } | null;
   readonly restaurantName: string;

@@ -33,6 +33,7 @@ function offer(over: Partial<DeliveryOffer['context']> = {}, offeredAgoS = 4, fo
       courierFee: fee('1000'),
       courierFeeInPool: false,
       amountToCollect: null,
+      doorTransferDeclared: false,
       pickup: null,
       dropoff: null,
       restaurantName: 'Chez Fatimé',
