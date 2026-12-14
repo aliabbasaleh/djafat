@@ -207,3 +207,109 @@ build` (11 routes générées) + lecture de code sont les seules garanties, déc
   gestion du menu.
 - **Nouvelle (non numérotée)** : `MFA_REQUIRED_ROLES` jamais appliqué — observé, pas dans
   le périmètre de ce bloc.
+
+## 12. B-20 (14 déc. 2026) — le livreur d'une commande, pour l'équipe (spécification, pas encore implémentée)
+
+> **Statut : contrat proposé, en attente de validation CTO avant implémentation** (mandat
+> « VALIDATION FINALE B-02/B-10 ET PRÉPARATION B-20 », priorité 3). Répond à
+> `docs/PLAN-DE-SUIVI.md` **B-20** (P0) et nourrit le ticket frontend **F-38**
+> (`SPEC-034-03` v2, le panneau de détail d'une commande dans la console admin).
+
+### 12.1 Le besoin
+
+Pendant le pilote, le support doit savoir **qui porte une commande** sans accès à la base.
+Aujourd'hui : `OrderDto` (`GET /orders/:id`, servi à la fois au client et à l'équipe par
+`OrdersService.getOrderFor`) n'a pas de champ livreur, et aucune route de l'équipe ne relie
+une commande à sa livraison — `SPEC-034-03` (R1, SC01) l'attend explicitement depuis sa v2.
+
+### 12.2 Les relations existantes (lues dans le code, jamais supposées)
+
+- `Order` 1–1 `Delivery` (`deliveries.order_id`, unique) ; `Delivery.courier_id` (nullable)
+  est LE lien d'affectation — il n'existe **pas** de table `OrderAssignment` dans ce dépôt
+  (le mandat nomme un concept générique ; ici il se traduit par cette seule colonne).
+- `Courier` est 1–1 avec `User` (`courier_id = users.id`), jamais de colonnes livreur sur
+  `User` lui-même (`users.service.ts`).
+- Un canal DAG-compliant existe **déjà**, construit pour une tout autre raison
+  (`realtime`, autoriser la connexion à la room `order:{id}`) : `DELIVERY_TRACKING_PORT`
+  (`common/ports/delivery-tracking.port.ts`) expose
+  `getAssignedCourierUserIdByOrder(orderId): Promise<string | null>` — nul si aucune
+  livraison n'existe encore ou si aucun livreur n'y est affecté, jamais une levée
+  `NotFound`. `orders.service.ts` l'utilise déjà, résolu paresseusement via `ModuleRef`
+  (même raison que pour `ORDER_AMOUNT_PORT` : `DeliveriesService` injecte déjà un port
+  d'`orders`, l'injecter en retour au niveau du constructeur fermerait un cycle de DI).
+
+### 12.3 Le contrat proposé — étendre `GET /orders/:id`, pas une nouvelle route
+
+Conforme à l'instruction du mandat (« Ne crée pas de redondance si un endpoint existant
+peut être correctement étendu ») et à la préférence du plan de suivi lui-même
+(« `courierId` dans `GET /orders/:id` »).
+
+- **Route** : `GET /v1/orders/:id` (inchangée — `OrdersController`, `getOrderFor`).
+- **Rôle requis** : inchangé — l'autorisation existante (`orders:read`, propriétaire,
+  membre du restaurant, ou livreur affecté) décide déjà QUI peut lire la commande ; ce
+  n'est pas elle qui change, seulement la FORME de la réponse.
+- **Schéma de réponse** : `OrderDto` gagne `courierId: string | null`, résolu par
+  `DELIVERY_TRACKING_PORT.getAssignedCourierUserIdByOrder(orderId)` dans `getOrder`/
+  `toDto` — un appel de plus, toujours le même, pas de branchement selon le rôle de
+  l'appelant (voir §12.5 sur ce choix).
+- **Aucun livreur affecté** (`pending`/`searching_courier`, ou pas encore de `Delivery`
+  du tout) : `courierId: null` — jamais une erreur, jamais un champ absent.
+- **Un livreur est affecté** (`courier_assigned` et au-delà) : `courierId` = l'UUID du
+  livreur (`users.id`), **jamais** son nom ni son numéro directement dans cette réponse.
+- **Commande inexistante** : inchangé — 404, identique qu'elle n'existe pas ou que
+  l'appelant n'y a pas accès (`docs/19 §21`, déjà la règle de `getOrderFor`).
+- **Accès interdit** : inchangé — 404 (jamais 403, même raison).
+- **Donnée personnelle strictement nécessaire** : un UUID opaque, déjà connu de toute
+  partie légitimement en contact avec cette commande (le livreur lui-même, la plateforme) —
+  **jamais** le nom ni le numéro du livreur par ce chemin.
+
+### 12.4 Nom et numéro du livreur — réutiliser `GET /admin/users/:id`, pas un nouveau champ enrichi
+
+L'équipe résout déjà `customerId` → nom/numéro de cette façon pour le CLIENT
+(`SPEC-034-03`, « Contrats API et données » : « `GET /orders/:id`, `GET
+/admin/users/:id` ») : `GET /v1/admin/users/:id` (`users-admin.controller.ts:87`),
+`@RequireRole('admin','super_admin','support')` + `@RequirePermission('users:read')` —
+exactement les rôles que `SPEC-034-03` demande pour lire le panneau. Réponse déjà conforme
+: `{ id, phone, fullName, status, createdAt, … }`.
+
+**Proposition : le front appelle ce même endpoint avec le `courierId` reçu, sans rien
+ajouter côté serveur.** Aucun nouveau champ enrichi, aucune nouvelle route, aucune
+nouvelle vérification de permission à écrire — le même mécanisme, pour le même panneau,
+pour la deuxième personne qu'il affiche.
+
+### 12.5 Point à valider par le CTO
+
+`OrderDto` est **partagé** entre la lecture client et la lecture équipe (la même
+`getOrderFor`). Ajouter `courierId` au DTO commun l'expose donc **aussi** au client
+propriétaire de sa propre commande — un UUID brut, jamais résolu en nom/numéro sans
+`users:read` (que le client n'a jamais). Deux options :
+
+1. **Champ commun** (celle décrite ci-dessus) : la plus simple, cohérente avec le reste
+   du DTO (le client voit déjà `courierFee`, par exemple, sans que ce soit un problème).
+2. **Champ réservé à l'équipe** : `getOrderFor` résout `courierId` seulement quand l'actor
+   est staff (`admin`/`super_admin`/`support`), et omet le champ sinon — demande une
+   branche supplémentaire dans `getOrderFor` (actuellement partagée) et un type de retour
+   distinct pour ce cas (`OrderDto & { courierId: string | null }`), un peu plus de code
+   pour un gain dont la nécessité n'est pas démontrée (le client sait déjà, par son propre
+   tracking temps réel, si un livreur porte sa commande).
+
+Le choix 1 est **recommandé** (simplicité, aucune portée nouvelle — un UUID n'apprend
+rien d'actionnable à qui ne peut pas le résoudre), mais c'est une décision produit/sécurité,
+pas seulement technique — **à trancher avant implémentation**, pas unilatéralement ici.
+
+### 12.6 Audit
+
+Aucune règle d'audit nouvelle : `GET /admin/users/:id` journalise déjà via
+`AuditService.listForEntity` ce qui concerne CE compte (ses propres changements de rôle) —
+pas « qui l'a consulté ». Cette consultation est une LECTURE, au même titre que la lecture
+déjà faite aujourd'hui pour le client via ce même endpoint ; aucune nouvelle sensibilité
+n'est introduite (le support lisait déjà `GET /admin/users/:id` pour n'importe quel
+client). Pas de nouvelle exigence d'audit identifiée.
+
+### 12.7 Pas d'implémentation dans ce commit
+
+Changement proposé : `courierId: string | null` sur `OrderDto`
+(`apps/api/src/modules/orders/orders.service.ts`), résolu dans `getOrder`/`toDto` via le
+port déjà existant. Implémentation dans une branche indépendante, après validation du
+choix §12.5 — ticket frontend **F-38** transmis avec ce contrat ; le travail frontend peut
+commencer dès cette validation, sans attendre l'implémentation réelle du champ.
