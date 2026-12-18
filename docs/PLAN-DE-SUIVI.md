@@ -1,6 +1,6 @@
 # Plan de suivi DJAFAT — frontend, backend et le reste
 
-> **Mis à jour le 13 déc. 2026**, sur `main` en 0.44.1 ; dernière case cochée avec la 0.45.0 (F-75).
+> **Mis à jour le 18 déc. 2026**, sur `main` en 0.45.0 ; dernières cases cochées avec la 0.46.0 (F-77, F-79).
 > Établi à partir du code lui-même (les 183 routes de l'API, le SDK, les écrans des cinq
 > applications), de [`ROADMAP.md`](ROADMAP.md), des dossiers [`features/`](features/) et de l'audit
 > [`docs_2/`](../docs_2/FINDINGS.md).
@@ -196,16 +196,22 @@ Nouveaux écrans, routes déjà là :
       styles dans la page, couverture plus légère. La console admin reste à faire (après la PR #53).
 - [ ] **F-76** (P2) Découper l'application livreur web : un seul fichier de 1,38 Mo (386 Kio compressé) pour
       tous ses écrans ; contenu principal en 12 s en 3G lente, 3,8 s en 4G lente (FEAT-037). Charger chaque écran
-      à part (`expo-router`), retirer ce que le web n'utilise pas.
-- [ ] **F-77** (P1) Ne lire le panier et les adresses qu'une fois par page : aujourd'hui la barre du haut et la
+      à part (`expo-router`), retirer ce que le web n'utilise pas. **Essayé et retiré (18 déc., FEAT-039)** : découpée
+      par écran, elle n'est pas plus rapide (97 % du poids sont les bibliothèques communes : react-native-web, React,
+      Expo Router, navigation ; les écrans 2,5 %). Reste : alléger ces bibliothèques — le « tree-shaking » d'Expo
+      (expérimental en Expo 53) ou une mise à jour d'Expo, mesuré avant et après.
+- [x] **F-77** (P1) Ne lire le panier et les adresses qu'une fois par page : aujourd'hui la barre du haut et la
       page les demandent chacune (vu le 13 déc., FEAT-038) ; sur le panier, le contenu attend sa propre lecture,
-      1,5 s de plus en 3G lente. Partager la lecture entre la barre et la page.
+      1,5 s de plus en 3G lente. Partager la lecture entre la barre et la page. **Fait (0.46.0, 18 déc., FEAT-039)** :
+      les lectures du même moment partagées, la réponse reprise 2 s, oubliée à chaque changement ; sur le panier, 3
+      appels à l'API au lieu de 5, contenu à 11,2 s au lieu de 12,8 s (3G lente réelle).
 - [ ] **F-78** (P2) Banc de mesure comme la production : `run.mjs` sert les pages en HTTP/1.1 (6 téléchargements à
       la fois), la production en HTTP/2 par Caddy ; mesurer derrière un mandataire HTTP/2 (TLS local) pour que
       `measure.mjs` et `FE-18` disent les vrais chiffres.
-- [ ] **F-79** (P2) La console restaurant n'affiche rien avant son code (premier affichage à 9 s en 3G lente) :
+- [x] **F-79** (P2) La console restaurant n'affiche rien avant son code (premier affichage à 9 s en 3G lente) :
       envoyer le cadre de la page (menu, titre, squelette) depuis le serveur et ne garder que les données côté
-      navigateur.
+      navigateur. **Fait (0.46.0, 18 déc., FEAT-039)** : un écran d'attente neutre (logo, blocs gris, ni menu ni donnée)
+      envoyé par le serveur ; premier affichage à 3,8 s au lieu de 9,1 à 9,3 s.
 - [x] **F-74** (P2) Application livreur à 360 px : la tuile « Gains aujourd'hui » coupe « 3 000 FC… »
       (`StatTile`, depuis FEAT-033 ; vu le 13 déc.). **Fait (0.42.1, 13 déc.)** : sous 380 px le chiffre passe à 20 px et peut prendre deux lignes ; vérifié dans Chrome à 360 px (« 4 000 FCFA » entier, « 125 000 FCFA » sur deux lignes) et à 390 px (inchangé).
 
@@ -215,7 +221,7 @@ Nouveaux écrans, routes déjà là :
 - **L'argent juste (espèces et mobile money) :** F-53, F-47, F-59, F-23, F-34, F-35, F-46 (faits : F-30,
   F-31, F-51).
 - **Le support pendant le pilote :** F-38, F-39, F-40, F-41, F-32.
-- **La qualité :** F-02, F-04, F-70, F-71, F-72, F-75, F-76, F-77, F-78, F-79 (faits : F-02, F-71, F-72, F-75).
+- **La qualité :** F-02, F-04, F-70, F-71, F-72, F-75, F-76, F-77, F-78, F-79 (faits : F-02, F-71, F-72, F-75, F-77, F-79).
 
 ## 3. Backend — à faire par `aliabbasaleh`
 

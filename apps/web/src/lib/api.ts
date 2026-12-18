@@ -1,5 +1,6 @@
 import { createApiClient, djafatAppUrl, webLocksMutex, type DjafatApp } from '@djafat/sdk';
 import { clearSession, getAccessToken, getRefreshToken, updateTokens } from './auth-storage';
+import { sharedRead, withSharedRead } from './shared-reads';
 
 const publicBaseUrl = process.env['NEXT_PUBLIC_API_BASE_URL'] ?? 'http://localhost:3001/v1';
 
@@ -31,7 +32,7 @@ const baseUrl =
  * calls only ever happen from Client Components, where the token is
  * actually available.
  */
-export const api = createApiClient({
+const client = createApiClient({
   baseUrl,
   getAccessToken: () => getAccessToken(),
   // FE-02: access tokens last 15 minutes. On a 401 the SDK renews the session
@@ -44,3 +45,33 @@ export const api = createApiClient({
     withLock: webLocksMutex('djafat.web.session'),
   },
 });
+
+/**
+ * FEAT-039 (F-77): the cart and the addresses are read once for all the callers of the same moment
+ * (the header, the « Livrer à » chip, the page) and the answer is reused for 2 s; every change to
+ * them — and placing an order, which empties the cart — forgets it. A read for another session
+ * (another access token) never reuses the previous one.
+ */
+const KEEP_MS = 2_000;
+const session = () => getAccessToken() ?? '';
+const cartRead = sharedRead(() => client.cart.getCart(), KEEP_MS, session);
+const addressesRead = sharedRead(() => client.addresses.list(), KEEP_MS, session);
+
+export const api: typeof client = {
+  ...client,
+  cart: withSharedRead(client.cart, {
+    shared: { name: 'getCart', read: cartRead },
+    untouched: ['quote'],
+    forgets: [cartRead],
+  }),
+  addresses: withSharedRead(client.addresses, {
+    shared: { name: 'list', read: addressesRead },
+    untouched: ['get', 'getVoiceNote'],
+    forgets: [addressesRead],
+  }),
+  // Placing (or cancelling) an order changes the cart on the server.
+  orders: withSharedRead(client.orders, {
+    untouched: ['get', 'tracking', 'deliveryCode'],
+    forgets: [cartRead],
+  }),
+};

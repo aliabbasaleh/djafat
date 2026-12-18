@@ -10,6 +10,44 @@ One entry per review of new commits against this documentation, newest first. Th
 
 ---
 
+## S-107 — 2026-12-18 — our FEAT-039 (0.46.0), not pushed
+
+**Trigger:** our own commit (« F-77, F-79, F-76 »). **Range:** `feat/vitesse-suite` `e9c1321..4edc4df` — `1f0688e` (S-106,
+docs_2 only) and `4edc4df` (ours, 21 files), described by `docs/features/FEAT-039-vitesse-suite/`. The owner's branches
+unchanged since S-105.
+
+- **Added (ours):** shared reads of the cart and the addresses in the site's API client (`apps/web/src/lib/shared-reads.ts`,
+  `api.ts`); the restaurant console's neutral loading screen (`ConsoleLoading`), sent by the server; a Playwright test of
+  that screen (JavaScript off). Plan F-77 and F-79 ticked; F-76 updated (tried, not kept).
+- **Tried and removed (ours):** the courier app split per screen (`asyncRoutes` for the web, then with the first screen's
+  files asked at once) — no faster than the single file; `apps/courier` unchanged.
+- **Findings:** [`FE-18`](../FINDINGS.md#fe-18) further addressed on the branch (figures there). No other change.
+- **Verified:** `verify:fast` all green (24 tasks), `check:pipeline` 78/78, `check:audit` 0 errors; the browser suite
+  (3 tests) on full rebuilds; `measure.mjs --real` twice before (`main`) and twice after. Not run: the hosted CI (not
+  pushed), a real phone.
+- **Marker:** `HEAD` at `4edc4df`; the other lines unchanged.
+
+---
+
+## S-106 — 2026-12-18 — PR #68 merged (0.45.0)
+
+**Trigger:** the user's « push and merge ». **Range:** `main` `b1f49ea..e9c1321` — the merge of PR #68, whose commits
+S-103 to S-105 already read (`ef83d22`, `96826fb`, `03a80f4`, `cb813b2`, `90e7fbc`).
+
+- **On `main`:** PR #68 merged as `e9c1321` on all-green checks of `90e7fbc` (lint · typecheck · test · build,
+  integration, Windows, the browser journey, gitleaks, audit; docs skipped by scope). Version 0.45.0. FEAT-038 on
+  `main`. Not deployed.
+- **Findings:** [`TEST-13`](../FINDINGS.md#test-13) fixed on `main` — its Verify still needs a browser-job run started
+  between 21:00 and 05:00 UTC (this one ran in the day). The `semver` advisory fixed on `main`
+  ([`DEP-01`](../FINDINGS.md#dep-01) note: `check:audit` 0 errors in CI). [`FE-18`](../FINDINGS.md#fe-18) partly
+  addressed on `main` (figures in S-104); [`API-05`](../FINDINGS.md#api-05) open (backend, B-83).
+- **Branches:** `feat/premier-chargement` deleted from GitHub and locally; the checkout is detached at `e9c1321`. The
+  owner's PR #61 (« 0.44.3 »), #65 (« 0.44.4 ») and #67 (« 0.44.2 ») are below `main`'s 0.45.0: each takes the next
+  number when it updates from `main`, which also brings them the night fix.
+- **Marker:** `HEAD` and `origin/main` at `e9c1321`; the owner's lines unchanged.
+
+---
+
 ## S-105 — 2026-12-18 — a `semver` advisory fixed on our branch; the owner's PR #61, #65 and new #67
 
 **Trigger:** the user's « push and merge », four days after S-104, and the sync reminder after `git fetch`. **Range:**

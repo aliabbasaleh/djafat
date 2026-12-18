@@ -1705,6 +1705,12 @@ is missing … but required in type 'ManagementOptionGroup'`. Not run by us: the
   11.0 → 10.8 s. Still over 10 s: cart, order, account, console (content built in the browser after API calls, cart and
   addresses read twice — plan F-77; console renders nothing before its code — F-79; [`API-05`](#api-05)); the test bench
   serves HTTP/1.1 where production serves HTTP/2 (F-78). The admin console and the courier app (F-76) are not done.
+- _(updated 2026-12-18, sync S-107)_ **Further on our local branch `feat/vitesse-suite` (`4edc4df`, FEAT-039, 0.46.0),
+  RUN:** the site's cart page reads the cart and the addresses once each (3 API calls instead of 5): main content
+  12.8 → 11.2 s with the browser's network slowed; the restaurant console sends a neutral loading screen, first paint
+  9.1–9.3 → 3.8 s (its content arrives as before, 10.8 s). The courier app split per screen was measured and not kept:
+  no faster (shared libraries are 97 % of its weight). Still over 10 s: the cart, an order, the account, the console's
+  content, the courier app.
 
 ### TEST-13
 
@@ -1724,6 +1730,8 @@ is missing … but required in type 'ManagementOptionGroup'`. Not run by us: the
 - _(updated 2026-12-18, sync S-105)_ **Seen in CI (RUN, GitHub):** the job failed at that step on the owner's PR #61
   (run started 2026-12-14 22:08 UTC) and PR #65 (22:37 UTC), both based on `main`: `page.waitForURL` timed out after
   « Commander » (line 86).
+- _(updated 2026-12-18, sync S-106)_ **On `main`:** PR #68 merged as `e9c1321` (0.45.0). Its browser job passed (a
+  daytime run); the night case is verified locally, not yet in CI.
 
 ## Low
 
