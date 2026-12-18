@@ -193,6 +193,8 @@ photos fetched at 256 px. The first pass kept the HTTP cache between pages (a de
 figures are not comparable with the second pass). Per-page figures: FEAT-037 `progress.md`. _(updated 2026-12-13, sync
 S-104)_ The journey failed at night ([`TEST-13`](FINDINGS.md#test-13), fixed on `feat/premier-chargement`); FEAT-038
 adds `measure.mjs --real` (the browser's own network slowed) and `--pages`; its figures: FEAT-038 `progress.md`.
+_(updated 2026-12-18, sync S-107)_ FEAT-039 adds `console-loading.spec.mjs` (the restaurant console's server answer,
+JavaScript off); the suite has 3 tests.
 
 ### Sign-up and sign-in of the four account types _(added 2026-11-27, sync S-055)_
 

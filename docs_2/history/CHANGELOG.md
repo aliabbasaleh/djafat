@@ -8,6 +8,14 @@ Format: date · what changed · affected areas · verification · newly discover
 
 ---
 
+## 2026-12-18 — Sync S-107: FEAT-039 (0.46.0, ours, not pushed)
+
+The site's cart page reads the cart and the addresses once (content 1.6 s sooner on slow 3G); the restaurant console
+shows a loading screen at 3.8 s instead of a blank page for 9 s; the courier app split per screen was tried, measured
+no faster, and removed.
+
+---
+
 ## 2026-12-18 — Sync S-106: 0.45.0 on `main`
 
 PR #68 merged as `e9c1321` on all-green checks (FEAT-038: a lighter first load for the site and the restaurant

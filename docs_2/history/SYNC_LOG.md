@@ -10,6 +10,25 @@ One entry per review of new commits against this documentation, newest first. Th
 
 ---
 
+## S-107 — 2026-12-18 — our FEAT-039 (0.46.0), not pushed
+
+**Trigger:** our own commit (« F-77, F-79, F-76 »). **Range:** `feat/vitesse-suite` `e9c1321..4edc4df` — `1f0688e` (S-106,
+docs_2 only) and `4edc4df` (ours, 21 files), described by `docs/features/FEAT-039-vitesse-suite/`. The owner's branches
+unchanged since S-105.
+
+- **Added (ours):** shared reads of the cart and the addresses in the site's API client (`apps/web/src/lib/shared-reads.ts`,
+  `api.ts`); the restaurant console's neutral loading screen (`ConsoleLoading`), sent by the server; a Playwright test of
+  that screen (JavaScript off). Plan F-77 and F-79 ticked; F-76 updated (tried, not kept).
+- **Tried and removed (ours):** the courier app split per screen (`asyncRoutes` for the web, then with the first screen's
+  files asked at once) — no faster than the single file; `apps/courier` unchanged.
+- **Findings:** [`FE-18`](../FINDINGS.md#fe-18) further addressed on the branch (figures there). No other change.
+- **Verified:** `verify:fast` all green (24 tasks), `check:pipeline` 78/78, `check:audit` 0 errors; the browser suite
+  (3 tests) on full rebuilds; `measure.mjs --real` twice before (`main`) and twice after. Not run: the hosted CI (not
+  pushed), a real phone.
+- **Marker:** `HEAD` at `4edc4df`; the other lines unchanged.
+
+---
+
 ## S-106 — 2026-12-18 — PR #68 merged (0.45.0)
 
 **Trigger:** the user's « push and merge ». **Range:** `main` `b1f49ea..e9c1321` — the merge of PR #68, whose commits
