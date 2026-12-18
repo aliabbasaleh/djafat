@@ -10,6 +10,21 @@ One entry per review of new commits against this documentation, newest first. Th
 
 ---
 
+## S-108 — 2026-12-18 — PR #69 merged (0.46.0)
+
+**Trigger:** the user's « push and merge ». **Range:** `main` `e9c1321..af095e6` — the merge of PR #69, whose commits S-106
+and S-107 already read (`1f0688e`, `4edc4df`, `93be5c6`).
+
+- **On `main`:** PR #69 merged as `af095e6` on all-green checks of `93be5c6` (lint · typecheck · test · build,
+  integration, Windows, the browser suite with its new console test, gitleaks, audit; docs skipped by scope). Version
+  0.46.0. FEAT-039 on `main`. Not deployed.
+- **Findings:** [`FE-18`](../FINDINGS.md#fe-18) further addressed on `main` (figures in S-107); still open.
+- **Branches:** `feat/vitesse-suite` deleted from GitHub and locally; the checkout is detached at `af095e6`. The owner's
+  PR #61, #65 and #67 unchanged since S-105; each takes the next version (above 0.46.0) when it updates from `main`.
+- **Marker:** `HEAD` and `origin/main` at `af095e6`; the owner's lines unchanged.
+
+---
+
 ## S-107 — 2026-12-18 — our FEAT-039 (0.46.0), not pushed
 
 **Trigger:** our own commit (« F-77, F-79, F-76 »). **Range:** `feat/vitesse-suite` `e9c1321..4edc4df` — `1f0688e` (S-106,

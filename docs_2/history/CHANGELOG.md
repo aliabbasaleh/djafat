@@ -8,6 +8,13 @@ Format: date · what changed · affected areas · verification · newly discover
 
 ---
 
+## 2026-12-18 — Sync S-108: 0.46.0 on `main`
+
+PR #69 merged as `af095e6` on all-green checks (FEAT-039: the cart read once per page, the console's loading screen; the
+courier app's split tried and removed).
+
+---
+
 ## 2026-12-18 — Sync S-107: FEAT-039 (0.46.0, ours, not pushed)
 
 The site's cart page reads the cart and the addresses once (content 1.6 s sooner on slow 3G); the restaurant console
