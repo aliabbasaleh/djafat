@@ -470,6 +470,10 @@ verified.
   `react-native-svg` 15.11.2 in the courier app, which draws no SVG from CSS). Accepted by the user with their reason in
   the baseline (`db52a98`, on `feat/console-restaurant`, like 0.31.0 and 0.31.1); `check:audit` passes (63 advisories,
   all baselined). Goes away with the Expo upgrade.
+- _(updated 2026-12-18, sync S-105)_ **New advisory against an unchanged lock file, RUN:** `GHSA-rfgr-cjwv-66j6`
+  (`semver`, moderate, ReDoS in range parsing; fixed in 6.3.2 and 7.8.6) — `check:audit` went from 0 to 2 errors on
+  `main`'s lock file. Fixed on our branch `feat/premier-chargement` (`cb813b2`): `pnpm.overrides` pins 6.3.2 and 7.8.6
+  (6.3.1, 7.6.3, 7.8.1 and 7.8.5 were locked); `check:audit` 0 errors, `verify:fast` green. Open on `main` until merged.
 
 ### MOB-01
 
@@ -1717,6 +1721,9 @@ is missing … but required in type 'ManagementOptionGroup'`. Not run by us: the
   (`prisma db execute`; no route can), SPEC-037-01 v2 R7: 35 points at night, 50 in the day.
 - **Verify:** `pnpm test:e2e` on a fresh database at night (done at 22:12, and with CI's variables only: 2 of 2), then
   the CI job green on a run started at night once merged.
+- _(updated 2026-12-18, sync S-105)_ **Seen in CI (RUN, GitHub):** the job failed at that step on the owner's PR #61
+  (run started 2026-12-14 22:08 UTC) and PR #65 (22:37 UTC), both based on `main`: `page.waitForURL` timed out after
+  « Commander » (line 86).
 
 ## Low
 

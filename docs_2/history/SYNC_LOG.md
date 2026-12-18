@@ -10,6 +10,30 @@ One entry per review of new commits against this documentation, newest first. Th
 
 ---
 
+## S-105 — 2026-12-18 — a `semver` advisory fixed on our branch; the owner's PR #61, #65 and new #67
+
+**Trigger:** the user's « push and merge », four days after S-104, and the sync reminder after `git fetch`. **Range:**
+`feat/premier-chargement` `96826fb..cb813b2` (`03a80f4` S-104, docs_2 only; `cb813b2`, ours: `package.json`, lock file,
+ROADMAP); `origin/feat/b10-cod-amount-to-collect` `c622e07..d9d1ee8` (`8dec4f1`, `d9d1ee8`);
+`origin/fix/b-02-monitoring-restore` `93d96b5..5a993e6`; new `origin/feat/b20-courier-order-contract` (`2bc64aa`).
+`origin/main` unchanged (`b1f49ea`).
+
+- **Fixed (ours):** `GHSA-rfgr-cjwv-66j6` (`semver`, moderate), published after S-104 against the unchanged lock file —
+  `pnpm.overrides` pins 6.3.2 and 7.8.6 ([`DEP-01`](../FINDINGS.md#dep-01) note); `check:audit` back to 0 errors.
+- **Seen in CI:** [`TEST-13`](../FINDINGS.md#test-13) on the owner's PR #61 and #65 (browser job started after 22:00
+  N'Djamena). Fixed on our branch; their next run after our merge should pass.
+- **The owner's branches (read, not run by us):** PR #61 « 0.44.3 » — `doorTransferDeclared` for the courier,
+  cancellation facts ignore marker rows; integration now green. PR #65 « 0.44.4 » — interruption test proven on Linux.
+  New PR #67 « 0.44.2 » — the B-20 contract, documentation only. Details in
+  [`../UNMERGED_BRANCHES.md`](../UNMERGED_BRANCHES.md).
+- **Verified:** `verify:fast` all green after the lock file change (24 tasks); gitleaks 8.24.3 (re-downloaded, checksum
+  checked) on the branch's commits: no leak. Not run locally: the browser journey (Docker not running; the CI job runs
+  it on the pull request).
+- **Marker:** `HEAD` at `cb813b2`; `origin/feat/b10-cod-amount-to-collect` at `d9d1ee8`;
+  `origin/fix/b-02-monitoring-restore` at `5a993e6`; `origin/feat/b20-courier-order-contract` followed at `2bc64aa`.
+
+---
+
 ## S-104 — 2026-12-13 — our FEAT-038 (0.45.0), not pushed; the owner's PR #61 and #65 on top of `main`
 
 **Trigger:** our own commit (F-75, « The next frontend task I'd suggest is F-75 ») and the sync reminder after

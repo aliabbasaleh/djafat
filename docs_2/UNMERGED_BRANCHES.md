@@ -365,7 +365,12 @@ build, Windows, gitleaks and audit passed; **integration failed** on its own new
 courier within its 5 s wait). Both PR #61 and PR #65 now claim 0.43.1. _(updated 2026-12-13, sync S-104)_ Moved again onto `main` (`b1f49ea`) as `3d8c309` and
 `c622e07` (« 0.44.2 »; `c622e07` adds a self-repair to its integration test: it first finishes any delivery another
 test left on the shared seeded courier). Checks of `c622e07`: all passed — the new browser job included — except
-integration, which still fails on the same line (no offer for the test's courier within 5 s).
+integration, which still fails on the same line (no offer for the test's courier within 5 s). _(updated 2026-12-18,
+sync S-105)_ `8dec4f1` (the same commit, its integration test's repair reworked) and `d9d1ee8` (2026-12-14, « 0.44.3 »,
+the owner's answer to a review of `payment.door_claimed`): `DeliveryContext.doorTransferDeclared` (types and SDK) tells
+the courier when « nothing to collect » means « declared, not yet verified »; `getCancellationFacts` now ignores the
+`fromStatus = toStatus` marker rows; three unit tests. Checks of `d9d1ee8`: integration passes now; the browser job
+fails at night ([`TEST-13`](FINDINGS.md#test-13), run started 22:08 UTC).
 
 _(updated 2026-12-13, sync S-098)_ **`fix/b-02-monitoring-restore`, new (the owner, 2026-12-13), PR #65** — BRANCH, read,
 not run by us: `2eace77` from `f18809e` (6 files, « version 0.42.3 »). Plan B-02: `infra/deploy/healthcheck.sh` (the
@@ -380,6 +385,17 @@ fails on the format check only: `docs/ROADMAP.md` not formatted by Prettier (run
 so it now conflicts with `main` (0.43.0) and GitHub runs no check on it. _(updated 2026-12-13, sync S-100)_ Moved onto `main` as
 `6faa072` (base `3a65cf5`, version 0.43.1; the scripts and tests unchanged): every check passed, mergeable. _(updated 2026-12-13, sync S-104)_ Moved
 again onto `b1f49ea` as `93d96b5` (« 0.44.3 », scripts unchanged): every check passed, the browser job included.
+_(updated 2026-12-18, sync S-105)_ `5a993e6` (2026-12-14, « 0.44.4 »): the restore check's interruption test proven on
+a real Linux kernel (`infra/deploy/test/test-restore-check.sh`, a 13 MB dump, SIGTERM during `pg_restore`: lock and
+scratch database removed, `FAIL` written). Its browser job fails at night ([`TEST-13`](FINDINGS.md#test-13)); the rest
+green.
+
+_(added 2026-12-18, sync S-105)_ **`feat/b20-courier-order-contract`, new (the owner, 2026-12-15), PR #67** — BRANCH,
+read: `2bc64aa` from `b1f49ea` (4 files, « 0.44.2 »), documentation only. The B-20 contract
+(`docs/30-bloc-9-admin-operations-security.md` §12): `GET /orders/:id` (`OrderDto`) would gain `courierId`, resolved by
+the existing `DELIVERY_TRACKING_PORT` (no new route); the courier's name and phone stay read by the front through
+`GET /admin/users/:id` (plan F-38). Not implemented yet. Its documentation checks passed; the heavy jobs were skipped
+by scope.
 
 ## 3. `claude/compassionate-franklin-k23vcj` (41 commits) — merged into `main` on 2026-11-13 (`46d8cae`, sync S-007); branch deleted on 2026-11-28 (sync S-056)
 

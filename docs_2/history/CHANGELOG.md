@@ -8,6 +8,14 @@ Format: date · what changed · affected areas · verification · newly discover
 
 ---
 
+## 2026-12-18 — Sync S-105: `semver` advisory fixed on our branch; the owner's PRs
+
+A new moderate advisory (`semver`, ReDoS) turned `check:audit` red on `main`'s lock file; pinned to 6.3.2 and 7.8.6 on
+`feat/premier-chargement`. `TEST-13` seen on the owner's PR #61 and #65 at night. PR #61 gains `doorTransferDeclared`;
+PR #65 proves its interruption test on Linux; new PR #67 documents the B-20 contract.
+
+---
+
 ## 2026-12-13 — Sync S-104: FEAT-038 (0.45.0, ours, not pushed); the owner's PRs on `main`
 
 A lighter first load for the site and the restaurant console (font subset, per-page code, no advance downloads on a slow
