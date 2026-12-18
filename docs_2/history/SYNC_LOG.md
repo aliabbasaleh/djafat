@@ -10,6 +10,25 @@ One entry per review of new commits against this documentation, newest first. Th
 
 ---
 
+## S-106 — 2026-12-18 — PR #68 merged (0.45.0)
+
+**Trigger:** the user's « push and merge ». **Range:** `main` `b1f49ea..e9c1321` — the merge of PR #68, whose commits
+S-103 to S-105 already read (`ef83d22`, `96826fb`, `03a80f4`, `cb813b2`, `90e7fbc`).
+
+- **On `main`:** PR #68 merged as `e9c1321` on all-green checks of `90e7fbc` (lint · typecheck · test · build,
+  integration, Windows, the browser journey, gitleaks, audit; docs skipped by scope). Version 0.45.0. FEAT-038 on
+  `main`. Not deployed.
+- **Findings:** [`TEST-13`](../FINDINGS.md#test-13) fixed on `main` — its Verify still needs a browser-job run started
+  between 21:00 and 05:00 UTC (this one ran in the day). The `semver` advisory fixed on `main`
+  ([`DEP-01`](../FINDINGS.md#dep-01) note: `check:audit` 0 errors in CI). [`FE-18`](../FINDINGS.md#fe-18) partly
+  addressed on `main` (figures in S-104); [`API-05`](../FINDINGS.md#api-05) open (backend, B-83).
+- **Branches:** `feat/premier-chargement` deleted from GitHub and locally; the checkout is detached at `e9c1321`. The
+  owner's PR #61 (« 0.44.3 »), #65 (« 0.44.4 ») and #67 (« 0.44.2 ») are below `main`'s 0.45.0: each takes the next
+  number when it updates from `main`, which also brings them the night fix.
+- **Marker:** `HEAD` and `origin/main` at `e9c1321`; the owner's lines unchanged.
+
+---
+
 ## S-105 — 2026-12-18 — a `semver` advisory fixed on our branch; the owner's PR #61, #65 and new #67
 
 **Trigger:** the user's « push and merge », four days after S-104, and the sync reminder after `git fetch`. **Range:**

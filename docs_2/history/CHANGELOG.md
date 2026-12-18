@@ -8,6 +8,13 @@ Format: date · what changed · affected areas · verification · newly discover
 
 ---
 
+## 2026-12-18 — Sync S-106: 0.45.0 on `main`
+
+PR #68 merged as `e9c1321` on all-green checks (FEAT-038: a lighter first load for the site and the restaurant
+console; the browser journey's night fix; `semver` patched).
+
+---
+
 ## 2026-12-18 — Sync S-105: `semver` advisory fixed on our branch; the owner's PRs
 
 A new moderate advisory (`semver`, ReDoS) turned `check:audit` red on `main`'s lock file; pinned to 6.3.2 and 7.8.6 on

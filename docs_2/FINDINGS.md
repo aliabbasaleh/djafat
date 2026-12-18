@@ -1724,6 +1724,8 @@ is missing … but required in type 'ManagementOptionGroup'`. Not run by us: the
 - _(updated 2026-12-18, sync S-105)_ **Seen in CI (RUN, GitHub):** the job failed at that step on the owner's PR #61
   (run started 2026-12-14 22:08 UTC) and PR #65 (22:37 UTC), both based on `main`: `page.waitForURL` timed out after
   « Commander » (line 86).
+- _(updated 2026-12-18, sync S-106)_ **On `main`:** PR #68 merged as `e9c1321` (0.45.0). Its browser job passed (a
+  daytime run); the night case is verified locally, not yet in CI.
 
 ## Low
 
