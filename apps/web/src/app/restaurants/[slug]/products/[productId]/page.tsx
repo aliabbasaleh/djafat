@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Image from 'next/image';
-import Link from 'next/link';
+import { PageLink as Link } from '@djafat/ui';
 import { notFound } from 'next/navigation';
 import { ApiClientError } from '@djafat/sdk';
 import { Container, Breadcrumb, Heading, Text, Badge, cx } from '@djafat/ui';

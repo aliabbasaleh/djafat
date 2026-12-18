@@ -17,7 +17,7 @@ import net from 'node:net';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import zlib from 'node:zlib';
-import { PORTS, ORIGIN } from './support.mjs';
+import { PHONES, PORTS, ORIGIN } from './support.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 const CACHE = path.join(ROOT, '.cache/e2e');
@@ -161,6 +161,33 @@ function serveStatic(dir, port) {
   return new Promise((resolve) => server.listen(port, '127.0.0.1', () => resolve(server)));
 }
 
+/**
+ * FEAT-038: test data the seed cannot give. In a fresh database the seeded customer is brand new;
+ * between 22:00 and 06:00 in N'Djamena the cash rule (FEAT-015, `scoreCustomerTrust`) gives a new
+ * account with no delivered order 40 - 15 = 25 points, under the 30 any cash needs, so the journey
+ * failed at night (seen at 22:10). Aged by 30 days — no route can do it — the account scores 35 at
+ * night: still a first-tier customer, cash allowed for a small order, as in the day.
+ */
+async function prepareTestData() {
+  const file = path.join(CACHE, 'prepare.sql');
+  fs.writeFileSync(
+    file,
+    `UPDATE users SET created_at = LEAST(created_at, now() - interval '30 days') WHERE phone = '${PHONES.customer}';\n`,
+  );
+  await run('pnpm', [
+    '--filter',
+    '@djafat/api',
+    'exec',
+    'prisma',
+    'db',
+    'execute',
+    '--schema',
+    'prisma/schema.prisma',
+    '--file',
+    file,
+  ]);
+}
+
 async function main() {
   need([
     'DATABASE_URL',
@@ -247,6 +274,8 @@ async function main() {
     SENTRY_DSN: '',
     OTEL_EXPORTER_OTLP_ENDPOINT: '',
   };
+  log('preparing the test data (the customer aged by 30 days)');
+  await prepareTestData();
   log('starting the API and the worker');
   start('api', process.execPath, ['apps/api/dist/main.js'], server);
   start('worker', process.execPath, ['apps/worker/dist/main.js'], server);

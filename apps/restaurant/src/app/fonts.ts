@@ -7,7 +7,9 @@ import localFont from 'next/font/local';
  * fallback, so the text never jumps when the font arrives.
  */
 export const brandFont = localFont({
-  src: '../../../../packages/ui/assets/fonts/plus-jakarta-sans/PlusJakartaSans-Variable.woff2',
+  // FEAT-038 (F-75): the Latin subset, 37 KiB instead of 59 KiB, same weights and look
+  // (`packages/ui/assets/fonts/plus-jakarta-sans/SUBSET.md`).
+  src: '../../../../packages/ui/assets/fonts/plus-jakarta-sans/PlusJakartaSans-Variable-latin.woff2',
   weight: '200 800',
   style: 'normal',
   // `optional`, never `swap`: the text keeps the metric-matched fallback for the first page of a

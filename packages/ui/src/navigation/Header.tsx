@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import Link from 'next/link';
+import { PageLink as Link } from './PageLink.js';
 import { BrandLogo, type BrandImageSource } from '../brand/BrandLogo.js';
 import { Icon } from '../icons/Icon.js';
 import styles from './Navigation.module.css';

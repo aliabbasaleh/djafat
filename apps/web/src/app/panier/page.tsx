@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Route } from 'next';
-import Link from 'next/link';
+import { PageLink as Link } from '@djafat/ui';
 import { useRouter } from 'next/navigation';
 import { ApiClientError, type Address, type Cart, type CartQuote, type Order } from '@djafat/sdk';
 import { Container, Heading, Text, Stack, EmptyState, ErrorState, Skeleton, cx } from '@djafat/ui';

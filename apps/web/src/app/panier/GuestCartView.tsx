@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import type { Route } from 'next';
-import Link from 'next/link';
+import { PageLink as Link } from '@djafat/ui';
 import { Container, Heading, Text, Stack, EmptyState, Skeleton, cx } from '@djafat/ui';
 import { Button, Icon } from '@/components/ui-client';
 import { formatMoney } from '@/lib/format';

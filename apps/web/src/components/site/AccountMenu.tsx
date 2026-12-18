@@ -2,7 +2,7 @@
 
 import { useCallback, useState } from 'react';
 import type { Route } from 'next';
-import Link from 'next/link';
+import { PageLink as Link } from '@djafat/ui';
 import { useRouter } from 'next/navigation';
 import { Popover, cx } from '@djafat/ui';
 import { Icon } from '@/components/ui-client';

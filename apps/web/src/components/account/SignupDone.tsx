@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import Link from 'next/link';
+import { PageLink as Link } from '@djafat/ui';
 import { SuccessCheck, Text } from '@djafat/ui';
 import { appUrl } from '@/lib/api';
 import { signupDoneText } from '@/lib/account';

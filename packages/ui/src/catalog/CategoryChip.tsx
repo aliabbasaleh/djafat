@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import { PageLink as Link } from '../navigation/PageLink.js';
 import { cx } from '../utils/cx.js';
 import styles from './Catalog.module.css';
 

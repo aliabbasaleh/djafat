@@ -1,7 +1,7 @@
 ---
 feature: FEAT-037
 # prettier-ignore
-specs: [SPEC-037-01@1, SPEC-037-02@1, SPEC-037-03@1]
+specs: [SPEC-037-01@2, SPEC-037-02@1, SPEC-037-03@1]
 ---
 
 # FEAT-037 — Brief d'exécution

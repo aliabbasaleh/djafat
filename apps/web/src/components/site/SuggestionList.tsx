@@ -1,7 +1,7 @@
 'use client';
 
 import type { Route } from 'next';
-import Link from 'next/link';
+import { PageLink as Link } from '@djafat/ui';
 import { highlightRange, type Suggestions } from '@/lib/site-search';
 import { Icon } from '@/components/ui-client';
 import { resultsHref } from './useSuggestions';

@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import { PageLink as Link } from '@djafat/ui';
 import type { Route } from 'next';
 import styles from './SiteFooter.module.css';
 

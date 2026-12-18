@@ -9,7 +9,8 @@ these IDs instead of repeating the detail.
   their production builds, HTTP scenarios with `curl`, the three web apps in headless Chrome, and
   the hosted CI logs. Environment details: [`TESTING_AND_QUALITY_ASSURANCE.md`](TESTING_AND_QUALITY_ASSURANCE.md) §1.
 - **Vocabulary:** classification and evidence levels are defined in [`README.md`](README.md).
-- **Counts:** 3 Critical · 9 High · 23 Medium · 16 Low = 51 open findings, plus 45 resolved
+- **Counts:** 3 Critical · 9 High · 24 Medium · 17 Low = 53 open findings, plus 45 resolved
+  _(updated 2026-12-13, sync S-104: new `TEST-13` (Medium, on `main` since 0.44.1, fixed on our branch `feat/premier-chargement`) and `API-05` (Low, on `main`); `FE-18` partly addressed on that branch)_
   _(updated 2026-12-13, sync S-101: new `FE-18`, Medium, on `main` — first load too heavy for slow 3G, measured by FEAT-037; `TEST-12` fixed on the owner's branch; `TEST-02` and `QA-01` partly addressed on our local branch `feat/parcours-navigateur`)_
   _(updated 2026-12-13, sync S-095: PR #62 merged as `b87251f` — `FE-16` and `FE-17` resolved on `main`)_
   _(updated 2026-12-13, sync S-094: `FE-02` resolved on `main` — the browser part of its Verify run; `FE-16` and `FE-17` fixed on `fix/plan-f70-f74-f52` (0.42.1), open until merged; new `TEST-12`, on the owner's branch `feat/b10-cod-amount-to-collect` only, not counted)_
@@ -156,6 +157,8 @@ verified.
 | [FE-16](#fe-16)       | At 360 px the courier app's « Gains aujourd'hui » tile cuts the amount (« 3 000 FC… »)      | Broken              | Low      | RUN      |
 | [FE-17](#fe-17)       | A kit `Input` with an error still points its description at the hidden help text            | Needs Improvement   | Low      | RUN      |
 | [FE-18](#fe-18)       | Every page's first load is too heavy for slow 3G: main content after 11–15 s                | Needs Improvement   | Medium   | RUN      |
+| [TEST-13](#test-13)   | The browser journey fails between 22:00 and 06:00 N'Djamena: no cash for a new customer     | Broken              | Medium   | RUN      |
+| [API-05](#api-05)     | The API never lets browsers keep a CORS permission: an extra round trip before most calls   | Needs Improvement   | Low      | RUN      |
 
 ---
 
@@ -467,6 +470,10 @@ verified.
   `react-native-svg` 15.11.2 in the courier app, which draws no SVG from CSS). Accepted by the user with their reason in
   the baseline (`db52a98`, on `feat/console-restaurant`, like 0.31.0 and 0.31.1); `check:audit` passes (63 advisories,
   all baselined). Goes away with the Expo upgrade.
+- _(updated 2026-12-18, sync S-105)_ **New advisory against an unchanged lock file, RUN:** `GHSA-rfgr-cjwv-66j6`
+  (`semver`, moderate, ReDoS in range parsing; fixed in 6.3.2 and 7.8.6) — `check:audit` went from 0 to 2 errors on
+  `main`'s lock file. Fixed on our branch `feat/premier-chargement` (`cb813b2`): `pnpm.overrides` pins 6.3.2 and 7.8.6
+  (6.3.1, 7.6.3, 7.8.1 and 7.8.5 were locked); `check:audit` 0 errors, `verify:fast` green. Open on `main` until merged.
 
 ### MOB-01
 
@@ -770,6 +777,9 @@ properties of undefined (reading 'get')` in `new RedisService(undefined)` — Vi
   and an admin's cancel with reason and six-digit code. Passed 5 runs in a row on fresh databases. A CI job runs it on
   every pull request that touches code — not yet run on GitHub. Not covered yet: mobile money, phone orders, the mobile
   app. The fix is complete once the CI job has passed on `main`.
+- _(updated 2026-12-13, sync S-103)_ **On `main`:** PR #66 merged as `b1f49ea` (0.44.1); the CI job « parcours dans un
+  navigateur (e2e) » passed on its first hosted run (`49154819301`). The UI is now checked end to end for the order
+  journey and an admin cancel; other journeys and the mobile app still are not.
 
 ### CI-01
 
@@ -1686,8 +1696,47 @@ is missing … but required in type 'ManagementOptionGroup'`. Not run by us: the
   AVIF) and F-76 (courier app split per screen), each change measured before and after with
   `scripts/e2e/browser/measure.mjs`.
 - **Verify:** the same measurement, cache emptied, under 10 s for the main content of each page on the slow-3G profile.
+- _(updated 2026-12-13, sync S-104)_ **Partly addressed on our local branch `feat/premier-chargement` (`96826fb`,
+  FEAT-038, 0.45.0), RUN:** site and restaurant console — font subset (59 → 37 KiB, same outlines), SDK and domain
+  package (and the kit, for the site) bundled from their ES sources (site −15 to −58 KiB per page, console −17 KiB), no
+  advance download when the phone reports a slow connection, AVIF photos, console menu thumbnails resized
+  (733 → 258 KiB). With the browser's own network slowed (`measure.mjs --real`), `main` → branch: home 5.3 → 4.2 s,
+  restaurant 11.5 → 6.3 s, dish 10.9 → 7.3 s, cart 13.8 → 12.8 s, order 13.7 → 12.5 s, account 12.2 → 11.1 s, board
+  11.0 → 10.8 s. Still over 10 s: cart, order, account, console (content built in the browser after API calls, cart and
+  addresses read twice — plan F-77; console renders nothing before its code — F-79; [`API-05`](#api-05)); the test bench
+  serves HTTP/1.1 where production serves HTTP/2 (F-78). The admin console and the courier app (F-76) are not done.
+
+### TEST-13
+
+**The browser journey fails between 22:00 and 06:00 N'Djamena: no cash for a new customer** · Broken · Medium · RUN · Status: Fixed on our local branch `feat/premier-chargement` (`96826fb`), open on `main` _(added 2026-12-13, sync S-104)_
+
+- **Where:** `scripts/e2e/browser/` (FEAT-037, on `main` since 0.44.1) with the seeded customer of a fresh database and
+  the cash rule `scoreCustomerTrust` (`packages/core/src/trust/cod-trust.ts`, FEAT-015).
+- **Observed (RUN, 2026-12-13 at 22:10 N'Djamena):** the order placed on the site lands on « Payez votre commande »,
+  « Aucun moyen de paiement n'est disponible pour cette commande » — `GET /v1/payments/methods-for-order/:id` answers
+  200 without cash. A brand-new verified account with no delivered order scores 40 − 15 (night) = 25 < 30: tier T0, no
+  cash. In the day it scores 40 (T1). The CI job « parcours dans un navigateur » fails on any run started between 21:00
+  and 05:00 UTC, on every branch based on `main`.
+- **Fix:** the launcher ages the seeded customer's account by 30 days in the test database before the journey
+  (`prisma db execute`; no route can), SPEC-037-01 v2 R7: 35 points at night, 50 in the day.
+- **Verify:** `pnpm test:e2e` on a fresh database at night (done at 22:12, and with CI's variables only: 2 of 2), then
+  the CI job green on a run started at night once merged.
+- _(updated 2026-12-18, sync S-105)_ **Seen in CI (RUN, GitHub):** the job failed at that step on the owner's PR #61
+  (run started 2026-12-14 22:08 UTC) and PR #65 (22:37 UTC), both based on `main`: `page.waitForURL` timed out after
+  « Commander » (line 86).
 
 ## Low
+
+### API-05
+
+**The API never lets browsers keep a CORS permission: an extra round trip before most calls** · Needs Improvement · Low · RUN · Status: Open on `main` _(added 2026-12-13, sync S-104)_
+
+- **Where:** the API's CORS setup (`apps/api`), answering `OPTIONS` preflights without `Access-Control-Max-Age`.
+- **Observed (RUN, 2026-12-13, test stack):** `OPTIONS /v1/carts` with `Origin` and `authorization` → 204 with
+  allow-origin, methods and headers, no max-age. Browsers keep such an answer 5 s by default, so the web apps (another
+  origin than the API) ask again before most calls: one extra round trip each, about 0.4 s on slow 3G.
+- **Fix:** `maxAge` in the CORS options (for example 7200 s, Chrome's ceiling); plan B-83.
+- **Verify:** the header on a preflight; a second call to the same route within that time sends no `OPTIONS`.
 
 ### FE-16
 

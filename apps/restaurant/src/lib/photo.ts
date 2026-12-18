@@ -49,3 +49,25 @@ export async function photoForUpload(file: Blob): Promise<Blob> {
     return file;
   }
 }
+
+/**
+ * FEAT-038 (F-75): the photos Next's image optimiser may resize — the API's own files and the
+ * demo's free photos, the same list as `images.remotePatterns` in `next.config.mjs`. Anything else
+ * stays a plain `<img>`: an address the optimiser refuses would break the page.
+ */
+export function canResizePhoto(url: string, apiBaseUrl: string): boolean {
+  let photo: URL;
+  let api: URL;
+  try {
+    photo = new URL(url);
+    api = new URL(apiBaseUrl);
+  } catch {
+    return false;
+  }
+  if (photo.protocol === 'https:' && photo.hostname === 'pd.w.org') return true;
+  return (
+    photo.protocol === api.protocol &&
+    photo.hostname === api.hostname &&
+    photo.pathname.startsWith('/v1/files/')
+  );
+}

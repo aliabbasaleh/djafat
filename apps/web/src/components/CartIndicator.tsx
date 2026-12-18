@@ -1,6 +1,6 @@
 'use client';
 
-import Link from 'next/link';
+import { PageLink as Link } from '@djafat/ui';
 import { Icon } from '@/components/ui-client';
 import { cartLabel } from '@/lib/cart-summary';
 import { useCartSummary } from './site/useCartSummary';

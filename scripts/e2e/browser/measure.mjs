@@ -4,6 +4,7 @@
 // pages get their session written in the browser first. Lighthouse runs with npx: no dependency.
 //
 //   node scripts/e2e/browser/run.mjs --serve &   then   node scripts/e2e/browser/measure.mjs [--4g]
+//   [--pages=site,restaurant]  (only the pages whose name starts with one of these)
 //
 // --4g: Lighthouse's own mobile profile instead (« slow 4G »: 150 ms, 1.6 Mbit/s, CPU 4×), for
 // comparison; written to .cache/e2e/lighthouse-4g.
@@ -14,15 +15,33 @@ import path from 'node:path';
 import { PORTS, ORIGIN, PHONES, STORAGE_PREFIX, call, signIn } from './support.mjs';
 
 const SLOW_4G = process.argv.includes('--4g');
-const OUT = path.resolve(SLOW_4G ? '.cache/e2e/lighthouse-4g' : '.cache/e2e/lighthouse');
+const OUT = path.resolve(
+  SLOW_4G
+    ? '.cache/e2e/lighthouse-4g'
+    : process.argv.includes('--real')
+      ? '.cache/e2e/lighthouse-real'
+      : '.cache/e2e/lighthouse',
+);
+// --real: the browser's own network slowed down (Lighthouse `devtools` mode) instead of a
+// simulation. Slower to run and less steady, but the page sees a slow connection, as a phone
+// would (`navigator.connection`, FEAT-038's links). Same profile: 400 ms × 3.75, 400 kbit/s × 0.9.
+const REAL = process.argv.includes('--real');
 const THROTTLING = SLOW_4G
   ? ['--throttling-method=simulate']
-  : [
-      '--throttling-method=simulate',
-      '--throttling.rttMs=400',
-      '--throttling.throughputKbps=400',
-      '--throttling.cpuSlowdownMultiplier=4',
-    ];
+  : REAL
+    ? [
+        '--throttling-method=devtools',
+        '--throttling.requestLatencyMs=1500',
+        '--throttling.downloadThroughputKbps=360',
+        '--throttling.uploadThroughputKbps=360',
+        '--throttling.cpuSlowdownMultiplier=4',
+      ]
+    : [
+        '--throttling-method=simulate',
+        '--throttling.rttMs=400',
+        '--throttling.throughputKbps=400',
+        '--throttling.cpuSlowdownMultiplier=4',
+      ];
 fs.mkdirSync(OUT, { recursive: true });
 const CHROME =
   process.env.CHROME_PATH ??
@@ -142,9 +161,15 @@ async function main() {
     ['livreur-accueil', `${app}/home`],
     ['livreur-gains', `${app}/earnings`],
     ['restaurant-tableau', `${resto}/restaurant`],
+    ['restaurant-menu', `${resto}/restaurant/menu`],
   ];
+  // --pages=site,restaurant: only the pages whose name starts with one of these (FEAT-038).
+  const only = process.argv
+    .find((a) => a.startsWith('--pages='))
+    ?.slice('--pages='.length)
+    .split(',');
   const rows = [];
-  for (const [name, url] of pages) {
+  for (const [name, url] of pages.filter(([n]) => !only || only.some((p) => n.startsWith(p)))) {
     const json = path.join(OUT, `${name}.json`);
     await clearHttpCache();
     try {

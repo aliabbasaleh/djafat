@@ -8,6 +8,30 @@ Format: date · what changed · affected areas · verification · newly discover
 
 ---
 
+## 2026-12-18 — Sync S-105: `semver` advisory fixed on our branch; the owner's PRs
+
+A new moderate advisory (`semver`, ReDoS) turned `check:audit` red on `main`'s lock file; pinned to 6.3.2 and 7.8.6 on
+`feat/premier-chargement`. `TEST-13` seen on the owner's PR #61 and #65 at night. PR #61 gains `doorTransferDeclared`;
+PR #65 proves its interruption test on Linux; new PR #67 documents the B-20 contract.
+
+---
+
+## 2026-12-13 — Sync S-104: FEAT-038 (0.45.0, ours, not pushed); the owner's PRs on `main`
+
+A lighter first load for the site and the restaurant console (font subset, per-page code, no advance downloads on a slow
+connection, AVIF, console thumbnails): restaurant page 11.5 → 6.3 s in a slowed browser. New `TEST-13` (the browser
+journey failed at night, fixed on the branch) and `API-05` (no CORS max-age). PR #61 still red on integration; PR #65
+green.
+
+---
+
+## 2026-12-13 — Sync S-103: 0.44.1 on `main`
+
+PR #66 merged as `b1f49ea` on all-green checks, the new browser job included (FEAT-037: the order journey in real
+browsers, Lighthouse measurements and four fixes). `TEST-02` addressed for the order journey; `FE-18` open.
+
+---
+
 ## 2026-12-13 — Sync S-102: FEAT-037's e2e job fixed for CI (0.44.1)
 
 Its first CI run failed: the API needs storage and payment-callback settings CI does not set; the launcher now fills

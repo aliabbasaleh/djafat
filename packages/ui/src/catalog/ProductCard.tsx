@@ -1,5 +1,5 @@
 import Image from 'next/image';
-import Link from 'next/link';
+import { PageLink as Link } from '../navigation/PageLink.js';
 import { Icon } from '../icons/Icon.js';
 import { cx } from '../utils/cx.js';
 import styles from './Catalog.module.css';

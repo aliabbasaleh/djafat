@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { ApiClientError, type ManagementCategory, type ManagementProduct } from '@djafat/sdk';
 import {
@@ -25,10 +26,11 @@ import {
   type DishSaveResult,
 } from '@/components/DishPanel';
 import { StepBackLink } from '@/components/StepBackLink';
-import { api } from '@/lib/api';
+import { API_BASE_URL, api } from '@/lib/api';
 import { errorText } from '@/lib/application';
 import { clearSession } from '@/lib/auth-storage';
 import { dishLine, runSave, saveSteps, type SaveStep } from '@/lib/menu';
+import { canResizePhoto } from '@/lib/photo';
 import styles from './page.module.css';
 
 type LoadState = 'loading' | 'ready' | 'error';
@@ -362,7 +364,19 @@ export default function MenuPage() {
                             onClick={() => openDish(product, category)}
                           >
                             {line.photo ? (
-                              <img src={line.photo} alt="" className={cx(styles['thumb'])} />
+                              canResizePhoto(line.photo, API_BASE_URL) ? (
+                                // FEAT-038: resized and in AVIF (a few KiB) instead of the original
+                                // photo (up to 176 KiB for a 52 px thumbnail).
+                                <Image
+                                  src={line.photo}
+                                  alt=""
+                                  width={52}
+                                  height={52}
+                                  className={cx(styles['thumb'])}
+                                />
+                              ) : (
+                                <img src={line.photo} alt="" className={cx(styles['thumb'])} />
+                              )
                             ) : (
                               <span className={cx(styles['thumb'], styles['thumbNone'])}>
                                 <Icon name="utensils" size={20} />
