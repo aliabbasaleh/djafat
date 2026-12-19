@@ -10,6 +10,45 @@ One entry per review of new commits against this documentation, newest first. Th
 
 ---
 
+## S-109 — 2026-12-19 — our FEAT-040 (0.47.0), not pushed
+
+**Trigger:** our own commits (« F-78, F-76 »). **Range:** `feat/banc-http2` `af095e6..d61f94f` — `179d61b` (S-108, plus
+FEAT-040's `feature.md` committed with it) and `d61f94f` (ours, 21 files), described by
+`docs/features/FEAT-040-banc-http2-livreur-allege/`. The owner's branches and PR #53, #58, #61, #65, #67 unchanged
+since S-105 (fetched 2026-12-19).
+
+- **Added (ours):** Caddy 2.8.4 in Docker in front of the browser bench (`scripts/e2e/browser/run.mjs`), HTTPS and
+  HTTP/2, production's configuration; servers moved to ports 3320–3323; `served-like-production.spec.mjs`; the e2e step of
+  `verify --full` « unavailable » without Docker; `apps/courier/scripts/build-web.mjs` (web export with Expo's
+  tree-shaking, `experimentalImportSupport` for the web only). Plan F-78 and F-76 ticked; F-80 (Expo 53 → 58) and F-81
+  (precompressed courier files) added.
+- **Removed (ours):** the launcher's small static server for the courier app (Caddy serves the files).
+- **Findings:** [`FE-18`](../FINDINGS.md#fe-18) new reference on the branch (figures there); still open. No other
+  change.
+- **Verified:** `verify:fast` all green (24 tasks), `check:pipeline` 78/78, `check-specs` 0 errors; the browser suite (4
+  tests) through Caddy on a fresh database and full rebuild; the launcher without Docker (exit 2, message);
+  `measure.mjs` simulated once and `--real` twice on each bench, `--real` twice before and after tree-shaking. Not run:
+  the hosted CI (not pushed — the Linux path, Caddy on the host network, has not run yet), Windows with Docker Desktop,
+  a real phone.
+- **Marker:** `HEAD` at `d61f94f`; the other lines unchanged.
+
+---
+
+## S-108 — 2026-12-18 — PR #69 merged (0.46.0)
+
+**Trigger:** the user's « push and merge ». **Range:** `main` `e9c1321..af095e6` — the merge of PR #69, whose commits S-106
+and S-107 already read (`1f0688e`, `4edc4df`, `93be5c6`).
+
+- **On `main`:** PR #69 merged as `af095e6` on all-green checks of `93be5c6` (lint · typecheck · test · build,
+  integration, Windows, the browser suite with its new console test, gitleaks, audit; docs skipped by scope). Version
+  0.46.0. FEAT-039 on `main`. Not deployed.
+- **Findings:** [`FE-18`](../FINDINGS.md#fe-18) further addressed on `main` (figures in S-107); still open.
+- **Branches:** `feat/vitesse-suite` deleted from GitHub and locally; the checkout is detached at `af095e6`. The owner's
+  PR #61, #65 and #67 unchanged since S-105; each takes the next version (above 0.46.0) when it updates from `main`.
+- **Marker:** `HEAD` and `origin/main` at `af095e6`; the owner's lines unchanged.
+
+---
+
 ## S-107 — 2026-12-18 — our FEAT-039 (0.46.0), not pushed
 
 **Trigger:** our own commit (« F-77, F-79, F-76 »). **Range:** `feat/vitesse-suite` `e9c1321..4edc4df` — `1f0688e` (S-106,

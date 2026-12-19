@@ -317,6 +317,13 @@ if (mode === 'fast') {
         status: 'unavailable',
         detail: 'Postgres or Redis not reachable (pnpm infra:up)',
       });
+    } else if (spawnSync('docker', ['info'], { stdio: 'ignore' }).status !== 0) {
+      // FEAT-040 (F-78): the bench runs Caddy, the production server, in a container.
+      record({
+        id: 'e2e',
+        status: 'unavailable',
+        detail: 'Docker not running (the browser bench serves through Caddy in a container)',
+      });
     } else {
       step('e2e', 'pnpm', ['test:e2e']);
     }

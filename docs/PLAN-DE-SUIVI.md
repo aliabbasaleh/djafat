@@ -1,6 +1,6 @@
 # Plan de suivi DJAFAT — frontend, backend et le reste
 
-> **Mis à jour le 18 déc. 2026**, sur `main` en 0.45.0 ; dernières cases cochées avec la 0.46.0 (F-77, F-79).
+> **Mis à jour le 19 déc. 2026**, sur `main` en 0.46.0 ; dernières cases cochées avec la 0.47.0 (F-78, F-76).
 > Établi à partir du code lui-même (les 183 routes de l'API, le SDK, les écrans des cinq
 > applications), de [`ROADMAP.md`](ROADMAP.md), des dossiers [`features/`](features/) et de l'audit
 > [`docs_2/`](../docs_2/FINDINGS.md).
@@ -194,20 +194,39 @@ Nouveaux écrans, routes déjà là :
       11,5 → 6,3 s, plat 10,9 → 7,3 s, panier 13,8 → 12,8 s, compte 12,2 → 11,1 s, tableau 11,0 → 10,8 s. Pas encore
       sous 10 s : le panier, la commande, le compte et la console → F-77, F-78, F-79, B-83. Retirés après mesure :
       styles dans la page, couverture plus légère. La console admin reste à faire (après la PR #53).
-- [ ] **F-76** (P2) Découper l'application livreur web : un seul fichier de 1,38 Mo (386 Kio compressé) pour
+- [x] **F-76** (P2) Découper l'application livreur web : un seul fichier de 1,38 Mo (386 Kio compressé) pour
       tous ses écrans ; contenu principal en 12 s en 3G lente, 3,8 s en 4G lente (FEAT-037). Charger chaque écran
       à part (`expo-router`), retirer ce que le web n'utilise pas. **Essayé et retiré (18 déc., FEAT-039)** : découpée
       par écran, elle n'est pas plus rapide (97 % du poids sont les bibliothèques communes : react-native-web, React,
       Expo Router, navigation ; les écrans 2,5 %). Reste : alléger ces bibliothèques — le « tree-shaking » d'Expo
-      (expérimental en Expo 53) ou une mise à jour d'Expo, mesuré avant et après.
+      (expérimental en Expo 53) ou une mise à jour d'Expo, mesuré avant et après. **Fait (0.47.0, 19 déc.,
+      FEAT-040)** : la version web construite avec le tree-shaking d'Expo (le téléphone ne change pas) ; fichier
+      principal 1 346 → 1 195 Kio brut, 397 → 382 Kio envoyés ; premier écran 12,0 → 11,6 s, contenu 13,8 → 13,4 s
+      (3G lente réelle, banc HTTP/2). Suite : F-80 (mise à jour d'Expo), F-81 (fichiers compressés à l'avance).
 - [x] **F-77** (P1) Ne lire le panier et les adresses qu'une fois par page : aujourd'hui la barre du haut et la
       page les demandent chacune (vu le 13 déc., FEAT-038) ; sur le panier, le contenu attend sa propre lecture,
       1,5 s de plus en 3G lente. Partager la lecture entre la barre et la page. **Fait (0.46.0, 18 déc., FEAT-039)** :
       les lectures du même moment partagées, la réponse reprise 2 s, oubliée à chaque changement ; sur le panier, 3
       appels à l'API au lieu de 5, contenu à 11,2 s au lieu de 12,8 s (3G lente réelle).
-- [ ] **F-78** (P2) Banc de mesure comme la production : `run.mjs` sert les pages en HTTP/1.1 (6 téléchargements à
+- [x] **F-78** (P2) Banc de mesure comme la production : `run.mjs` sert les pages en HTTP/1.1 (6 téléchargements à
       la fois), la production en HTTP/2 par Caddy ; mesurer derrière un mandataire HTTP/2 (TLS local) pour que
-      `measure.mjs` et `FE-18` disent les vrais chiffres.
+      `measure.mjs` et `FE-18` disent les vrais chiffres. **Fait (0.47.0, 19 déc., FEAT-040)** : `pnpm test:e2e`
+      met Caddy 2.8.4 (l'image de la production) dans Docker devant tout, en HTTPS et HTTP/2, avec la configuration de
+      la production ; le parcours (local et CI) et `measure.mjs` passent par lui. En 3G lente réelle, les chiffres
+      bougent de quelques dixièmes (premiers affichages du site plus tôt, jusqu'à −1 s ; la photo de couverture d'un
+      restaurant +0,8 s, elle partage la ligne avec les vignettes) : les pages au-dessus de 10 s le restent.
+- [ ] **F-80** (P3) Mettre à jour Expo 53 → 58 (application livreur et application client, ensemble) : `expo`,
+      `expo-router` (5 → la version du SDK 58), `react-native` 0.79, `react`/`react-dom` 19.0 (à accorder avec les
+      applications Next du dépôt), `react-native-web`, `react-native-screens`, `react-native-safe-area-context`,
+      `react-native-svg`, les modules `expo-*` (audio, image-picker, location, secure-store…), un SDK à la fois
+      (`npx expo install --fix`). Revoir `metro.config.js` (pnpm ; les options de tree-shaking de FEAT-040, peut-être
+      stables), Babel, les constructions du téléphone (EAS) et les tests ; mesurer l'application livreur web avant et
+      après sur le banc. Origine : F-76 (FEAT-040), l'essentiel du poids est dans ces bibliothèques.
+- [ ] **F-81** (P2) Envoyer l'application livreur déjà compressée : Caddy compresse à la volée en `zstd` rapide (382
+      Kio) ; compressé à l'avance au plus fort, le même fichier ferait 293 Kio en Brotli (−23 %). Produire les `.br` et
+      `.zst` à la construction (`build:web`) et servir avec `file_server { precompressed br zstd gzip }` — la ligne du
+      `Caddyfile` de la production est à voir avec `aliabbasaleh` (le serveur) ; le banc la recopie. Vu le 19 déc.
+      (FEAT-040).
 - [x] **F-79** (P2) La console restaurant n'affiche rien avant son code (premier affichage à 9 s en 3G lente) :
       envoyer le cadre de la page (menu, titre, squelette) depuis le serveur et ne garder que les données côté
       navigateur. **Fait (0.46.0, 18 déc., FEAT-039)** : un écran d'attente neutre (logo, blocs gris, ni menu ni donnée)
@@ -221,7 +240,8 @@ Nouveaux écrans, routes déjà là :
 - **L'argent juste (espèces et mobile money) :** F-53, F-47, F-59, F-23, F-34, F-35, F-46 (faits : F-30,
   F-31, F-51).
 - **Le support pendant le pilote :** F-38, F-39, F-40, F-41, F-32.
-- **La qualité :** F-02, F-04, F-70, F-71, F-72, F-75, F-76, F-77, F-78, F-79 (faits : F-02, F-71, F-72, F-75, F-77, F-79).
+- **La qualité :** F-02, F-04, F-70, F-71, F-72, F-75, F-76, F-77, F-78, F-79, F-80, F-81 (faits : F-02, F-71, F-72,
+  F-75, F-76, F-77, F-78, F-79).
 
 ## 3. Backend — à faire par `aliabbasaleh`
 

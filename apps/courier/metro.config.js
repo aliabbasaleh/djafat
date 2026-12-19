@@ -18,4 +18,16 @@ config.resolver.nodeModulesPaths = [
 // Turning it off made Metro miss them (e.g. react-native -> invariant), so the
 // app could not be bundled at all.
 
+// FEAT-040 (F-76): Expo's tree-shaking (turned on by `scripts/build-web.mjs` for the web export)
+// needs the ES-module import support of the transform — for the web only: the phone apps are built
+// as before.
+const defaultTransformOptions = config.transformer.getTransformOptions;
+config.transformer.getTransformOptions = async (entryPoints, options, getDependenciesOf) => {
+  const base = defaultTransformOptions
+    ? await defaultTransformOptions(entryPoints, options, getDependenciesOf)
+    : {};
+  if (options.platform !== 'web') return base;
+  return { ...base, transform: { ...base.transform, experimentalImportSupport: true } };
+};
+
 module.exports = config;
