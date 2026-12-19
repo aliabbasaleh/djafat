@@ -12,6 +12,8 @@ export default defineConfig({
   reporter: [['list'], ['html', { open: 'never', outputFolder: '../../../.cache/e2e/report' }]],
   outputDir: '../../../.cache/e2e/results',
   use: {
+    // FEAT-040: Caddy's own test certificate (HTTPS like production).
+    ignoreHTTPSErrors: true,
     // The Chrome installed on the machine (and on GitHub's runners): no browser download.
     channel: 'chrome',
     headless: true,

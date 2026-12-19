@@ -188,6 +188,8 @@ jobs:
   # board, the courier app and the admin console built as in production, against a real API, worker,
   # PostgreSQL and Redis, with every outside provider simulated (scripts/e2e/browser/run.mjs). Same
   # rule as the other heavy jobs: not on a draft, not on a documentation-only pull request.
+  # FEAT-040 (F-78): served like production — the launcher puts Caddy (caddy:2.8.4-alpine, in the
+  # runner's Docker, on the host network) in front of every app, in HTTPS and HTTP/2.
   e2e:
     name: parcours dans un navigateur (e2e)
     needs: scope

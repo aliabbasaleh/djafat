@@ -131,6 +131,8 @@ async function main() {
       `--remote-debugging-port=${PORT}`,
       `--user-data-dir=${userDir}`,
       '--no-first-run',
+      // FEAT-040: the bench's HTTPS uses Caddy's own test certificate.
+      '--ignore-certificate-errors',
       'about:blank',
     ],
     { stdio: 'ignore' },

@@ -3,6 +3,8 @@
 // ports, start them against the PostgreSQL and Redis of the environment (DATABASE_URL, REDIS_URL,
 // the API's secrets — as CI's integration job and `pnpm verify --full` provide them), with every
 // outside provider simulated, run the Playwright journey, then stop everything.
+// FEAT-040 (F-78): served like production — Caddy 2.8.4 in Docker in front of everything, in HTTPS
+// and HTTP/2 with compression, the courier app as files (infra/deploy/Caddyfile). Needs Docker.
 //
 //   node scripts/e2e/browser/run.mjs            build, start, test, stop
 //   node scripts/e2e/browser/run.mjs --no-build reuse the last e2e build
@@ -10,21 +12,25 @@
 //
 // Needs a migrated and seeded database (`pnpm db:migrate && pnpm db:seed`). Never point it at a
 // database that matters: it places, delivers and cancels orders, and enrols the admin's MFA.
-import { spawn } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
-import http from 'node:http';
+import https from 'node:https';
 import net from 'node:net';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import zlib from 'node:zlib';
-import { PHONES, PORTS, ORIGIN } from './support.mjs';
+import { BACKEND, PHONES, PORTS, ORIGIN } from './support.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 const CACHE = path.join(ROOT, '.cache/e2e');
 const LOGS = path.join(CACHE, 'logs');
 const build = !process.argv.includes('--no-build');
 const serveOnly = process.argv.includes('--serve');
-const API_BASE = `http://localhost:${PORTS.api}/v1`;
+/** What the apps call: the API through Caddy, in HTTPS, as `https://api.<domaine>/v1` in production. */
+const API_BASE = `${ORIGIN(PORTS.api)}/v1`;
+/** The same image as production (infra/deploy/caddy.Dockerfile). */
+const CADDY_IMAGE = 'caddy:2.8.4-alpine';
+const CADDY_NAME = 'djafat-e2e-caddy';
+const CADDY_CA = path.join(CACHE, 'caddy-root.crt');
 const isWin = process.platform === 'win32';
 const children = [];
 
@@ -104,6 +110,91 @@ function stopAll() {
       else process.kill(-p.pid, 'SIGTERM'); // the group: `next start` forks a `next-server` child
     } catch {}
   }
+  spawnSync('docker', ['rm', '-f', CADDY_NAME], { stdio: 'ignore' });
+}
+
+/** Docker answers (the bench runs Caddy in a container). */
+function dockerUp() {
+  return spawnSync('docker', ['info'], { stdio: 'ignore' }).status === 0;
+}
+
+/**
+ * The test Caddyfile: production's blocks (infra/deploy/Caddyfile) on local addresses, with Caddy's
+ * own certificates. On Linux (CI) Caddy shares the machine's network and reaches the servers on
+ * 127.0.0.1; with Docker Desktop (macOS, Windows) it publishes the ports and reaches the machine
+ * through host.docker.internal.
+ */
+function caddyfile(upstream) {
+  const proxy = (port, backend) =>
+    `https://localhost:${port} {\n\tencode zstd gzip\n\treverse_proxy ${upstream}:${backend}\n}\n`;
+  return [
+    '{\n\tadmin off\n\tlocal_certs\n\tskip_install_trust\n\tauto_https disable_redirects\n}\n',
+    proxy(PORTS.web, BACKEND.web),
+    proxy(PORTS.api, BACKEND.api),
+    proxy(PORTS.admin, BACKEND.admin),
+    proxy(PORTS.restaurant, BACKEND.restaurant),
+    `https://localhost:${PORTS.courier} {\n\tencode zstd gzip\n\troot * /srv/courier\n\ttry_files {path} {path}.html /index.html\n\tfile_server\n}\n`,
+  ].join('\n');
+}
+
+async function startCaddy() {
+  const linux = process.platform === 'linux';
+  const file = path.join(CACHE, 'Caddyfile');
+  fs.writeFileSync(file, caddyfile(linux ? '127.0.0.1' : 'host.docker.internal'));
+  spawnSync('docker', ['rm', '-f', CADDY_NAME], { stdio: 'ignore' });
+  const network = linux
+    ? ['--network', 'host']
+    : Object.values(PORTS).flatMap((p) => ['-p', `127.0.0.1:${p}:${p}`]);
+  const started = spawnSync(
+    'docker',
+    [
+      'run',
+      '-d',
+      '--name',
+      CADDY_NAME,
+      ...network,
+      '-v',
+      `${file}:/etc/caddy/Caddyfile:ro`,
+      '-v',
+      `${path.join(ROOT, 'apps/courier/dist-web')}:/srv/courier:ro`,
+      CADDY_IMAGE,
+    ],
+    { stdio: ['ignore', 'ignore', 'inherit'] },
+  );
+  if (started.status !== 0) throw new Error(`Caddy did not start (docker run ${CADDY_IMAGE})`);
+  // Caddy's root certificate, so the apps' servers (Next's image optimiser) trust the HTTPS of the
+  // bench, as real certificates are trusted in production.
+  for (let i = 0; i < 60; i++) {
+    const cp = spawnSync(
+      'docker',
+      ['cp', `${CADDY_NAME}:/data/caddy/pki/authorities/local/root.crt`, CADDY_CA],
+      { stdio: 'ignore' },
+    );
+    if (cp.status === 0) return;
+    await new Promise((r) => setTimeout(r, 500));
+  }
+  throw new Error('Caddy made no certificate — see docker logs ' + CADDY_NAME);
+}
+
+/** An HTTPS address of the bench answers (through Caddy, its certificate checked). */
+async function waitForTls(url, name, ms = 90_000) {
+  const ca = fs.readFileSync(CADDY_CA);
+  const until = Date.now() + ms;
+  while (Date.now() < until) {
+    const status = await new Promise((resolve) => {
+      const req = https.get(url, { ca }, (res) => {
+        res.resume();
+        resolve(res.statusCode ?? 0);
+      });
+      req.on('error', () => resolve(0));
+      req.setTimeout(5000, () => req.destroy());
+    });
+    if (status > 0 && status < 500) return;
+    await new Promise((r) => setTimeout(r, 500));
+  }
+  throw new Error(
+    `${name} did not answer at ${url} — see .cache/e2e/logs and docker logs ${CADDY_NAME}`,
+  );
 }
 
 async function waitFor(url, name, ms = 90_000) {
@@ -116,49 +207,6 @@ async function waitFor(url, name, ms = 90_000) {
     await new Promise((r) => setTimeout(r, 500));
   }
   throw new Error(`${name} did not answer at ${url} — see .cache/e2e/logs/${name}.log`);
-}
-
-/**
- * The courier web app is static files: a tiny server with the single-page fallback, compressed like
- * production (`infra/deploy/Caddyfile`, `livreur.` site: `encode zstd gzip`) so measurements match.
- */
-function serveStatic(dir, port) {
-  const types = {
-    '.html': 'text/html',
-    '.js': 'text/javascript',
-    '.css': 'text/css',
-    '.json': 'application/json',
-    '.png': 'image/png',
-    '.svg': 'image/svg+xml',
-    '.ttf': 'font/ttf',
-    '.wav': 'audio/wav',
-    '.ico': 'image/x-icon',
-  };
-  const server = http.createServer((req, res) => {
-    const p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
-    let f = path.join(dir, p);
-    if (!f.startsWith(dir)) {
-      res.writeHead(403);
-      res.end();
-      return;
-    }
-    if (fs.existsSync(f) && fs.statSync(f).isDirectory()) f = path.join(f, 'index.html');
-    if (!fs.existsSync(f) && fs.existsSync(`${f}.html`)) f = `${f}.html`;
-    if (!fs.existsSync(f)) f = path.join(dir, 'index.html');
-    const type = types[path.extname(f)] ?? 'application/octet-stream';
-    const gzip =
-      /^(text\/|application\/json|image\/svg)/.test(type) &&
-      /\bgzip\b/.test(req.headers['accept-encoding'] ?? '');
-    res.writeHead(200, {
-      'content-type': type,
-      vary: 'Accept-Encoding',
-      ...(gzip ? { 'content-encoding': 'gzip' } : {}),
-    });
-    const body = fs.createReadStream(f);
-    if (gzip) body.pipe(zlib.createGzip()).pipe(res);
-    else body.pipe(res);
-  });
-  return new Promise((resolve) => server.listen(port, '127.0.0.1', () => resolve(server)));
 }
 
 /**
@@ -205,7 +253,16 @@ async function main() {
     console.error('[e2e] PostgreSQL or Redis not reachable — pnpm infra:up (or the CI services).');
     process.exit(2);
   }
-  for (const [name, port] of Object.entries(PORTS)) {
+  if (!dockerUp()) {
+    console.error(
+      '[e2e] Docker is not answering — the bench runs Caddy (the production server) in a container: start Docker.',
+    );
+    process.exit(2);
+  }
+  for (const [name, port] of [
+    ...Object.entries(PORTS),
+    ...Object.entries(BACKEND).map(([n, p]) => [`${n} server`, p]),
+  ]) {
     if (!(await portFree(port))) {
       console.error(`[e2e] port ${port} (${name}) is taken — stop what runs there.`);
       process.exit(2);
@@ -253,8 +310,8 @@ async function main() {
   const server = {
     NODE_ENV: 'development',
     API_HOST: '127.0.0.1',
-    API_PORT: String(PORTS.api),
-    API_PUBLIC_URL: `http://localhost:${PORTS.api}`,
+    API_PORT: String(BACKEND.api),
+    API_PUBLIC_URL: ORIGIN(PORTS.api),
     API_CORS_ORIGINS: origins,
     SMS_PROVIDER: 'mock',
     EMAIL_PROVIDER: 'mock',
@@ -270,31 +327,46 @@ async function main() {
     OBJECT_STORAGE_ACCESS_KEY_ID: process.env.OBJECT_STORAGE_ACCESS_KEY_ID ?? 'e2e',
     OBJECT_STORAGE_SECRET_ACCESS_KEY: process.env.OBJECT_STORAGE_SECRET_ACCESS_KEY ?? 'e2e',
     // Simulated payment providers call back the API of this run.
-    PAYMENT_WEBHOOK_BASE_URL: `http://localhost:${PORTS.api}/v1/payments/webhook`,
+    PAYMENT_WEBHOOK_BASE_URL: `${API_BASE}/payments/webhook`,
     SENTRY_DSN: '',
     OTEL_EXPORTER_OTLP_ENDPOINT: '',
   };
   log('preparing the test data (the customer aged by 30 days)');
   await prepareTestData();
+  log(`starting Caddy (${CADDY_IMAGE}, HTTPS and HTTP/2 like production)`);
+  await startCaddy();
   log('starting the API and the worker');
   start('api', process.execPath, ['apps/api/dist/main.js'], server);
   start('worker', process.execPath, ['apps/worker/dist/main.js'], server);
-  await waitFor(`http://127.0.0.1:${PORTS.api}/v1/health`, 'api');
+  await waitFor(`http://127.0.0.1:${BACKEND.api}/v1/health`, 'api');
 
-  log('starting the site, the consoles and the courier app');
+  log('starting the site and the consoles');
   for (const app of ['web', 'restaurant', 'admin']) {
     const next = path.join(ROOT, 'apps', app, 'node_modules', '.bin', isWin ? 'next.cmd' : 'next');
     start(
       app,
       next,
-      ['start', '-p', String(PORTS[app]), '-H', '127.0.0.1'],
-      { NODE_ENV: 'production' },
+      ['start', '-p', String(BACKEND[app]), '-H', '127.0.0.1'],
+      {
+        NODE_ENV: 'production',
+        NODE_EXTRA_CA_CERTS: CADDY_CA,
+        // As in production (infra/deploy/docker-compose.prod.yml): the site's server reaches the
+        // API directly, not through the front.
+        API_INTERNAL_BASE_URL: `http://127.0.0.1:${BACKEND.api}/v1`,
+      },
       path.join(ROOT, 'apps', app),
     );
   }
-  const courierServer = await serveStatic(path.join(ROOT, 'apps/courier/dist-web'), PORTS.courier);
   for (const app of ['web', 'restaurant', 'admin'])
-    await waitFor(`http://127.0.0.1:${PORTS[app]}/`, app);
+    await waitFor(`http://127.0.0.1:${BACKEND[app]}/`, app);
+  for (const [name, url] of [
+    ['api', `${API_BASE}/health`],
+    ['web', `${ORIGIN(PORTS.web)}/`],
+    ['restaurant', `${ORIGIN(PORTS.restaurant)}/login`],
+    ['admin', `${ORIGIN(PORTS.admin)}/`],
+    ['courier', `${ORIGIN(PORTS.courier)}/`],
+  ])
+    await waitForTls(url, `${name} (through Caddy)`);
 
   if (serveOnly) {
     log(
@@ -316,7 +388,6 @@ async function main() {
   } catch (err) {
     console.error(`[e2e] ${err.message} — report: .cache/e2e/report, server logs: .cache/e2e/logs`);
   }
-  courierServer.close();
   stopAll();
   process.exit(code);
 }

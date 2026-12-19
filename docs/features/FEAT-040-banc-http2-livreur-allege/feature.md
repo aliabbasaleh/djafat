@@ -1,7 +1,7 @@
 ---
 id: FEAT-040
 title: Le banc de test servi comme la production (Caddy, HTTPS, HTTP/2) et l'application livreur allégée
-status: draft
+status: done
 type: change
 ui: no
 ---

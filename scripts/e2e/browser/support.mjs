@@ -4,9 +4,16 @@
 import { createHmac } from 'node:crypto';
 import net from 'node:net';
 
+/**
+ * FEAT-040 (F-78): the addresses the browsers use — Caddy, the production server, in Docker, in
+ * HTTPS and HTTP/2 (its own test certificate) — and behind it, on other ports, the servers
+ * themselves (`BACKEND`). The courier app has no server: Caddy serves its files, as in production.
+ */
 export const PORTS = { api: 3311, web: 3310, admin: 3312, restaurant: 3313, courier: 3314 };
-export const API = `http://127.0.0.1:${PORTS.api}/v1`;
-export const ORIGIN = (port) => `http://localhost:${port}`;
+export const BACKEND = { api: 3321, web: 3320, admin: 3322, restaurant: 3323 };
+/** The tests' own calls (sign-ins, set-up) go straight to the API, without the test certificate. */
+export const API = `http://127.0.0.1:${BACKEND.api}/v1`;
+export const ORIGIN = (port) => `https://localhost:${port}`;
 
 /** Seeded test accounts (`apps/api/prisma/seed.ts`). */
 export const PHONES = {
