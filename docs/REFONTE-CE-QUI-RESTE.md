@@ -102,8 +102,10 @@
 ## Ordre proposé
 
 1. **FEAT-041** — page d'un restaurant, plat et panier : R-01 à R-09, R-12.
-2. **FEAT-042** — suivi, barre de commande, accueil, liste, émoji, formulaires : R-10, R-11, R-13 à R-17.
-3. R-20 avec la nouvelle construction de l'application livreur (F-50).
-4. R-21 à R-25, petits, ensemble ; R-18 mesurée après FEAT-041 et FEAT-042.
+2. **FEAT-042** — suivi d'une commande, barre « Commande en cours », bandeau hors connexion (la bannière
+   seulement : les nouveaux essais sont dans F-82, au propriétaire), derniers émoji : R-10, R-11, R-13, R-16.
+3. **FEAT-043** — accueil, liste des restaurants, formulaires des adresses et du profil : R-14, R-15, R-17.
+4. R-20 avec la nouvelle construction de l'application livreur (F-50).
+5. R-21 à R-25, petits, ensemble ; R-18 mesurée après FEAT-041 à FEAT-043.
 
 Chaque feature : questions d'abord, puis le `feature.md` à confirmer, puis la construction.

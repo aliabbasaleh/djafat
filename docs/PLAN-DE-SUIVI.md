@@ -257,6 +257,10 @@ Nouveaux écrans, routes déjà là :
       opération financière incertaine, action obsolète pendant la coupure, fermeture/réouverture avec
       actions en attente — sans doublon, état final cohérent en base. Ne sera pas considérée terminée
       simplement parce que la bannière réseau fonctionne.
+      **Partage proposé (19 déc., `mainoufils`, à confirmer ensemble) :** la bannière du site (coupure
+      détectée, dite, retour de la connexion ; R-11 de `REFONTE-CE-QUI-RESTE.md`) dans FEAT-042, par
+      `mainoufils` ; la file des nouveaux essais, les états « en attente / confirmée / à vérifier » et le
+      côté serveur, par le propriétaire.
 
 ### 2.7 Le frontend par objectif
 

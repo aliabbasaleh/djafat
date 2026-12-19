@@ -10,6 +10,7 @@ these IDs instead of repeating the detail.
   the hosted CI logs. Environment details: [`TESTING_AND_QUALITY_ASSURANCE.md`](TESTING_AND_QUALITY_ASSURANCE.md) §1.
 - **Vocabulary:** classification and evidence levels are defined in [`README.md`](README.md).
 - **Counts:** 3 Critical · 9 High · 24 Medium · 18 Low = 54 open findings, plus 45 resolved
+  _(updated 2026-12-19, sync S-113: `TEST-14` fixed on our branch `fix/verify-full-e2e-db` (0.48.1), open until merged; counts unchanged)_
   _(updated 2026-12-19, sync S-111: new `TEST-14`, Low, on `main` — local tooling only; `ORD-03` partly addressed in the site on our branch `feat/page-restaurant` (FEAT-041, 0.48.0); `FE-18` note)_
   _(updated 2026-12-13, sync S-104: new `TEST-13` (Medium, on `main` since 0.44.1, fixed on our branch `feat/premier-chargement`) and `API-05` (Low, on `main`); `FE-18` partly addressed on that branch)_
   _(updated 2026-12-13, sync S-101: new `FE-18`, Medium, on `main` — first load too heavy for slow 3G, measured by FEAT-037; `TEST-12` fixed on the owner's branch; `TEST-02` and `QA-01` partly addressed on our local branch `feat/parcours-navigateur`)_
@@ -1774,7 +1775,7 @@ is missing … but required in type 'ManagementOptionGroup'`. Not run by us: the
 
 ### TEST-14
 
-**`verify --full` runs the integration tests and the browser suite on one database: the admin journey fails** · Broken · Low · RUN · Status: Open on `main` _(added 2026-12-19, sync S-111)_
+**`verify --full` runs the integration tests and the browser suite on one database: the admin journey fails** · Broken · Low · RUN · Status: Open on `main`; fixed on `fix/verify-full-e2e-db` (`2e7c81e`, 0.48.1): `e2e` gets its own fresh database and Redis index, and `verify --full` passes both steps (RUN); resolved once merged _(added 2026-12-19, sync S-111; updated 2026-12-19, sync S-113)_
 
 - **Where:** `scripts/pipeline/verify.mjs` (`--full` runs `test:int`, then `e2e`, on the same `DATABASE_URL`);
   `apps/api/test/identity.int.spec.ts` (enrols the seeded admin in two-step login and leaves it on);
@@ -1790,6 +1791,11 @@ is missing … but required in type 'ManagementOptionGroup'`. Not run by us: the
 - **Fix:** a fresh database for `e2e` in `verify --full`, as in CI (or turn the seeded admin's two-step login off
   before the journey).
 - **Verify:** `verify --full` with PostgreSQL, Redis and Docker up: `test:int` and `e2e` both pass.
+- **Fixed on the branch (RUN, 2026-12-19, sync S-113):** `scripts/pipeline/lib/e2e-isolation.mjs` gives `e2e` a
+  database next to `DATABASE_URL`, `<name>_verify_e2e` (dropped, created, migrated, seeded), and a Redis index of its
+  own (15, or 14 when `REDIS_URL` is already on 15), emptied; `test:int` keeps the given ones. 13 tests
+  (`scripts/pipeline/test/e2e-isolation.test.mjs`). `verify --full` on an isolated test database: every step passes,
+  `test:int` (74 s) then `e2e` (133 s) on `djafat_e2e_verify_e2e` and index 15. Not run on Windows.
 
 ### FE-16
 

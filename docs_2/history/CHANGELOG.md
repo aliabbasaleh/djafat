@@ -8,6 +8,20 @@ Format: date · what changed · affected areas · verification · newly discover
 
 ---
 
+## 2026-12-19 — Sync S-113: our fix for `TEST-14` (0.48.1)
+
+On our branch `fix/verify-full-e2e-db`, `verify --full` gives the browser suite its own database and Redis index, as
+CI does; run on an isolated test database, every step passes. Plan: a proposed split of F-82 with the owner.
+
+---
+
+## 2026-12-19 — Sync S-112: 0.48.0 on `main`
+
+PR #72 merged as `6881e0b` on all-green checks (FEAT-041: a restaurant's page, the dish and the cart redone); `main`'s
+CI and Security runs green after the merge.
+
+---
+
 ## 2026-12-19 — Sync S-111: the owner's plan update (PR #71) and our FEAT-041 (0.48.0)
 
 The owner's PR #71 adds F-82 (network cuts, safe retries) and says B-27, B-30, B-46 need no backend work (real time
