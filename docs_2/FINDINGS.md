@@ -9,7 +9,8 @@ these IDs instead of repeating the detail.
   their production builds, HTTP scenarios with `curl`, the three web apps in headless Chrome, and
   the hosted CI logs. Environment details: [`TESTING_AND_QUALITY_ASSURANCE.md`](TESTING_AND_QUALITY_ASSURANCE.md) §1.
 - **Vocabulary:** classification and evidence levels are defined in [`README.md`](README.md).
-- **Counts:** 3 Critical · 9 High · 24 Medium · 17 Low = 53 open findings, plus 45 resolved
+- **Counts:** 3 Critical · 9 High · 24 Medium · 18 Low = 54 open findings, plus 45 resolved
+  _(updated 2026-12-19, sync S-111: new `TEST-14`, Low, on `main` — local tooling only; `ORD-03` partly addressed in the site on our branch `feat/page-restaurant` (FEAT-041, 0.48.0); `FE-18` note)_
   _(updated 2026-12-13, sync S-104: new `TEST-13` (Medium, on `main` since 0.44.1, fixed on our branch `feat/premier-chargement`) and `API-05` (Low, on `main`); `FE-18` partly addressed on that branch)_
   _(updated 2026-12-13, sync S-101: new `FE-18`, Medium, on `main` — first load too heavy for slow 3G, measured by FEAT-037; `TEST-12` fixed on the owner's branch; `TEST-02` and `QA-01` partly addressed on our local branch `feat/parcours-navigateur`)_
   _(updated 2026-12-13, sync S-095: PR #62 merged as `b87251f` — `FE-16` and `FE-17` resolved on `main`)_
@@ -159,6 +160,7 @@ verified.
 | [FE-18](#fe-18)       | Every page's first load is too heavy for slow 3G: main content after 11–15 s                | Needs Improvement   | Medium   | RUN      |
 | [TEST-13](#test-13)   | The browser journey fails between 22:00 and 06:00 N'Djamena: no cash for a new customer     | Broken              | Medium   | RUN      |
 | [API-05](#api-05)     | The API never lets browsers keep a CORS permission: an extra round trip before most calls   | Needs Improvement   | Low      | RUN      |
+| [TEST-14](#test-14)   | `verify --full` gives two test suites one database: the admin journey fails                 | Broken              | Low      | RUN      |
 
 ---
 
@@ -1232,6 +1234,10 @@ linux/arm64`). The stack started only with MinIO skipped and PostgreSQL forced t
 - **Observed:** an 800 XAF order was accepted for a restaurant whose minimum is 1 000 XAF.
 - **Fix:** refuse at order creation with a dedicated error code; show it in the cart.
 - **Verify:** below-minimum order → 409.
+- _(updated 2026-12-19, sync S-111)_ **Partly addressed in the site on our branch `feat/page-restaurant` (`28dd068`, FEAT-041, 0.48.0), RUN in
+  a browser:** the cart page, the cart column and the mini-cart say « Plus que X pour le minimum » and grey
+  « Commander » (« Il manque X ») under the minimum. The API still accepts such an order (unchanged): still open; the
+  server part is plan B-61.
 
 ### ORD-04
 
@@ -1723,6 +1729,14 @@ is missing … but required in type 'ManagementOptionGroup'`. Not run by us: the
   the account, the console's content, the courier app. The demo's dish photos come from the internet (`pd.w.org`); on a
   slow connection Next's optimiser gives up after 7 s (three answered 500 in one simulated pass) — a bench limit, not a
   product defect.
+- _(updated 2026-12-19, sync S-111)_ **Our branch `feat/page-restaurant` (`28dd068`, FEAT-041, 0.48.0), RUN, simulated profile only:** code
+  sent +23 KiB on a restaurant's page (menu, cart column, dish panel), +10–11 KiB on the home page, a dish and the
+  cart; accessibility 100 and layout shift at most 0.076 (as on `main`). Lighthouse's simulated LCP swings between runs
+  of one build (restaurant 6.6 or 11.8 s): content streamed after a `loading.tsx` is revealed by React at once if it
+  arrives before the browser's first frame, otherwise ~300 ms later, and the simulation then counts every request
+  started meanwhile — the same race shows in 7 of 8 earlier simulated home measures. Compare code bytes, observed
+  timings or the `--real` profile, not one simulated LCP. `--real` not re-run for FEAT-041. Figures: FEAT-041
+  `progress.md`.
 
 ### TEST-13
 
@@ -1757,6 +1771,25 @@ is missing … but required in type 'ManagementOptionGroup'`. Not run by us: the
   origin than the API) ask again before most calls: one extra round trip each, about 0.4 s on slow 3G.
 - **Fix:** `maxAge` in the CORS options (for example 7200 s, Chrome's ceiling); plan B-83.
 - **Verify:** the header on a preflight; a second call to the same route within that time sends no `OPTIONS`.
+
+### TEST-14
+
+**`verify --full` runs the integration tests and the browser suite on one database: the admin journey fails** · Broken · Low · RUN · Status: Open on `main` _(added 2026-12-19, sync S-111)_
+
+- **Where:** `scripts/pipeline/verify.mjs` (`--full` runs `test:int`, then `e2e`, on the same `DATABASE_URL`);
+  `apps/api/test/identity.int.spec.ts` (enrols the seeded admin in two-step login and leaves it on);
+  `scripts/e2e/browser/order-journey.spec.mjs` SPEC-037-01-SC02 (enrols the same admin).
+- **Observed (RUN, 2026-12-19, FEAT-041):** with PostgreSQL, Redis and Docker up, `verify --full` passes `test:int`,
+  then `e2e` fails: `POST /auth/mfa/setup` → 409 « MFA is already enabled for this account » (two runs, same result).
+  The browser suite alone on a fresh database, same build: 9 of 9. Earlier, the orders the integration tests leave on
+  the restaurant board made SC01's locator ambiguous (fixed in FEAT-041: it targets the order's card). FEAT-037 to
+  FEAT-040 have no `--full` report with both steps, so this is the first time they ran together. CI runs them as
+  separate jobs on fresh databases: not affected.
+- **Why it matters:** the local full check reports a new failure on every branch, which would hide a real browser
+  regression.
+- **Fix:** a fresh database for `e2e` in `verify --full`, as in CI (or turn the seeded admin's two-step login off
+  before the journey).
+- **Verify:** `verify --full` with PostgreSQL, Redis and Docker up: `test:int` and `e2e` both pass.
 
 ### FE-16
 
@@ -2050,6 +2083,10 @@ Last updated: 2026-11-17 (sync S-014)
 - **Fix:** SPEC-026-02 v3 marking those rules as replaced by FEAT-032; the dead code removed and its tests pointed at the
   live behaviour (FEAT-032 review, finding 5, deferred).
 - **Verify:** `pnpm check:specs` passes; no test cites a removed behaviour.
+
+- _(updated 2026-12-19, sync S-111)_ The owner's plan update (PR #71, `fa778c0`, merged as `bdcdeb7`) adds **F-82**: tell a network cut from an
+  API down, a status banner, a persisted queue of retries reusing the same `Idempotency-Key`, never replaying a payment
+  blindly. Plan only, no code; this finding stays as it is.
 
 ### TEST-10
 

@@ -200,7 +200,11 @@ front of every app, in HTTPS and HTTP/2 with production's compression and proxie
 3320–3323; the courier app is served by Caddy as files); `served-like-production.spec.mjs` checks each app arrives in
 `h2`, compressed; the suite has 4 tests, green on a fresh database and full rebuild (local only so far). Without Docker
 the launcher stops with exit 2 and `verify --full` records the step « unavailable » (RUN). New reference figures and the
-comparison with the old bench: FEAT-040 `progress.md`.
+comparison with the old bench: FEAT-040 `progress.md`. _(updated 2026-12-19, sync S-111)_ FEAT-041 (our branch `feat/page-restaurant`,
+`28dd068`, 0.48.0) adds `restaurant-page.spec.mjs` (5 tests: at the 7 widths with a two-dish cart, the page, the dish
+panel, the mini-cart and `/panier` stay within the screen; the tabs; the dish over the menu; the cart column and the
+mini-cart); the suite has 9 tests, 9 of 9 on a fresh database (local). `verify --full` with both `test:int` and
+`e2e` fails the admin journey on the shared database ([`TEST-14`](FINDINGS.md#test-14)).
 
 ### Sign-up and sign-in of the four account types _(added 2026-11-27, sync S-055)_
 

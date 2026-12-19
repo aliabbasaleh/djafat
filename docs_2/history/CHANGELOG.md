@@ -8,6 +8,15 @@ Format: date · what changed · affected areas · verification · newly discover
 
 ---
 
+## 2026-12-19 — Sync S-111: the owner's plan update (PR #71) and our FEAT-041 (0.48.0)
+
+The owner's PR #71 adds F-82 (network cuts, safe retries) and says B-27, B-30, B-46 need no backend work (real time
+only). Our FEAT-041 redoes a restaurant's page, the dish and the cart (R-01 to R-09, R-12). New `TEST-14`: the local
+`verify --full` runs the integration tests and the browser suite on one database, and the admin journey fails there;
+CI is not affected. `ORD-03` partly addressed in the site.
+
+---
+
 ## 2026-12-19 — Sync S-110: 0.47.0 on `main`
 
 PR #70 merged as `2984527` on all-green checks (FEAT-040: the browser bench served like production through Caddy, the
