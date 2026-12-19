@@ -1,13 +1,14 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 
 const FOCUSABLE_SELECTOR =
   'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 /**
  * The overlays open right now, the last one on top. Only the top one answers Escape and Tab (FEAT-032: the
- * « Toujours en pause » reminder can open over the refusal dialog — one Escape closes the reminder only).
+ * « Toujours en pause » reminder can open over the refusal dialog — one Escape closes the reminder only), and a
+ * popover's outside press (FEAT-041 review: « Retirer ce plat ? » opened from the mini-panier).
  */
 const openOverlays: symbol[] = [];
 
@@ -20,20 +21,24 @@ const openOverlays: symbol[] = [];
  * Only opening and closing re-run it: `onClose` is read from a ref, so a parent that re-renders with a new
  * function (a clock every 30 s, a list read every 20 s) never moves the focus out of a field being typed in
  * (FEAT-032 review).
+ *
+ * Returns `isOnTop()`: true while this overlay is open and no other one is open above it.
  */
 export function useOverlay(
   open: boolean,
   onClose: () => void,
   containerRef: React.RefObject<HTMLElement | null>,
-) {
+): () => boolean {
   const previouslyFocused = useRef<HTMLElement | null>(null);
   const closeRef = useRef(onClose);
   closeRef.current = onClose;
+  const tokenRef = useRef<symbol | null>(null);
 
   useEffect(() => {
     if (!open) return;
 
     const token = Symbol('overlay');
+    tokenRef.current = token;
     openOverlays.push(token);
     previouslyFocused.current = document.activeElement as HTMLElement | null;
     const container = containerRef.current;
@@ -66,7 +71,13 @@ export function useOverlay(
       document.removeEventListener('keydown', onKeyDown);
       const at = openOverlays.indexOf(token);
       if (at !== -1) openOverlays.splice(at, 1);
+      if (tokenRef.current === token) tokenRef.current = null;
       previouslyFocused.current?.focus();
     };
   }, [open, containerRef]);
+
+  return useCallback(
+    () => tokenRef.current !== null && openOverlays[openOverlays.length - 1] === tokenRef.current,
+    [],
+  );
 }

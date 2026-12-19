@@ -1,12 +1,10 @@
 import type { Metadata } from 'next';
-import Image from 'next/image';
 import { PageLink as Link } from '@djafat/ui';
 import { notFound } from 'next/navigation';
 import { ApiClientError } from '@djafat/sdk';
-import { Container, Breadcrumb, Heading, Text, Badge, cx } from '@djafat/ui';
-import { ProductOptionsForm } from '@/components/ProductOptionsForm';
+import { Container, Breadcrumb, Heading, cx } from '@djafat/ui';
+import { DishDetail } from '@/components/menu/DishDetail';
 import { api } from '@/lib/api';
-import { formatMoney } from '@/lib/format';
 import styles from './page.module.css';
 
 export const dynamic = 'force-dynamic';
@@ -56,6 +54,9 @@ export async function generateMetadata({
  * §35, §41; docs/21 §9; docs/22 §17.5). Option/quantity selection and
  * "Ajouter au panier" live in `ProductOptionsForm`, a Client Component —
  * the page itself stays a Server Component for the initial fetch/SEO.
+ *
+ * FEAT-041 (SPEC-041-02-SC06): opened directly (a shared link, a reload), the dish's whole page, as
+ * before; from the menu, the same dish opens in a panel over it (`@panel`). « Ajouter » stays here.
  */
 export default async function ProductDetailPage({ params }: { params: Promise<RouteParams> }) {
   const { slug, productId } = await params;
@@ -88,41 +89,12 @@ export default async function ProductDetailPage({ params }: { params: Promise<Ro
         linkAs={BreadcrumbLink}
       />
 
-      <div className={cx(styles['imageWrap'])}>
-        {product.imageUrl ? (
-          <Image
-            src={product.imageUrl}
-            alt=""
-            fill
-            sizes="(max-width: 600px) 100vw, 600px"
-            className={cx(styles['image'])}
-            priority
-          />
-        ) : (
-          <div className={cx(styles['imageFallback'])} aria-hidden="true">
-            🍲
-          </div>
-        )}
-      </div>
-
-      <div className={cx(styles['body'])}>
-        <Heading level={1}>{product.name}</Heading>
-        {product.description && <Text tone="secondary">{product.description}</Text>}
-        <Text size="body" weight="bold" tone="brand" className={cx(styles['price'])}>
-          {formatMoney(product.price)}
-        </Text>
-
-        {!product.isAvailable && (
-          <div role="status" className={cx(styles['unavailable'])}>
-            <Badge tone="warning">Indisponible pour le moment</Badge>
-          </div>
-        )}
-
-        <ProductOptionsForm
-          product={product}
-          restaurant={{ id: restaurant.id, slug: restaurant.slug, name: restaurant.name }}
-        />
-      </div>
+      <DishDetail
+        product={product}
+        restaurant={restaurant}
+        heading={<Heading level={1}>{product.name}</Heading>}
+        imageSizes="(max-width: 600px) 100vw, 600px"
+      />
     </Container>
   );
 }

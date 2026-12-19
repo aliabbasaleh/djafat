@@ -59,7 +59,7 @@ test.beforeAll(async () => {
   ]);
 });
 
-test('SPEC-037-01-SC01 (FEAT-037-AC02) — commande en espèces, acceptée, prête, livrée avec le code, « Livrée » chez le client', async ({
+test('SPEC-037-01-SC01 (FEAT-037-AC02), SPEC-041-04-SC04 (FEAT-041-AC12) — commande en espèces, acceptée, prête, livrée avec le code, « Livrée » chez le client', async ({
   browser,
 }) => {
   test.setTimeout(5 * 60_000);
@@ -80,6 +80,8 @@ test('SPEC-037-01-SC01 (FEAT-037-AC02) — commande en espèces, acceptée, prê
   );
   await shop.getByRole('button', { name: 'Ajouter au panier' }).first().click();
   await added;
+  // FEAT-041 (FEAT-041-Q27): the dish opens over the menu and « Ajouter » stays there.
+  await expect(shop.getByRole('status').filter({ hasText: 'Ajouté au panier' })).toBeVisible();
   await shop.goto('/panier');
   await shop.getByLabel('Espèces à la livraison').check();
   await shop.getByRole('button', { name: 'Commander', exact: true }).click();
@@ -93,11 +95,13 @@ test('SPEC-037-01-SC01 (FEAT-037-AC02) — commande en espèces, acceptée, prê
   });
   const board = await consoleCtx.newPage();
   await board.goto('/restaurant');
-  const card = board.locator('article, li, section').filter({ hasText: order.code }).first();
+  // The order's own card (`OrderCard`, an <article>), not its column (a <section>): the board may hold
+  // other orders — the integration tests', when `verify --full` runs both on one database.
+  const card = board.locator('article').filter({ hasText: order.code }).first();
   await expect(card).toBeVisible({ timeout: 30_000 });
   await card.getByRole('button', { name: 'Accepter' }).click();
   const preparing = board
-    .locator('article, li, section')
+    .locator('article')
     .filter({ hasText: order.code })
     .filter({ has: board.getByRole('button', { name: 'Marquer prête' }) })
     .first();

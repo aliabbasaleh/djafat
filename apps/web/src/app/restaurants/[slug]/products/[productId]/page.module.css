@@ -5,38 +5,3 @@
 .breadcrumb {
   margin: calc(var(--djafat-space-3) * 1px) 0 0;
 }
-
-.imageWrap {
-  position: relative;
-  width: 100%;
-  aspect-ratio: 4 / 3;
-  margin-top: calc(var(--djafat-space-3) * 1px);
-  background: var(--djafat-color-bg-surface-alt);
-  border-radius: calc(var(--djafat-radius-lg) * 1px);
-  overflow: hidden;
-}
-
-.image {
-  object-fit: cover;
-}
-
-.imageFallback {
-  width: 100%;
-  height: 100%;
-  display: grid;
-  place-items: center;
-  font-size: calc(var(--djafat-type-size-display) * 2px);
-}
-
-.body {
-  padding-top: calc(var(--djafat-space-4) * 1px);
-}
-
-.price {
-  display: block;
-  font-size: calc(var(--djafat-type-size-h1) * 1px);
-}
-
-.unavailable {
-  margin: 0 0 calc(var(--djafat-space-4) * 1px);
-}

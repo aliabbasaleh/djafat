@@ -1,0 +1,109 @@
+# Refonte de l'interface — ce qui reste
+
+> Relevé le 19 déc. 2026 dans le code (`main` en 0.47.0), phase par phase, contre le plan de
+> la refonte du 29 nov. (huit phases, 0 à 7). Les essais sur de vrais téléphones n'y sont pas : ils sont
+> dans [`PLAN-DE-SUIVI.md`](PLAN-DE-SUIVI.md) (F-01, F-20, F-50).
+>
+> **Frontend seulement**, avec les routes qui existent déjà, sauf les lignes « attend le backend ».
+> Cocher une ligne quand elle est fusionnée dans `main` **et** vérifiée dans un navigateur.
+> R-01 à R-09 et R-12 : FEAT-041 (0.48.0), cochées dans sa pull request, vérifiées dans un navigateur aux 7 tailles d'essai.
+
+## Les phases
+
+| Phase                      | État                                                                                                      |
+| -------------------------- | --------------------------------------------------------------------------------------------------------- |
+| 0 Marque et kit            | Fait                                                                                                      |
+| 1 Navigation               | Fait, sauf R-10 et R-11 (R-09 et R-12 : FEAT-041)                                                         |
+| 2 Parcours de commande     | Page de commande (FEAT-028), page d'un restaurant, plat et panier (FEAT-041) faites ; restent R-13 à R-18 |
+| 3 Connexion et inscription | Fait                                                                                                      |
+| 4 Console restaurant       | Fait                                                                                                      |
+| 5 Application livreur      | Fait, sauf R-20                                                                                           |
+| 6 Console admin            | Fait, sauf R-21 à R-23                                                                                    |
+| 7 Application client Expo  | Après le pilote (F-60 du plan de suivi)                                                                   |
+
+## 1. Site client — la fin de la phase 2
+
+**Page d'un restaurant** (`apps/web/src/app/restaurants/[slug]/`)
+
+- [x] **R-01** Les catégories en onglets, collés en haut, qui suivent le défilement.
+- [x] **R-02** Une recherche dans le menu.
+- [x] **R-03** Un « + » sur chaque plat : un plat sans options s'ajoute sans quitter le menu, puis le « + »
+      devient un compteur.
+- [x] **R-04** Une couverture moins haute (16:9 sur téléphone, bandeau sur ordinateur) ; sur ordinateur, le
+      panier dans une colonne collée à côté du menu.
+
+**Un plat**
+
+- [x] **R-05** Le plat s'ouvre par-dessus le menu : fenêtre par le bas sur téléphone, au centre sur ordinateur.
+      Un lien partagé ouvre toujours la page du plat.
+- [x] **R-06** « Ajouter » reste sur le menu (aujourd'hui il mène au panier) : le nombre du panier bouge et un
+      message dit « Ajouté · Annuler ».
+
+**Panier**
+
+- [x] **R-07** Retirer un plat demande d'abord « Retirer ce plat ? » (choix du 19 déc., au lieu d'« Annuler »
+      après coup).
+- [x] **R-08** Le minimum du restaurant : « Plus que 500 FCFA pour le minimum », et « Commander » qui dit ce
+      qui manque.
+
+**Sur toutes les pages** (fin de la phase 1)
+
+- [x] **R-09** Le nombre du panier juste dans un deuxième onglet, et au retour sur la page.
+- [ ] **R-10** La barre « Commande en cours · En route › » jusqu'à la livraison (`GET /orders/mine` et le
+      temps réel).
+- [ ] **R-11** Le bandeau « Hors connexion — nouvel essai automatique ».
+- [x] **R-12** Le mini-panier sur ordinateur, sous le bouton du panier.
+
+**Suivi d'une commande** (`/commandes/[id]`, jamais refaite)
+
+- [ ] **R-13** Les étapes avec des icônes dessinées (13 émoji dans `OrderTracker`), le code de livraison bien
+      visible, l'aide. Appeler le livreur : **attend le backend** (le client ne reçoit pas son numéro, à ajouter
+      à la liste du propriétaire). L'heure d'arrivée : **attend B-42**.
+
+**Accueil et liste des restaurants**
+
+- [ ] **R-14** Accueil : trois points de confiance (paiement à la livraison ou mobile money, livreurs du
+      quartier, suivi en direct), la bande « Devenir livreur · Inscrire mon restaurant », « Recommander » la
+      dernière commande d'un client connecté.
+- [ ] **R-15** Liste : une rangée de filtres collée en haut (Ouvert maintenant, Mieux notés, Plus rapides,
+      catégories) au lieu du formulaire ; sur téléphone, le tri dans une fenêtre par le bas.
+
+**Partout sur le site**
+
+- [ ] **R-16** (page du restaurant, page du plat et panier faites : FEAT-041) Remplacer les 30 émoji qui servent encore d'icônes (9 fichiers : `OrderTracker` 13, adresses 4,
+      page du restaurant 3, `DoorPayment` 3, `LiveMap` 3, page du plat, page introuvable, note vocale,
+      `WorkSection`). Les deux consoles et l'application livreur n'en ont plus.
+- [ ] **R-17** Les formulaires des adresses (`/adresses`) et du profil (`/profil`) avec la même règle des
+      erreurs que la connexion (FEAT-029) : erreur dite en quittant le champ, résumé, ce qui est tapé gardé.
+- [ ] **R-18** La vitesse visée par le plan : contenu principal en moins de 2,5 s sur un téléphone ralenti.
+      Aujourd'hui en 3G lente réelle : accueil 4,2 s, restaurant 6,3 s (`measure.mjs`, audit `FE-18`).
+
+## 2. Application livreur
+
+- [ ] **R-20** Garder l'écran allumé tant que le livreur est « En ligne » (aujourd'hui l'Accueil le lui demande
+      seulement) : `expo-keep-awake`, et le « Wake Lock » du navigateur pour la version web. Module natif : à
+      faire avant la nouvelle construction de F-50.
+
+## 3. Console admin
+
+- [ ] **R-21** « Panier moyen » dans les chiffres du jour (montant livré ÷ commandes livrées, déjà lus) ;
+      « Livreurs en ligne » si `GET /admin/couriers` filtre par cet état (à vérifier).
+- [ ] **R-22** Trier les listes par colonne.
+- [ ] **R-23** Une recherche générale (Ctrl K) : utilisateurs et restaurants (routes là) ; les commandes
+      **attendent B-21**.
+
+## 4. Commun
+
+- [ ] **R-24** Un seul tableau (`DataTable`) dans `packages/ui`, au lieu des deux copies de l'admin et du
+      restaurant.
+- [ ] **R-25** Une vérification automatique « aucune page plus large que l'écran », aux 7 tailles d'essai,
+      dans `pnpm test:e2e` (faite à la main jusqu'ici).
+
+## Ordre proposé
+
+1. **FEAT-041** — page d'un restaurant, plat et panier : R-01 à R-09, R-12.
+2. **FEAT-042** — suivi, barre de commande, accueil, liste, émoji, formulaires : R-10, R-11, R-13 à R-17.
+3. R-20 avec la nouvelle construction de l'application livreur (F-50).
+4. R-21 à R-25, petits, ensemble ; R-18 mesurée après FEAT-041 et FEAT-042.
+
+Chaque feature : questions d'abord, puis le `feature.md` à confirmer, puis la construction.

@@ -224,6 +224,25 @@
   background: var(--djafat-color-bg-surface-alt);
 }
 
+/* ---- ProductCard: action beside the card (FEAT-041, SPEC-041-02) ---- */
+.productItem {
+  position: relative;
+}
+/* Row: on the bottom corner of the 88 px picture, half over it; it grows to the left only. */
+.productItem[data-layout='row'] > .productAction {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  z-index: 1;
+}
+/* Grid: on the top corner of the picture. */
+.productItem[data-layout='grid'] > .productAction {
+  position: absolute;
+  top: calc(var(--djafat-space-2) * 1px);
+  right: calc(var(--djafat-space-2) * 1px);
+  z-index: 1;
+}
+
 /* ---- ProductCard: grid layout ---- */
 .productGridCard {
   display: block;

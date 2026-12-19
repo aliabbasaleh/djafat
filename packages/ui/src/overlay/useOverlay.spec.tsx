@@ -4,6 +4,7 @@ import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Drawer } from './Drawer.js';
 import { Modal } from './Modal.js';
+import { Popover } from './Popover.js';
 
 /** A parent that re-renders every tick with a new `onClose` — the console's clock and its list reads do this. */
 function Ticking({ tick }: { readonly tick: number }) {
@@ -80,5 +81,51 @@ describe('useOverlay (FEAT-032 review)', () => {
     );
     await userEvent.keyboard('{Escape}');
     expect(closeRefusal).toHaveBeenCalledTimes(1);
+  });
+
+  it('FEAT-041 review #1 — a window opened from a popover: pressing in it does not close the popover, and its button runs', async () => {
+    const user = userEvent.setup();
+    const closePopover = vi.fn();
+    const remove = vi.fn();
+    function Stack() {
+      const [asking, setAsking] = useState(false);
+      return (
+        <Popover
+          open
+          onClose={closePopover}
+          label="Votre panier"
+          trigger={<button type="button">Panier</button>}
+        >
+          <button type="button" onClick={() => setAsking(true)}>
+            Retirer un Frites
+          </button>
+          <Modal open={asking} onClose={() => setAsking(false)} title="Retirer ce plat ?">
+            <button
+              type="button"
+              onClick={() => {
+                remove();
+                setAsking(false);
+              }}
+            >
+              Retirer
+            </button>
+          </Modal>
+        </Popover>
+      );
+    }
+    render(
+      <>
+        <Stack />
+        <p>Ailleurs</p>
+      </>,
+    );
+    await user.click(screen.getByRole('button', { name: 'Retirer un Frites' }));
+    await user.click(screen.getByRole('button', { name: 'Retirer' }));
+    expect(remove).toHaveBeenCalledTimes(1);
+    expect(closePopover).not.toHaveBeenCalled();
+
+    // Once the window is gone, a press outside closes the popover again.
+    await user.click(screen.getByText('Ailleurs'));
+    expect(closePopover).toHaveBeenCalledTimes(1);
   });
 });

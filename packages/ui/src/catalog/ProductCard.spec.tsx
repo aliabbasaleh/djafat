@@ -26,4 +26,39 @@ describe('ProductCard', () => {
     );
     expect(screen.getByRole('heading', { level: 3, name: 'Poulet braisé' })).toBeInTheDocument();
   });
+
+  // FEAT-041 (SPEC-041-02): the menu's « + » sits beside the card's link, never inside it.
+  it('FEAT-041 — an action is rendered next to the link, not inside it (the menu’s « + »)', () => {
+    render(
+      <ProductCard
+        href="/restaurants/chez-fatime/products/1"
+        name="Frites"
+        priceLabel="1 500 FCFA"
+        className="extra"
+        action={<button type="button">Ajouter Frites</button>}
+      />,
+    );
+    const link = screen.getByRole('link');
+    const button = screen.getByRole('button', { name: 'Ajouter Frites' });
+    expect(link).not.toContainElement(button);
+    expect(link.parentElement).toContainElement(button);
+    expect(link.parentElement).toHaveClass('extra');
+    expect(link).not.toHaveClass('extra');
+  });
+
+  it('FEAT-041 — without an action, the card is the link alone, as before', () => {
+    const { container } = render(
+      <ProductCard
+        href="/restaurants/chez-fatime/products/1"
+        name="Frites"
+        priceLabel="1 500 FCFA"
+        isAvailable={false}
+        className="extra"
+      />,
+    );
+    expect(container.firstElementChild?.tagName).toBe('A');
+    expect(container.firstElementChild).toHaveClass('extra');
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+    expect(screen.getByText('Indisponible pour le moment')).toBeInTheDocument();
+  });
 });

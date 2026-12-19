@@ -10,6 +10,52 @@ One entry per review of new commits against this documentation, newest first. Th
 
 ---
 
+## S-111 — 2026-12-19 — the owner's PR #71 (plan) and our FEAT-041 (0.48.0)
+
+**Trigger:** the user's « push it and open the PR ». **Range:** `main` `2984527..bdcdeb7` — the owner's `fa778c0`
+(`docs/PLAN-DE-SUIVI.md` only), merged by them as PR #71 (`bdcdeb7`, identical to Git's own merge of its parents);
+`feat/page-restaurant` `bdcdeb7..28dd068` — `4af3b9b` (S-110, rebased) and `28dd068` (ours, 111 files), described by
+`docs/features/FEAT-041-page-restaurant/`.
+
+- **Changed (the owner's, plan only):** new F-82 (network cuts and safe retries: banner, persisted queue reusing the
+  same `Idempotency-Key`, no blind replay of payments); B-27, B-30 and B-46 clarified as real-time only, « nothing to
+  code on the backend » (their claim, read in the diff, not checked). No code. [`FE-15`](../FINDINGS.md#fe-15) note.
+- **Added (ours):** the restaurant page redone — category tabs and menu search, « + » on every dish, the dish over the
+  menu (intercepted route), « Retirer ce plat ? » / « Vider le panier ? » / « Commencer un nouveau panier ? », the
+  minimum order shown, a cart column and a mini-cart on a computer, one cart state per page followed across tabs; kit
+  `Toast` action and key, `ProductCard` action, `useOverlay` stacking; `restaurant-page.spec.mjs`; plan B-84; R-01 to
+  R-09 and R-12 ticked in `docs/REFONTE-CE-QUI-RESTE.md`. No server, `packages/core`, SDK or Prisma change.
+- **Findings:** new [`TEST-14`](../FINDINGS.md#test-14) (Low, local `verify --full`); [`ORD-03`](../FINDINGS.md#ord-03)
+  partly addressed in the site (the API still accepts); [`FE-18`](../FINDINGS.md#fe-18) note (FEAT-041's weight, the
+  simulated LCP's race). Counts 53 → 54 open.
+- **Verified:** `verify --full` (14:36 UTC, before the rebase): every step passes except `e2e` (TEST-14); the browser
+  suite alone on a fresh database, 9 of 9; `verify:fast` all green (14:51 UTC); a mouse check of the mini-cart removal;
+  20 captures and `measure.mjs` (simulated) on the post-review build. Not run: the hosted CI (pushed now), Windows, a
+  real phone, `measure.mjs --real`.
+- **Branches:** `docs/plan-notifications-resilience` merged, still on GitHub. The owner's PR #53, #58, #61, #65, #67
+  unchanged since S-105.
+- **Marker:** `HEAD` at `28dd068`, `origin/main` at `bdcdeb7`; the owner's other lines unchanged.
+
+---
+
+## S-110 — 2026-12-19 — PR #70 merged (0.47.0)
+
+**Trigger:** the user's « push … and merge it once every Linux and Windows check is green ». **Range:** `main`
+`af095e6..2984527` — the merge of PR #70, whose commits S-109 already read (`179d61b`, `d61f94f`, `45e1bfe`).
+
+- **On `main`:** PR #70 merged as `2984527` on all-green checks of `45e1bfe` (lint · typecheck · test · build,
+  integration, Windows, the browser suite, gitleaks, audit; docs skipped by scope). Version 0.47.0. FEAT-040 on `main`.
+  Not deployed (nothing to deploy: the bench and the courier's web build only).
+- **Verified (RUN, hosted CI):** the e2e job's Linux path — Caddy pulled (`caddy:2.8.4-alpine`) and started on the
+  host network, the apps built for `https://localhost:3311/v1`, 4 tests green including SPEC-040-01-SC01 (every app
+  in `h2`, compressed). This closes the gap S-109 left open. Still not run: Windows with Docker Desktop, a real phone.
+- **Findings:** [`FE-18`](../FINDINGS.md#fe-18) new reference now on `main` (figures in S-109); still open.
+- **Branches:** `feat/banc-http2` deleted from GitHub and locally; the checkout is detached at `2984527`. The owner's
+  PR #53, #58, #61, #65, #67 unchanged since S-105.
+- **Marker:** `HEAD` and `origin/main` at `2984527`; the owner's lines unchanged.
+
+---
+
 ## S-109 — 2026-12-19 — our FEAT-040 (0.47.0), not pushed
 
 **Trigger:** our own commits (« F-78, F-76 »). **Range:** `feat/banc-http2` `af095e6..d61f94f` — `179d61b` (S-108, plus
