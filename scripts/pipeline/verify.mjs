@@ -12,10 +12,26 @@
 // Exit code 1 iff at least one NEW failure. A run with pre-existing failures or
 // unavailable checks is never reported as "all green".
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from 'node:fs';
 import { createConnection } from 'node:net';
+import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { parseArgs, read } from './lib/common.mjs';
+import {
+  createDatabaseSql,
+  dropDatabaseSql,
+  e2eDatabaseUrl,
+  e2eRedisUrl,
+  flushRedisDb,
+} from './lib/e2e-isolation.mjs';
 
 const root = resolve(process.cwd());
 const args = parseArgs(process.argv.slice(2), { root });
@@ -206,6 +222,71 @@ function canConnect(url) {
   });
 }
 
+/**
+ * TEST-14: the browser suite's own stores, as CI's e2e job has them — a fresh database next to
+ * DATABASE_URL (`<name>_verify_e2e`, dropped and created, then migrated and seeded) and a Redis index
+ * of its own (lib/e2e-isolation.mjs), emptied. `test:int` keeps the given ones.
+ */
+async function prepareE2eStores(databaseUrl, redisUrl) {
+  let database;
+  let cache;
+  try {
+    database = e2eDatabaseUrl(databaseUrl);
+    cache = e2eRedisUrl(redisUrl);
+  } catch (error) {
+    return { error: error.message };
+  }
+  const sqlDir = mkdtempSync(join(tmpdir(), 'djafat-verify-e2e-'));
+  try {
+    for (const [label, sql] of [
+      ['drop', dropDatabaseSql(database.name)],
+      ['create', createDatabaseSql(database.name)],
+    ]) {
+      const file = join(sqlDir, `${label}.sql`);
+      writeFileSync(file, sql);
+      // Run against the given database: the e2e one may not exist yet.
+      const r = run(
+        'pnpm',
+        [
+          '--filter',
+          '@djafat/api',
+          'exec',
+          'prisma',
+          'db',
+          'execute',
+          '--url',
+          databaseUrl,
+          '--file',
+          file,
+        ],
+        { timeoutMs: 2 * 60_000 },
+      );
+      if (r.code !== 0)
+        return { error: `could not ${label} ${database.name}`, log: tail(r.output) };
+    }
+  } finally {
+    rmSync(sqlDir, { recursive: true, force: true });
+  }
+  const env = {
+    DATABASE_URL: database.url,
+    DIRECT_DATABASE_URL: database.url,
+    REDIS_URL: cache.url,
+  };
+  for (const script of ['db:migrate', 'db:seed']) {
+    const r = run('pnpm', ['--filter', '@djafat/api', 'run', script], {
+      env,
+      timeoutMs: 5 * 60_000,
+    });
+    if (r.code !== 0) return { error: `${script} failed on ${database.name}`, log: tail(r.output) };
+  }
+  try {
+    await flushRedisDb(cache.url);
+  } catch (error) {
+    return { error: `could not empty Redis index ${cache.index}: ${error.message}` };
+  }
+  return { env, database, cache };
+}
+
 // ---------------------------------------------------------------------------
 const head = git(['rev-parse', '--short', 'HEAD']);
 const dirty = git(['status', '--porcelain']) !== '';
@@ -299,8 +380,9 @@ if (mode === 'fast') {
       });
     }
   }
-  // FEAT-037 (F-71): the order's journey in real browsers (scripts/e2e/browser). It needs the same
-  // PostgreSQL and Redis as test:int, migrated and seeded — never a database that matters.
+  // FEAT-037 (F-71): the order's journey in real browsers (scripts/e2e/browser), on the same
+  // PostgreSQL and Redis servers as test:int but its own fresh database and Redis index (TEST-14,
+  // prepareE2eStores) — never a database that matters.
   if (wanted('e2e')) {
     const db = process.env.DATABASE_URL;
     const redis = process.env.REDIS_URL;
@@ -325,7 +407,20 @@ if (mode === 'fast') {
         detail: 'Docker not running (the browser bench serves through Caddy in a container)',
       });
     } else {
-      step('e2e', 'pnpm', ['test:e2e']);
+      const stores = await prepareE2eStores(db, redis);
+      if (stores.error) {
+        record({
+          id: 'e2e',
+          status: 'fail',
+          detail: `its own database could not be prepared: ${stores.error}`,
+          log: stores.log,
+        });
+      } else {
+        console.log(
+          `       e2e on its own stores: database ${stores.database.name}, Redis index ${stores.cache.index}`,
+        );
+        step('e2e', 'pnpm', ['test:e2e'], { env: stores.env });
+      }
     }
   }
 }
