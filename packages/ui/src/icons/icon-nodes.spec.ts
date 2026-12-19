@@ -10,4 +10,13 @@ describe('icon nodes', () => {
     }
     expect(Object.keys(LUCIDE_NAMES).sort()).toEqual(Object.keys(ICON_NODES).sort());
   });
+
+  it('SPEC-042-04-SC04 — la toque, le réseau coupé, le micro et le carré sont ceux de Lucide', () => {
+    const library = lucide as unknown as Record<string, unknown>;
+    const added = { 'chef-hat': 'ChefHat', 'wifi-off': 'WifiOff', mic: 'Mic', square: 'Square' };
+    for (const [name, lucideName] of Object.entries(added)) {
+      expect(LUCIDE_NAMES[name as IconName]).toBe(lucideName);
+      expect(ICON_NODES[name as IconName]).toEqual(library[lucideName]);
+    }
+  });
 });

@@ -4,7 +4,7 @@ import { useEffect, useRef } from 'react';
 import { PageLink as Link } from '@djafat/ui';
 import { SuccessCheck, Text } from '@djafat/ui';
 import { appUrl } from '@/lib/api';
-import { signupDoneText } from '@/lib/account';
+import { signupDoneText, signupDoneTitle } from '@/lib/account';
 import styles from './account.module.css';
 
 /**
@@ -30,7 +30,7 @@ export function SignupDone({
     <div className={styles['panel']}>
       <SuccessCheck text="Compte créé" />
       <h2 ref={title} tabIndex={-1} className={styles['stepTitle']}>
-        {done.title.replace(/^\u2705\s*/, '')}
+        {signupDoneTitle(type, restaurantName)}
       </h2>
       <Text>{done.text}</Text>
       <Text tone="secondary">Un e-mail « Bienvenue sur DJAFAT » vous rappelle ces étapes.</Text>

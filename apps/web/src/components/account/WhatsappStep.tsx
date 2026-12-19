@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import {
   ApiClientError,
-  WHATSAPP_ICON,
   WHATSAPP_TEXT,
   waitForWhatsapp,
   whatsappActionLabel,
@@ -16,7 +15,7 @@ import {
   type WhatsappCode,
   type WhatsappOutcomeView,
 } from '@djafat/sdk';
-import { VisuallyHidden, cx } from '@djafat/ui';
+import { Icon, VisuallyHidden, cx, type IconName } from '@djafat/ui';
 import { Alert, Button, Checkbox } from '@/components/ui-client';
 import { api } from '@/lib/api';
 import { accountErrorMessage } from '@/lib/account';
@@ -170,14 +169,15 @@ export function WhatsappStep(props: WhatsappStepProps) {
             ? WHATSAPP_TEXT.confirmed
             : '';
 
-  // FEAT-023-VIS02, VIS03: the picture in front of the text, never read aloud (R9).
-  const icon =
+  // FEAT-023-VIS02, VIS03: the picture in front of the text, never read aloud (R9). FEAT-042
+  // (SPEC-042-04-SC02): drawn — the SDK's `WHATSAPP_ICON` emoji stay the Expo app's.
+  const icon: IconName | null =
     shown.kind === 'code'
-      ? WHATSAPP_ICON.waiting
+      ? 'hourglass'
       : shown.kind === 'outcome'
-        ? WHATSAPP_ICON.warning
+        ? 'triangle-alert'
         : shown.kind === 'confirmed'
-          ? WHATSAPP_ICON.done
+          ? 'circle-check'
           : null;
 
   return (
@@ -207,7 +207,7 @@ export function WhatsappStep(props: WhatsappStepProps) {
           </ol>
           {props.purpose === 'login' && (
             <div className={styles['whatsappWarning']}>
-              <span aria-hidden="true">{WHATSAPP_ICON.warning} </span>
+              <Icon name="triangle-alert" size={16} className={styles['statusIcon']} />
               {WHATSAPP_TEXT.warning}
             </div>
           )}
@@ -217,7 +217,7 @@ export function WhatsappStep(props: WhatsappStepProps) {
             target="_blank"
             rel="noopener noreferrer"
           >
-            <span aria-hidden="true">{WHATSAPP_ICON.open}&nbsp;</span>
+            <span className={styles['whatsappDot']} aria-hidden="true" />
             {WHATSAPP_TEXT.open}
           </a>
           <p className={styles['whatsappHint']}>{whatsappDesktopHint(shown.code.number)}</p>
@@ -239,7 +239,7 @@ export function WhatsappStep(props: WhatsappStepProps) {
           shown.kind === 'confirmed' && styles['stepDone'],
         )}
       >
-        {icon && <span aria-hidden="true">{icon} </span>}
+        {icon && <Icon name={icon} size={16} className={styles['statusIcon']} />}
         {status}
       </p>
 

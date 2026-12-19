@@ -1,0 +1,26 @@
+/* FEAT-042 (SPEC-042-03): a full-width band in the site's sticky bar, under its row. It pushes the
+   page down (the bar grows), it never covers it. No animation. */
+.message {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 8px 16px;
+  font-size: 14px;
+  font-weight: var(--djafat-type-weight-bold);
+  line-height: 1.35;
+  text-align: center;
+}
+.message svg {
+  flex: none;
+}
+.offline {
+  background: var(--djafat-color-text-primary);
+  color: var(--djafat-color-text-inverse);
+}
+.back {
+  background: var(--djafat-color-state-success-bg);
+  color: var(--djafat-color-state-success);
+}

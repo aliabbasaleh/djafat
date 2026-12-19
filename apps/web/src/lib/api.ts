@@ -1,5 +1,6 @@
 import { createApiClient, djafatAppUrl, webLocksMutex, type DjafatApp } from '@djafat/sdk';
 import { clearSession, getAccessToken, getRefreshToken, updateTokens } from './auth-storage';
+import { watchedFetch } from './connectivity';
 import { sharedRead, withSharedRead } from './shared-reads';
 
 const publicBaseUrl = process.env['NEXT_PUBLIC_API_BASE_URL'] ?? 'http://localhost:3001/v1';
@@ -35,6 +36,12 @@ const baseUrl =
 const client = createApiClient({
   baseUrl,
   getAccessToken: () => getAccessToken(),
+  // FEAT-042 (SPEC-042-03 R1, R2): in the browser, a request with no answer shows the offline
+  // banner and any answer clears it. `fetch` is called on `globalThis` (browsers refuse it with any
+  // other receiver) and read at each request; the server's rendering keeps the plain `fetch`.
+  ...(typeof window === 'undefined'
+    ? {}
+    : { fetchImpl: watchedFetch((input, init) => globalThis.fetch(input, init)) }),
   // FE-02: access tokens last 15 minutes. On a 401 the SDK renews the session
   // once and retries; tabs share localStorage, so they renew one at a time
   // (two renewals with the same refresh token would trip reuse detection).

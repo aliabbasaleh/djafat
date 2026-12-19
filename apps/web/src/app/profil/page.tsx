@@ -12,7 +12,7 @@ import {
   personNameError,
   type MeProfile,
 } from '@djafat/sdk';
-import { Container, Heading, Text, Stack, cx } from '@djafat/ui';
+import { Container, Heading, Icon, Text, Stack, cx } from '@djafat/ui';
 import { Alert, Button, FieldSuggestion, Input } from '@/components/ui-client';
 import { api } from '@/lib/api';
 import {
@@ -244,7 +244,11 @@ export default function ProfilePage() {
           <p className={cx(styles['label'])}>E-mail (Gmail ou autre)</p>
           {me.email && me.emailVerified ? (
             <p className={cx(styles['value'])}>
-              {me.email} <span className={cx(styles['ok'])}>✓ vérifié</span>
+              {me.email}{' '}
+              <span className={cx(styles['ok'])}>
+                <Icon name="circle-check" size={16} />
+                vérifié
+              </span>
             </p>
           ) : (
             <p className={cx(styles['muted'])}>

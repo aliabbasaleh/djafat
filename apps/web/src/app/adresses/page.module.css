@@ -98,3 +98,12 @@
   flex-wrap: wrap;
   gap: calc(var(--djafat-space-2) * 1px);
 }
+/* FEAT-042: a drawn icon in front of a short text (it was an emoji). */
+.withIcon {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.withIcon svg {
+  flex: none;
+}

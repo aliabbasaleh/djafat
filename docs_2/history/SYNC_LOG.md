@@ -10,6 +10,22 @@ One entry per review of new commits against this documentation, newest first. Th
 
 ---
 
+## S-114 — 2026-12-19 — PR #73 merged (0.48.1)
+
+**Trigger:** the user's « merge it when green ». **Range:** `main` `6881e0b..a54395c` — the merge of PR #73, whose commits
+S-112 and S-113 already cover (`2c1aefc`, `2e7c81e`, `62d5352`).
+
+- **On `main`:** PR #73 merged as `a54395c` on all-green checks of `62d5352` (lint · typecheck · test · build,
+  integration, Windows, the browser suite, gitleaks, audit; docs skipped by scope); the merged tree is the tested tree
+  (`31fbc3d`). After the merge, `main`'s CI and Security runs on `a54395c`: success. Version 0.48.1.
+- **Resolved:** [`TEST-14`](../FINDINGS.md#test-14) on `main` — its Verify step was run on the branch (RUN, S-113),
+  and the merged tree is that tree. Counts 54 → 53 open, 46 resolved.
+- **Branches:** `fix/verify-full-e2e-db` deleted from GitHub and locally. The owner's PR #53, #58, #61, #65, #67
+  unchanged; `docs/plan-notifications-resilience` still on GitHub.
+- **Marker:** `HEAD` and `origin/main` at `a54395c`; the owner's lines unchanged.
+
+---
+
 ## S-113 — 2026-12-19 — our fix for TEST-14 (0.48.1)
 
 **Trigger:** our own commit. **Range:** `fix/verify-full-e2e-db` `6881e0b..2e7c81e` — `2c1aefc` (S-112, docs_2 only) and

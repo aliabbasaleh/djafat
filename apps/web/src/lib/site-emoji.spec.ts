@@ -42,3 +42,25 @@ describe('site-emoji — aucun émoji sur la page d’un restaurant et le panier
     expect(found).toEqual([]);
   });
 });
+
+/**
+ * FEAT-042 (SPEC-042-04 points 1 and 3): « © » and « ® » are text, not icons; the check marks « ✓ »
+ * and « ✔ » (outside the pictographic set) are icons and become drawn ones.
+ */
+const TEXT_SIGNS = new Set(['©', '®']);
+
+describe('site-emoji — aucun émoji dans tout le site (FEAT-042)', () => {
+  it('SPEC-042-04-SC01 — aucun émoji hors tests et commentaires dans apps/web/src (« © » et « ® » permis)', () => {
+    const files = sources(SRC).filter(
+      (file) => !/\.spec\.tsx?$/.test(file) && !relative(SRC, file).startsWith('test'),
+    );
+    expect(files.length).toBeGreaterThan(150);
+    const found = files.flatMap((file) => {
+      const emoji = (
+        withoutComments(readFileSync(file, 'utf8')).match(/[\p{Extended_Pictographic}✓✔]/gu) ?? []
+      ).filter((sign) => !TEXT_SIGNS.has(sign));
+      return emoji.length > 0 ? [`${relative(SRC, file)}: ${emoji.join(' ')}`] : [];
+    });
+    expect(found).toEqual([]);
+  });
+});

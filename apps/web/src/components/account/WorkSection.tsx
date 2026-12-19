@@ -12,6 +12,7 @@ import {
   courierSignupFields,
   restaurantSignupFields,
   signupDoneText,
+  signupDoneTitle,
   signupFieldErrors,
   validateCourierFields,
   validateRestaurantFields,
@@ -188,10 +189,9 @@ export function WorkSection({
           Travailler avec DJAFAT
         </p>
         {done && (
-          // The success box draws its own ✅: the title goes without it.
+          // The success box draws its own check: the title goes without the SDK's emoji.
           <Alert tone="success">
-            {signupDoneText(done.kind, done.name).title.replace(/^✅\s*/, '')} —{' '}
-            {signupDoneText(done.kind, done.name).text}
+            {signupDoneTitle(done.kind, done.name)} — {signupDoneText(done.kind, done.name).text}
           </Alert>
         )}
         {error && <Alert tone="danger">{error}</Alert>}
