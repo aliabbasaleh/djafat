@@ -8,6 +8,13 @@ Format: date · what changed · affected areas · verification · newly discover
 
 ---
 
+## 2026-12-19 — Sync S-114: 0.48.1 on `main`
+
+PR #73 merged as `a54395c` on all-green checks: the local `verify --full` gives the browser suite its own database;
+`TEST-14` resolved. `main`'s CI and Security runs green after the merge.
+
+---
+
 ## 2026-12-19 — Sync S-113: our fix for `TEST-14` (0.48.1)
 
 On our branch `fix/verify-full-e2e-db`, `verify --full` gives the browser suite its own database and Redis index, as
