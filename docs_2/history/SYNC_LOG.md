@@ -10,6 +10,25 @@ One entry per review of new commits against this documentation, newest first. Th
 
 ---
 
+## S-112 — 2026-12-19 — PR #72 merged (0.48.0)
+
+**Trigger:** the user's « yes, merge it ». **Range:** `main` `bdcdeb7..6881e0b` — the merge of PR #72, whose commits
+S-111 already read (`4af3b9b`, `28dd068`, `36f0bbc`).
+
+- **On `main`:** PR #72 merged as `6881e0b` (15:39 UTC) on all-green checks of `36f0bbc` (lint · typecheck · test ·
+  build, integration, Windows, the browser suite, gitleaks, audit; docs skipped by scope); the merged tree is the
+  tested tree (`880c134`). After the merge, `main`'s CI and Security runs on `6881e0b`: success. Version 0.48.0,
+  FEAT-041 on `main`. Not deployed (the live server is still about 0.38–0.39).
+- **Verified (RUN, hosted CI):** the browser suite with `restaurant-page.spec.mjs` (9 tests) on CI's own database —
+  [`TEST-14`](../FINDINGS.md#test-14) does not occur there, as expected.
+- **Findings:** [`ORD-03`](../FINDINGS.md#ord-03)'s site part and the [`FE-18`](../FINDINGS.md#fe-18) note now
+  describe `main`; `TEST-14` still open on `main` (fix in progress on `fix/verify-full-e2e-db`).
+- **Branches:** `feat/page-restaurant` deleted from GitHub and locally. The owner's
+  `docs/plan-notifications-resilience` (merged as PR #71) still on GitHub; PR #53, #58, #61, #65, #67 unchanged.
+- **Marker:** `HEAD` and `origin/main` at `6881e0b`; the owner's lines unchanged.
+
+---
+
 ## S-111 — 2026-12-19 — the owner's PR #71 (plan) and our FEAT-041 (0.48.0)
 
 **Trigger:** the user's « push it and open the PR ». **Range:** `main` `2984527..bdcdeb7` — the owner's `fa778c0`
