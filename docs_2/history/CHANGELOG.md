@@ -8,6 +8,14 @@ Format: date · what changed · affected areas · verification · newly discover
 
 ---
 
+## 2026-12-19 — Sync S-110: 0.47.0 on `main`
+
+PR #70 merged as `2984527` on all-green checks (FEAT-040: the browser bench served like production through Caddy, the
+courier web app built with Expo's tree-shaking). The CI's e2e job ran the bench through Caddy on Linux for the first
+time: 4 tests green.
+
+---
+
 ## 2026-12-19 — Sync S-109: FEAT-040 (0.47.0, ours, not pushed)
 
 The browser bench is served like production (Caddy in Docker, HTTPS, HTTP/2); a new speed reference, within a few

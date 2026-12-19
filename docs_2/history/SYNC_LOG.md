@@ -10,6 +10,24 @@ One entry per review of new commits against this documentation, newest first. Th
 
 ---
 
+## S-110 — 2026-12-19 — PR #70 merged (0.47.0)
+
+**Trigger:** the user's « push … and merge it once every Linux and Windows check is green ». **Range:** `main`
+`af095e6..2984527` — the merge of PR #70, whose commits S-109 already read (`179d61b`, `d61f94f`, `45e1bfe`).
+
+- **On `main`:** PR #70 merged as `2984527` on all-green checks of `45e1bfe` (lint · typecheck · test · build,
+  integration, Windows, the browser suite, gitleaks, audit; docs skipped by scope). Version 0.47.0. FEAT-040 on `main`.
+  Not deployed (nothing to deploy: the bench and the courier's web build only).
+- **Verified (RUN, hosted CI):** the e2e job's Linux path — Caddy pulled (`caddy:2.8.4-alpine`) and started on the
+  host network, the apps built for `https://localhost:3311/v1`, 4 tests green including SPEC-040-01-SC01 (every app
+  in `h2`, compressed). This closes the gap S-109 left open. Still not run: Windows with Docker Desktop, a real phone.
+- **Findings:** [`FE-18`](../FINDINGS.md#fe-18) new reference now on `main` (figures in S-109); still open.
+- **Branches:** `feat/banc-http2` deleted from GitHub and locally; the checkout is detached at `2984527`. The owner's
+  PR #53, #58, #61, #65, #67 unchanged since S-105.
+- **Marker:** `HEAD` and `origin/main` at `2984527`; the owner's lines unchanged.
+
+---
+
 ## S-109 — 2026-12-19 — our FEAT-040 (0.47.0), not pushed
 
 **Trigger:** our own commits (« F-78, F-76 »). **Range:** `feat/banc-http2` `af095e6..d61f94f` — `179d61b` (S-108, plus
