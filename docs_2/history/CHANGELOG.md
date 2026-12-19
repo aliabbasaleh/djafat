@@ -8,6 +8,16 @@ Format: date · what changed · affected areas · verification · newly discover
 
 ---
 
+## 2026-12-19 — Sync S-109: FEAT-040 (0.47.0, ours, not pushed)
+
+The browser bench is served like production (Caddy in Docker, HTTPS, HTTP/2); a new speed reference, within a few
+tenths of a second of the old bench on the slowed browser; the courier web app built with Expo's tree-shaking (397 →
+382 KiB sent, first screen 0.4 s sooner). Learned: production's on-the-fly `zstd` leaves about a quarter of the courier
+file's weight on the table (plan F-81). Verification: local only (journey, measurements, no-Docker stop); the CI's Linux
+path not run yet.
+
+---
+
 ## 2026-12-18 — Sync S-108: 0.46.0 on `main`
 
 PR #69 merged as `af095e6` on all-green checks (FEAT-039: the cart read once per page, the console's loading screen; the

@@ -1711,6 +1711,18 @@ is missing … but required in type 'ManagementOptionGroup'`. Not run by us: the
   9.1–9.3 → 3.8 s (its content arrives as before, 10.8 s). The courier app split per screen was measured and not kept:
   no faster (shared libraries are 97 % of its weight). Still over 10 s: the cart, an order, the account, the console's
   content, the courier app.
+- _(updated 2026-12-19, sync S-109)_ **New reference, our local branch `feat/banc-http2` (`d61f94f`, FEAT-040, 0.47.0),
+  RUN:** the bench now serves through Caddy (production's image and configuration) in HTTPS and HTTP/2. Same sources,
+  old bench → new, browser's network slowed, two passes each: home 4.2 → 4.1–4.2 s, restaurant 6.3 → 7.1–7.2 s (the
+  cover photo now shares the slow line with the dish thumbnails), dish 8.2 → 6.4 s, cart 11.3 → 10.9 s, order 12.8 →
+  12.2–12.6 s, account 11.1 → 10.9–11.0 s, board 10.8 → 10.1–10.7 s, console menu 12.7 → 12.5 s, courier 13.5–14.9 →
+  13.7–13.8 s. Lighthouse's simulated profile shows 2–10 s less on the new bench; the slowed browser stays the
+  reference. The courier web app built with Expo's tree-shaking: 397 → 382 KiB sent, first screen 12.0 → 11.6 s. Leads
+  found: Caddy compresses on the fly at a fast `zstd` level — the courier file precompressed with Brotli would be
+  293 KiB (plan F-81, touches production's `Caddyfile`); an Expo upgrade (F-80). Still over 10 s: the cart, an order,
+  the account, the console's content, the courier app. The demo's dish photos come from the internet (`pd.w.org`); on a
+  slow connection Next's optimiser gives up after 7 s (three answered 500 in one simulated pass) — a bench limit, not a
+  product defect.
 
 ### TEST-13
 

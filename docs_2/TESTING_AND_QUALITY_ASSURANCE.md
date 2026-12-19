@@ -194,7 +194,13 @@ figures are not comparable with the second pass). Per-page figures: FEAT-037 `pr
 S-104)_ The journey failed at night ([`TEST-13`](FINDINGS.md#test-13), fixed on `feat/premier-chargement`); FEAT-038
 adds `measure.mjs --real` (the browser's own network slowed) and `--pages`; its figures: FEAT-038 `progress.md`.
 _(updated 2026-12-18, sync S-107)_ FEAT-039 adds `console-loading.spec.mjs` (the restaurant console's server answer,
-JavaScript off); the suite has 3 tests.
+JavaScript off); the suite has 3 tests. _(updated 2026-12-19, sync S-109)_ FEAT-040 (our branch `feat/banc-http2`,
+`d61f94f`, 0.47.0, not pushed): the bench is served like production — Caddy 2.8.4 (production's image) in Docker in
+front of every app, in HTTPS and HTTP/2 with production's compression and proxies (the servers themselves move to ports
+3320–3323; the courier app is served by Caddy as files); `served-like-production.spec.mjs` checks each app arrives in
+`h2`, compressed; the suite has 4 tests, green on a fresh database and full rebuild (local only so far). Without Docker
+the launcher stops with exit 2 and `verify --full` records the step « unavailable » (RUN). New reference figures and the
+comparison with the old bench: FEAT-040 `progress.md`.
 
 ### Sign-up and sign-in of the four account types _(added 2026-11-27, sync S-055)_
 
