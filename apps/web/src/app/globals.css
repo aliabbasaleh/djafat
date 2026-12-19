@@ -43,7 +43,8 @@ body {
      @djafat/ui, hidden at the same `lg` breakpoint) so page content is
      never hidden behind it. */
   padding-bottom: calc(
-    var(--djafat-touch-target-primary, 48) * 1px + env(safe-area-inset-bottom, 0px)
+    var(--djafat-touch-target-primary, 48) * 1px + var(--djafat-order-bar-space, 0px) +
+      env(safe-area-inset-bottom, 0px)
   );
 }
 
@@ -60,8 +61,12 @@ body {
    « Voir le panier » on a phone (FEAT-041-Q26). */
 :root {
   --djafat-site-header-height: 57px;
+  /* FEAT-042: `OrderBar` writes `--djafat-order-bar-space` (its 48 px on a phone, 0 px without
+     it); everything above the tabs makes room for it. */
+  --djafat-order-bar-space: 0px;
   --djafat-toast-offset: calc(
-    var(--djafat-touch-target-primary, 48) * 1px + 72px + env(safe-area-inset-bottom, 0px)
+    var(--djafat-touch-target-primary, 48) * 1px + 72px + var(--djafat-order-bar-space, 0px) +
+      env(safe-area-inset-bottom, 0px)
   );
 }
 @media (min-width: 905px) {
@@ -76,7 +81,8 @@ body {
 @media (max-width: 904.98px) {
   body[data-checkout-bar='on'] {
     padding-bottom: calc(
-      var(--djafat-touch-target-primary, 48) * 1px + 84px + env(safe-area-inset-bottom, 0px)
+      var(--djafat-touch-target-primary, 48) * 1px + 84px + var(--djafat-order-bar-space, 0px) +
+        env(safe-area-inset-bottom, 0px)
     );
   }
 }

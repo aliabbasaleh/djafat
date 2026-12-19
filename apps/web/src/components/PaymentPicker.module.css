@@ -16,6 +16,16 @@
 .muted {
   color: var(--djafat-color-text-secondary);
 }
+/* FEAT-042: a drawn icon in front of the title (it was an emoji). */
+.headingWithIcon {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.headingWithIcon svg {
+  flex: none;
+  color: var(--djafat-color-text-brand);
+}
 .options {
   display: flex;
   flex-direction: column;

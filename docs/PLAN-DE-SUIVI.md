@@ -75,6 +75,8 @@ nouvel écran ajoute sa fonction au SDK (`packages/sdk`) : jamais d'appel direct
   - [ ] **F-12** (P1) Le contact du support DJAFAT pris de l'API (page Contact, ligne d'aide).
         Attend B-49.
   - [ ] **F-13** (P2) L'heure d'arrivée estimée sur la page de la commande. Attend B-42.
+  - [ ] **F-83** (P2) « Appeler le livreur » et son prénom sur le suivi d'une commande en route (FEAT-042
+        a l'aide WhatsApp et l'appel de DJAFAT). Attend B-85.
   - [ ] **F-14** (P2) La commande et son paiement en une seule demande (plus de commande « à payer »
         après un paiement refusé). Attend B-44.
   - [ ] **F-15** (P3) « Recommander » et le panier du visiteur en une seule demande chacun. Attend B-47.
@@ -259,7 +261,8 @@ Nouveaux écrans, routes déjà là :
       simplement parce que la bannière réseau fonctionne.
       **Partage proposé (19 déc., `mainoufils`, à confirmer ensemble) :** la bannière du site (coupure
       détectée, dite, retour de la connexion ; R-11 de `REFONTE-CE-QUI-RESTE.md`) dans FEAT-042, par
-      `mainoufils` ; la file des nouveaux essais, les états « en attente / confirmée / à vérifier » et le
+      `mainoufils` — **faite (0.49.0)** : `apps/web/src/lib/connectivity.ts`, une demande du site sans réponse ou
+      l'événement `offline` du navigateur, vérification `GET /health` toutes les 15 s, rien n'est rejoué ; la file des nouveaux essais, les états « en attente / confirmée / à vérifier » et le
       côté serveur, par le propriétaire.
 
 ### 2.7 Le frontend par objectif
@@ -387,6 +390,9 @@ dossier de la feature citée.
       (`GET /restaurants/:slug`) : les horaires n'existent que côté console (`restaurant.ts`, `hours`), donc la page
       d'un restaurant fermé dit « Fermé pour le moment » sans heure (FEAT-041-Q20). Le site l'affichera dès qu'elle
       sera là.
+- [ ] **B-85** (P2) Le livreur d'une commande pour son client : son prénom et un numéro à appeler, de la prise
+      en charge à la livraison seulement (par exemple dans `GET /deliveries/tracking/order/:id`, qui ne donne
+      aujourd'hui que sa position). Sans lui, le suivi n'a que l'aide de DJAFAT (FEAT-042, R-13). → F-83
 
 ### 3.6 Pour la connexion (toutes les applications)
 
