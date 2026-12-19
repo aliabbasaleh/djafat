@@ -215,4 +215,33 @@ describe('SPEC-027-01 — la barre du site', () => {
     expect(skip).toHaveFocus();
     expect(skip).toHaveAttribute('href', '#contenu');
   });
+
+  it('FEAT-041 revue #11 — ce qui colle sous la barre suit sa vraie hauteur (texte agrandi : 84 px), puis la reprend', () => {
+    let resized: () => void = () => {};
+    class FakeResizeObserver {
+      constructor(callback: () => void) {
+        resized = callback;
+      }
+      observe() {}
+      disconnect() {}
+    }
+    vi.stubGlobal('ResizeObserver', FakeResizeObserver);
+    let height = 69;
+    const offset = vi
+      .spyOn(HTMLElement.prototype, 'offsetHeight', 'get')
+      .mockImplementation(() => height);
+    try {
+      const { unmount } = renderBar();
+      const root = document.documentElement;
+      expect(root.style.getPropertyValue('--djafat-site-header-height')).toBe('69px');
+      height = 84;
+      resized();
+      expect(root.style.getPropertyValue('--djafat-site-header-height')).toBe('84px');
+      unmount();
+      expect(root.style.getPropertyValue('--djafat-site-header-height')).toBe('');
+    } finally {
+      offset.mockRestore();
+      vi.unstubAllGlobals();
+    }
+  });
 });

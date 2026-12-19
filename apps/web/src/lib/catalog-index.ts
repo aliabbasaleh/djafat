@@ -1,4 +1,5 @@
 import type { ApiClient, ListRestaurantsParams } from '@djafat/sdk';
+import type { MoneyJson } from '@djafat/types';
 import type { SearchCategory, SearchRestaurant } from './site-search';
 
 /**
@@ -42,6 +43,8 @@ export interface CatalogIndex {
   readonly categories: readonly SearchCategory[];
   readonly nameById: Readonly<Record<string, string>>;
   readonly slugById: Readonly<Record<string, string>>;
+  /** FEAT-041 (SPEC-041-03 R1): each public restaurant's minimum order, for the cart's minimum bar. */
+  readonly minOrderById: Readonly<Record<string, MoneyJson>>;
 }
 
 let pending: Promise<CatalogIndex> | null = null;
@@ -63,6 +66,7 @@ export function loadCatalogIndex(client: CatalogClient): Promise<CatalogIndex> {
       categories: categories.map((c) => ({ name: c.name, restaurantCount: c.restaurantCount })),
       nameById: Object.fromEntries(restaurants.map((r) => [r.id, r.name])),
       slugById: Object.fromEntries(restaurants.map((r) => [r.id, r.slug])),
+      minOrderById: Object.fromEntries(restaurants.map((r) => [r.id, r.minOrder])),
     };
   })().catch((err: unknown) => {
     pending = null;

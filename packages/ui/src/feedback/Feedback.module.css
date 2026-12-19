@@ -194,7 +194,8 @@
 /* ---------- Toast ---------- */
 .toastViewport {
   position: fixed;
-  bottom: calc(var(--djafat-space-4) * 1px);
+  /* An app with a fixed bar at the bottom raises the messages above it (FEAT-041). */
+  bottom: calc(var(--djafat-space-4) * 1px + var(--djafat-toast-offset, 0px));
   left: 50%;
   transform: translateX(-50%);
   z-index: var(--djafat-z-toast);
@@ -215,4 +216,43 @@
   color: #fff;
   font-size: calc(var(--djafat-type-size-small) * 1px);
   box-shadow: var(--djafat-shadow-elevated);
+}
+
+@media (min-width: 905px) {
+  .toastViewport[data-placement='end'] {
+    right: calc(var(--djafat-space-6) * 1px);
+    left: auto;
+    transform: none;
+  }
+}
+
+.toastMessage {
+  flex: 1;
+  min-width: 0;
+}
+
+/* FEAT-041: « Annuler » — 44 px touch target, readable on the dark message. */
+.toastAction {
+  flex: none;
+  min-height: 44px;
+  margin: calc(var(--djafat-space-2) * -1px) calc(var(--djafat-space-2) * -1px);
+  padding: 0 calc(var(--djafat-space-3) * 1px);
+  border: 0;
+  border-radius: calc(var(--djafat-radius-sm) * 1px);
+  background: transparent;
+  color: #fff;
+  font: inherit;
+  font-weight: var(--djafat-type-weight-semibold);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.toastAction:hover {
+  background: rgb(255 255 255 / 0.12);
+}
+
+.toastAction:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
 }

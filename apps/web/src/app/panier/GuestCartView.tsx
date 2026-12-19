@@ -5,8 +5,14 @@ import type { Route } from 'next';
 import { PageLink as Link } from '@djafat/ui';
 import { Container, Heading, Text, Stack, EmptyState, Skeleton, cx } from '@djafat/ui';
 import { Button, Icon } from '@/components/ui-client';
+import { ConfirmDialog, firstControlOfMain, lineTitle } from '@/components/cart/ConfirmDialog';
+import { MinimumBar } from '@/components/cart/MinimumBar';
+import { api } from '@/lib/api';
+import { loadCatalogIndex } from '@/lib/catalog-index';
 import { formatMoney } from '@/lib/format';
+import { minimumState, minimumTexts } from '@/lib/minimum';
 import {
+  GUEST_CART_KEY,
   MAX_GUEST_QUANTITY,
   guestSubtotalMinor,
   lineKey,
@@ -15,6 +21,7 @@ import {
   setGuestQuantity,
   writeGuestCart,
   type GuestCart,
+  type GuestCartItem,
 } from '@/lib/guest-cart';
 import styles from './page.module.css';
 
@@ -27,22 +34,58 @@ const money = (minor: bigint) => formatMoney({ minor: minor.toString(), currency
  * (name, options, quantity from 1 to 99, price shown), « Retirer », « Vider le panier », the
  * subtotal, and « Commander », which signs in first. The server works out every amount once the
  * cart is the account's: delivery and total come after signing in.
+ *
+ * FEAT-041 (SPEC-041-03 points 1, 2): « Retirer », « − » at 1 and « Vider le panier » ask first;
+ * below the restaurant's minimum order, a bar says what is missing and « Commander » is held back.
  */
 export function GuestCartView() {
   const [cart, setCart] = useState<GuestCart | null>(null);
   const [ready, setReady] = useState(false);
+  const [confirm, setConfirm] = useState<
+    { kind: 'remove'; item: GuestCartItem } | { kind: 'clear' } | null
+  >(null);
+  /** SPEC-041-03 R1: the restaurant's public minimum, `null` while unknown (R2: nothing blocks). */
+  const [minOrderMinor, setMinOrderMinor] = useState<bigint | null>(null);
+  const restaurantId = cart?.restaurant.id ?? null;
+
+  useEffect(() => {
+    setMinOrderMinor(null);
+    if (!restaurantId) return;
+    let live = true;
+    loadCatalogIndex(api)
+      .then((catalog) => {
+        const minOrder = catalog.minOrderById[restaurantId];
+        if (live && minOrder) setMinOrderMinor(BigInt(minOrder.minor));
+      })
+      .catch(() => {
+        // R2: unknown — no bar, nothing held back.
+      });
+    return () => {
+      live = false;
+    };
+  }, [restaurantId]);
 
   useEffect(() => {
     const read = () => setCart(readGuestCart());
+    // SPEC-041-03 point 3: another tab's change shows here too, and « Retirer » never writes back the cart
+    // of before (review FEAT-041 #4).
+    const onStorage = (event: StorageEvent) => {
+      if (event.key === null || event.key === GUEST_CART_KEY) read();
+    };
     read();
     setReady(true);
     window.addEventListener('djafat:cart-changed', read);
-    return () => window.removeEventListener('djafat:cart-changed', read);
+    window.addEventListener('storage', onStorage);
+    return () => {
+      window.removeEventListener('djafat:cart-changed', read);
+      window.removeEventListener('storage', onStorage);
+    };
   }, []);
 
   function save(next: GuestCart | null) {
     writeGuestCart(next);
     setCart(next);
+    setConfirm(null);
   }
 
   if (!ready) {
@@ -71,6 +114,8 @@ export function GuestCartView() {
       </Container>
     );
   }
+
+  const minimum = minimumState(guestSubtotalMinor(cart), minOrderMinor);
 
   return (
     <Container as="main" maxWidth={720} className={cx(styles['main'])}>
@@ -106,8 +151,11 @@ export function GuestCartView() {
                       variant="secondary"
                       size="sm"
                       aria-label={`Diminuer la quantité de ${item.name}`}
-                      disabled={item.quantity <= 1}
-                      onClick={() => save(setGuestQuantity(cart, key, item.quantity - 1))}
+                      onClick={() =>
+                        item.quantity <= 1
+                          ? setConfirm({ kind: 'remove', item })
+                          : save(setGuestQuantity(cart, key, item.quantity - 1))
+                      }
                     >
                       −
                     </Button>
@@ -125,7 +173,7 @@ export function GuestCartView() {
                   <Button
                     variant="ghost"
                     size="sm"
-                    onClick={() => save(removeGuestItem(cart, key))}
+                    onClick={() => setConfirm({ kind: 'remove', item })}
                   >
                     Retirer
                   </Button>
@@ -135,9 +183,25 @@ export function GuestCartView() {
           })}
         </ul>
 
-        <Button variant="ghost" size="sm" onClick={() => save(null)}>
+        <Button variant="ghost" size="sm" onClick={() => setConfirm({ kind: 'clear' })}>
           Vider le panier
         </Button>
+        <ConfirmDialog
+          open={confirm !== null}
+          title={confirm?.kind === 'clear' ? 'Vider le panier ?' : 'Retirer ce plat ?'}
+          message={
+            confirm?.kind === 'remove'
+              ? `${lineTitle(confirm.item)} sera retiré du panier.`
+              : 'Tous les plats seront retirés du panier.'
+          }
+          confirmLabel={confirm?.kind === 'clear' ? 'Vider' : 'Retirer'}
+          onConfirm={() => {
+            if (confirm?.kind === 'remove') save(removeGuestItem(cart, lineKey(confirm.item)));
+            else if (confirm?.kind === 'clear') save(null);
+          }}
+          onClose={() => setConfirm(null)}
+          returnFocus={firstControlOfMain}
+        />
 
         <div className={cx(styles['summary'])}>
           <div className={cx(styles['summaryRow'])}>
@@ -151,9 +215,16 @@ export function GuestCartView() {
           </Text>
         </div>
 
-        <Button fullWidth href="/compte?redirect=%2Fpanier">
-          Commander
-        </Button>
+        {minimum && <MinimumBar state={minimum} currency={CURRENCY} />}
+        {minimum ? (
+          <Button fullWidth disabled>
+            {minimumTexts(minimum, CURRENCY).missing}
+          </Button>
+        ) : (
+          <Button fullWidth href="/compte?redirect=%2Fpanier">
+            Commander
+          </Button>
+        )}
       </Stack>
     </Container>
   );

@@ -7,10 +7,12 @@ import {
   Heading,
   Text,
   RestaurantStatusBadge,
-  ProductCard,
   EmptyState,
+  VisuallyHidden,
   cx,
 } from '@djafat/ui';
+import { RestaurantMenu } from '@/components/menu/RestaurantMenu';
+import { Icon } from '@/components/ui-client';
 import { api } from '@/lib/api';
 import { formatMoney } from '@/lib/format';
 import styles from './page.module.css';
@@ -53,6 +55,10 @@ export async function generateMetadata({
  * §60; docs/21 §9). A restaurant that is not publicly visible
  * (draft/suspended/unknown slug) 404s exactly like an unknown one — no
  * distinguishing signal is leaked to the client (docs/20 §3, §52 IDOR).
+ *
+ * FEAT-041 (SPEC-041-01): drawn icons instead of emoji, the cover in 16:9 on a phone and a low
+ * banner on a computer, then `RestaurantMenu` — the category row with its search, the « + » of each
+ * dish, the « fermé » banner and, from 1240 px, the cart column.
  */
 export default async function RestaurantDetailPage({ params }: { params: Promise<RouteParams> }) {
   const { slug } = await params;
@@ -73,19 +79,20 @@ export default async function RestaurantDetailPage({ params }: { params: Promise
 
   return (
     <Container as="main" className={cx(styles['main'])}>
+      {/* FEAT-041 (SPEC-041-01 point 1): 16:9 on a phone, a low banner from 905 px. */}
       <div className={cx(styles['cover'])}>
         {restaurant.coverUrl ? (
           <Image
             src={restaurant.coverUrl}
             alt=""
             fill
-            sizes="100vw"
+            sizes="(max-width: 1180px) 100vw, 1180px"
             className={cx(styles['coverImage'])}
             priority
           />
         ) : (
           <div className={cx(styles['coverFallback'])} aria-hidden="true">
-            🍽️
+            <Icon name="utensils" size={24} />
           </div>
         )}
       </div>
@@ -111,71 +118,50 @@ export default async function RestaurantDetailPage({ params }: { params: Promise
             </Text>
           )}
           <Text size="small" tone="secondary" className={cx(styles['meta'])}>
-            <span aria-hidden="true">⭐</span> {restaurant.ratingAvg.toFixed(1)}
-            {restaurant.ratingCount > 0 && ` (${restaurant.ratingCount} avis)`}
-            <span aria-hidden="true" className={cx(styles['dot'])}>
-              ·
+            <span className={cx(styles['metaItem'])}>
+              <Icon name="star" size={16} />
+              {/* The star is a drawing (SPEC-041-04-SC01): a screen reader hears « Note 4.6 ». */}
+              <VisuallyHidden>Note </VisuallyHidden>
+              {restaurant.ratingAvg.toFixed(1)}
+              {restaurant.ratingCount > 0 && ` (${restaurant.ratingCount} avis)`}
             </span>
-            {restaurant.prepTimeMin} min de préparation
+            <span className={cx(styles['metaItem'])}>
+              <Icon name="clock" size={16} />
+              {restaurant.prepTimeMin} min de préparation
+            </span>
             {restaurant.minOrder.minor !== '0' && (
-              <>
-                <span aria-hidden="true" className={cx(styles['dot'])}>
-                  ·
-                </span>
+              <span className={cx(styles['metaItem'])}>
                 Commande min. {formatMoney(restaurant.minOrder)}
-              </>
+              </span>
             )}
           </Text>
           {restaurant.addressText && (
             <Text size="small" tone="secondary" className={cx(styles['address'])}>
-              📍 {restaurant.addressText}
+              <span className={cx(styles['metaItem'])}>
+                <Icon name="map-pin" size={16} />
+                {restaurant.addressText}
+              </span>
             </Text>
           )}
         </div>
       </div>
 
-      {!hasProducts && (
+      {hasProducts ? (
+        <RestaurantMenu
+          restaurant={{
+            id: restaurant.id,
+            slug: restaurant.slug,
+            name: restaurant.name,
+            availability: restaurant.availability,
+            minOrder: restaurant.minOrder,
+          }}
+          menu={menu}
+        />
+      ) : (
         <EmptyState
           title="Menu indisponible pour l'instant"
           message="Ce restaurant n'a pas encore publié son menu."
         />
-      )}
-
-      {hasProducts && (
-        <div className={cx(styles['menu'])}>
-          {menu
-            .filter((category) => category.products.length > 0)
-            .map((category) => (
-              <section
-                key={category.id}
-                aria-labelledby={`category-${category.id}`}
-                className={cx(styles['category'])}
-              >
-                <Heading
-                  level={2}
-                  id={`category-${category.id}`}
-                  className={cx(styles['categoryTitle'])}
-                >
-                  {category.name}
-                </Heading>
-                <ul className={cx(styles['productList'])}>
-                  {category.products.map((product) => (
-                    <li key={product.id}>
-                      <ProductCard
-                        href={`/restaurants/${restaurant.slug}/products/${product.id}`}
-                        name={product.name}
-                        description={product.description}
-                        imageUrl={product.imageUrl}
-                        priceLabel={formatMoney(product.price)}
-                        isAvailable={product.isAvailable}
-                        hasOptions={product.hasOptions}
-                      />
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            ))}
-        </div>
       )}
     </Container>
   );

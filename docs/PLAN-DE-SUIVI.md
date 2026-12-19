@@ -379,6 +379,10 @@ dossier de la feature citée.
       `Access-Control-Max-Age` (vu le 13 déc., FEAT-038), donc le navigateur redemande l'autorisation (une
       requête `OPTIONS`) avant presque chaque appel, un aller-retour de plus (0,4 s en 3G lente). Une ligne dans la
       configuration CORS de l'API (`maxAge`, par exemple 7200 s, le plafond de Chrome). → F-77
+- [ ] **B-84** (P2) La prochaine ouverture d'un restaurant fermé dans ses données publiques
+      (`GET /restaurants/:slug`) : les horaires n'existent que côté console (`restaurant.ts`, `hours`), donc la page
+      d'un restaurant fermé dit « Fermé pour le moment » sans heure (FEAT-041-Q20). Le site l'affichera dès qu'elle
+      sera là.
 
 ### 3.6 Pour la connexion (toutes les applications)
 

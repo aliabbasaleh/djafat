@@ -5,7 +5,7 @@
 .cover {
   position: relative;
   width: 100%;
-  aspect-ratio: 16 / 7;
+  aspect-ratio: 16 / 9;
   background: var(--djafat-color-bg-surface-alt);
   border-radius: calc(var(--djafat-radius-lg) * 1px);
   overflow: hidden;
@@ -20,7 +20,16 @@
   height: 100%;
   display: grid;
   place-items: center;
-  font-size: calc(var(--djafat-type-size-display) * 2px);
+  color: var(--djafat-color-text-muted);
+}
+
+/* FEAT-041 (SPEC-041-01 point 1, « Hypothèses »): a low banner from 905 px, 240 px at most, the
+   picture cropped. */
+@media (min-width: 905px) {
+  .cover {
+    aspect-ratio: auto;
+    height: clamp(180px, 20vw, 240px);
+  }
 }
 
 .headerCard {
@@ -60,34 +69,25 @@
 
 /* Doubled class: wins over the kit's rule whatever the stylesheet order (SPEC-025-06 R8). */
 .meta.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--djafat-space-1) * 1px) calc(var(--djafat-space-4) * 1px);
   margin-top: calc(var(--djafat-space-2) * 1px);
 }
 
-.dot {
-  color: var(--djafat-color-text-muted);
-  margin: 0 calc(var(--djafat-space-1) * 1px);
+/* FEAT-041 (SPEC-041-01 point 1, R5): a drawn icon and its text, no emoji. */
+.metaItem {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--djafat-space-1) * 1px);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.metaItem > svg {
+  flex: none;
 }
 
 /* Doubled class: wins over the kit's rule whatever the stylesheet order (SPEC-025-06 R8). */
 .address.address {
   margin-top: calc(var(--djafat-space-2) * 1px);
-}
-
-.menu {
-  margin-top: calc(var(--djafat-space-2) * 1px);
-}
-
-.category {
-  margin-top: calc(var(--djafat-space-6) * 1px);
-}
-
-/* Doubled class: wins over the kit's rule whatever the stylesheet order (SPEC-025-06 R8). */
-.categoryTitle.categoryTitle {
-  margin-bottom: calc(var(--djafat-space-1) * 1px);
-}
-
-.productList {
-  list-style: none;
-  margin: 0;
-  padding: 0;
 }

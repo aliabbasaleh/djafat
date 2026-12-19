@@ -5,12 +5,15 @@ import type { Route } from 'next';
 import { PageLink as Link } from '@djafat/ui';
 import { useRouter } from 'next/navigation';
 import { ApiClientError, type Address, type Cart, type CartQuote, type Order } from '@djafat/sdk';
+import type { MoneyJson } from '@djafat/types';
 import { Container, Heading, Text, Stack, EmptyState, ErrorState, Skeleton, cx } from '@djafat/ui';
 import { Button, Radio, Alert, Icon } from '@/components/ui-client';
 import { api } from '@/lib/api';
 import { isAuthenticated, clearSession } from '@/lib/auth-storage';
 import { takeHandoverNotice, type HandoverOutcome } from '@/lib/cart-handover';
+import { serverCartSummary } from '@/lib/cart-summary';
 import { loadCatalogIndex } from '@/lib/catalog-index';
+import { minimumState, minimumTexts } from '@/lib/minimum';
 import {
   clockSkewMs,
   nextStep,
@@ -33,6 +36,9 @@ import {
   offlineLinks,
   offlineOrderText,
 } from '@/lib/offline-order';
+import { ConfirmDialog, firstControlOfMain, lineTitle } from '@/components/cart/ConfirmDialog';
+import { MinimumBar } from '@/components/cart/MinimumBar';
+import { CHANGE_FAILED } from '@/components/cart/useConfirmRemove';
 import { DeliverTo, deliveryAddress } from './DeliverTo';
 import { GuestCartView } from './GuestCartView';
 import { MobileMoneyStep } from './MobileMoneyStep';
@@ -73,6 +79,10 @@ type Stage =
  * same page. Entirely a Client Component: cart state lives server-side keyed to the caller's token,
  * which is only readable from the browser (docs/22 §17.3). `quote()` is the one live, authoritative
  * recompute — displayed prices always come from it, never from the cart's display-only snapshot.
+ *
+ * FEAT-041 (SPEC-041-03 points 1, 2): « Retirer », « − » at 1 and « Vider le panier » ask first;
+ * below the restaurant's minimum order, a bar says what is missing and « Commander » is held back
+ * (« Il manque 500 FCFA ») — the server does not check the minimum yet (audit ORD-03).
  */
 export default function PanierPage() {
   const router = useRouter();
@@ -86,7 +96,16 @@ export default function PanierPage() {
   const [orderError, setOrderError] = useState<string | null>(null);
   const [addresses, setAddresses] = useState<Address[] | null>(null);
   const [addressesFailed, setAddressesFailed] = useState(false);
-  const [restaurant, setRestaurant] = useState<{ name: string; slug: string } | null>(null);
+  const [restaurant, setRestaurant] = useState<{
+    name: string;
+    slug: string;
+    minOrder: MoneyJson | null;
+  } | null>(null);
+  /** FEAT-041 (SPEC-041-03 point 1): « Retirer ce plat ? », « Vider le panier ? » before the change. */
+  const [confirm, setConfirm] = useState<
+    { kind: 'remove'; item: Cart['items'][number] } | { kind: 'clear' } | null
+  >(null);
+  const [changeError, setChangeError] = useState<string | null>(null);
   // FEAT-017: one key per order attempt, kept across retries and shared with
   // the WhatsApp/SMS message, so the order is created once whatever gets through.
   const orderKey = useRef<string | null>(null);
@@ -120,54 +139,68 @@ export default function PanierPage() {
     }
   }, []);
 
-  const load = useCallback(async () => {
-    if (!isAuthenticated()) {
-      setState('visitor');
-      return;
-    }
-    setState('loading');
-    try {
-      try {
-        // FEAT-027 (SPEC-027-04 R4): the browser's cart becomes the account's before the read.
-        await handoverGuestCart();
-      } catch {
-        // Kept in the browser; the next read moves it (« Erreurs et cas limites »).
-      }
-      const kept = takeHandoverNotice();
-      if (kept) setNotice(kept);
-      const { cart: fetchedCart } = await api.cart.getCart();
-      setCart(fetchedCart);
-      if (fetchedCart && fetchedCart.items.length > 0) {
-        try {
-          const fetchedQuote = await api.cart.quote();
-          setQuote(fetchedQuote);
-          setQuoteError(null);
-        } catch (err) {
-          setQuote(null);
-          setQuoteError(
-            err instanceof ApiClientError
-              ? err.message
-              : 'Impossible de calculer le total pour le moment.',
-          );
-        }
-      } else {
-        setQuote(null);
-        setQuoteError(null);
-      }
-      setState('ready');
-    } catch (err) {
-      if (err instanceof ApiClientError && err.status === 401) {
-        clearSession();
-        router.push('/compte?redirect=%2Fpanier' as Route);
+  /** `quiet`: a new read on coming back to the tab keeps the page on screen (SPEC-041-03-SC09). */
+  const load = useCallback(
+    async ({ quiet = false }: { readonly quiet?: boolean } = {}) => {
+      if (!isAuthenticated()) {
+        setState('visitor');
         return;
       }
-      setState('error');
-    }
-    void readAddresses();
-  }, [router, readAddresses]);
+      if (!quiet) setState('loading');
+      try {
+        try {
+          // FEAT-027 (SPEC-027-04 R4): the browser's cart becomes the account's before the read.
+          await handoverGuestCart();
+        } catch {
+          // Kept in the browser; the next read moves it (« Erreurs et cas limites »).
+        }
+        const kept = takeHandoverNotice();
+        if (kept) setNotice(kept);
+        const { cart: fetchedCart } = await api.cart.getCart();
+        setCart(fetchedCart);
+        if (fetchedCart && fetchedCart.items.length > 0) {
+          try {
+            const fetchedQuote = await api.cart.quote();
+            setQuote(fetchedQuote);
+            setQuoteError(null);
+          } catch (err) {
+            setQuote(null);
+            setQuoteError(
+              err instanceof ApiClientError
+                ? err.message
+                : 'Impossible de calculer le total pour le moment.',
+            );
+          }
+        } else {
+          setQuote(null);
+          setQuoteError(null);
+        }
+        setState('ready');
+      } catch (err) {
+        if (err instanceof ApiClientError && err.status === 401) {
+          clearSession();
+          router.push('/compte?redirect=%2Fpanier' as Route);
+          return;
+        }
+        setState('error');
+      }
+      void readAddresses();
+    },
+    [router, readAddresses],
+  );
 
   useEffect(() => {
     void load();
+  }, [load]);
+
+  // SPEC-041-03 point 3: another tab may have changed the cart — read it again on coming back to this one
+  // (review FEAT-041 #4).
+  useEffect(() => {
+    const onVisibility = () => {
+      if (document.visibilityState === 'visible' && isAuthenticated()) void load({ quiet: true });
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => document.removeEventListener('visibilitychange', onVisibility);
   }, [load]);
 
   // SPEC-028-01 R2 (FEAT-028-Q02): an address chosen in the bar's « Livrer à » panel.
@@ -186,7 +219,9 @@ export default function PanierPage() {
       .then((catalog) => {
         const name = catalog.nameById[restaurantId];
         const slug = catalog.slugById[restaurantId];
-        if (live && name && slug) setRestaurant({ name, slug });
+        // FEAT-041 (SPEC-041-03 R1): its public minimum too.
+        const minOrder = catalog.minOrderById[restaurantId] ?? null;
+        if (live && name && slug) setRestaurant({ name, slug, minOrder });
       })
       .catch(() => {
         // The page simply does not name it.
@@ -214,38 +249,30 @@ export default function PanierPage() {
     );
   }, []);
 
-  async function updateQuantity(itemId: string, quantity: number) {
-    setBusyItemId(itemId);
+  /**
+   * SPEC-041-03 « Erreurs »: a change that fails leaves the line as it was and says so; the
+   * question, if any, closes.
+   */
+  async function change(busyId: string, work: () => Promise<unknown>) {
+    setBusyItemId(busyId);
+    setChangeError(null);
     try {
-      await api.cart.updateItem(itemId, { quantity });
+      await work();
       window.dispatchEvent(new Event('djafat:cart-changed'));
-      await load();
+      // The page stays on screen while it reads the cart again: the focus stays on the stepper used.
+      await load({ quiet: true });
+    } catch {
+      setChangeError(CHANGE_FAILED);
     } finally {
       setBusyItemId(null);
+      setConfirm(null);
     }
   }
 
-  async function removeItem(itemId: string) {
-    setBusyItemId(itemId);
-    try {
-      await api.cart.removeItem(itemId);
-      window.dispatchEvent(new Event('djafat:cart-changed'));
-      await load();
-    } finally {
-      setBusyItemId(null);
-    }
-  }
-
-  async function clearCart() {
-    setBusyItemId('__clear__');
-    try {
-      await api.cart.clear();
-      window.dispatchEvent(new Event('djafat:cart-changed'));
-      await load();
-    } finally {
-      setBusyItemId(null);
-    }
-  }
+  const updateQuantity = (itemId: string, quantity: number) =>
+    change(itemId, () => api.cart.updateItem(itemId, { quantity }));
+  const removeItem = (itemId: string) => change(itemId, () => api.cart.removeItem(itemId));
+  const clearCart = () => change('__clear__', () => api.cart.clear());
 
   /** SPEC-028-02 R1 to R7: the order exists — pay it as chosen, or show the payment step. */
   async function afterOrder(order: Order, skewMs: number) {
@@ -438,6 +465,14 @@ export default function PanierPage() {
   }
 
   const lineByItemId = new Map((quote?.lines ?? []).map((line) => [line.cartItemId, line]));
+  // FEAT-041 (SPEC-041-03 point 2, R1, R2): the dishes' subtotal against the restaurant's minimum;
+  // nothing is held back while the minimum is unknown.
+  const subtotalMinor = quote ? BigInt(quote.subtotal.minor) : serverCartSummary(cart).totalMinor;
+  const currency = quote?.currency ?? cart.currency ?? 'XAF';
+  const minimum = minimumState(
+    subtotalMinor,
+    restaurant?.minOrder ? BigInt(restaurant.minOrder.minor) : null,
+  );
   const address = deliveryAddress(addresses);
   const blocked = addressesFailed
     ? 'Impossible de charger vos adresses.'
@@ -487,8 +522,12 @@ export default function PanierPage() {
                         variant="secondary"
                         size="sm"
                         aria-label={`Diminuer la quantité de ${item.name}`}
-                        disabled={isBusy || item.quantity <= 1}
-                        onClick={() => void updateQuantity(item.id, item.quantity - 1)}
+                        disabled={isBusy}
+                        onClick={() =>
+                          item.quantity <= 1
+                            ? setConfirm({ kind: 'remove', item })
+                            : void updateQuantity(item.id, item.quantity - 1)
+                        }
                       >
                         −
                       </Button>
@@ -507,7 +546,7 @@ export default function PanierPage() {
                       variant="ghost"
                       size="sm"
                       disabled={isBusy}
-                      onClick={() => void removeItem(item.id)}
+                      onClick={() => setConfirm({ kind: 'remove', item })}
                     >
                       Retirer
                     </Button>
@@ -517,14 +556,35 @@ export default function PanierPage() {
             })}
           </ul>
 
+          {changeError && <Alert tone="danger">{changeError}</Alert>}
           <Button
             variant="ghost"
             size="sm"
-            onClick={() => void clearCart()}
+            onClick={() => setConfirm({ kind: 'clear' })}
             disabled={busyItemId !== null}
           >
             Vider le panier
           </Button>
+          <ConfirmDialog
+            open={confirm !== null}
+            title={confirm?.kind === 'clear' ? 'Vider le panier ?' : 'Retirer ce plat ?'}
+            message={
+              confirm?.kind === 'remove'
+                ? `${lineTitle({
+                    name: confirm.item.name,
+                    optionNames: confirm.item.options.map((option) => option.name),
+                  })} sera retiré du panier.`
+                : 'Tous les plats seront retirés du panier.'
+            }
+            confirmLabel={confirm?.kind === 'clear' ? 'Vider' : 'Retirer'}
+            busy={busyItemId !== null}
+            onConfirm={() => {
+              if (confirm?.kind === 'remove') void removeItem(confirm.item.id);
+              else if (confirm?.kind === 'clear') void clearCart();
+            }}
+            onClose={() => setConfirm(null)}
+            returnFocus={firstControlOfMain}
+          />
 
           <DeliverTo
             addresses={addresses}
@@ -572,6 +632,7 @@ export default function PanierPage() {
               </div>
             )}
           </section>
+          {minimum && <MinimumBar state={minimum} currency={currency} />}
           {blocked && <p className={checkout['reason']}>{blocked}</p>}
           <div className={checkout['orderBar']}>
             <span className={checkout['orderBarTotal']}>
@@ -582,14 +643,16 @@ export default function PanierPage() {
               <Button
                 fullWidth
                 loading={ordering}
-                disabled={blocked !== null || ordering}
+                disabled={blocked !== null || minimum !== null || ordering}
                 onClick={() => void placeOrder()}
               >
                 {ordering
                   ? 'Un instant…'
-                  : offline
-                    ? 'Réessayer l’envoi par Internet'
-                    : 'Commander'}
+                  : minimum
+                    ? minimumTexts(minimum, currency).missing
+                    : offline
+                      ? 'Réessayer l’envoi par Internet'
+                      : 'Commander'}
               </Button>
             </span>
           </div>

@@ -53,6 +53,24 @@ body {
   }
 }
 
+/* FEAT-041: the site's bar is sticky — what sticks under it (a menu's category row, the cart
+   column) and a section's title reached from a tab start below it (SiteHeader.module.css: 56 px and
+   68 px high, plus its 1 px border; `SiteHeader` then writes its measured height, taller with
+   enlarged text). The messages (« Ajouté au panier ») rise above the tabs and
+   « Voir le panier » on a phone (FEAT-041-Q26). */
+:root {
+  --djafat-site-header-height: 57px;
+  --djafat-toast-offset: calc(
+    var(--djafat-touch-target-primary, 48) * 1px + 72px + env(safe-area-inset-bottom, 0px)
+  );
+}
+@media (min-width: 905px) {
+  :root {
+    --djafat-site-header-height: 69px;
+    --djafat-toast-offset: 0px;
+  }
+}
+
 /* FEAT-028 (SPEC-028-01 R7): the checkout's fixed bar sits above the tabs; the page keeps room for
    both, so its end stays visible (the bar is about 72 px tall). */
 @media (max-width: 904.98px) {

@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect, useRef } from 'react';
 import { PageLink as Link } from '@djafat/ui';
 import { usePathname } from 'next/navigation';
 import { BrandLogo, type BrandImageSource } from '@djafat/ui';
@@ -29,13 +30,32 @@ function isCurrent(pathname: string, href: string): boolean {
 export function SiteHeader({ logoSrc }: { readonly logoSrc: BrandImageSource }) {
   const pathname = usePathname();
   const session = useSession();
+  const barRef = useRef<HTMLElement>(null);
+
+  // FEAT-041 (review #11): what sticks under the bar (a menu's category row, the cart column) follows
+  // its real height — enlarged text makes it taller than `globals.css`'s 57 / 69 px, kept for the
+  // first paint.
+  useEffect(() => {
+    const bar = barRef.current;
+    if (!bar || typeof ResizeObserver === 'undefined') return;
+    const root = document.documentElement;
+    const write = () =>
+      root.style.setProperty('--djafat-site-header-height', `${bar.offsetHeight}px`);
+    write();
+    const observer = new ResizeObserver(write);
+    observer.observe(bar);
+    return () => {
+      observer.disconnect();
+      root.style.removeProperty('--djafat-site-header-height');
+    };
+  }, []);
 
   return (
     <>
       <a href="#contenu" className={styles['skip']}>
         Aller au contenu
       </a>
-      <header className={styles['bar']}>
+      <header ref={barRef} className={styles['bar']}>
         <div className={styles['inner']}>
           <Link href="/" className={styles['brand']} aria-label="DJAFAT — accueil">
             <BrandLogo src={logoSrc} height={32} priority className={styles['brandLogo']} />

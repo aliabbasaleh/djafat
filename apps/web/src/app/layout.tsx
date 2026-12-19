@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { toCssRootBlock } from '@djafat/tokens';
 import { brandIcons } from '@djafat/ui';
-import { MobileNav } from '@/components/ui-client';
+import { MobileNav, ToastProvider } from '@/components/ui-client';
 import { CartBar } from '@/components/site/CartBar';
 import { SiteFooter } from '@/components/site/SiteFooter';
 import { SiteHeader } from '@/components/site/SiteHeader';
@@ -35,6 +35,7 @@ export const viewport: Viewport = {
  * « Aller au contenu » lands on the page; « Voir le panier » (SPEC-027-04 R6)
  * comes after the footer, so the room it keeps is the end of the document.
  * FEAT-031 (SPEC-031-03): the footer is five links, nothing else.
+ * FEAT-041: the kit's messages around the site (`useToast`), for « Ajouté au panier ».
  */
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -43,14 +44,17 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <style dangerouslySetInnerHTML={{ __html: toCssRootBlock() }} />
       </head>
       <body>
-        <SiteHeader logoSrc={logo} />
-        <div id="contenu" tabIndex={-1}>
-          {children}
-        </div>
-        {/* FEAT-031 (SPEC-031-03): five links, nothing else. */}
-        <SiteFooter />
-        <CartBar />
-        <MobileNav items={SITE_TABS} />
+        {/* FEAT-041 (SPEC-041-02 point 4): « Ajouté au panier · Annuler », one at a time. */}
+        <ToastProvider placement="end">
+          <SiteHeader logoSrc={logo} />
+          <div id="contenu" tabIndex={-1}>
+            {children}
+          </div>
+          {/* FEAT-031 (SPEC-031-03): five links, nothing else. */}
+          <SiteFooter />
+          <CartBar />
+          <MobileNav items={SITE_TABS} />
+        </ToastProvider>
       </body>
     </html>
   );
