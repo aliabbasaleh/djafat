@@ -204,7 +204,10 @@ comparison with the old bench: FEAT-040 `progress.md`. _(updated 2026-12-19, syn
 `28dd068`, 0.48.0) adds `restaurant-page.spec.mjs` (5 tests: at the 7 widths with a two-dish cart, the page, the dish
 panel, the mini-cart and `/panier` stay within the screen; the tabs; the dish over the menu; the cart column and the
 mini-cart); the suite has 9 tests, 9 of 9 on a fresh database (local). `verify --full` with both `test:int` and
-`e2e` fails the admin journey on the shared database ([`TEST-14`](FINDINGS.md#test-14)).
+`e2e` fails the admin journey on the shared database ([`TEST-14`](FINDINGS.md#test-14)). _(updated 2026-12-19, sync
+S-113)_ On our branch `fix/verify-full-e2e-db` (`2e7c81e`, 0.48.1), `verify --full` gives `e2e` its own database
+(`<name>_verify_e2e`, dropped, created, migrated, seeded) and its own Redis index (15, or 14), emptied; `test:int`
+keeps the given ones. On an isolated test database every step passes, `e2e` included (RUN).
 
 ### Sign-up and sign-in of the four account types _(added 2026-11-27, sync S-055)_
 

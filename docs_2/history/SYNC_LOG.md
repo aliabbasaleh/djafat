@@ -10,6 +10,26 @@ One entry per review of new commits against this documentation, newest first. Th
 
 ---
 
+## S-113 — 2026-12-19 — our fix for TEST-14 (0.48.1)
+
+**Trigger:** our own commit. **Range:** `fix/verify-full-e2e-db` `6881e0b..2e7c81e` — `2c1aefc` (S-112, docs_2 only) and
+`2e7c81e` (ours, 11 files with the docs_2 ones, +407 / −14). `main` and the owner's branches unchanged since S-112.
+
+- **Fixed:** [`TEST-14`](../FINDINGS.md#test-14) on the branch. `verify --full` gives `e2e` a database of its own
+  next to `DATABASE_URL` (`<name>_verify_e2e`, dropped and created through Prisma, migrated, seeded) and a Redis
+  index of its own (15, or 14), emptied; `test:int` keeps the given ones. The new `scripts/pipeline/lib/e2e-isolation.mjs`
+  has no dependency and refuses a name that does not end in `_verify_e2e` or that it could not write safely in SQL;
+  13 tests. `docs/pipeline/README.md` says the checks are read-only except for these two test spaces.
+- **Changed (plan, ours):** a proposed split of F-82 in `docs/PLAN-DE-SUIVI.md` (the site's banner in our FEAT-042,
+  the retry queue and the server side for the owner), to confirm with them; the order of the redesign's rest in
+  `docs/REFONTE-CE-QUI-RESTE.md` (FEAT-042, then FEAT-043). Version 0.48.1.
+- **Verified (RUN):** `verify --full` on an isolated test database, mock providers: every step passes, `test:int`
+  (74 s) then `e2e` (133 s) on `djafat_e2e_verify_e2e` and index 15; `check:pipeline` 91 of 91; `verify:fast` (no
+  package affected: lint, typecheck, unit tests skipped). Not run: the hosted CI, Windows.
+- **Marker:** `HEAD` at `2e7c81e`, `origin/main` at `6881e0b`; the owner's lines unchanged.
+
+---
+
 ## S-112 — 2026-12-19 — PR #72 merged (0.48.0)
 
 **Trigger:** the user's « yes, merge it ». **Range:** `main` `bdcdeb7..6881e0b` — the merge of PR #72, whose commits
