@@ -36,18 +36,20 @@ export const PHOTO_UPLOAD_CONTENT_TYPES: readonly string[] = [
 const DRAIN_LIMIT_BYTES = 4 * MAX_PHOTO_BYTES;
 
 /**
- * The routes that take a photo as their body: `…/application/files/:kind`
- * (couriers' and restaurants' papers), `/restaurants/me/photos/:kind` (a
- * restaurant's logo and cover, FEAT-022 part 3), and `/products/:id/photo`
- * (a restaurant's own product photo, D1.3.2 — same public family as the
- * logo/cover).
+ * The routes that take a photo (or, for the last one, a PDF/JPEG/PNG document)
+ * as their body: `…/application/files/:kind` (couriers' and restaurants'
+ * papers), `/restaurants/me/photos/:kind` (a restaurant's logo and cover,
+ * FEAT-022 part 3), `/products/:id/photo` (a restaurant's own product photo,
+ * D1.3.2 — same public family as the logo/cover), and
+ * `/admin/settings/company/documents/:kind` (DJAFAT's own RCCM/NIF, FEAT-030.B).
  */
 export function isPhotoUploadRoute(url: string | undefined): boolean {
   return (
     url !== undefined &&
     (/\/application\/files\/:kind$/.test(url) ||
       /\/restaurants\/me\/photos\/:kind$/.test(url) ||
-      /\/products\/:id\/photo$/.test(url))
+      /\/products\/:id\/photo$/.test(url) ||
+      /\/admin\/settings\/company\/documents\/:kind$/.test(url))
   );
 }
 
