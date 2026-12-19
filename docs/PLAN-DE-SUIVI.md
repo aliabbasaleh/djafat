@@ -233,6 +233,30 @@ Nouveaux écrans, routes déjà là :
       envoyé par le serveur ; premier affichage à 3,8 s au lieu de 9,1 à 9,3 s.
 - [x] **F-74** (P2) Application livreur à 360 px : la tuile « Gains aujourd'hui » coupe « 3 000 FC… »
       (`StatTile`, depuis FEAT-033 ; vu le 13 déc.). **Fait (0.42.1, 13 déc.)** : sous 380 px le chiffre passe à 20 px et peut prendre deux lignes ; vérifié dans Chrome à 360 px (« 4 000 FCFA » entier, « 125 000 FCFA » sur deux lignes) et à 390 px (inchangé).
+- [ ] **F-82** (P1) **Gestion des coupures réseau et reprise sécurisée des actions utilisateur** :
+      aujourd'hui une action qui échoue (ajouter au panier, commander, marquer livré…) affiche seulement
+      « Connexion au serveur impossible » (audit `FE-15`), sans file de nouvelles tentatives — le plan
+      d'origine ([`14-roadmap-et-risques.md`](14-roadmap-et-risques.md), bloc 3) prévoyait une bannière
+      réseau et une file de mutations persistée (IndexedDB), jamais construites (constat de l'audit
+      résilience notifications du 19 déc.). Détecter la coupure Internet et la distinguer d'une API
+      indisponible ; bannière d'état claire ; prévenir quand une action n'est pas confirmée par le
+      serveur ; conserver localement puis reprendre automatiquement les actions admissibles après
+      reconnexion, avec tentatives progressives et temporisation ; récupérer l'état réel des commandes et
+      livraisons auprès de l'API plutôt que de faire confiance à l'état local ; éviter les doublons et les
+      actions devenues obsolètes ; état « en attente / confirmée / à vérifier » visible par l'utilisateur.
+      Exigences de sécurité : ne jamais considérer une action locale comme confirmée avant réponse fiable
+      du serveur ; réutiliser exactement la même `Idempotency-Key` à chaque nouvelle tentative d'une même
+      opération, jamais en forger une nouvelle tant que le résultat est incertain ; ne jamais rejouer
+      aveuglément une opération financière, vérifier d'abord son état serveur ; liste explicite des
+      opérations autorisées en reprise automatique ; jamais de données de carte ou de secret en stockage
+      local ; si une route ne garantit pas son idempotence, le signaler plutôt que de contourner.
+      Périmètre à confirmer après inspection des applications (`apps/web`, `apps/admin`,
+      `apps/restaurant`, `apps/courier` ; `apps/mobile` seulement si justifié). Tests à prévoir : coupure
+      avant l'envoi, coupure pendant l'envoi, réponse serveur perdue après succès, retour d'Internet, API
+      indisponible malgré Internet actif, double clic, nouvelle tentative d'une commande déjà traitée,
+      opération financière incertaine, action obsolète pendant la coupure, fermeture/réouverture avec
+      actions en attente — sans doublon, état final cohérent en base. Ne sera pas considérée terminée
+      simplement parce que la bannière réseau fonctionne.
 
 ### 2.7 Le frontend par objectif
 
@@ -287,7 +311,10 @@ dossier de la feature citée.
 - [ ] **B-26** (P1) Les routes qui restent de « Paramètres » : `PUT /admin/settings/mobile-money/:providerCode`
       et `PUT /admin/settings/contacts` (contrat complet :
       [`SPEC-030-03`](features/FEAT-030-parametres-admin/specs/SPEC-030-03.md)). → F-42
-- [ ] **B-27** (P2) Les notifications pour l'équipe. → F-45
+- [ ] **B-27** (P2) Les notifications pour l'équipe, en temps réel seulement (arbitrage CTO du
+      19 déc.) : la room `admin:ops` existe déjà côté serveur et reçoit déjà les événements
+      (`domain-event-router.ts`) — rien à coder côté backend. Pas de cloche persistée ni de nouveau
+      système de notifications d'équipe pour le MVP. → F-45
 - [ ] **B-28** (P2) Dire si `GET /deliveries/:id`, `POST /deliveries` et `POST /deliveries/:id/cancel`
       sont faites pour un écran de l'équipe, et pour quels rôles. → F-37
 - [ ] **B-29** (P2) La liste des livreurs et leurs noms lisibles par la finance (`GET /admin/couriers`,
@@ -305,8 +332,11 @@ dossier de la feature citée.
 
 ### 3.4 Pour la console restaurant
 
-- [ ] **B-30** (P1) Les notifications pour les restaurants (l'API ne notifie aujourd'hui que les
-      clients). → F-21
+- [ ] **B-30** (P1) Les notifications pour les restaurants, en temps réel seulement (arbitrage CTO du
+      19 déc.) : la room `restaurant:orders:{id}` existe déjà côté serveur et reçoit déjà les
+      événements (`realtime.gateway.ts`, `domain-event-router.ts`) — rien à coder côté backend. Pas de
+      cloche persistée, pas de nouvelle table de notifications ni de diffusion à toute une équipe pour le
+      MVP. → F-21
 - [ ] **B-31** (P1) Changer, ajouter ou retirer une option dans un groupe d'options existant. → F-22
       **En cours (13 déc.) : PR #58, branche `feat/option-groups-editable`, mise à jour depuis `main`
       en 0.41.0.** Avant la fusion : ajouter `isActive: true` au groupe `PORTION` de
@@ -332,7 +362,13 @@ dossier de la feature citée.
       permises pour ce client et ce montant (FEAT-015). → F-09
 - [ ] **B-44** (P2) La commande et son paiement en une seule demande. → F-14
 - [ ] **B-45** (P1) Une note pour le livreur sur la commande. → F-10
-- [ ] **B-46** (P1) Une notification quand le livreur part avec la commande. → F-11
+- [ ] **B-46** (P1) Une notification, en temps réel seulement, quand le livreur part avec la commande
+      (arbitrage CTO du 19 déc. ; pas d'ajout au catalogue des notifications persistées). Vérifié : déjà
+      fait côté backend — l'événement `delivery.picked_up` est déjà envoyé à la room `order:{id}`
+      (`domain-event-router.ts`), l'état `picked_up` est déjà persisté (`deliveries.status`,
+      `picked_up_at`) et récupérable sans l'événement WebSocket via
+      `GET /deliveries/tracking/order/:orderId` (champ `deliveryStatus`, déjà pollé par la page). Rien à
+      coder côté backend. → F-11
 - [ ] **B-47** (P3) « Recommander » et le passage du panier d'un visiteur en une seule demande chacun.
       → F-15
 - [ ] **B-48** (P3) Les textes des notifications envoyés par l'API — à décider ensemble ; sinon les
