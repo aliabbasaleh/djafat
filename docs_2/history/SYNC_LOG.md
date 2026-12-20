@@ -10,6 +10,27 @@ One entry per review of new commits against this documentation, newest first. Th
 
 ---
 
+## S-116 — 2026-12-20 — FEAT-043 on our branch (0.50.0, PR #75)
+
+**Trigger:** the reminder hook, before a small change asked by the user. **Range:** `feat/accueil-liste`
+`5f2441d..91d781a` — `91d781a` (ours, 86 files, FEAT-043), pushed, PR #75 open. `main` (`cd00c9e`) and the owner's
+branches unchanged since S-115 (fetched).
+
+- **Added (ours, on the branch):** FEAT-043 in the customer site (R-14, R-15 of `docs/REFONTE-CE-QUI-RESTE.md`) —
+  three trust points and « Votre dernière commande » on the home page; « Recommander » reads the order and each dish
+  before touching the cart (the cart is no longer emptied when nothing can come back); the restaurant list's sticky row
+  (« Ouvert maintenant », « Trier », categories). No server change. Specs, review, checks and screenshots in
+  `docs/features/FEAT-043-accueil-liste/`; plan B-86 (a real category filter) in `docs/PLAN-DE-SUIVI.md`.
+- **Changed:** the signed-in home page's greeting keeps its place from the first paint (an inline script, exception
+  noted in `docs/12` §D.3); layout shift 0.16 → 0.084 per the feature's own measurement (RUN on the branch, not re-run
+  here).
+- **Removed / Fixed:** no finding opened or closed. Counts unchanged: 53 open, 47 resolved.
+- **Not verified here:** the feature's checks are those of its `pr.md` (local `verify --full`, all pass); PR #75's CI on
+  GitHub not read by this sync; nothing on a real phone.
+- **Marker:** `HEAD` at `91d781a`, `origin/main` at `cd00c9e`; the owner's lines unchanged.
+
+---
+
 ## S-115 — 2026-12-20 — FEAT-042 merged (0.49.0)
 
 **Trigger:** the user's « commit, push and merge ». **Range:** `main` `a54395c..cd00c9e` — `0a3fb89` (S-114, docs_2

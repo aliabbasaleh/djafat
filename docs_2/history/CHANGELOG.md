@@ -8,6 +8,13 @@ Format: date · what changed · affected areas · verification · newly discover
 
 ---
 
+## 2026-12-20 — Sync S-116: FEAT-043 on our branch (0.50.0)
+
+Our `91d781a` on `feat/accueil-liste` (PR #75, open): the home page and the restaurant list redone, « Recommander » no
+longer empties the cart for nothing. No server change, no finding opened or closed.
+
+---
+
 ## 2026-12-20 — Sync S-115: 0.49.0 on `main`
 
 PR #74 merged as `cd00c9e` on all-green checks (FEAT-042: the order page, the « Commande en cours » bar, the offline
