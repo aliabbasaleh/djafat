@@ -10,6 +10,21 @@ One entry per review of new commits against this documentation, newest first. Th
 
 ---
 
+## S-117 — 2026-12-20 — « Livrer chez vous » (0.50.1, PR #75)
+
+**Trigger:** our own commit, before the push the user asked for. **Range:** `feat/accueil-liste` `91d781a..a6f2866` —
+`22dadfe` (S-116, docs_2 only) and `a6f2866` (ours, 6 files). `main` and the owner's branches unchanged (fetched).
+
+- **Changed (ours, on the branch):** the site's bar says « Livrer chez vous » when no address is known (a visitor, a
+  customer without an address, addresses that cannot be read) instead of « Livrer à N'Djamena »; a customer with an
+  address keeps « Livrer à Moursal ». SPEC-027-01 now version 2 (R4, SC02, the error case). RUN: `pnpm verify:fast`
+  all pass (Node 22), the header's 14 component tests among them, one new.
+- **Added / Removed / Fixed:** no finding opened or closed. Counts unchanged: 53 open, 47 resolved.
+- **Not verified:** not looked at in a browser (a wording change inside the same element); PR #75's CI not read here.
+- **Marker:** `HEAD` at `a6f2866`, `origin/main` at `cd00c9e`; the owner's lines unchanged.
+
+---
+
 ## S-116 — 2026-12-20 — FEAT-043 on our branch (0.50.0, PR #75)
 
 **Trigger:** the reminder hook, before a small change asked by the user. **Range:** `feat/accueil-liste`

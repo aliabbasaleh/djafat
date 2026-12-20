@@ -8,6 +8,13 @@ Format: date · what changed · affected areas · verification · newly discover
 
 ---
 
+## 2026-12-20 — Sync S-117: « Livrer chez vous » (0.50.1)
+
+Our `a6f2866` on `feat/accueil-liste` (PR #75): the site's bar says « Livrer chez vous » when no address is known.
+`pnpm verify:fast` all pass. No finding opened or closed.
+
+---
+
 ## 2026-12-20 — Sync S-116: FEAT-043 on our branch (0.50.0)
 
 Our `91d781a` on `feat/accueil-liste` (PR #75, open): the home page and the restaurant list redone, « Recommander » no
