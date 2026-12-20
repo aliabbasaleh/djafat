@@ -5,23 +5,32 @@ import { PageLink as Link } from '@djafat/ui';
 import { ndjamenaDate } from '@djafat/core';
 import type { MeProfile } from '@djafat/sdk';
 import { Stack, Text, cx } from '@djafat/ui';
-import { Alert, Button, Checkbox, Input, Radio } from '@/components/ui-client';
+import { Alert, Button, Checkbox, ErrorSummary, Icon, Input, Radio } from '@/components/ui-client';
 import { api, appUrl } from '@/lib/api';
 import {
+  OTHER_NEIGHBOURHOOD,
+  SIGNUP_STEP_FIELDS,
+  SUMMARY_MIN_FIELDS,
   VEHICLE_CHOICES,
+  checkOnBlur,
+  checkOnChange,
+  checkOnSubmit,
   courierSignupFields,
+  messageOf,
+  problemsTitle,
   restaurantSignupFields,
   signupDoneText,
   signupDoneTitle,
   signupFieldErrors,
   validateCourierFields,
   validateRestaurantFields,
+  withServerErrors,
   type CourierFieldValues,
-  type FieldErrors,
+  type FieldChecks,
   type RestaurantFieldValues,
 } from '@/lib/account';
 import { NeighbourhoodField, type NeighbourhoodOption } from './NeighbourhoodField';
-import { focusFirstInvalid } from './focus';
+import { focusField, focusFirstInvalid } from './focus';
 import styles from './account.module.css';
 
 type Kind = 'courier' | 'restaurant';
@@ -46,6 +55,29 @@ const EMPTY_RESTAURANT: RestaurantFieldValues = {
   neighbourhoodOther: '',
   acceptTerms: false,
 };
+
+interface WorkValues {
+  readonly kind: Kind;
+  readonly courier: CourierFieldValues;
+  readonly restaurant: RestaurantFieldValues;
+}
+
+/** Each field's rule, with the sign-up's words (FEAT-044, SPEC-044-05 R7). */
+function rule(field: Field, v: WorkValues): string | null {
+  const errors: Partial<Record<Field, string>> =
+    v.kind === 'courier'
+      ? validateCourierFields(v.courier, ndjamenaDate(new Date()))
+      : validateRestaurantFields(v.restaurant);
+  return errors[field] ?? null;
+}
+
+/** The form's fields in screen order, as at sign-up (`SIGNUP_STEP_FIELDS`). */
+function fieldsOf(v: WorkValues): readonly Field[] {
+  const neighbourhood = v.kind === 'courier' ? v.courier.neighbourhood : v.restaurant.neighbourhood;
+  return SIGNUP_STEP_FIELDS[v.kind].filter(
+    (f) => f !== 'neighbourhoodOther' || neighbourhood === OTHER_NEIGHBOURHOOD,
+  );
+}
 
 /**
  * « Travailler avec DJAFAT » in « Mon profil » (FEAT-022, SPEC-022-08): « Devenir
@@ -73,7 +105,9 @@ export function WorkSection({
   const [courier, setCourier] = useState<CourierFieldValues>(EMPTY_COURIER);
   const [restaurant, setRestaurant] = useState<RestaurantFieldValues>(EMPTY_RESTAURANT);
   const [neighbourhoods, setNeighbourhoods] = useState<NeighbourhoodOption[] | null>(null);
-  const [errors, setErrors] = useState<FieldErrors<Field>>({});
+  // FEAT-044 (SPEC-044-05 R7): the sign-in's rule — nothing while typing, the message when left.
+  const [checks, setChecks] = useState<FieldChecks<Field>>({});
+  const [summaryOn, setSummaryOn] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState<{ kind: Kind; name: string } | null>(null);
@@ -100,21 +134,42 @@ export function WorkSection({
     if (open) title.current?.focus();
   }, [open]);
 
-  function clear(field: Field) {
-    setErrors(({ [field]: _gone, ...rest }) => rest);
+  const values: WorkValues = { kind: open ?? 'courier', courier, restaurant };
+  const message = (field: Field) => messageOf(checks, field);
+  const errorProp = (field: Field) => (message(field) ? { error: message(field) } : {});
+  const left = (field: Field) => setChecks((c) => checkOnBlur(c, field, values, rule));
+
+  function openForm(kind: Kind | null) {
+    setOpen(kind);
+    setChecks({});
+    setSummaryOn(false);
+    setError(null);
   }
+
+  const updateCourier = (field: Field, patch: Partial<CourierFieldValues>) => {
+    const next = { ...courier, ...patch };
+    setCourier(next);
+    setChecks((c) => checkOnChange(c, field, { kind: 'courier', courier: next, restaurant }, rule));
+  };
+  const updateRestaurant = (field: Field, patch: Partial<RestaurantFieldValues>) => {
+    const next = { ...restaurant, ...patch };
+    setRestaurant(next);
+    setChecks((c) =>
+      checkOnChange(c, field, { kind: 'restaurant', courier, restaurant: next }, rule),
+    );
+  };
 
   async function submit(kind: Kind) {
     setError(null);
-    const found =
-      kind === 'courier'
-        ? validateCourierFields(courier, ndjamenaDate(new Date()))
-        : validateRestaurantFields(restaurant);
-    setErrors(found);
-    if (Object.keys(found).length > 0) {
+    const current: WorkValues = { kind, courier, restaurant };
+    const result = checkOnSubmit(checks, fieldsOf(current), current, rule);
+    setChecks(result.checks);
+    if (result.problems.length > 0) {
+      setSummaryOn(true);
       focusFirstInvalid(formRef.current);
       return;
     }
+    setSummaryOn(false);
     setBusy(true);
     try {
       const profile =
@@ -123,10 +178,10 @@ export function WorkSection({
           : await api.auth.registerRestaurant(restaurantSignupFields(restaurant));
       onUpdated(profile);
       setDone({ kind, name: restaurant.restaurantName.trim() });
-      setOpen(null);
+      openForm(null);
     } catch (err) {
       const mapped = signupFieldErrors(err, "L'envoi n'a pas abouti. Réessayez.");
-      setErrors(mapped.fields);
+      setChecks((c) => withServerErrors(c, mapped.fields));
       setError(mapped.general);
       focusFirstInvalid(formRef.current);
     } finally {
@@ -134,31 +189,38 @@ export function WorkSection({
     }
   }
 
+  // SPEC-029-02 R6: an icon and the text, never the colour alone.
+  const fieldError = (field: Field) =>
+    message(field) ? (
+      <p role="alert" className={styles['fieldError']}>
+        <Icon name="circle-alert" size={16} />
+        <span>{message(field)}</span>
+      </p>
+    ) : null;
+
+  // Q26: a box is checked when it changes, not when it is left.
   const terms = (checked: boolean, onChange: (value: boolean) => void) => (
     <>
       <Checkbox
         label="J'accepte les conditions d'utilisation"
         checked={checked}
-        onChange={(e) => {
-          onChange(e.target.checked);
-          clear('acceptTerms');
-        }}
-        {...(errors.acceptTerms ? { 'aria-invalid': true } : {})}
+        onChange={(e) => onChange(e.target.checked)}
+        data-field="acceptTerms"
+        {...(message('acceptTerms') ? { 'aria-invalid': true } : {})}
       />
       <Link className={styles['linkButton']} href="/conditions" target="_blank">
         Lire les conditions d’utilisation
       </Link>
-      {errors.acceptTerms && (
-        <p role="alert" className={styles['fieldError']}>
-          {errors.acceptTerms}
-        </p>
-      )}
+      {fieldError('acceptTerms')}
     </>
   );
 
   const neighbourhood = (
     current: { neighbourhood: string; neighbourhoodOther: string },
-    update: (patch: Partial<{ neighbourhood: string; neighbourhoodOther: string }>) => void,
+    update: (
+      field: Field,
+      patch: Partial<{ neighbourhood: string; neighbourhoodOther: string }>,
+    ) => void,
     label: string,
   ) => (
     <NeighbourhoodField
@@ -166,18 +228,29 @@ export function WorkSection({
       options={neighbourhoods}
       value={current.neighbourhood}
       other={current.neighbourhoodOther}
-      error={errors.neighbourhood}
-      otherError={errors.neighbourhoodOther}
-      onChange={(value) => {
-        update({ neighbourhood: value });
-        clear('neighbourhood');
-      }}
-      onOtherChange={(value) => {
-        update({ neighbourhoodOther: value });
-        clear('neighbourhoodOther');
-      }}
+      error={message('neighbourhood')}
+      otherError={message('neighbourhoodOther')}
+      onChange={(value) => update('neighbourhood', { neighbourhood: value })}
+      onOtherChange={(value) => update('neighbourhoodOther', { neighbourhoodOther: value })}
+      onBlur={() => left('neighbourhood')}
+      onOtherBlur={() => left('neighbourhoodOther')}
     />
   );
+
+  // SPEC-044-05 R7 (SPEC-029-02 R5): the box « N points à corriger » on a form of more than 3 fields.
+  const shown = open ? fieldsOf(values) : [];
+  const problems = shown.filter((f) => message(f));
+  const summary =
+    summaryOn && shown.length >= SUMMARY_MIN_FIELDS && problems.length > 0 ? (
+      <ErrorSummary
+        title={problemsTitle(problems.length)}
+        items={problems.map((f) => ({
+          key: f,
+          message: message(f) ?? '',
+          onSelect: () => focusField(formRef.current, `[data-field="${f}"]`),
+        }))}
+      />
+    ) : null;
 
   const courierLink = appUrl('courier');
   const consoleLink = appUrl('restaurant');
@@ -223,30 +296,25 @@ export function WorkSection({
             <h2 ref={title} tabIndex={-1} className={styles['stepTitle']}>
               Devenir livreur
             </h2>
+            {summary}
             <fieldset className={styles['choiceGroup']}>
               <legend>Véhicule</legend>
-              {VEHICLE_CHOICES.map((choice) => (
+              {VEHICLE_CHOICES.map((choice, i) => (
                 <Radio
                   key={choice.id}
                   name="profile-vehicle"
                   label={choice.label}
                   checked={courier.vehicle === choice.id}
-                  {...(errors.vehicle ? { 'aria-invalid': true } : {})}
-                  onChange={() => {
-                    setCourier((c) => ({ ...c, vehicle: choice.id }));
-                    clear('vehicle');
-                  }}
+                  {...(i === 0 ? { 'data-field': 'vehicle' } : {})}
+                  {...(message('vehicle') ? { 'aria-invalid': true } : {})}
+                  onChange={() => updateCourier('vehicle', { vehicle: choice.id })}
                 />
               ))}
             </fieldset>
-            {errors.vehicle && (
-              <p role="alert" className={styles['fieldError']}>
-                {errors.vehicle}
-              </p>
-            )}
+            {fieldError('vehicle')}
             {neighbourhood(
               courier,
-              (patch) => setCourier((c) => ({ ...c, ...patch })),
+              (field, patch) => updateCourier(field, patch),
               'Quartier où vous travaillez',
             )}
             <Input
@@ -254,27 +322,25 @@ export function WorkSection({
               type="date"
               helpText="Il faut avoir au moins 18 ans."
               value={courier.birthDate}
-              onChange={(e) => {
-                const birthDate = e.target.value;
-                setCourier((c) => ({ ...c, birthDate }));
-                clear('birthDate');
-              }}
-              {...(errors.birthDate ? { error: errors.birthDate } : {})}
+              onChange={(e) => updateCourier('birthDate', { birthDate: e.target.value })}
+              onBlur={() => left('birthDate')}
+              data-field="birthDate"
+              {...errorProp('birthDate')}
               required
             />
             {terms(courier.acceptTerms, (acceptTerms) =>
-              setCourier((c) => ({ ...c, acceptTerms })),
+              updateCourier('acceptTerms', { acceptTerms }),
             )}
             <Button type="submit" loading={busy} fullWidth>
               Devenir livreur
             </Button>
-            <Button type="button" variant="ghost" fullWidth onClick={() => setOpen(null)}>
+            <Button type="button" variant="ghost" fullWidth onClick={() => openForm(null)}>
               Annuler
             </Button>
           </form>
         ) : (
           open === null && (
-            <Button type="button" variant="secondary" onClick={() => setOpen('courier')}>
+            <Button type="button" variant="secondary" onClick={() => openForm('courier')}>
               Devenir livreur
             </Button>
           )
@@ -306,37 +372,38 @@ export function WorkSection({
             <h2 ref={title} tabIndex={-1} className={styles['stepTitle']}>
               Inscrire mon restaurant
             </h2>
+            {summary}
             <Input
               label="Nom du restaurant"
               placeholder="Chez Fatimé"
               maxLength={80}
               value={restaurant.restaurantName}
-              onChange={(e) => {
-                const restaurantName = e.target.value;
-                setRestaurant((r) => ({ ...r, restaurantName }));
-                clear('restaurantName');
-              }}
-              {...(errors.restaurantName ? { error: errors.restaurantName } : {})}
+              onChange={(e) =>
+                updateRestaurant('restaurantName', { restaurantName: e.target.value })
+              }
+              onBlur={() => left('restaurantName')}
+              data-field="restaurantName"
+              {...errorProp('restaurantName')}
               required
             />
             {neighbourhood(
               restaurant,
-              (patch) => setRestaurant((r) => ({ ...r, ...patch })),
+              (field, patch) => updateRestaurant(field, patch),
               "Quartier (N'Djamena)",
             )}
             {terms(restaurant.acceptTerms, (acceptTerms) =>
-              setRestaurant((r) => ({ ...r, acceptTerms })),
+              updateRestaurant('acceptTerms', { acceptTerms }),
             )}
             <Button type="submit" loading={busy} fullWidth>
               Inscrire mon restaurant
             </Button>
-            <Button type="button" variant="ghost" fullWidth onClick={() => setOpen(null)}>
+            <Button type="button" variant="ghost" fullWidth onClick={() => openForm(null)}>
               Annuler
             </Button>
           </form>
         ) : (
           open === null && (
-            <Button type="button" variant="secondary" onClick={() => setOpen('restaurant')}>
+            <Button type="button" variant="secondary" onClick={() => openForm('restaurant')}>
               Inscrire mon restaurant
             </Button>
           )

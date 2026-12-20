@@ -163,6 +163,9 @@ async function main() {
     ['site-panier', `${web}/panier`],
     ['site-commande', `${web}/commandes/${orderId}`],
     ['site-compte', `${web}/compte`],
+    // FEAT-044 (SPEC-044-06 R2): the address book and « Mon profil », signed in.
+    ['site-adresses', `${web}/adresses`],
+    ['site-profil', `${web}/profil`],
     ['livreur-accueil', `${app}/home`],
     ['livreur-gains', `${app}/earnings`],
     ['restaurant-tableau', `${resto}/restaurant`],

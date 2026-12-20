@@ -108,8 +108,9 @@ export function VoiceNoteRecorder({
   }
 
   return (
-    <div role="group" aria-label="Note vocale pour le livreur">
-      <Text weight="bold">Note vocale pour le livreur</Text>
+    // FEAT-044 (SPEC-044-02 R1): an optional part of the address, named so like the others.
+    <div role="group" aria-label="Note vocale pour le livreur (facultatif)">
+      <Text weight="bold">Note vocale pour le livreur (facultatif)</Text>
       <Text size="small" tone="secondary">
         10 secondes maximum, par exemple : « portail bleu, juste après la boutique ».
       </Text>

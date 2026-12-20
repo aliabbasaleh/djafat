@@ -10,16 +10,16 @@
 
 ## Les phases
 
-| Phase                      | État                                                                                                                                   |
-| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| 0 Marque et kit            | Fait                                                                                                                                   |
-| 1 Navigation               | Fait (R-09 et R-12 : FEAT-041 ; R-10 et R-11 : FEAT-042)                                                                               |
-| 2 Parcours de commande     | Commande (FEAT-028), restaurant, plat et panier (FEAT-041), suivi (FEAT-042), accueil et liste (FEAT-043) faits ; restent R-17 et R-18 |
-| 3 Connexion et inscription | Fait                                                                                                                                   |
-| 4 Console restaurant       | Fait                                                                                                                                   |
-| 5 Application livreur      | Fait, sauf R-20                                                                                                                        |
-| 6 Console admin            | Fait, sauf R-21 à R-23                                                                                                                 |
-| 7 Application client Expo  | Après le pilote (F-60 du plan de suivi)                                                                                                |
+| Phase                      | État                                                                                                                                                        |
+| -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 0 Marque et kit            | Fait                                                                                                                                                        |
+| 1 Navigation               | Fait (R-09 et R-12 : FEAT-041 ; R-10 et R-11 : FEAT-042)                                                                                                    |
+| 2 Parcours de commande     | Commande (FEAT-028), restaurant, plat et panier (FEAT-041), suivi (FEAT-042), accueil et liste (FEAT-043), adresses et profil (FEAT-044) faits ; reste R-18 |
+| 3 Connexion et inscription | Fait                                                                                                                                                        |
+| 4 Console restaurant       | Fait                                                                                                                                                        |
+| 5 Application livreur      | Fait, sauf R-20                                                                                                                                             |
+| 6 Console admin            | Fait, sauf R-21 à R-23                                                                                                                                      |
+| 7 Application client Expo  | Après le pilote (F-60 du plan de suivi)                                                                                                                     |
 
 ## 1. Site client — la fin de la phase 2
 
@@ -77,7 +77,7 @@
       règle qui l'empêche de revenir sur tout `apps/web/src`) Remplacer les 30 émoji qui servent encore d'icônes (9 fichiers : `OrderTracker` 13, adresses 4,
       page du restaurant 3, `DoorPayment` 3, `LiveMap` 3, page du plat, page introuvable, note vocale,
       `WorkSection`). Les deux consoles et l'application livreur n'en ont plus.
-- [ ] **R-17** Les formulaires des adresses (`/adresses`) et du profil (`/profil`) avec la même règle des
+- [x] **R-17** (FEAT-044, 0.51.0) Les formulaires des adresses (`/adresses`) et du profil (`/profil`) avec la même règle des
       erreurs que la connexion (FEAT-029) : erreur dite en quittant le champ, résumé, ce qui est tapé gardé.
 - [ ] **R-18** La vitesse visée par le plan : contenu principal en moins de 2,5 s sur un téléphone ralenti.
       Aujourd'hui en 3G lente réelle : accueil 4,2 s, restaurant 6,3 s (`measure.mjs`, audit `FE-18`).
@@ -109,7 +109,7 @@
 2. ~~**FEAT-042**~~ (fait, 0.49.0) — suivi d'une commande, barre « Commande en cours », bandeau hors connexion (la bannière
    seulement : les nouveaux essais sont dans F-82, au propriétaire), derniers émoji : R-10, R-11, R-13, R-16.
 3. ~~**FEAT-043**~~ (fait, 0.50.0) — accueil et liste des restaurants : R-14, R-15.
-4. **La feature suivante** — formulaires des adresses et du profil : R-17.
+4. ~~**FEAT-044**~~ (fait, 0.51.0) — formulaires des adresses et du profil : R-17.
 5. R-20 avec la nouvelle construction de l'application livreur (F-50).
 6. R-21 à R-25, petits, ensemble ; R-18 mesurée après FEAT-041 à FEAT-043.
 

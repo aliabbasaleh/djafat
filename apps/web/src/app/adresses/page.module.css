@@ -14,18 +14,6 @@
   flex-wrap: wrap;
 }
 
-.form {
-  border: 1px solid var(--djafat-color-border-default);
-  border-radius: calc(var(--djafat-radius-md) * 1px);
-  padding: calc(var(--djafat-space-4) * 1px);
-}
-
-.formActions {
-  display: flex;
-  align-items: center;
-  gap: calc(var(--djafat-space-3) * 1px);
-}
-
 .list {
   list-style: none;
   margin: 0;
@@ -51,46 +39,34 @@
   gap: calc(var(--djafat-space-2) * 1px);
 }
 
+/* FEAT-044 (SPEC-044-04 R1): « Par défaut » and « À compléter » side by side. */
+.marks {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: calc(var(--djafat-space-1) * 1px);
+}
+
+/*
+ * FEAT-044 (SPEC-044-04 R6, FEAT-044-Q21, Q22): 48 px buttons (the kit's medium button takes its
+ * height from `--djafat-touch-target-min`), never one alone on a half-empty line: on a narrow
+ * card « Définir par défaut » takes a whole line, « Modifier » and « Supprimer » share the next.
+ */
 .itemActions {
+  --djafat-touch-target-min: var(--djafat-touch-target-primary, 48);
   display: flex;
   flex-wrap: wrap;
   gap: calc(var(--djafat-space-2) * 1px);
   margin-top: calc(var(--djafat-space-2) * 1px);
 }
 
-/* FEAT-018 */
-.landmarkBox {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: calc(var(--djafat-space-1) * 1px);
-}
-
-.suggestions {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  border: 1px solid var(--djafat-color-border-default);
-  border-radius: calc(var(--djafat-radius-md) * 1px);
-  max-height: 220px;
-  overflow-y: auto;
-}
-
-.suggestion {
-  display: block;
-  width: 100%;
-  text-align: left;
-  padding: calc(var(--djafat-space-3) * 1px);
-  background: none;
-  border: 0;
-  border-bottom: 1px solid var(--djafat-color-border-default);
-  font: inherit;
-  cursor: pointer;
-}
-
-.suggestion:hover,
-.suggestion:focus-visible {
-  background: var(--djafat-color-surface-subtle, rgba(0, 0, 0, 0.04));
+@media (max-width: 30rem) {
+  .itemActions > * {
+    flex: 1 1 0;
+  }
+  .itemActions > .wideAction {
+    flex-basis: 100%;
+  }
 }
 
 .badges {
