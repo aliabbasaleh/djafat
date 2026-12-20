@@ -18,6 +18,11 @@ export interface RestaurantCardProps {
   readonly ratingCount?: number;
   readonly etaMinutes?: number;
   readonly description?: string | null;
+  /**
+   * The name's heading level: 3 under a section's own level-2 title (the home page), 2 straight under
+   * the page's title (the restaurant list, FEAT-043 SPEC-043-04 v2) — the headings never skip a level.
+   */
+  readonly headingLevel?: 2 | 3;
   readonly className?: string;
 }
 
@@ -32,8 +37,10 @@ export function RestaurantCard({
   ratingCount,
   etaMinutes,
   description,
+  headingLevel = 3,
   className,
 }: RestaurantCardProps) {
+  const Name = headingLevel === 2 ? 'h2' : 'h3';
   return (
     <Link
       href={href}
@@ -71,7 +78,7 @@ export function RestaurantCard({
         </div>
       </div>
       <div className={styles['cardBody']}>
-        <h3 className={styles['cardName']}>{name}</h3>
+        <Name className={styles['cardName']}>{name}</Name>
         <p className={styles['cardMeta']}>
           {ratingAvg !== undefined && (
             <span>

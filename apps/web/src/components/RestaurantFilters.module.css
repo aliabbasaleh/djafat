@@ -1,0 +1,140 @@
+/* FEAT-043 (SPEC-043-04): the list's row of filters. */
+
+/* Point 2: it stays just under the site's bar (its measured height, banner and « Commande en
+   cours » included), below the bar itself. */
+.row {
+  position: sticky;
+  top: var(--djafat-site-header-height, 0px);
+  z-index: var(--djafat-z-sticky);
+  padding-block: 6px;
+  background: var(--djafat-color-bg-canvas);
+}
+
+/*
+ * Under 905 px: one line that scrolls sideways (both lists), without a visible bar. The 6 px around
+ * the chips keep their focus ring (3 px, 2 px away) from being cut by the scrolling; the negative
+ * side margins keep the chips aligned with the page.
+ */
+.scroller {
+  display: flex;
+  gap: calc(var(--djafat-space-2) * 1px);
+  margin-inline: -6px;
+  padding: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.scroller::-webkit-scrollbar {
+  display: none;
+}
+.controls,
+.categories {
+  display: flex;
+  flex: none;
+  gap: calc(var(--djafat-space-2) * 1px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.controls > li,
+.categories > li {
+  flex: none;
+}
+/* 48 px aimed at on a phone. */
+.controls > li > a,
+.controls > li > button,
+.categories > li > a {
+  min-height: calc(var(--djafat-touch-target-primary) * 1px);
+}
+
+/* « Trier » looks like the kit's chips (CategoryChip). */
+.sortChip {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--djafat-space-1) * 1px);
+  min-height: calc(var(--djafat-touch-target-min) * 1px);
+  padding: 0 calc(var(--djafat-space-3) * 1px) 0 calc(var(--djafat-space-4) * 1px);
+  border: 1px solid var(--djafat-color-border-default);
+  border-radius: calc(var(--djafat-radius-pill) * 1px);
+  background: var(--djafat-color-bg-surface);
+  color: var(--djafat-color-text-primary);
+  font: inherit;
+  font-size: calc(var(--djafat-type-size-small) * 1px);
+  font-weight: var(--djafat-type-weight-semibold);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.sortChip:hover {
+  border-color: var(--djafat-color-brand-primary);
+  color: var(--djafat-color-text-brand);
+}
+.sortChip:focus-visible {
+  outline: 3px solid var(--djafat-color-focus-ring);
+  outline-offset: 2px;
+}
+/* Point 6: a sort other than « Recommandés » looks chosen, like the kit's chosen chip. */
+.sortChip.selected {
+  border-color: var(--djafat-color-text-brand);
+  background: var(--djafat-color-text-brand);
+  color: var(--djafat-color-text-inverse);
+}
+
+/* The four choices, in the sheet or the menu. */
+.choices {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: calc(var(--djafat-space-1) * 1px) 0;
+  list-style: none;
+}
+.choice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--djafat-space-3) * 1px);
+  min-height: calc(var(--djafat-touch-target-primary) * 1px);
+  padding: 0 calc(var(--djafat-space-4) * 1px);
+  border-radius: calc(var(--djafat-radius-sm) * 1px);
+  color: var(--djafat-color-text-primary);
+  font-size: 16px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.choice:hover {
+  background: var(--djafat-color-bg-surface-alt);
+}
+.choice:focus-visible {
+  outline: 3px solid var(--djafat-color-focus-ring);
+  outline-offset: -3px;
+}
+.choiceCurrent {
+  color: var(--djafat-color-text-brand);
+  font-weight: var(--djafat-type-weight-bold);
+}
+
+/*
+ * From 905 px (FEAT-043-Q18 v2): still one line, so that the stuck row stays one line high —
+ * « Ouvert maintenant » and « Trier » stay (its menu is not cut), the categories scroll sideways
+ * with a thin bar a mouse can drag (and the keyboard brings a focused chip into view).
+ */
+@media (min-width: 905px) {
+  .scroller {
+    overflow: visible;
+  }
+  .categories {
+    flex: 1 1 auto;
+    min-width: 0;
+    margin: -6px 0 -6px -6px;
+    padding: 6px;
+    overflow-x: auto;
+    scrollbar-width: thin;
+  }
+  .controls > li > a,
+  .controls > li > button,
+  .categories > li > a {
+    min-height: calc(var(--djafat-touch-target-min) * 1px);
+  }
+  .choices {
+    min-width: 220px;
+  }
+}

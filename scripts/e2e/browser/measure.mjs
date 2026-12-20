@@ -155,6 +155,9 @@ async function main() {
 
   const pages = [
     ['site-accueil', `${web}/`],
+    // FEAT-043 (SPEC-043-04-SC12): the restaurant list and its row of filters; « Mes commandes ».
+    ['site-liste', `${web}/restaurants`],
+    ['site-commandes', `${web}/commandes`],
     ['site-restaurant', `${web}/restaurants/chez-fatime`],
     ['site-plat', `${web}/restaurants/chez-fatime/products/${fries.id}`],
     ['site-panier', `${web}/panier`],

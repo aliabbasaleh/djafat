@@ -1,10 +1,11 @@
-import type { ApiClient, ListRestaurantsParams } from '@djafat/sdk';
+import type { ApiClient, ListRestaurantsParams, RestaurantAvailabilityStatus } from '@djafat/sdk';
 import type { MoneyJson } from '@djafat/types';
 import type { SearchCategory, SearchRestaurant } from './site-search';
 
 /**
  * FEAT-027 (SPEC-027-02 R4, SPEC-027-05 R7): every restaurant and category of the public
- * catalogue, for the suggestions and for the restaurants' names — read once per page load.
+ * catalogue, for the suggestions and for the restaurants' names — read once, then kept for the
+ * visit's pages (moving between pages keeps this module) for `CATALOG_INDEX_MAX_AGE_MS`.
  */
 
 /** The API's largest page (`GET /restaurants`, `limit` ≤ 50). */
@@ -45,12 +46,26 @@ export interface CatalogIndex {
   readonly slugById: Readonly<Record<string, string>>;
   /** FEAT-041 (SPEC-041-03 R1): each public restaurant's minimum order, for the cart's minimum bar. */
   readonly minOrderById: Readonly<Record<string, MoneyJson>>;
+  /**
+   * FEAT-043 (SPEC-043-02 points 4 to 6): each public restaurant's state now — « Recommander »,
+   * « Fermé pour le moment », or nothing for a restaurant no longer listed.
+   */
+  readonly availabilityById: Readonly<Record<string, RestaurantAvailabilityStatus>>;
 }
 
-let pending: Promise<CatalogIndex> | null = null;
+/**
+ * FEAT-043-Q28: the list now says whether each restaurant is open (« Recommander » or « Fermé pour
+ * le moment », SPEC-043-02 points 4 to 6), which changes during a visit: it is read again after this.
+ */
+export const CATALOG_INDEX_MAX_AGE_MS = 5 * 60_000;
 
-/** Read once per page load; a failed read is tried again next time. */
+let pending: Promise<CatalogIndex> | null = null;
+let readAt = 0;
+
+/** Read once, kept `CATALOG_INDEX_MAX_AGE_MS`; a failed read is tried again next time. */
 export function loadCatalogIndex(client: CatalogClient): Promise<CatalogIndex> {
+  if (pending && Date.now() - readAt > CATALOG_INDEX_MAX_AGE_MS) pending = null;
+  if (!pending) readAt = Date.now();
   pending ??= (async () => {
     const [restaurants, categories] = await Promise.all([
       fetchAllRestaurants(client),
@@ -67,6 +82,7 @@ export function loadCatalogIndex(client: CatalogClient): Promise<CatalogIndex> {
       nameById: Object.fromEntries(restaurants.map((r) => [r.id, r.name])),
       slugById: Object.fromEntries(restaurants.map((r) => [r.id, r.slug])),
       minOrderById: Object.fromEntries(restaurants.map((r) => [r.id, r.minOrder])),
+      availabilityById: Object.fromEntries(restaurants.map((r) => [r.id, r.availability])),
     };
   })().catch((err: unknown) => {
     pending = null;
