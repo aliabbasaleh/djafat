@@ -22,6 +22,7 @@ import {
   Stack,
   EmptyState,
   ErrorState,
+  Icon,
   Skeleton,
   cx,
 } from '@djafat/ui';
@@ -450,7 +451,10 @@ export default function AdressesPage() {
                 )}
                 {values.landmarkId && (
                   <Text size="small" tone="secondary">
-                    ✓ Repère choisi : {values.landmarkName}
+                    <span className={cx(styles['withIcon'])}>
+                      <Icon name="circle-check" size={16} />
+                      Repère choisi : {values.landmarkName}
+                    </span>
                   </Text>
                 )}
               </div>
@@ -484,9 +488,10 @@ export default function AdressesPage() {
                   type="button"
                   variant="secondary"
                   loading={locating}
+                  leftIcon={<Icon name="map-pin" />}
                   onClick={useMyPosition}
                 >
-                  📍 Utiliser ma position
+                  Utiliser ma position
                 </Button>
                 {locateMsg && (
                   <Text size="small" tone="secondary" aria-live="polite">
@@ -527,7 +532,7 @@ export default function AdressesPage() {
 
         {addresses.length === 0 && !formOpen ? (
           <EmptyState
-            icon="📍"
+            icon={<Icon name="map-pin" size={24} />}
             title="Aucune adresse enregistrée"
             message="Ajoutez une adresse de livraison pour pouvoir passer commande."
             action={<Button onClick={openCreate}>Ajouter une adresse</Button>}
@@ -548,7 +553,14 @@ export default function AdressesPage() {
                   <Text size="small" tone="secondary">
                     {details || 'Aucun détail de rue renseigné'}
                   </Text>
-                  {address.deliveryHint && <Text size="small">📍 {address.deliveryHint}</Text>}
+                  {address.deliveryHint && (
+                    <Text size="small">
+                      <span className={cx(styles['withIcon'])}>
+                        <Icon name="map-pin" size={16} />
+                        {address.deliveryHint}
+                      </span>
+                    </Text>
+                  )}
                   {address.landmark && (
                     <Text size="small" tone="secondary">
                       Repère : {address.landmark}
@@ -562,7 +574,14 @@ export default function AdressesPage() {
                           {address.learnedPoint.count > 1 ? 's' : ''}
                         </Badge>
                       )}
-                      {address.hasVoiceNote && <Badge>🎙 Note vocale</Badge>}
+                      {address.hasVoiceNote && (
+                        <Badge>
+                          <span className={cx(styles['withIcon'])}>
+                            <Icon name="mic" size={16} />
+                            Note vocale
+                          </span>
+                        </Badge>
+                      )}
                     </div>
                   )}
                   <div className={cx(styles['itemActions'])}>

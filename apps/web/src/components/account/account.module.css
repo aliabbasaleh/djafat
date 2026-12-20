@@ -280,6 +280,21 @@
   margin: 0;
   color: var(--djafat-color-text-secondary);
 }
+/* FEAT-042: the drawn icons in front of a line of text, and the green dot of « Ouvrir WhatsApp ». */
+.statusIcon {
+  flex: none;
+  margin-inline-end: 6px;
+  vertical-align: -3px;
+}
+.whatsappDot {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  margin-inline-end: 8px;
+  border-radius: 50%;
+  background: var(--djafat-color-state-success);
+  box-shadow: 0 0 0 2px var(--djafat-color-bg-surface);
+}
 /* The one live region: the wait, then the outcome (SPEC-023-05 R9). */
 .whatsappStatus {
   margin: 0;

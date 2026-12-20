@@ -546,6 +546,33 @@ export const ICON_NODES = {
     ],
     ['path', { d: 'M22 21h-3' }],
   ],
+  // FEAT-042: the tracking page (a restaurant cooking), the offline banner, the voice note.
+  'chef-hat': [
+    ['path', { d: 'M10 11v5' }],
+    ['path', { d: 'M14 11v5' }],
+    [
+      'path',
+      {
+        d: 'M6 12.65c0-.457-.316-.844-.727-1.041A4 4 0 017.52 4.034a1.53 1.53 0 001.367-.547 4 4 0 016.225 0 1.53 1.53 0 001.367.547 4 4 0 012.248 7.575c-.411.197-.727.584-.727 1.04V19a2 2 0 01-2 2H8a2 2 0 01-2-2z',
+      },
+    ],
+    ['path', { d: 'M6 16h12' }],
+  ],
+  'wifi-off': [
+    ['path', { d: 'M12 20h.01' }],
+    ['path', { d: 'M8.5 16.429a5 5 0 0 1 7 0' }],
+    ['path', { d: 'M5 12.859a10 10 0 0 1 5.17-2.69' }],
+    ['path', { d: 'M19 12.859a10 10 0 0 0-2.007-1.523' }],
+    ['path', { d: 'M2 8.82a15 15 0 0 1 4.177-2.643' }],
+    ['path', { d: 'M22 8.82a15 15 0 0 0-11.288-3.764' }],
+    ['path', { d: 'm2 2 20 20' }],
+  ],
+  mic: [
+    ['path', { d: 'M12 19v3' }],
+    ['path', { d: 'M19 10v2a7 7 0 0 1-14 0v-2' }],
+    ['rect', { x: '9', y: '2', width: '6', height: '13', rx: '3' }],
+  ],
+  square: [['rect', { width: '18', height: '18', x: '3', y: '3', rx: '2' }]],
 } as const satisfies Record<string, IconNode>;
 
 export type IconName = keyof typeof ICON_NODES;
@@ -621,4 +648,8 @@ export const LUCIDE_NAMES: Readonly<Record<IconName, string>> = {
   minus: 'Minus',
   phone: 'Phone',
   'door-open': 'DoorOpen',
+  'chef-hat': 'ChefHat',
+  'wifi-off': 'WifiOff',
+  mic: 'Mic',
+  square: 'Square',
 };

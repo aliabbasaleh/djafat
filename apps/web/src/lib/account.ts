@@ -65,6 +65,7 @@ export {
   type FieldChecks,
   type PasswordRule,
 } from '@djafat/sdk';
+import { signupDoneText } from '@djafat/sdk';
 
 /** The account page (FEAT-020-Q04). */
 export const COMPTE_PATH = '/compte';
@@ -110,4 +111,16 @@ export function compteHref(redirect: string | null | undefined, tab?: 'inscripti
   if (safe !== '/') params.set('redirect', safe);
   const query = params.toString();
   return query ? `${COMPTE_PATH}?${query}` : COMPTE_PATH;
+}
+
+/**
+ * FEAT-042 (SPEC-042-04-SC03): the sign-up's title as the site shows it — without the SDK's leading
+ * emoji (« ✅ Compte livreur créé »), the site drawing its own check. The Expo app keeps the SDK's
+ * text as it is.
+ */
+export function signupDoneTitle(kind: 'courier' | 'restaurant', restaurantName: string): string {
+  return signupDoneText(kind, restaurantName).title.replace(
+    /^\p{Extended_Pictographic}\uFE0F?\s*/u,
+    '',
+  );
 }

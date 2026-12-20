@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import type { MeProfile } from '@djafat/sdk';
-import { Stack, cx } from '@djafat/ui';
+import { Icon, Stack, cx } from '@djafat/ui';
 import { Alert, Button, Input } from '@/components/ui-client';
 import { api } from '@/lib/api';
 import { accountErrorMessage, phoneSectionState, type ChannelButton } from '@/lib/account';
@@ -93,7 +93,10 @@ export function PhoneSection(props: PhoneSectionProps) {
       <p className={cx(props.valueClassName)}>
         {me.phone}{' '}
         {state.confirmed ? (
-          <span className={cx(props.okClassName)}>Confirmé ✓</span>
+          <span className={cx(props.okClassName)}>
+            <Icon name="circle-check" size={16} />
+            Confirmé
+          </span>
         ) : (
           <span className={cx(props.mutedClassName)}>Non confirmé</span>
         )}

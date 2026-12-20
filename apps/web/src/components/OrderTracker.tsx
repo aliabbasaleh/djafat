@@ -1,11 +1,14 @@
 import type { OrderStatus } from '@djafat/sdk';
-import { cx } from '@djafat/ui';
+import { Icon, cx, type IconName } from '@djafat/ui';
 import styles from './OrderTracker.module.css';
 
 /**
  * Large, readable order tracking for the customer: one big current step
  * (icon + title + explanation) and a 5-step progress bar. Replaces the small
  * status badge, which customers found too hard to see.
+ *
+ * FEAT-042 (SPEC-042-01): the step's title is the page's title (`<h1>`) and its
+ * picture a drawn icon of the kit (R1), decorative — the title says the state.
  */
 const STEPS = [
   { key: 'received', label: 'Reçue' },
@@ -26,53 +29,57 @@ const STEP_OF: Partial<Record<OrderStatus, number>> = {
   delivered: 4,
 };
 
-const CURRENT: Record<OrderStatus, { icon: string; title: string; detail: string }> = {
-  draft: { icon: '📝', title: 'Brouillon', detail: '' },
+const CURRENT: Record<OrderStatus, { icon: IconName; title: string; detail: string }> = {
+  draft: { icon: 'file-text', title: 'Brouillon', detail: '' },
   awaiting_payment: {
-    icon: '💳',
+    icon: 'wallet',
     title: 'Choisissez comment payer',
     detail: 'Votre commande part au restaurant dès que le paiement est choisi.',
   },
   placed: {
-    icon: '📨',
+    icon: 'receipt-text',
     title: 'Commande reçue',
     detail: 'Le restaurant va confirmer votre commande.',
   },
   confirmed: {
-    icon: '👨‍🍳',
+    icon: 'chef-hat',
     title: 'Le restaurant a accepté',
     detail: 'Votre repas va être préparé.',
   },
-  preparing: { icon: '🍳', title: 'En préparation', detail: 'Le restaurant prépare votre repas.' },
+  preparing: {
+    icon: 'chef-hat',
+    title: 'En préparation',
+    detail: 'Le restaurant prépare votre repas.',
+  },
   ready: {
-    icon: '🛍️',
+    icon: 'shopping-bag',
     title: 'Votre commande est prête',
     detail: 'Nous cherchons un livreur près du restaurant.',
   },
   courier_assigned: {
-    icon: '🛵',
+    icon: 'motorbike',
     title: 'Un livreur arrive au restaurant',
     detail: 'Il va récupérer votre commande.',
   },
   picked_up: {
-    icon: '🛵',
+    icon: 'motorbike',
     title: 'Le livreur a votre commande',
     detail: 'Il part vers chez vous.',
   },
   on_the_way: {
-    icon: '🛵',
+    icon: 'motorbike',
     title: 'Le livreur est en route',
     detail: 'Préparez votre code de livraison : donnez-le au livreur à son arrivée.',
   },
-  delivered: { icon: '✅', title: 'Livrée', detail: 'Bon appétit !' },
-  cancelled: { icon: '✖️', title: 'Commande annulée', detail: '' },
+  delivered: { icon: 'circle-check', title: 'Livrée', detail: 'Bon appétit !' },
+  cancelled: { icon: 'circle-x', title: 'Commande annulée', detail: '' },
   rejected: {
-    icon: '✖️',
+    icon: 'circle-x',
     title: 'Le restaurant a refusé la commande',
     detail: 'Vous ne serez pas débité.',
   },
   expired: {
-    icon: '⌛',
+    icon: 'hourglass',
     title: 'Commande expirée',
     detail: "Le paiement n'a pas été fait à temps.",
   },
@@ -91,10 +98,10 @@ export function OrderTracker({ status }: { status: OrderStatus }) {
     <section className={cx(styles['tracker'], styles[tone])} aria-live="polite">
       <div className={cx(styles['current'])}>
         <span className={cx(styles['icon'])} aria-hidden="true">
-          {current.icon}
+          <Icon name={current.icon} size={24} />
         </span>
         <div>
-          <p className={cx(styles['title'])}>{current.title}</p>
+          <h1 className={cx(styles['title'])}>{current.title}</h1>
           {current.detail && <p className={cx(styles['detail'])}>{current.detail}</p>}
         </div>
       </div>

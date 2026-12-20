@@ -9,6 +9,7 @@ import {
   phoneSectionState,
   registrationRequest,
   safeRedirect,
+  signupDoneTitle,
   validateRegisterForm,
 } from './account';
 
@@ -202,5 +203,13 @@ describe('SPEC-022-01 — the customer keeps FEAT-020’s sign-up', () => {
       accountType: 'restaurant',
       restaurantName: 'Chez Fatimé',
     });
+  });
+});
+
+describe('signupDoneTitle — the site draws its check (FEAT-042)', () => {
+  it('SPEC-042-04-SC03 — « Compte livreur créé », « Compte restaurant créé » : sans émoji', () => {
+    expect(signupDoneTitle('courier', 'Chez Fatimé')).toBe('Compte livreur créé');
+    expect(signupDoneTitle('restaurant', 'Chez Fatimé')).toBe('Compte restaurant créé');
+    expect(signupDoneTitle('courier', '')).not.toMatch(/\p{Extended_Pictographic}/u);
   });
 });

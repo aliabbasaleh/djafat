@@ -10,16 +10,16 @@
 
 ## Les phases
 
-| Phase                      | État                                                                                                      |
-| -------------------------- | --------------------------------------------------------------------------------------------------------- |
-| 0 Marque et kit            | Fait                                                                                                      |
-| 1 Navigation               | Fait, sauf R-10 et R-11 (R-09 et R-12 : FEAT-041)                                                         |
-| 2 Parcours de commande     | Page de commande (FEAT-028), page d'un restaurant, plat et panier (FEAT-041) faites ; restent R-13 à R-18 |
-| 3 Connexion et inscription | Fait                                                                                                      |
-| 4 Console restaurant       | Fait                                                                                                      |
-| 5 Application livreur      | Fait, sauf R-20                                                                                           |
-| 6 Console admin            | Fait, sauf R-21 à R-23                                                                                    |
-| 7 Application client Expo  | Après le pilote (F-60 du plan de suivi)                                                                   |
+| Phase                      | État                                                                                                     |
+| -------------------------- | -------------------------------------------------------------------------------------------------------- |
+| 0 Marque et kit            | Fait                                                                                                     |
+| 1 Navigation               | Fait (R-09 et R-12 : FEAT-041 ; R-10 et R-11 : FEAT-042)                                                 |
+| 2 Parcours de commande     | Commande (FEAT-028), restaurant, plat et panier (FEAT-041), suivi (FEAT-042) faits ; restent R-14 à R-18 |
+| 3 Connexion et inscription | Fait                                                                                                     |
+| 4 Console restaurant       | Fait                                                                                                     |
+| 5 Application livreur      | Fait, sauf R-20                                                                                          |
+| 6 Console admin            | Fait, sauf R-21 à R-23                                                                                   |
+| 7 Application client Expo  | Après le pilote (F-60 du plan de suivi)                                                                  |
 
 ## 1. Site client — la fin de la phase 2
 
@@ -49,16 +49,18 @@
 **Sur toutes les pages** (fin de la phase 1)
 
 - [x] **R-09** Le nombre du panier juste dans un deuxième onglet, et au retour sur la page.
-- [ ] **R-10** La barre « Commande en cours · En route › » jusqu'à la livraison (`GET /orders/mine` et le
-      temps réel).
-- [ ] **R-11** Le bandeau « Hors connexion — nouvel essai automatique ».
+- [x] **R-10** La barre « Commande en cours · En route › » jusqu'à la livraison (`GET /orders/mine` et le
+      temps réel). Faite : FEAT-042 (0.49.0).
+- [x] **R-11** Le bandeau « Hors connexion — nouvel essai automatique ». Fait (FEAT-042, 0.49.0) sans la
+      promesse d'un nouvel essai : « Vous êtes hors connexion. Vérifiez votre réseau. », puis « De nouveau en
+      ligne » ; la file des nouveaux essais reste F-82, au propriétaire.
 - [x] **R-12** Le mini-panier sur ordinateur, sous le bouton du panier.
 
 **Suivi d'une commande** (`/commandes/[id]`, jamais refaite)
 
-- [ ] **R-13** Les étapes avec des icônes dessinées (13 émoji dans `OrderTracker`), le code de livraison bien
-      visible, l'aide. Appeler le livreur : **attend le backend** (le client ne reçoit pas son numéro, à ajouter
-      à la liste du propriétaire). L'heure d'arrivée : **attend B-42**.
+- [x] **R-13** Les étapes avec des icônes dessinées (13 émoji dans `OrderTracker`), le code de livraison bien
+      visible, l'aide. Fait : FEAT-042 (0.49.0). Appeler le livreur : **attend B-85** (F-83). L'heure d'arrivée :
+      **attend B-42**.
 
 **Accueil et liste des restaurants**
 
@@ -70,7 +72,8 @@
 
 **Partout sur le site**
 
-- [ ] **R-16** (page du restaurant, page du plat et panier faites : FEAT-041) Remplacer les 30 émoji qui servent encore d'icônes (9 fichiers : `OrderTracker` 13, adresses 4,
+- [x] **R-16** (page du restaurant, page du plat et panier : FEAT-041 ; le reste : FEAT-042, 0.49.0, et une
+      règle qui l'empêche de revenir sur tout `apps/web/src`) Remplacer les 30 émoji qui servent encore d'icônes (9 fichiers : `OrderTracker` 13, adresses 4,
       page du restaurant 3, `DoorPayment` 3, `LiveMap` 3, page du plat, page introuvable, note vocale,
       `WorkSection`). Les deux consoles et l'application livreur n'en ont plus.
 - [ ] **R-17** Les formulaires des adresses (`/adresses`) et du profil (`/profil`) avec la même règle des
@@ -101,8 +104,8 @@
 
 ## Ordre proposé
 
-1. **FEAT-041** — page d'un restaurant, plat et panier : R-01 à R-09, R-12.
-2. **FEAT-042** — suivi d'une commande, barre « Commande en cours », bandeau hors connexion (la bannière
+1. ~~**FEAT-041**~~ (fait, 0.48.0) — page d'un restaurant, plat et panier : R-01 à R-09, R-12.
+2. ~~**FEAT-042**~~ (fait, 0.49.0) — suivi d'une commande, barre « Commande en cours », bandeau hors connexion (la bannière
    seulement : les nouveaux essais sont dans F-82, au propriétaire), derniers émoji : R-10, R-11, R-13, R-16.
 3. **FEAT-043** — accueil, liste des restaurants, formulaires des adresses et du profil : R-14, R-15, R-17.
 4. R-20 avec la nouvelle construction de l'application livreur (F-50).
