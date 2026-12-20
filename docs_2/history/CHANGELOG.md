@@ -8,6 +8,13 @@ Format: date · what changed · affected areas · verification · newly discover
 
 ---
 
+## 2026-12-20 — Sync S-121: 0.51.1 on `main`
+
+PR #77 merged as `769d4e6` on all-green checks: the three unreliable tests (`TEST-15` to `TEST-17`) fixed, and `main`'s
+CI green again after the merge (browser journey included). The findings stay open until more green runs.
+
+---
+
 ## 2026-12-20 — Sync S-120: three unreliable tests made safe (0.51.1)
 
 Our `ca39cc9` on `fix/tests-ci-instables`: `TEST-15`, `TEST-16` and `TEST-17` fixed in the tests (no site code changed).

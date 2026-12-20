@@ -10,6 +10,25 @@ One entry per review of new commits against this documentation, newest first. Th
 
 ---
 
+## S-121 — 2026-12-20 — PR #77 merged (0.51.1 on `main`)
+
+**Trigger:** the merge of PR #77 on all-green checks (the user's « yes sure » to the fix). **Range:** `main`
+`bd98e83..769d4e6` — `341ccd9` (S-119), `ca39cc9` (reviewed in S-120), `118e80b` (S-120) and the merge `769d4e6`. The
+owner's branches unchanged (fetched).
+
+- **Merged:** `769d4e6`; its tree is identical to `118e80b`'s, the commit PR #77's checks ran on. RUN
+  (`gh pr checks 77`): lint · typecheck · test · build, local setup on Windows, integration, browser journey, gitleaks,
+  pnpm audit, scope — all pass; « docs (format · specs) » skipped by design. After the merge, `main`'s CI and Security
+  on `769d4e6`: success (every job, the browser journey included). Branch `fix/tests-ci-instables` deleted (GitHub and
+  local); the local `docs/audit-sync-s119` deleted (its commit is on `main`).
+- **Fixed:** [`TEST-15`](../FINDINGS.md#test-15) to [`TEST-17`](../FINDINGS.md#test-17) — the fixes are on `main`, green
+  on two CI runs (PR #77 and `main`); still open until more green runs. Counts unchanged: 56 open, 47 resolved.
+- **Added / Removed:** nothing beyond S-120.
+- **Not verified:** nothing deployed by us; the live server is behind `main`.
+- **Marker:** `HEAD` and `origin/main` at `769d4e6`; the owner's lines unchanged.
+
+---
+
 ## S-120 — 2026-12-20 — three unreliable tests made safe (0.51.1, our branch)
 
 **Trigger:** our own commit, before the push the user asked for (« yes sure » to the fix). **Range:**
