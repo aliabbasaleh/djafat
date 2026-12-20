@@ -10,6 +10,56 @@ One entry per review of new commits against this documentation, newest first. Th
 
 ---
 
+## S-120 — 2026-12-20 — three unreliable tests made safe (0.51.1, our branch)
+
+**Trigger:** our own commit, before the push the user asked for (« yes sure » to the fix). **Range:**
+`fix/tests-ci-instables` `bd98e83..ca39cc9` — `341ccd9` (S-119, docs_2 only) and `ca39cc9` (ours, 5 files). `main`
+(`bd98e83`) and the owner's branches unchanged (fetched).
+
+- **Fixed (ours, on the branch, fix present):** [`TEST-15`](../FINDINGS.md#test-15) — the order bar's unit test waits
+  for the spacing (24 of 24 runs pass, four in parallel); [`TEST-16`](../FINDINGS.md#test-16) — the home page's
+  long-order test builds the delivered-orders answer instead of fetching it again; [`TEST-17`](../FINDINGS.md#test-17)
+  — the offline test waits for `networkidle` before going offline. The job's trace showed the cause of `TEST-17`: two
+  answers arrived 8 ms after the switch. Expected values unchanged; no site, server or SDK code changed.
+- **Checks (RUN, local):** browser suite on its own database, all pass (141 s); `pnpm verify:fast` all pass.
+- **Added / Removed / Changed:** version 0.51.1 and its journal line in `docs/ROADMAP.md`; nothing else.
+- **Not verified:** the three findings stay open until the pull request is merged and CI passes on several runs.
+- **Marker:** `HEAD` at `ca39cc9`, `origin/main` at `bd98e83`; the owner's lines unchanged.
+
+---
+
+## S-119 — 2026-12-20 — FEAT-044 merged (0.51.0 on `main`)
+
+**Trigger:** the user's « commit, push and merge ». **Range:** `main` `6504ef8..bd98e83` — `f654a73` (S-118, docs_2
+only), `210803d` (ours, 96 files, FEAT-044) and the merge `bd98e83`. The owner's branches unchanged (fetched).
+
+- **Added (ours):** FEAT-044 in the customer site (R-17 of `docs/REFONTE-CE-QUI-RESTE.md`, the end of the overhaul's
+  phase 2). The address book (`/adresses`) and « Mon profil » (`/profil`) follow the sign-in's error rule (FEAT-029).
+  An address needs a district, a landmark picked from the list or the phone's position, and a Chad number for the
+  recipient (prefilled with the account's); older addresses that miss something show « À compléter » and stay usable.
+  A question comes before typed changes are lost or an address is deleted; the profile's codes use six boxes. New pure
+  checks in `packages/sdk` (`address-form.ts`; `emailChangeErrors` and `codeCheckError` in `account-form.ts`; exports
+  only added). No server change: the API still accepts an incomplete address — plan B-87 in `docs/PLAN-DE-SUIVI.md`,
+  for the owner. Specs, review (20 findings: 2 major, 10 minor, 8 notes), checks and screenshots in
+  `docs/features/FEAT-044-formulaires/`.
+- **Looked for:** no new route, migration, dependency or environment variable; no test deleted or skipped; the `docs/`
+  edits are the version's journal line, R-17 ticked and B-87.
+- **New:** [`TEST-15`](../FINDINGS.md#test-15) (Low, on `main` since FEAT-042): the « Commande en cours » bar's unit
+  test reads the page spacing right after the link appears, before the bar's effect sets it. It failed once in PR #76's
+  Linux job and passed when that job was run again; 32 of 32 local runs passed.
+- **Removed / Fixed:** nothing removed; no finding closed. Counts 53 → 56 open (`TEST-15` to `TEST-17`), 47 resolved.
+- **Merged:** PR #76 as `bd98e83`; its tree is identical to `210803d`'s (`863c149`), the commit the checks ran on. RUN
+  (`gh pr checks 76`): lint · typecheck · test · build (on its second run), local setup on Windows, integration,
+  browser journey, gitleaks, pnpm audit, scope — all pass; « docs (format · specs) » skipped by design. After the
+  merge, `main`'s runs on `bd98e83`: Security success; CI failure in the browser job only, twice (run `50652635873`: SPEC-043-03-SC08 in both attempts, SPEC-042-03-SC08 in the second) — every other job passed. The same tree passed on PR #76; the browser suite passed locally on `bd98e83` (20 of 20, 18:08 N'Djamena): new [`TEST-16`](../FINDINGS.md#test-16) (Medium) and [`TEST-17`](../FINDINGS.md#test-17) (Low). Branch `feat/formulaires` deleted (GitHub and local); the local
+  `docs/audit-sync-s118` deleted too (its commit is on `main`).
+- **Note:** S-118 is recorded twice below, and in `CHANGELOG.md` — two sessions recorded the same review. Both entries
+  are kept: history is not rewritten.
+- **Not verified:** nothing on a real phone; nothing deployed by us; the live server is behind `main`.
+- **Marker:** `HEAD` and `origin/main` at `bd98e83`; the owner's lines unchanged.
+
+---
+
 ## S-118 — 2026-12-20 — PR #75 merged (0.50.1 on `main`)
 
 **Trigger:** the merge of PR #75 (« merge it when green »), then the start of the next branch. **Range:** `main`

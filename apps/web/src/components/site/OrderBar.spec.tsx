@@ -70,7 +70,8 @@ describe('OrderBar — la barre « Commande en cours » (FEAT-042)', () => {
     expect(link).toHaveAttribute('href', '/commandes/o-1');
     expect(fakeApi.orders.listMine).toHaveBeenCalledWith({ page: 1, limit: 20 });
     expect(live.room).toBe('order:o-1');
-    expect(space()).not.toBe('0px');
+    // The bar sets the page's spacing in an effect, after its link is drawn (TEST-15).
+    await waitFor(() => expect(space()).not.toBe('0px'));
   });
 
   it('SPEC-042-02-SC03 — deux commandes en cours : leur nombre, vers la liste', async () => {

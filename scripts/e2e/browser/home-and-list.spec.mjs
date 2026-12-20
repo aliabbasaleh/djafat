@@ -195,13 +195,14 @@ test('SPEC-043-03-SC08 (FEAT-043-AC10) — une longue commande : la carte a la h
         viewport: { width, height: 844 },
       });
       const page = await ctx.newPage();
-      // This customer has no delivered order: the API's answer gets one (the rest is real).
-      await page.route(/\/orders\/mine\?.*status=delivered/, async (route) => {
-        const body = await (await route.fetch()).json();
-        await route.fulfill({
-          json: { ...body, items: [deliveredOrder(fatime.id, items)], total: 1 },
-        });
-      });
+      // This customer has no delivered order: the answer to that one question is built here, in
+      // the API's shape (page 1, limit 1); every other request is real. Not fetched again from the
+      // API: in CI that second request could be dropped (« socket hang up », TEST-16).
+      await page.route(/\/orders\/mine\?.*status=delivered/, (route) =>
+        route.fulfill({
+          json: { items: [deliveredOrder(fatime.id, items)], page: 1, limit: 1, total: 1 },
+        }),
+      );
       await page.goto('/');
       const card = page.getByRole('region', { name: 'Votre dernière commande' });
       await expect(card).toBeVisible({ timeout: 30_000 });

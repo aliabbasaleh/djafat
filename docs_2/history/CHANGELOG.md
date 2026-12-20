@@ -8,6 +8,22 @@ Format: date · what changed · affected areas · verification · newly discover
 
 ---
 
+## 2026-12-20 — Sync S-120: three unreliable tests made safe (0.51.1)
+
+Our `ca39cc9` on `fix/tests-ci-instables`: `TEST-15`, `TEST-16` and `TEST-17` fixed in the tests (no site code changed).
+Browser suite and `pnpm verify:fast` pass locally; the findings stay open until merged and seen green in CI.
+
+---
+
+## 2026-12-20 — Sync S-119: 0.51.0 on `main`
+
+PR #76 merged as `bd98e83` on all-green checks (FEAT-044: the customer site's address and profile forms follow the
+sign-in's error rule, an address the courier can find, a question before typed changes are lost or an address is
+deleted). New `TEST-15` (Low): a FEAT-042 unit test that reads the order bar's spacing too early failed once in CI and
+passed on a fresh run. `main`'s runs after the merge: Security green; CI red in the browser job only (two attempts) — new `TEST-16` (Medium, the home page's long-order test loses its re-fetched API answer, « socket hang up ») and `TEST-17` (Low, the offline test missed its banner once). The same tree passed on PR #76 and locally.
+
+---
+
 ## 2026-12-20 — Sync S-118: 0.50.1 on `main`
 
 PR #75 merged as `6504ef8` (FEAT-043 and « Livrer chez vous »), on green checks for the same tree. No finding opened or

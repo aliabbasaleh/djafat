@@ -178,6 +178,10 @@ test('SPEC-042-03-SC08, SPEC-042-04-SC05 (FEAT-042-AC07, AC09) — hors connexio
     await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible();
     const status = page.locator('header [role="status"]');
     await expect(status).toBeEmpty();
+    // The page's own requests must have their answers first: one arriving after the switch is an
+    // answer, so « De nouveau en ligne » (SPEC-042-03 R3) — seen in CI, TEST-17. The live
+    // connection is a websocket, which does not keep the network busy.
+    await page.waitForLoadState('networkidle');
 
     await ctx.setOffline(true);
     await expect(status).toHaveText(OFFLINE);
