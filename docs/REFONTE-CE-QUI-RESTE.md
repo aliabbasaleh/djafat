@@ -10,16 +10,16 @@
 
 ## Les phases
 
-| Phase                      | État                                                                                                     |
-| -------------------------- | -------------------------------------------------------------------------------------------------------- |
-| 0 Marque et kit            | Fait                                                                                                     |
-| 1 Navigation               | Fait (R-09 et R-12 : FEAT-041 ; R-10 et R-11 : FEAT-042)                                                 |
-| 2 Parcours de commande     | Commande (FEAT-028), restaurant, plat et panier (FEAT-041), suivi (FEAT-042) faits ; restent R-14 à R-18 |
-| 3 Connexion et inscription | Fait                                                                                                     |
-| 4 Console restaurant       | Fait                                                                                                     |
-| 5 Application livreur      | Fait, sauf R-20                                                                                          |
-| 6 Console admin            | Fait, sauf R-21 à R-23                                                                                   |
-| 7 Application client Expo  | Après le pilote (F-60 du plan de suivi)                                                                  |
+| Phase                      | État                                                                                                                                   |
+| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| 0 Marque et kit            | Fait                                                                                                                                   |
+| 1 Navigation               | Fait (R-09 et R-12 : FEAT-041 ; R-10 et R-11 : FEAT-042)                                                                               |
+| 2 Parcours de commande     | Commande (FEAT-028), restaurant, plat et panier (FEAT-041), suivi (FEAT-042), accueil et liste (FEAT-043) faits ; restent R-17 et R-18 |
+| 3 Connexion et inscription | Fait                                                                                                                                   |
+| 4 Console restaurant       | Fait                                                                                                                                   |
+| 5 Application livreur      | Fait, sauf R-20                                                                                                                        |
+| 6 Console admin            | Fait, sauf R-21 à R-23                                                                                                                 |
+| 7 Application client Expo  | Après le pilote (F-60 du plan de suivi)                                                                                                |
 
 ## 1. Site client — la fin de la phase 2
 
@@ -64,11 +64,12 @@
 
 **Accueil et liste des restaurants**
 
-- [ ] **R-14** Accueil : trois points de confiance (paiement à la livraison ou mobile money, livreurs du
+- [x] **R-14** Accueil : trois points de confiance (paiement à la livraison ou mobile money, livreurs du
       quartier, suivi en direct), la bande « Devenir livreur · Inscrire mon restaurant », « Recommander » la
-      dernière commande d'un client connecté.
-- [ ] **R-15** Liste : une rangée de filtres collée en haut (Ouvert maintenant, Mieux notés, Plus rapides,
-      catégories) au lieu du formulaire ; sur téléphone, le tri dans une fenêtre par le bas.
+      dernière commande d'un client connecté. Fait : FEAT-043 (0.50.0).
+- [x] **R-15** Liste : une rangée de filtres collée en haut (Ouvert maintenant, Mieux notés, Plus rapides,
+      catégories) au lieu du formulaire ; sur téléphone, le tri dans une fenêtre par le bas. Fait : FEAT-043 (0.50.0),
+      sur une ligne à toutes les largeurs ; une catégorie cherche son nom, **attend B-86** pour un vrai filtre.
 
 **Partout sur le site**
 
@@ -107,8 +108,9 @@
 1. ~~**FEAT-041**~~ (fait, 0.48.0) — page d'un restaurant, plat et panier : R-01 à R-09, R-12.
 2. ~~**FEAT-042**~~ (fait, 0.49.0) — suivi d'une commande, barre « Commande en cours », bandeau hors connexion (la bannière
    seulement : les nouveaux essais sont dans F-82, au propriétaire), derniers émoji : R-10, R-11, R-13, R-16.
-3. **FEAT-043** — accueil, liste des restaurants, formulaires des adresses et du profil : R-14, R-15, R-17.
-4. R-20 avec la nouvelle construction de l'application livreur (F-50).
-5. R-21 à R-25, petits, ensemble ; R-18 mesurée après FEAT-041 à FEAT-043.
+3. ~~**FEAT-043**~~ (fait, 0.50.0) — accueil et liste des restaurants : R-14, R-15.
+4. **La feature suivante** — formulaires des adresses et du profil : R-17.
+5. R-20 avec la nouvelle construction de l'application livreur (F-50).
+6. R-21 à R-25, petits, ensemble ; R-18 mesurée après FEAT-041 à FEAT-043.
 
 Chaque feature : questions d'abord, puis le `feature.md` à confirmer, puis la construction.

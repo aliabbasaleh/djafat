@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import type { CategoryOption } from '@djafat/sdk';
 import {
   Container,
   Stack,
@@ -11,12 +12,14 @@ import {
   RestaurantCardGridItem,
   cx,
 } from '@djafat/ui';
-import { Alert } from '@/components/ui-client';
+import { Alert, Button } from '@/components/ui-client';
 import { api } from '@/lib/api';
 import { fetchAllRestaurants, type RestaurantSummary } from '@/lib/catalog-index';
+import { hasFilters, parseSort, type SortKey } from '@/lib/restaurant-filters';
 import { mergeResults } from '@/lib/site-search';
 import { SearchForm } from '@/components/SearchForm';
 import { Pagination } from '@/components/Pagination';
+import { RestaurantFilters } from '@/components/RestaurantFilters';
 import styles from './page.module.css';
 
 export const dynamic = 'force-dynamic';
@@ -26,19 +29,10 @@ export const metadata: Metadata = {
   description: "Parcourez et recherchez les restaurants disponibles à N'Djamena sur DJAFAT.",
 };
 
-const SORT_KEYS = ['recommended', 'rating', 'delivery_time', 'name'] as const;
-type SortKey = (typeof SORT_KEYS)[number];
-
 type RawSearchParams = Record<string, string | string[] | undefined>;
 
 function firstValue(v: string | string[] | undefined): string | undefined {
   return Array.isArray(v) ? v[0] : v;
-}
-
-function parseSort(v: string | undefined): SortKey | undefined {
-  return v !== undefined && (SORT_KEYS as readonly string[]).includes(v)
-    ? (v as SortKey)
-    : undefined;
 }
 
 function parsePage(v: string | undefined): number {
@@ -75,10 +69,21 @@ async function searchResults(
   return { items, total: items.length, page: 1, totalPages: 1 };
 }
 
+/** SPEC-043-04 « Erreurs »: the categories cannot be read — the row keeps its two chips, no message. */
+async function loadCategories(): Promise<readonly CategoryOption[]> {
+  try {
+    return await api.catalog.listCategories();
+  } catch {
+    return [];
+  }
+}
+
 /**
  * `/restaurants` — search + filter + paginated listing (docs/20 §26-§30,
  * §41). Filters live entirely in the URL query string: a plain `GET` form
- * (`SearchForm`) drives navigation, no client JS required to search.
+ * (`SearchForm`) searches, no client JS required. FEAT-043 (SPEC-043-04):
+ * the filters are a row of chips under it — links that change the address,
+ * and « Trier », which opens the four sorts.
  */
 export default async function RestaurantsPage({
   searchParams,
@@ -91,6 +96,8 @@ export default async function RestaurantsPage({
   const sort = parseSort(firstValue(sp['sort']));
   const page = parsePage(firstValue(sp['page']));
 
+  const filters = { search, openNow, sort };
+  const categoriesRead = loadCategories();
   let result: ResultsView | null = null;
   try {
     result =
@@ -105,6 +112,7 @@ export default async function RestaurantsPage({
   } catch {
     result = null;
   }
+  const categories = await categoriesRead;
 
   const openCount = (result?.items ?? []).filter((r) => r.availability === 'OPEN').length;
 
@@ -112,13 +120,17 @@ export default async function RestaurantsPage({
     <Container as="main" className={cx(styles['main'])}>
       <Stack gap="md">
         <Heading level={1}>Restaurants</Heading>
+        {/*
+          A chip is a link within the site: the page changes without reloading and the field would
+          keep the text typed before (SPEC-043-04 point 5). A new search, a new field.
+        */}
         <SearchForm
+          key={search ?? ''}
           action="/restaurants"
           defaultSearch={search}
-          defaultOpenNow={openNow}
-          defaultSort={sort}
-          showFilters
+          keep={{ openNow, sort }}
         />
+        <RestaurantFilters filters={filters} categories={categories} />
 
         {!result && (
           <ErrorState
@@ -126,10 +138,29 @@ export default async function RestaurantsPage({
             message="Vérifiez votre connexion et réessayez dans un instant."
           />
         )}
-        {result && result.items.length === 0 && (
+        {/* SPEC-043-04 « Erreurs »: a page past the last one says what it said on 0.49.0. */}
+        {result && result.items.length === 0 && result.page > 1 && (
           <EmptyState
             title="Aucun résultat"
             message="Essayez une autre recherche, ou retirez le filtre « ouvert maintenant »."
+          />
+        )}
+        {/* SPEC-043-04 point 8: nothing matches the filters — one button takes them all away. */}
+        {result && result.items.length === 0 && result.page === 1 && hasFilters(filters) && (
+          <EmptyState
+            title="Aucun restaurant ne correspond"
+            message="Essayez une autre recherche ou une autre catégorie."
+            action={
+              <Button href="/restaurants" variant="secondary">
+                Retirer les filtres
+              </Button>
+            }
+          />
+        )}
+        {result && result.items.length === 0 && result.page === 1 && !hasFilters(filters) && (
+          <EmptyState
+            title="Aucun restaurant pour l’instant"
+            message="Revenez bientôt — de nouveaux restaurants arrivent régulièrement."
           />
         )}
         {result && result.items.length > 0 && openCount === 0 && !openNow && (
@@ -164,6 +195,8 @@ export default async function RestaurantsPage({
                     ratingCount={r.ratingCount}
                     etaMinutes={r.prepTimeMin}
                     description={r.description}
+                    // SPEC-043-04 v2: straight under the page's « Restaurants » (level 1), no skipped level.
+                    headingLevel={2}
                   />
                 </RestaurantCardGridItem>
               ))}

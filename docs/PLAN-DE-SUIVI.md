@@ -393,6 +393,11 @@ dossier de la feature citée.
 - [ ] **B-85** (P2) Le livreur d'une commande pour son client : son prénom et un numéro à appeler, de la prise
       en charge à la livraison seulement (par exemple dans `GET /deliveries/tracking/order/:id`, qui ne donne
       aujourd'hui que sa position). Sans lui, le suivi n'a que l'aide de DJAFAT (FEAT-042, R-13). → F-83
+- [ ] **B-86** (P3) Un vrai filtre par catégorie dans `GET /restaurants`, d'un restaurant à l'autre : son
+      `categoryId` ne vise aujourd'hui qu'une rubrique du menu d'un seul restaurant (`catalog.service.ts:311-317`) et
+      `GET /categories` rend des noms sans identifiant. En attendant, une puce de catégorie de la liste cherche son nom
+      (`search=<nom>`, FEAT-043, R-15), ce qui trouve aussi un restaurant dont un plat porte ce nom. Le site passera au
+      filtre dès qu'il sera là.
 
 ### 3.6 Pour la connexion (toutes les applications)
 

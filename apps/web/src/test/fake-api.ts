@@ -1,4 +1,5 @@
 import { vi } from 'vitest';
+import { ApiClientError } from '@djafat/sdk';
 import { clearSession, setSession } from '@/lib/auth-storage';
 
 /**
@@ -22,7 +23,8 @@ export const fakeApi = {
   notifications: { unreadCount: vi.fn(), list: vi.fn(), markRead: vi.fn() },
   orders: { listMine: vi.fn(), get: vi.fn(), create: vi.fn() },
   payments: { methodsForOrder: vi.fn(), create: vi.fn(), claimTransfer: vi.fn() },
-  catalog: { listRestaurants: vi.fn(), listCategories: vi.fn() },
+  // FEAT-043 (SPEC-043-02): « Recommander » reads each dish of the order before touching the cart.
+  catalog: { listRestaurants: vi.fn(), listCategories: vi.fn(), getProduct: vi.fn() },
   auth: {
     methods: vi.fn(),
     signOut: vi.fn(),
@@ -79,6 +81,7 @@ export function resetFakeApi(): void {
     totalPages: 1,
   });
   fakeApi.catalog.listCategories.mockResolvedValue(CATEGORIES);
+  fakeApi.catalog.getProduct.mockRejectedValue(new Error('no product in this test'));
   fakeApi.auth.methods.mockResolvedValue({ methods: null });
   fakeApi.auth.signOut.mockResolvedValue({ revoked: true });
   fakeApi.auth.neighbourhoods.mockResolvedValue({ neighbourhoods: [] });
@@ -90,6 +93,67 @@ export function resetFakeApi(): void {
   fakeApi.auth.register.mockResolvedValue({ registrationId: 'reg-1' });
   fakeApi.auth.verifyRegistration.mockRejectedValue(new Error('no code in this test'));
   fakeApi.auth.resendRegistration.mockResolvedValue({});
+}
+
+/**
+ * FEAT-043 (SPEC-043-02): a dish of the public catalogue as `GET /products/:id` answers it — its
+ * availability and its options' (one group, enough for « Recommander »'s check).
+ */
+export function productDetail(
+  id: string,
+  {
+    available = true,
+    options = [],
+  }: {
+    available?: boolean;
+    options?: ReadonlyArray<{ readonly id: string; readonly isAvailable?: boolean }>;
+  } = {},
+) {
+  return {
+    id,
+    slug: id,
+    name: id,
+    description: null,
+    imageUrl: null,
+    price: { minor: '1000', currency: 'XAF' },
+    isAvailable: available,
+    hasOptions: options.length > 0,
+    restaurantId: 'r-fatime',
+    categoryId: null,
+    optionGroups:
+      options.length === 0
+        ? []
+        : [
+            {
+              id: `g-${id}`,
+              name: 'Options',
+              selectionType: 'multiple',
+              minSelections: 0,
+              maxSelections: options.length,
+              isRequired: false,
+              options: options.map((o) => ({
+                id: o.id,
+                name: o.id,
+                priceDelta: { minor: '0', currency: 'XAF' },
+                isAvailable: o.isAvailable ?? true,
+              })),
+            },
+          ],
+  };
+}
+
+/**
+ * FEAT-043 (SPEC-043-02): the catalogue offers these dishes; any other id answers 404, as the API
+ * does for a dish taken off the menu.
+ */
+export function offerProducts(products: ReadonlyArray<ReturnType<typeof productDetail>>): void {
+  const byId = new Map(products.map((p) => [p.id, p]));
+  fakeApi.catalog.getProduct.mockImplementation((id: string) => {
+    const product = byId.get(id);
+    return product
+      ? Promise.resolve(product)
+      : Promise.reject(new ApiClientError({ status: 404, code: 'NOT_FOUND', message: 'gone' }));
+  });
 }
 
 /** The test customer of the private environment. */

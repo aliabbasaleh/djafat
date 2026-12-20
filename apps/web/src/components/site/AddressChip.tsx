@@ -9,12 +9,13 @@ import { Icon } from '@/components/ui-client';
 import { api } from '@/lib/api';
 import styles from './SiteHeader.module.css';
 
-const CITY = 'N’Djamena';
-
-/** SPEC-027-01 R4: the default address's neighbourhood, else its name; without an address, the city. */
-export function placeOf(addresses: readonly Address[] | null): string {
+/**
+ * SPEC-027-01 R4 (v2): the default address's neighbourhood, else its name; without an address, null
+ * — the bar then says « Livrer chez vous ».
+ */
+export function placeOf(addresses: readonly Address[] | null): string | null {
   const chosen = addresses?.find((a) => a.isDefault) ?? addresses?.[0];
-  return chosen?.quartier?.trim() || chosen?.label?.trim() || CITY;
+  return chosen?.quartier?.trim() || chosen?.label?.trim() || null;
 }
 
 /** « Maison · Moursal ». */
@@ -35,8 +36,8 @@ export function addressDetail(address: Address): string | null {
 
 /**
  * FEAT-027 (SPEC-027-01 R4): « Livrer à » and where. A visitor, or addresses that cannot be read:
- * the city, without a panel. A signed-in customer: the panel of their addresses — choosing one makes
- * it the default (existing route), closes the panel and updates the place.
+ * « Livrer chez vous », without a panel. A signed-in customer: the panel of their addresses —
+ * choosing one makes it the default (existing route), closes the panel and updates the place.
  */
 export function AddressChip({ authed }: { readonly authed: boolean }) {
   const pathname = usePathname();
@@ -107,9 +108,9 @@ export function AddressChip({ authed }: { readonly authed: boolean }) {
   const place = placeOf(withPanel ? addresses : null);
   const content = (
     <>
-      <span className={styles['whereLabel']}>Livrer à</span>{' '}
+      <span className={styles['whereLabel']}>{place ? 'Livrer à' : 'Livrer'}</span>{' '}
       <span className={styles['wherePlace']}>
-        <span className={styles['wherePlaceText']}>{place}</span>
+        <span className={styles['wherePlaceText']}>{place ?? 'chez vous'}</span>
         {withPanel && <Icon name="chevron-down" size={16} />}
       </span>
     </>
