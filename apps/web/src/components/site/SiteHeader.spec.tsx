@@ -81,13 +81,14 @@ describe('SPEC-027-01 — la barre du site', () => {
     );
   });
 
-  it('SPEC-027-01-SC02 — téléphone, visiteur : « Livrer à N’Djamena », la loupe et le panier, sans cloche', async () => {
+  it('SPEC-027-01-SC02 — téléphone, visiteur : « Livrer chez vous », la loupe et le panier, sans cloche', async () => {
     renderBar();
     const bar = screen.getByRole('banner');
-    expect(within(bar).getByText('Livrer à')).toBeInTheDocument();
-    expect(within(bar).getByText('N’Djamena')).toBeInTheDocument();
+    expect(within(bar).getByText('Livrer')).toBeInTheDocument();
+    expect(within(bar).getByText('chez vous')).toBeInTheDocument();
+    expect(within(bar).queryByText(/Djamena/)).toBeNull();
     // No panel for a visitor: the place is not a button.
-    expect(within(bar).queryByRole('button', { name: /^Livrer à/ })).toBeNull();
+    expect(within(bar).queryByRole('button', { name: /^Livrer/ })).toBeNull();
     expect(within(bar).getByRole('button', { name: 'Rechercher' })).toBeInTheDocument();
     expect(await within(bar).findByRole('link', { name: 'Panier, vide' })).toBeInTheDocument();
     expect(within(bar).queryByRole('button', { name: /^Notifications/ })).toBeNull();
@@ -129,6 +130,17 @@ describe('SPEC-027-01 — la barre du site', () => {
     expect(fakeApi.addresses.setDefault).toHaveBeenCalledWith('a-bureau');
     await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Livrer à' })).toBeNull());
     expect(screen.getByRole('button', { name: /^Livrer à Chagoua/ })).toBeInTheDocument();
+  });
+
+  it('SPEC-027-01 R4 — cliente connectée sans adresse : « Livrer chez vous », dont le panneau propose « Ajouter une adresse »', async () => {
+    const user = userEvent.setup();
+    signIn();
+    fakeApi.addresses.list.mockResolvedValue([]);
+    renderBar();
+
+    await user.click(await screen.findByRole('button', { name: /^Livrer chez vous/ }));
+    const panel = screen.getByRole('dialog', { name: 'Livrer à' });
+    expect(within(panel).getByRole('link', { name: 'Ajouter une adresse' })).toBeInTheDocument();
   });
 
   it('SPEC-027-01 « Erreurs » — un changement d’adresse refusé garde le panneau ouvert avec « Impossible de changer d’adresse »', async () => {

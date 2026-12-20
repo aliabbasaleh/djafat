@@ -1,13 +1,13 @@
 ---
 feature: FEAT-027
-specs: [SPEC-027-01@1, SPEC-027-02@2, SPEC-027-03@1, SPEC-027-04@4, SPEC-027-05@1]
+specs: [SPEC-027-01@2, SPEC-027-02@2, SPEC-027-03@1, SPEC-027-04@4, SPEC-027-05@1]
 ---
 
 # FEAT-027 — Brief d'exécution
 
 ## Sources
 
-- Feature : `feature.md` (confirmée le 2026-12-05) — Specs : `specs/SPEC-027-01.md` à `SPEC-027-05.md` (v1 ; SPEC-027-02 et 04 en v2)
+- Feature : `feature.md` (confirmée le 2026-12-05) — Specs : `specs/SPEC-027-01.md` à `SPEC-027-05.md` (v1 ; SPEC-027-02 et 04 en v2 ; SPEC-027-01 en v2 le 2026-12-20, « Livrer chez vous » sans adresse)
 - Références visuelles : FEAT-027-VIS03 à VIS05 (`assets/navigation-site-attendu-*.png`), faisant foi
 - Décisions et hypothèses : `clarifications.md` (FEAT-027-Q01 à Q14)
 - Règles : `CLAUDE.md`, `docs/pipeline/architecture-policy.md`, `docs/pipeline/quality-rules.md` ; FEAT-025 (logo de
