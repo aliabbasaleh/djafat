@@ -8,6 +8,20 @@ Format: date · what changed · affected areas · verification · newly discover
 
 ---
 
+## 2026-12-20 — Sync S-118: 0.50.1 on `main`
+
+PR #75 merged as `6504ef8` (FEAT-043 and « Livrer chez vous »), on green checks for the same tree. No finding opened or
+closed.
+
+---
+
+## 2026-12-20 — Sync S-118: 0.50.1 on `main`
+
+PR #75 merged as `6504ef8` on all-green checks (FEAT-043: the home page and the restaurant list redone; « Livrer chez
+vous » when no address is known). `main`'s CI and Security runs green after the merge.
+
+---
+
 ## 2026-12-20 — Sync S-117: « Livrer chez vous » (0.50.1)
 
 Our `a6f2866` on `feat/accueil-liste` (PR #75): the site's bar says « Livrer chez vous » when no address is known.

@@ -10,6 +10,38 @@ One entry per review of new commits against this documentation, newest first. Th
 
 ---
 
+## S-118 — 2026-12-20 — PR #75 merged (0.50.1 on `main`)
+
+**Trigger:** the merge of PR #75 (« merge it when green »), then the start of the next branch. **Range:** `main`
+`cd00c9e..6504ef8` — `5f2441d` (S-115, docs_2 only), `91d781a` (FEAT-043, reviewed in S-116), `22dadfe` (S-116),
+`a6f2866` (« Livrer chez vous », reviewed in S-117), `1d14023` (S-117) and the merge `6504ef8`. The owner's branches
+unchanged (fetched).
+
+- **Merged:** `6504ef8`; its tree is identical to `1d14023` (`git diff` empty), the commit PR #75's checks ran on. RUN
+  (`gh pr checks 75`): lint · typecheck · test · build, local setup on Windows, integration, browser journey, gitleaks,
+  pnpm audit, scope — all pass; « docs (format · specs) » skipped by design. Branch `feat/accueil-liste` deleted.
+- **Added / Removed / Fixed:** nothing new to review (no code beyond S-116 and S-117). Counts unchanged: 53 open,
+  47 resolved.
+- **Not verified:** nothing deployed; the live server is still behind `main`.
+- **Marker:** `HEAD` and `origin/main` at `6504ef8`; the owner's lines unchanged.
+
+---
+
+## S-118 — 2026-12-20 — FEAT-043 and « Livrer chez vous » merged (0.50.1)
+
+**Trigger:** the user's « merge it when green ». **Range:** `main` `cd00c9e..6504ef8` — the merge of PR #75, whose
+commits S-115 to S-117 already cover (`5f2441d`, `91d781a`, `22dadfe`, `a6f2866`, `1d14023`).
+
+- **On `main`:** PR #75 merged as `6504ef8` on all-green checks of `1d14023` (lint · typecheck · test · build,
+  integration, Windows, the browser suite, gitleaks, audit; docs skipped by scope); the merged tree is the tested tree
+  (`e912b15`). After the merge, `main`'s CI and Security runs on `6504ef8`: success. Version 0.50.1.
+- **Added / Removed / Fixed:** nothing beyond S-116 and S-117. Counts unchanged: 53 open, 47 resolved.
+- **Not verified:** the site on a real phone; nothing is deployed by us.
+- **Branches:** `feat/accueil-liste` deleted from GitHub and locally. The owner's PR #53, #58, #61, #65, #67 unchanged.
+- **Marker:** `HEAD` and `origin/main` at `6504ef8`; the owner's lines unchanged.
+
+---
+
 ## S-117 — 2026-12-20 — « Livrer chez vous » (0.50.1, PR #75)
 
 **Trigger:** our own commit, before the push the user asked for. **Range:** `feat/accueil-liste` `91d781a..a6f2866` —
