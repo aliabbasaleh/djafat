@@ -8,6 +8,13 @@ Format: date · what changed · affected areas · verification · newly discover
 
 ---
 
+## 2026-12-20 — Sync S-120: three unreliable tests made safe (0.51.1)
+
+Our `ca39cc9` on `fix/tests-ci-instables`: `TEST-15`, `TEST-16` and `TEST-17` fixed in the tests (no site code changed).
+Browser suite and `pnpm verify:fast` pass locally; the findings stay open until merged and seen green in CI.
+
+---
+
 ## 2026-12-20 — Sync S-119: 0.51.0 on `main`
 
 PR #76 merged as `bd98e83` on all-green checks (FEAT-044: the customer site's address and profile forms follow the

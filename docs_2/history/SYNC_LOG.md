@@ -10,6 +10,24 @@ One entry per review of new commits against this documentation, newest first. Th
 
 ---
 
+## S-120 — 2026-12-20 — three unreliable tests made safe (0.51.1, our branch)
+
+**Trigger:** our own commit, before the push the user asked for (« yes sure » to the fix). **Range:**
+`fix/tests-ci-instables` `bd98e83..ca39cc9` — `341ccd9` (S-119, docs_2 only) and `ca39cc9` (ours, 5 files). `main`
+(`bd98e83`) and the owner's branches unchanged (fetched).
+
+- **Fixed (ours, on the branch, fix present):** [`TEST-15`](../FINDINGS.md#test-15) — the order bar's unit test waits
+  for the spacing (24 of 24 runs pass, four in parallel); [`TEST-16`](../FINDINGS.md#test-16) — the home page's
+  long-order test builds the delivered-orders answer instead of fetching it again; [`TEST-17`](../FINDINGS.md#test-17)
+  — the offline test waits for `networkidle` before going offline. The job's trace showed the cause of `TEST-17`: two
+  answers arrived 8 ms after the switch. Expected values unchanged; no site, server or SDK code changed.
+- **Checks (RUN, local):** browser suite on its own database, all pass (141 s); `pnpm verify:fast` all pass.
+- **Added / Removed / Changed:** version 0.51.1 and its journal line in `docs/ROADMAP.md`; nothing else.
+- **Not verified:** the three findings stay open until the pull request is merged and CI passes on several runs.
+- **Marker:** `HEAD` at `ca39cc9`, `origin/main` at `bd98e83`; the owner's lines unchanged.
+
+---
+
 ## S-119 — 2026-12-20 — FEAT-044 merged (0.51.0 on `main`)
 
 **Trigger:** the user's « commit, push and merge ». **Range:** `main` `6504ef8..bd98e83` — `f654a73` (S-118, docs_2

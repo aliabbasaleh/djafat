@@ -10,6 +10,7 @@ these IDs instead of repeating the detail.
   the hosted CI logs. Environment details: [`TESTING_AND_QUALITY_ASSURANCE.md`](TESTING_AND_QUALITY_ASSURANCE.md) §1.
 - **Vocabulary:** classification and evidence levels are defined in [`README.md`](README.md).
 - **Counts:** 3 Critical · 9 High · 25 Medium · 19 Low = 56 open findings, plus 47 resolved
+  _(updated 2026-12-20, sync S-120: `TEST-15`, `TEST-16` and `TEST-17` fixed on our branch `fix/tests-ci-instables` (0.51.1), open until merged; counts unchanged)_
   _(updated 2026-12-20, sync S-119: PR #76 merged as `bd98e83` (FEAT-044, 0.51.0) — new `TEST-15`, Low, on `main` since FEAT-042: a unit test of the « Commande en cours » bar failed once in PR #76's CI and passed on a fresh run; new `TEST-16`, Medium, and `TEST-17`, Low: two browser tests of FEAT-043 and FEAT-042 failed in `main`'s CI on `bd98e83` (the same tree passed on PR #76 and locally); counts 53 → 56 open)_
   _(updated 2026-12-20, sync S-115: PR #74 merged as `cd00c9e` (FEAT-042, 0.49.0) — new `SEC-11`, High, found and fixed by FEAT-042's review, resolved on `main`; open counts unchanged, resolved 46 → 47)_
   _(updated 2026-12-19, sync S-114: PR #73 merged as `a54395c` — `TEST-14` resolved on `main`; counts 54 → 53 open)_
@@ -1822,7 +1823,7 @@ is missing … but required in type 'ManagementOptionGroup'`. Not run by us: the
 
 ### TEST-15
 
-**The « Commande en cours » bar's unit test can read the page spacing before the bar has set it** · Needs Improvement · Low · RUN · Status: Open, on `main` since FEAT-042 (`fdd2b88`, 0.49.0) _(added 2026-12-20, sync S-119)_
+**The « Commande en cours » bar's unit test can read the page spacing before the bar has set it** · Needs Improvement · Low · RUN · Status: Open, on `main` since FEAT-042 (`fdd2b88`, 0.49.0); fix present on our branch `fix/tests-ci-instables` (`ca39cc9`, 0.51.1): the test waits for the spacing (`waitFor`, same expected value); 24 of 24 runs pass, four in parallel (RUN) — open until merged and its Verify step run in CI _(updated 2026-12-20, sync S-120)_ _(added 2026-12-20, sync S-119)_
 
 - **Where:** `apps/web/src/components/site/OrderBar.spec.tsx:73` (SPEC-042-02-SC01), `expect(space()).not.toBe('0px')`
   right after `await screen.findByRole('link', …)`. The bar sets `--djafat-order-bar-space` in a `useEffect`
@@ -1841,7 +1842,7 @@ is missing … but required in type 'ManagementOptionGroup'`. Not run by us: the
 
 ### TEST-16
 
-**In CI, the home page's long-order browser test loses the API answer it fetches again (« socket hang up »)** · Needs Improvement · Medium · RUN · Status: Open, on `main` since FEAT-043 (`91d781a`, 0.50.0) _(added 2026-12-20, sync S-119)_
+**In CI, the home page's long-order browser test loses the API answer it fetches again (« socket hang up »)** · Needs Improvement · Medium · RUN · Status: Open, on `main` since FEAT-043 (`91d781a`, 0.50.0); fix present on our branch `fix/tests-ci-instables` (`ca39cc9`, 0.51.1): the answer is built in the test, no `route.fetch`; the browser suite passes locally (RUN) — open until merged and its Verify step run in CI _(updated 2026-12-20, sync S-120)_ _(added 2026-12-20, sync S-119)_
 
 - **Where:** `scripts/e2e/browser/home-and-list.spec.mjs:199-204` (SPEC-043-03-SC08): `page.route` catches
   `/orders/mine?…status=delivered`, calls `route.fetch()` to get the real answer, then fulfils it with one delivered
@@ -1861,13 +1862,17 @@ total: 1 }`); the customer has no delivered order, so nothing real is lost. Keep
 
 ### TEST-17
 
-**In CI, the offline browser test can miss « Vous êtes hors connexion »** · Needs Improvement · Low · RUN · Status: Open, on `main` since FEAT-042 (`fdd2b88`, 0.49.0) _(added 2026-12-20, sync S-119)_
+**In CI, the offline browser test can miss « Vous êtes hors connexion »** · Needs Improvement · Low · RUN · Status: Open, on `main` since FEAT-042 (`fdd2b88`, 0.49.0); fix present on our branch `fix/tests-ci-instables` (`ca39cc9`, 0.51.1): the test waits for `networkidle` before going offline; the browser suite passes locally (RUN) — open until merged and its Verify step run in CI _(updated 2026-12-20, sync S-120)_ _(added 2026-12-20, sync S-119)_
 
 - **Where:** `scripts/e2e/browser/order-tracking.spec.mjs:182-183` (SPEC-042-03-SC08): `ctx.setOffline(true)` then
   `expect(status).toHaveText(OFFLINE)` within 15 s.
 - **Observed (RUN, 2026-12-20):** the second attempt of `main`'s CI on `bd98e83` (job `156301072623`): after going
   offline, the status showed « De nouveau en ligne » (7 polls), then nothing (12 polls), never the offline text. It
   passed in the first attempt, on PR #76, and locally (20 of 20 at 18:08 N'Djamena).
+- **Cause (RUN, the job's trace)** _(updated 2026-12-20, sync S-120)_: at 1366 px the page sent four API requests on
+  load; two of them (`/users/me/addresses`, `/notifications/unread-count`) answered about 8 ms after `setOffline(true)`.
+  An answer means the network is back (SPEC-042-03 R3), so the banner went to « De nouveau en ligne » — the site
+  followed its rule; the test switched off while the page was still loading.
 - **Why it matters:** an intermittent red check; the offline banner itself is not shown to be broken (it appeared in
   every other run).
 - **Fix:** find why the page reports « De nouveau en ligne » right after Chrome's offline switch (an `online` event or a
