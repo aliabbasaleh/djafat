@@ -11,7 +11,19 @@ import { clearSession, setSession } from '@/lib/auth-storage';
  * and calls `resetFakeApi()` before each test.
  */
 export const fakeApi = {
-  addresses: { list: vi.fn(), setDefault: vi.fn() },
+  addresses: {
+    list: vi.fn(),
+    setDefault: vi.fn(),
+    // FEAT-044: the address book's own calls.
+    create: vi.fn(),
+    update: vi.fn(),
+    remove: vi.fn(),
+    setVoiceNote: vi.fn(),
+    getVoiceNote: vi.fn(),
+    removeVoiceNote: vi.fn(),
+  },
+  // FEAT-044 (SPEC-044-02 R3): « Repère proche » searches the shared landmarks.
+  landmarks: { search: vi.fn() },
   cart: {
     getCart: vi.fn(),
     clear: vi.fn(),
@@ -38,6 +50,17 @@ export const fakeApi = {
     register: vi.fn(),
     verifyRegistration: vi.fn(),
     resendRegistration: vi.fn(),
+    // FEAT-044 (SPEC-044-05): « Mon profil ».
+    me: vi.fn(),
+    updateName: vi.fn(),
+    requestEmailVerification: vi.fn(),
+    confirmEmail: vi.fn(),
+    requestPhoneCode: vi.fn(),
+    verifyPhone: vi.fn(),
+    startPhoneWhatsapp: vi.fn(),
+    changePassword: vi.fn(),
+    becomeCourier: vi.fn(),
+    registerRestaurant: vi.fn(),
   },
 };
 
@@ -59,6 +82,13 @@ export function resetFakeApi(): void {
   }
   fakeApi.addresses.list.mockResolvedValue([]);
   fakeApi.addresses.setDefault.mockResolvedValue({});
+  fakeApi.addresses.create.mockRejectedValue(new Error('no address saved in this test'));
+  fakeApi.addresses.update.mockRejectedValue(new Error('no address saved in this test'));
+  fakeApi.addresses.remove.mockResolvedValue(undefined);
+  fakeApi.addresses.setVoiceNote.mockResolvedValue({});
+  fakeApi.addresses.getVoiceNote.mockResolvedValue(null);
+  fakeApi.addresses.removeVoiceNote.mockResolvedValue(undefined);
+  fakeApi.landmarks.search.mockResolvedValue([]);
   fakeApi.cart.getCart.mockResolvedValue({ cart: null });
   fakeApi.cart.clear.mockResolvedValue({ cart: null });
   fakeApi.cart.addItem.mockResolvedValue({});
@@ -93,6 +123,16 @@ export function resetFakeApi(): void {
   fakeApi.auth.register.mockResolvedValue({ registrationId: 'reg-1' });
   fakeApi.auth.verifyRegistration.mockRejectedValue(new Error('no code in this test'));
   fakeApi.auth.resendRegistration.mockResolvedValue({});
+  fakeApi.auth.me.mockRejectedValue(new Error('no profile in this test'));
+  fakeApi.auth.updateName.mockRejectedValue(new Error('no name saved in this test'));
+  fakeApi.auth.requestEmailVerification.mockResolvedValue({ status: 'sent' });
+  fakeApi.auth.confirmEmail.mockRejectedValue(new Error('no e-mail code in this test'));
+  fakeApi.auth.requestPhoneCode.mockResolvedValue({ status: 'sent' });
+  fakeApi.auth.verifyPhone.mockRejectedValue(new Error('no phone code in this test'));
+  fakeApi.auth.startPhoneWhatsapp.mockRejectedValue(new Error('no WhatsApp in this test'));
+  fakeApi.auth.changePassword.mockRejectedValue(new Error('no password change in this test'));
+  fakeApi.auth.becomeCourier.mockRejectedValue(new Error('no courier sign-up in this test'));
+  fakeApi.auth.registerRestaurant.mockRejectedValue(new Error('no restaurant in this test'));
 }
 
 /**

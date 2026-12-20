@@ -1,20 +1,36 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import type { MeProfile } from '@djafat/sdk';
 import { Stack, cx } from '@djafat/ui';
 import { Alert, Button } from '@/components/ui-client';
 import { api } from '@/lib/api';
 import {
+  checkOnBlur,
+  checkOnChange,
+  checkOnSubmit,
   fieldErrorsFromApi,
+  loginPasswordError,
+  messageOf,
+  passwordChecklist,
   passwordSectionMode,
   validateNewPassword,
-  type FieldErrors,
+  withServerErrors,
+  type FieldChecks,
 } from '@/lib/account';
 import { PasswordField } from './PasswordField';
+import { focusFirstInvalid } from './focus';
 import styles from './account.module.css';
 
 type Field = 'currentPassword' | 'newPassword' | 'confirm';
+
+interface PasswordValues {
+  readonly current: string;
+  readonly next: string;
+  readonly confirm: string;
+}
+
+type Context = { email: string | null; phone: string; fullName: string | null };
 
 interface PasswordSectionProps {
   readonly me: MeProfile;
@@ -36,9 +52,11 @@ export function PasswordSection(props: PasswordSectionProps) {
   const [current, setCurrent] = useState('');
   const [next, setNext] = useState('');
   const [confirm, setConfirm] = useState('');
-  const [errors, setErrors] = useState<FieldErrors<Field>>({});
+  // FEAT-044 (SPEC-044-05 R5): the sign-in's rule — nothing while typing, the message when left.
+  const [checks, setChecks] = useState<FieldChecks<Field>>({});
   const [message, setMessage] = useState<{ tone: 'success' | 'danger'; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
+  const form = useRef<HTMLFormElement>(null);
 
   if (mode === 'needs-email') {
     return (
@@ -51,19 +69,28 @@ export function PasswordSection(props: PasswordSectionProps) {
     );
   }
 
+  const context: Context = { email: me.email, phone: me.phone, fullName: me.fullName };
+  /** Each field's rule, with today's words (`validateNewPassword`, `loginPasswordError`). */
+  const rule = (field: Field, v: PasswordValues): string | null => {
+    if (field === 'currentPassword') return loginPasswordError(v.current);
+    const found = validateNewPassword(v.next, v.confirm, context);
+    return (field === 'newPassword' ? found.password : found.confirm) ?? null;
+  };
+  const fields: readonly Field[] =
+    mode === 'change' ? ['currentPassword', 'newPassword', 'confirm'] : ['newPassword', 'confirm'];
+  const values: PasswordValues = { current, next, confirm };
+  const changed = (field: Field, patch: Partial<PasswordValues>) =>
+    setChecks((c) => checkOnChange(c, field, { ...values, ...patch }, rule));
+  const left = (field: Field) => setChecks((c) => checkOnBlur(c, field, values, rule));
+
   async function submit() {
-    const found = validateNewPassword(next, confirm, {
-      email: me.email,
-      phone: me.phone,
-      fullName: me.fullName,
-    });
-    const mapped: FieldErrors<Field> = {
-      ...(found.password ? { newPassword: found.password } : {}),
-      ...(found.confirm ? { confirm: found.confirm } : {}),
-    };
-    setErrors(mapped);
     setMessage(null);
-    if (Object.keys(mapped).length > 0) return;
+    const result = checkOnSubmit(checks, fields, values, rule);
+    setChecks(result.checks);
+    if (result.problems.length > 0) {
+      focusFirstInvalid(form.current);
+      return;
+    }
     setBusy(true);
     try {
       await api.auth.changePassword(
@@ -72,6 +99,7 @@ export function PasswordSection(props: PasswordSectionProps) {
       setCurrent('');
       setNext('');
       setConfirm('');
+      setChecks({});
       setMessage({
         tone: 'success',
         text: 'Mot de passe modifié. Vos autres appareils ont été déconnectés.',
@@ -83,8 +111,9 @@ export function PasswordSection(props: PasswordSectionProps) {
         ['currentPassword', 'newPassword'] as const,
         'Le mot de passe n’a pas pu être changé.',
       );
-      setErrors(result.fields);
+      setChecks((c) => withServerErrors(c, result.fields));
       if (result.general) setMessage({ tone: 'danger', text: result.general });
+      focusFirstInvalid(form.current);
     } finally {
       setBusy(false);
     }
@@ -95,6 +124,7 @@ export function PasswordSection(props: PasswordSectionProps) {
       <p className={cx(props.labelClassName)}>Mot de passe</p>
       {message && <Alert tone={message.tone}>{message.text}</Alert>}
       <form
+        ref={form}
         noValidate
         onSubmit={(e) => {
           e.preventDefault();
@@ -109,9 +139,10 @@ export function PasswordSection(props: PasswordSectionProps) {
               value={current}
               onChange={(e) => {
                 setCurrent(e.target.value);
-                setErrors(({ currentPassword: _c, ...rest }) => rest);
+                changed('currentPassword', { current: e.target.value });
               }}
-              error={errors.currentPassword}
+              onBlur={() => left('currentPassword')}
+              error={messageOf(checks, 'currentPassword')}
               required
             />
           )}
@@ -121,9 +152,16 @@ export function PasswordSection(props: PasswordSectionProps) {
             value={next}
             onChange={(e) => {
               setNext(e.target.value);
-              setErrors(({ newPassword: _n, confirm: _f, ...rest }) => rest);
+              changed('newPassword', { next: e.target.value });
             }}
-            error={errors.newPassword}
+            onBlur={() => left('newPassword')}
+            error={messageOf(checks, 'newPassword')}
+            // SPEC-044-05 R5 (SPEC-029-03 R6): its three rules, ticked while typing.
+            checklist={passwordChecklist(next, context).map((r) => ({
+              id: r.id,
+              label: r.label,
+              met: r.state === 'met',
+            }))}
             required
           />
           <PasswordField
@@ -132,9 +170,10 @@ export function PasswordSection(props: PasswordSectionProps) {
             value={confirm}
             onChange={(e) => {
               setConfirm(e.target.value);
-              setErrors(({ confirm: _f, ...rest }) => rest);
+              changed('confirm', { confirm: e.target.value });
             }}
-            error={errors.confirm}
+            onBlur={() => left('confirm')}
+            error={messageOf(checks, 'confirm')}
             required
           />
           <Button type="submit" variant="secondary" loading={busy}>

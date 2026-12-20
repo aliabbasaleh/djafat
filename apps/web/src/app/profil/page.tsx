@@ -5,15 +5,27 @@ import type { Route } from 'next';
 import { useRouter } from 'next/navigation';
 import {
   ApiClientError,
-  accountErrorMessage,
+  EMAIL_TAKEN_MESSAGE,
+  checkOnBlur,
+  checkOnChange,
+  checkOnSubmit,
+  codeCheckError,
+  codeFromInput,
+  emailChangeErrors,
+  emailSuggestionFor,
   emailSuggestionText,
   emailTypoCheck,
   fieldErrorsFromApi,
+  loginEmailError,
+  loginPasswordError,
+  messageOf,
   personNameError,
+  withServerErrors,
+  type FieldChecks,
   type MeProfile,
 } from '@djafat/sdk';
 import { Container, Heading, Icon, Text, Stack, cx } from '@djafat/ui';
-import { Alert, Button, FieldSuggestion, Input } from '@/components/ui-client';
+import { Alert, Button, CodeInput, FieldSuggestion, Input } from '@/components/ui-client';
 import { api } from '@/lib/api';
 import {
   clearSession,
@@ -28,8 +40,21 @@ import type { AuthMethods } from '@/components/account/LoginPanel';
 import { PasswordSection } from '@/components/account/PasswordSection';
 import { PhoneSection } from '@/components/account/PhoneSection';
 import { WorkSection } from '@/components/account/WorkSection';
-import { focusField } from '@/components/account/focus';
+import { focusField, focusFirstInvalid } from '@/components/account/focus';
 import styles from './page.module.css';
+
+/** FEAT-044 (SPEC-044-05 R1 to R3): the fields of the name and e-mail forms. */
+type NameField = 'fullName';
+type EmailField = 'email' | 'emailPassword';
+
+interface EmailValues {
+  readonly email: string;
+  readonly emailPassword: string;
+}
+
+const nameRule = (_field: NameField, name: string): string | null => personNameError(name);
+const emailRule = (field: EmailField, v: EmailValues): string | null =>
+  field === 'email' ? loginEmailError(v.email) : loginPasswordError(v.emailPassword);
 
 /**
  * "Mon profil": the name shown to the courier and the restaurant, the phone
@@ -41,9 +66,13 @@ export default function ProfilePage() {
   const router = useRouter();
   const [me, setMe] = useState<MeProfile | null>(null);
   const [name, setName] = useState('');
-  /** FEAT-024 (SPEC-024-03): the name's message, under the field. */
-  const [nameError, setNameError] = useState<string | null>(null);
+  /** FEAT-024 (SPEC-024-03), FEAT-044 (SPEC-044-05 R2): the name's message, under the field. */
+  const [nameChecks, setNameChecks] = useState<FieldChecks<NameField>>({});
   const [email, setEmail] = useState('');
+  /** FEAT-044 (SPEC-044-05 R3): the e-mail's and the current password's messages. */
+  const [emailChecks, setEmailChecks] = useState<FieldChecks<EmailField>>({});
+  /** SPEC-044-05 R4: a refused code is said under the boxes, which stay filled. */
+  const [codeError, setCodeError] = useState<string | null>(null);
   /** FEAT-024 (SPEC-024-04): the address already stopped once, and the suggestion shown. */
   const [emailWarned, setEmailWarned] = useState<string | null>(null);
   const [emailHint, setEmailHint] = useState<string | null>(null);
@@ -107,10 +136,10 @@ export default function ProfilePage() {
 
   async function saveName() {
     setMessage(null);
-    // SPEC-024-03: a person's name, letters only — checked before sending.
-    const why = personNameError(name);
-    setNameError(why);
-    if (why) {
+    // SPEC-024-03: a person's name, letters only — checked before sending (SPEC-044-05 R1).
+    const result = checkOnSubmit(nameChecks, ['fullName'], name, nameRule);
+    setNameChecks(result.checks);
+    if (result.problems.length > 0) {
       focusField(nameForm.current, 'input');
       return;
     }
@@ -126,14 +155,29 @@ export default function ProfilePage() {
         ['fullName'] as const,
         "Le nom n'a pas pu être enregistré.",
       );
-      setNameError(mapped.fields.fullName ?? null);
+      setNameChecks((c) => withServerErrors(c, mapped.fields));
       if (mapped.general) setMessage({ tone: 'danger', text: mapped.general });
     } finally {
       setBusy(false);
     }
   }
 
+  const emailValues: EmailValues = { email, emailPassword };
+  const emailFields: readonly EmailField[] = me?.hasPassword
+    ? ['email', 'emailPassword']
+    : ['email'];
+
   async function sendEmailCode() {
+    setMessage(null);
+    // SPEC-044-05 R3: the address's shape and the current password, checked before sending.
+    const result = checkOnSubmit(emailChecks, emailFields, emailValues, emailRule);
+    setEmailChecks(result.checks);
+    if (result.problems.length > 0) {
+      // SPEC-024-04 R2: a malformed address may still be a known provider mistyped.
+      if (result.problems.includes('email')) setEmailHint(emailSuggestionFor(email));
+      focusFirstInvalid(emailForm.current);
+      return;
+    }
     // SPEC-024-04 R3, R4: a mistyped address stops the sending once.
     const typo = emailTypoCheck(email, emailWarned);
     setEmailWarned(typo.warned);
@@ -144,28 +188,43 @@ export default function ProfilePage() {
     try {
       await api.auth.requestEmailVerification(email, me?.hasPassword ? emailPassword : undefined);
       setCodeSent(true);
+      setCode('');
+      setCodeError(null);
       setMessage({ tone: 'info', text: `Un code à 6 chiffres a été envoyé à ${email}.` });
     } catch (err) {
-      setMessage({
-        tone: 'danger',
-        text: accountErrorMessage(err, "Impossible d'envoyer le code. Vérifiez l'adresse."),
-      });
+      // SPEC-044-05 R3: an error about a field goes under it; the others at the top.
+      const mapped = emailChangeErrors(err, "Impossible d'envoyer le code. Vérifiez l'adresse.");
+      const { email: emailError, currentPassword } = mapped.fields;
+      if (emailError || currentPassword) {
+        setEmailChecks((c) =>
+          withServerErrors(c, {
+            ...(emailError ? { email: emailError } : {}),
+            ...(currentPassword ? { emailPassword: currentPassword } : {}),
+          }),
+        );
+        focusFirstInvalid(emailForm.current);
+      } else if (mapped.general) {
+        setMessage({ tone: 'danger', text: mapped.general });
+      }
     } finally {
       setBusy(false);
     }
   }
 
-  async function confirmEmail() {
+  async function confirmEmail(typed = code) {
+    if (busy) return;
     setBusy(true);
     setMessage(null);
+    setCodeError(null);
     try {
       const replaced = Boolean(me?.email && me.emailVerified);
-      const profile = await api.auth.confirmEmail(email, code);
+      const profile = await api.auth.confirmEmail(email, typed);
       setMe(profile);
       setCodeSent(false);
       setCode('');
       setEmail('');
       setEmailPassword('');
+      setEmailChecks({});
       setMessage({
         tone: 'success',
         text: replaced
@@ -173,13 +232,16 @@ export default function ProfilePage() {
           : 'E-mail vérifié : vous pouvez maintenant vous connecter avec lui.',
       });
     } catch (err) {
-      setMessage({
-        tone: 'danger',
-        text:
-          err instanceof ApiClientError && err.code === 'EMAIL_ALREADY_USED'
-            ? 'Cette adresse est déjà utilisée par un autre compte.'
-            : 'Code invalide ou expiré.',
-      });
+      if (err instanceof ApiClientError && err.code === 'EMAIL_ALREADY_USED') {
+        // SPEC-044-05 R3: under the address, which can be changed again.
+        setCodeSent(false);
+        setEmailChecks((c) => withServerErrors(c, { email: EMAIL_TAKEN_MESSAGE }));
+      } else {
+        // SPEC-044-05 R1, R4: a refused code under the boxes; the network or the server at the top.
+        const { underCode, general } = codeCheckError(err);
+        setCodeError(underCode);
+        if (general) setMessage({ tone: 'danger', text: general });
+      }
     } finally {
       setBusy(false);
     }
@@ -216,6 +278,7 @@ export default function ProfilePage() {
         <section className={cx(styles['card'])}>
           <form
             ref={nameForm}
+            noValidate
             onSubmit={(e) => {
               e.preventDefault();
               void saveName();
@@ -228,9 +291,12 @@ export default function ProfilePage() {
                 value={name}
                 onChange={(e) => {
                   setName(e.target.value);
-                  setNameError(null);
+                  setNameChecks((c) => checkOnChange(c, 'fullName', e.target.value, nameRule));
                 }}
-                {...(nameError ? { error: nameError } : {})}
+                onBlur={() => setNameChecks((c) => checkOnBlur(c, 'fullName', name, nameRule))}
+                {...(messageOf(nameChecks, 'fullName')
+                  ? { error: messageOf(nameChecks, 'fullName') }
+                  : {})}
                 required
               />
               <Button type="submit" variant="secondary" disabled={busy}>
@@ -257,6 +323,7 @@ export default function ProfilePage() {
           )}
           <form
             ref={emailForm}
+            noValidate
             onSubmit={(e) => {
               e.preventDefault();
               void (codeSent ? confirmEmail() : sendEmailCode());
@@ -271,7 +338,16 @@ export default function ProfilePage() {
                 onChange={(e) => {
                   setEmail(e.target.value);
                   setEmailHint(null);
+                  setEmailChecks((c) =>
+                    checkOnChange(c, 'email', { ...emailValues, email: e.target.value }, emailRule),
+                  );
                 }}
+                onBlur={() =>
+                  setEmailChecks((c) => checkOnBlur(c, 'email', emailValues, emailRule))
+                }
+                {...(messageOf(emailChecks, 'email')
+                  ? { error: messageOf(emailChecks, 'email') }
+                  : {})}
                 disabled={codeSent}
                 required
               />
@@ -279,7 +355,12 @@ export default function ProfilePage() {
                 text={emailHint ? emailSuggestionText(emailHint) : null}
                 actionLabel="Oui, corriger"
                 onAction={() => {
-                  if (emailHint) setEmail(emailHint);
+                  if (emailHint) {
+                    setEmail(emailHint);
+                    setEmailChecks((c) =>
+                      checkOnChange(c, 'email', { ...emailValues, email: emailHint }, emailRule),
+                    );
+                  }
                   setEmailHint(null);
                   focusField(emailForm.current, 'input[type="email"]');
                 }}
@@ -290,20 +371,44 @@ export default function ProfilePage() {
                   type="password"
                   autoComplete="current-password"
                   value={emailPassword}
-                  onChange={(e) => setEmailPassword(e.target.value)}
+                  onChange={(e) => {
+                    setEmailPassword(e.target.value);
+                    setEmailChecks((c) =>
+                      checkOnChange(
+                        c,
+                        'emailPassword',
+                        { ...emailValues, emailPassword: e.target.value },
+                        emailRule,
+                      ),
+                    );
+                  }}
+                  onBlur={() =>
+                    setEmailChecks((c) => checkOnBlur(c, 'emailPassword', emailValues, emailRule))
+                  }
+                  {...(messageOf(emailChecks, 'emailPassword')
+                    ? { error: messageOf(emailChecks, 'emailPassword') }
+                    : {})}
                   required
                 />
               )}
               {codeSent && (
-                <Input
-                  label="Code reçu par e-mail"
-                  inputMode="numeric"
-                  placeholder="123456"
-                  maxLength={6}
-                  value={code}
-                  onChange={(e) => setCode(e.target.value)}
-                  required
-                />
+                <>
+                  {/* SPEC-044-05 R4: the kit's six boxes — pasting works, sent at the 6th digit. */}
+                  <CodeInput
+                    label="Code à 6 chiffres"
+                    value={code}
+                    onChange={(typed) => {
+                      setCode(codeFromInput(typed));
+                      setCodeError(null);
+                    }}
+                    onComplete={(full) => void confirmEmail(full)}
+                    {...(codeError ? { error: codeError } : {})}
+                    autoFocus
+                  />
+                  <p className={cx(styles['muted'])}>
+                    Le code se vérifie tout seul au 6ᵉ chiffre. Vous pouvez aussi le coller.
+                  </p>
+                </>
               )}
               <Button type="submit" disabled={busy}>
                 {codeSent ? 'Vérifier le code' : 'Recevoir un code'}

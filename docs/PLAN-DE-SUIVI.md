@@ -398,6 +398,15 @@ dossier de la feature citée.
       `GET /categories` rend des noms sans identifiant. En attendant, une puce de catégorie de la liste cherche son nom
       (`search=<nom>`, FEAT-043, R-15), ce qui trouve aussi un restaurant dont un plat porte ce nom. Le site passera au
       filtre dès qu'il sera là.
+- [ ] **B-87** (P2) Le serveur applique la règle d'une adresse que le livreur peut trouver : un quartier, un repère
+      choisi dans la liste (`landmarkId`) ou une position, et un numéro du Tchad à appeler (`recipientPhone`). Aujourd'hui
+      chaque champ de `POST`/`PATCH /users/me/addresses` est facultatif (`addresses.schema.ts`) : une adresse sans rien
+      passe. Le site vérifie avant d'envoyer et marque « À compléter » celles d'avant (FEAT-044, R-17,
+      `packages/sdk/src/address-form.ts` donne la règle et ses mots) ; l'application Expo n'est pas encore changée.
+      Dans la même tâche : un repère choisi qui n'est plus proposé est refusé par un 409 `VALIDATION_ERROR` sans
+      détail (`addresses.service.ts`) ; avec `details: [{ path: 'landmarkId' }]`, le site dirait « Ce repère n’est plus
+      proposé : choisissez-en un autre. » sous le champ, au lieu de « Impossible d’enregistrer cette adresse pour le
+      moment. Réessayez. » en haut (qui échoue de nouveau).
 
 ### 3.6 Pour la connexion (toutes les applications)
 

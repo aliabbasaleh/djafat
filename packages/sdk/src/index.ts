@@ -24,6 +24,7 @@ export * from './payouts.js';
 export * from './cart.js';
 export * from './orders.js';
 export * from './addresses.js';
+export * from './address-form.js';
 export * from './admin.js';
 export * from './admin-settings.js';
 export * from './applications.js';

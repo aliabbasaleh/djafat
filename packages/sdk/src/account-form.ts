@@ -277,6 +277,51 @@ export function fieldErrorsFromApi<F extends string>(
   return { fields: out, general: accountErrorMessage(err, fallback), code };
 }
 
+/**
+ * SPEC-044-05 R3: « Mon profil »'s words for an address another account
+ * holds — the account is already open, so not the sign-up's « connectez-vous ».
+ */
+export const EMAIL_TAKEN_MESSAGE = 'Cette adresse est déjà utilisée par un autre compte.';
+
+/**
+ * SPEC-044-05 R1, R3: where a refusal of « Recevoir un code » (adding or
+ * changing the e-mail) goes — `EMAIL_ALREADY_USED` under the address,
+ * `CURRENT_PASSWORD_INCORRECT` under the current password, any other at the
+ * top with its real cause.
+ */
+export function emailChangeErrors(
+  err: unknown,
+  fallback: string,
+): {
+  readonly fields: FieldErrors<'email' | 'currentPassword'>;
+  readonly general: string | null;
+  readonly code: string | null;
+} {
+  const mapped = fieldErrorsFromApi(err, ['email', 'currentPassword'] as const, fallback);
+  return mapped.code === 'EMAIL_ALREADY_USED' && mapped.fields.email
+    ? { ...mapped, fields: { ...mapped.fields, email: EMAIL_TAKEN_MESSAGE } }
+    : mapped;
+}
+
+/** A code check that failed for another reason than the code (shown at the top). */
+const CODE_CHECK_FAILED = 'Impossible de vérifier le code. Réessayez.';
+/** The refusals that are about the code itself: they go under its six boxes. */
+const CODE_FIELD_ERRORS: ReadonlySet<string> = new Set(['OTP_INVALID', 'OTP_LOCKED']);
+
+/**
+ * SPEC-044-05 R1, R4: a refused code (« Code invalide ou expiré. », too many
+ * tries) goes under the six boxes; the network, a limit or the server's
+ * trouble goes at the top, with its real cause, as before.
+ */
+export function codeCheckError(err: unknown): {
+  readonly underCode: string | null;
+  readonly general: string | null;
+} {
+  return err instanceof ApiClientError && CODE_FIELD_ERRORS.has(err.code)
+    ? { underCode: accountErrorMessage(err, 'Code invalide ou expiré.'), general: null }
+    : { underCode: null, general: accountErrorMessage(err, CODE_CHECK_FAILED) };
+}
+
 export interface ChannelButton {
   readonly id: CodeChannelId;
   readonly icon: string;
