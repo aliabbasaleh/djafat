@@ -8,6 +8,14 @@ Format: date · what changed · affected areas · verification · newly discover
 
 ---
 
+## 2026-12-20 — Sync S-115: 0.49.0 on `main`
+
+PR #74 merged as `cd00c9e` on all-green checks (FEAT-042: the order page, the « Commande en cours » bar, the offline
+banner, the last emoji). New `SEC-11` (High): the delivery map wrote a restaurant's name as HTML since 2026-11-09 —
+found by the feature's review, fixed and resolved on `main`.
+
+---
+
 ## 2026-12-19 — Sync S-114: 0.48.1 on `main`
 
 PR #73 merged as `a54395c` on all-green checks: the local `verify --full` gives the browser suite its own database;

@@ -9,7 +9,8 @@ these IDs instead of repeating the detail.
   their production builds, HTTP scenarios with `curl`, the three web apps in headless Chrome, and
   the hosted CI logs. Environment details: [`TESTING_AND_QUALITY_ASSURANCE.md`](TESTING_AND_QUALITY_ASSURANCE.md) §1.
 - **Vocabulary:** classification and evidence levels are defined in [`README.md`](README.md).
-- **Counts:** 3 Critical · 9 High · 24 Medium · 17 Low = 53 open findings, plus 46 resolved
+- **Counts:** 3 Critical · 9 High · 24 Medium · 17 Low = 53 open findings, plus 47 resolved
+  _(updated 2026-12-20, sync S-115: PR #74 merged as `cd00c9e` (FEAT-042, 0.49.0) — new `SEC-11`, High, found and fixed by FEAT-042's review, resolved on `main`; open counts unchanged, resolved 46 → 47)_
   _(updated 2026-12-19, sync S-114: PR #73 merged as `a54395c` — `TEST-14` resolved on `main`; counts 54 → 53 open)_
   _(updated 2026-12-19, sync S-113: `TEST-14` fixed on our branch `fix/verify-full-e2e-db` (0.48.1), open until merged; counts unchanged)_
   _(updated 2026-12-19, sync S-111: new `TEST-14`, Low, on `main` — local tooling only; `ORD-03` partly addressed in the site on our branch `feat/page-restaurant` (FEAT-041, 0.48.0); `FE-18` note)_
@@ -114,6 +115,7 @@ verified.
 | [AUTH-03](#auth-03)   | A malformed phone with a valid password crashed the registration (500)                      | Broken              | Medium   | RUN      |
 | [SEC-09](#sec-09)     | A restaurant owner could get another restaurant's logo or cover deleted                     | Broken              | High     | CODE     |
 | [SEC-10](#sec-10)     | A restaurant's staff member, owner of another, could reach the first one's papers           | Broken              | High     | CODE     |
+| [SEC-11](#sec-11)     | The customer's delivery map wrote a restaurant's name as HTML                               | Broken              | High     | RUN      |
 | [NOTIF-01](#notif-01) | Notifications are stored but never shown or pushed                                          | Partially Completed | Medium   | LIVE     |
 | [STOR-01](#stor-01)   | No file upload: object storage is a stub                                                    | Not Implemented     | Medium   | CODE     |
 | [OBS-01](#obs-01)     | No error tracking, metrics or tracing; request IDs are not propagated                       | Not Implemented     | Medium   | LIVE     |
@@ -1199,6 +1201,7 @@ linux/arm64`). The stack started only with MinIO skipped and PostgreSQL forced t
 - **Why it matters:** any script injection yields a 30-day refresh token, including for administrators.
 - **Fix:** httpOnly cookies behind a same-site backend-for-frontend, or at least a strict CSP and short-lived refresh for staff roles.
 - **Verify:** tokens not readable from page scripts.
+- _(updated 2026-12-20, sync S-115: [`SEC-11`](#sec-11) was such an injection path, on the customer's order page — fixed; this finding stays open, the Next apps still send no CSP)_
 
 ### SEC-06
 
@@ -1354,6 +1357,21 @@ linux/arm64`). The stack started only with MinIO skipped and PostgreSQL forced t
   (409, SPEC-022-08 v5, FEAT-022-Q25), and so are an admin grant of a restaurant role at a second
   restaurant and an owner's second `POST /restaurants` (`957be96`); unit and integration tests.
 - **Verify:** after the merge, a staff account's `POST /me/roles/restaurant` answers 409.
+
+### SEC-11
+
+**The customer's delivery map wrote a restaurant's name as HTML** · Broken · High · RUN · Status: Resolved on `main` — PR #74 merged as `cd00c9e` (0.49.0, sync S-115; tree identical to the tested `fdd2b88`, all PR checks green)
+
+- **Where:** `apps/web/src/components/LiveMap.tsx`, from `a218796` (2026-11-09) to `a54395c`:
+  `.bindTooltip(tracking.restaurant.name)`. Leaflet writes a string tooltip as HTML.
+- **Observed (RUN, 2026-12-20):** the test `LiveMap.spec.tsx` « revue FEAT-042 n° 2 », run against `a54395c`'s `LiveMap.tsx`,
+  fails: the tooltip receives the raw string `Chez <img src=x onerror="alert(1)">…`. A restaurant's owner sets that
+  name (`PATCH /restaurants/:id`, any 2–120 characters, `restaurant-management.schema.ts`).
+- **Why it matters:** a script in a restaurant's name would run on each customer's order page, where the site keeps
+  the customer's tokens in `localStorage` and sends no CSP ([`SEC-05`](#sec-05)). Found by FEAT-042's independent review.
+- **Fix (`fdd2b88`):** the tooltips are elements whose text is set with `textContent`; the pins are the kit's icons
+  turned into SVG from constants (`lib/icon-svg.ts`), never from data.
+- **Verify:** the same test passes on `main` (RUN, 2026-12-20: 2/2, and in PR #74's CI).
 
 ### AUTH-02
 

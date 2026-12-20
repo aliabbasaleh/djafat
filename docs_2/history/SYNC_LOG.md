@@ -10,6 +10,32 @@ One entry per review of new commits against this documentation, newest first. Th
 
 ---
 
+## S-115 — 2026-12-20 — FEAT-042 merged (0.49.0)
+
+**Trigger:** the user's « commit, push and merge ». **Range:** `main` `a54395c..cd00c9e` — `0a3fb89` (S-114, docs_2
+only), `fdd2b88` (ours, 96 files, FEAT-042) and the merge of PR #74. The owner's branches unchanged since S-114.
+
+- **Added (ours, on `main`):** FEAT-042 in the customer site — the order page puts the order's step first, with drawn
+  icons, a help section (WhatsApp, call) shown only when the numbers are given at build time, drawn map pins; a
+  « Commande en cours » bar on every page until delivery, live; an offline banner, then « De nouveau en ligne »;
+  `socket.io-client` loaded only when a live channel opens; no emoji left in `apps/web/src` (a test keeps it so); four
+  Lucide icons in `packages/tokens`. No server change. Specs, review, checks and screenshots in
+  `docs/features/FEAT-042-suivi-commande/`.
+- **Fixed:** new [`SEC-11`](../FINDINGS.md#sec-11), High — on `main` since `a218796` (2026-11-09), the customer's
+  delivery map wrote the restaurant's name, which its owner sets, as HTML. Found by FEAT-042's review, fixed in
+  `fdd2b88`. RUN: its test fails on `a54395c`'s map and passes on `main`. Resolved on `main`; counts 53 open (unchanged),
+  47 resolved. [`SEC-05`](../FINDINGS.md#sec-05) note: still open, the Next apps send no CSP.
+- **Changed:** [`UI_UX_AUDIT.md`](../UI_UX_AUDIT.md) §2 note — the site now tells the customer when it is offline;
+  nothing is retried (the owner's F-82). Plan: B-85 and F-83 (call the courier) added to `docs/PLAN-DE-SUIVI.md`.
+- **On `main`:** PR #74 merged as `cd00c9e` on all-green checks of `fdd2b88` (lint · typecheck · test · build,
+  integration, Windows, the browser suite, gitleaks, audit; docs skipped by scope); the merged tree is the tested tree
+  (`88b864d`). After the merge, `main`'s CI and Security runs on `cd00c9e`: success. Version 0.49.0.
+- **Not verified:** the site on a real phone (the user's test, pending); nothing is deployed by us.
+- **Branches:** `feat/suivi-commande` deleted from GitHub and locally. The owner's PR #53, #58, #61, #65, #67 unchanged.
+- **Marker:** `HEAD` and `origin/main` at `cd00c9e`; the owner's lines unchanged.
+
+---
+
 ## S-114 — 2026-12-19 — PR #73 merged (0.48.1)
 
 **Trigger:** the user's « merge it when green ». **Range:** `main` `6881e0b..a54395c` — the merge of PR #73, whose commits
