@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { CompanySettingsInputSchema, OrderRulesInputSchema } from './admin-settings.schema';
+import {
+  CompanyDocumentKindSchema,
+  CompanySettingsInputSchema,
+  OrderRulesInputSchema,
+} from './admin-settings.schema';
 
 const VALID = {
   legalName: 'DJAFAT SARL',
@@ -165,5 +169,16 @@ describe('OrderRulesInputSchema (FEAT-030.C, SPEC-030-03)', () => {
     expect(orderRulesIssues({ ...VALID_ORDER_RULES, extra: 'x' }).some((i) => i.path === '')).toBe(
       true,
     );
+  });
+});
+
+describe('CompanyDocumentKindSchema (FEAT-030.B)', () => {
+  it('accepts rccm and nif', () => {
+    expect(CompanyDocumentKindSchema.parse('rccm')).toBe('rccm');
+    expect(CompanyDocumentKindSchema.parse('nif')).toBe('nif');
+  });
+
+  it('rejects anything else', () => {
+    expect(() => CompanyDocumentKindSchema.parse('owner_id')).toThrow();
   });
 });

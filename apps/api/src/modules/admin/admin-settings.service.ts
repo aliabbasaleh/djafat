@@ -1,8 +1,13 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../../infra/prisma/prisma.service';
 import { AuditService } from '../../common/audit/audit.service';
 import { PlatformService } from '../platform/platform.service';
-import type { CompanySettingsInput, OrderRulesInput } from './dto/admin-settings.schema';
+import { PhotoStorage, PRIVATE_LINK_SECONDS } from '../../infra/storage/photo-storage';
+import type {
+  CompanyDocumentKind,
+  CompanySettingsInput,
+  OrderRulesInput,
+} from './dto/admin-settings.schema';
 
 /** The one `CompanyProfile` row (migration 0044) always has this id. */
 const COMPANY_PROFILE_ID = 'global';
@@ -18,9 +23,15 @@ export interface CompanySettingsView {
   readonly email: string | null;
   readonly rccmNumber: string | null;
   readonly nifNumber: string | null;
-  // FEAT-030.B: no document is ever stored yet, so always null for now.
   readonly rccmDocument: CompanyDocumentView | null;
   readonly nifDocument: CompanyDocumentView | null;
+}
+
+interface CompanyDocumentColumns {
+  readonly rccmDocumentKey: string | null;
+  readonly rccmDocumentUploadedAt: Date | null;
+  readonly nifDocumentKey: string | null;
+  readonly nifDocumentUploadedAt: Date | null;
 }
 
 export interface SettingsChangeView {
@@ -45,6 +56,7 @@ export class AdminSettingsService {
     private readonly prisma: PrismaService,
     private readonly audit: AuditService,
     private readonly platform: PlatformService,
+    private readonly photos: PhotoStorage,
   ) {}
 
   async getCompany(): Promise<CompanySettingsView> {
@@ -150,14 +162,16 @@ export class AdminSettingsService {
   }
 
   private toCompanyView(
-    row: {
-      legalName: string;
-      address: string | null;
-      phone: string | null;
-      email: string | null;
-      rccmNumber: string | null;
-      nifNumber: string | null;
-    } | null,
+    row:
+      | ({
+          legalName: string;
+          address: string | null;
+          phone: string | null;
+          email: string | null;
+          rccmNumber: string | null;
+          nifNumber: string | null;
+        } & Partial<CompanyDocumentColumns>)
+      | null,
   ): CompanySettingsView {
     return {
       legalName: row?.legalName ?? null,
@@ -166,9 +180,82 @@ export class AdminSettingsService {
       email: row?.email ?? null,
       rccmNumber: row?.rccmNumber ?? null,
       nifNumber: row?.nifNumber ?? null,
-      rccmDocument: null,
-      nifDocument: null,
+      rccmDocument: row?.rccmDocumentUploadedAt
+        ? { uploadedAt: row.rccmDocumentUploadedAt.toISOString() }
+        : null,
+      nifDocument: row?.nifDocumentUploadedAt
+        ? { uploadedAt: row.nifDocumentUploadedAt.toISOString() }
+        : null,
     };
+  }
+
+  private documentKeyField(kind: CompanyDocumentKind): 'rccmDocumentKey' | 'nifDocumentKey' {
+    return kind === 'rccm' ? 'rccmDocumentKey' : 'nifDocumentKey';
+  }
+
+  private documentUploadedAtField(
+    kind: CompanyDocumentKind,
+  ): 'rccmDocumentUploadedAt' | 'nifDocumentUploadedAt' {
+    return kind === 'rccm' ? 'rccmDocumentUploadedAt' : 'nifDocumentUploadedAt';
+  }
+
+  /**
+   * FEAT-030.B (SPEC-030-02 R8): stores the file, points the row at it, and
+   * deletes the PREVIOUS file for this `kind` once the swap is written — so a
+   * crash between the two never leaves the row pointing at a deleted file,
+   * only (at worst) an orphaned one on disk.
+   */
+  async uploadCompanyDocument(
+    actorUserId: string,
+    kind: CompanyDocumentKind,
+    bytes: Uint8Array,
+  ): Promise<CompanySettingsView> {
+    const before = await this.prisma.companyProfile.findUnique({
+      where: { id: COMPANY_PROFILE_ID },
+    });
+    const { key } = await this.photos.storeDocument('private', bytes);
+    const now = new Date();
+
+    const data =
+      kind === 'rccm'
+        ? { rccmDocumentKey: key, rccmDocumentUploadedAt: now, updatedByUserId: actorUserId }
+        : { nifDocumentKey: key, nifDocumentUploadedAt: now, updatedByUserId: actorUserId };
+    const after = await this.prisma.companyProfile.upsert({
+      where: { id: COMPANY_PROFILE_ID },
+      create: { id: COMPANY_PROFILE_ID, legalName: before?.legalName ?? '', ...data },
+      update: data,
+    });
+
+    const previousKey = before?.[this.documentKeyField(kind)];
+    if (previousKey && previousKey !== key) await this.photos.remove(previousKey);
+
+    await this.audit.log({
+      actorUserId,
+      action: 'ADMIN_SETTINGS_COMPANY_DOCUMENT_UPLOADED',
+      entityType: 'company_profile',
+      metadata: { kind },
+    });
+
+    return this.toCompanyView(after);
+  }
+
+  /** FEAT-030.B (SPEC-030-02 R3): a 5-minute link to the stored document, or 404 if none was ever uploaded. */
+  async companyDocumentLink(
+    kind: CompanyDocumentKind,
+  ): Promise<{ url: string; expiresInSeconds: number }> {
+    const row = await this.prisma.companyProfile.findUnique({
+      where: { id: COMPANY_PROFILE_ID },
+      select: { rccmDocumentKey: true, nifDocumentKey: true },
+    });
+    const key = row?.[this.documentKeyField(kind)];
+    if (!key) {
+      throw new NotFoundException({
+        code: 'NOT_FOUND',
+        message: 'Aucun document envoyé pour ce champ.',
+      });
+    }
+    const url = await this.photos.link(key);
+    return { url, expiresInSeconds: PRIVATE_LINK_SECONDS };
   }
 
   /** Never audit `updatedByUserId`/`id` — not business data, and `id` is constant. */
