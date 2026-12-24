@@ -1,6 +1,6 @@
 # Plan de suivi DJAFAT — frontend, backend et le reste
 
-> **Mis à jour le 23 déc. 2026** (revue CTO du parcours commercial : § 1 bis), sur `main` en 0.51.1 ;
+> **Mis à jour le 24 déc. 2026** (revue CTO du parcours commercial du 23 déc. : § 1 bis), sur `main` en 0.51.1 ;
 > dernières cases cochées avec la 0.47.0 (F-78, F-76).
 > Établi à partir du code lui-même (les 183 routes de l'API, le SDK, les écrans des cinq
 > applications), de [`ROADMAP.md`](ROADMAP.md), des dossiers [`features/`](features/) et de l'audit
@@ -104,6 +104,14 @@ revue : ils servent à retrouver une preuve, jamais à remplacer un numéro de t
   réécrit les lignes B-20 et F-38 de ce fichier : la rebaser sur cette version.
 - **PR #65** (B-02) : ouverte le 13 déc., dernière mise à jour le 14 déc., **en conflit avec `main`** ; son dernier
   échec de CI est aussi le parcours dans un navigateur.
+- **PR #78** (le lanceur du parcours dans un navigateur sous Windows) : ouverte, ses contrôles passent sauf
+  `pnpm audit`. **PR #79 et #80** (dépendances) : `#79` remplace `plist` par la 5.0.1 ; `#80` contient `#79` et
+  ajoute une **exception datée** (jusqu'au 5 janv. 2027) pour sept avis de `cron-parser` et de `domutils`, avec une
+  version minimale de Node (`^20.19.0 || >=22.12.0`). `#80` est ouverte, tous ses contrôles passent (vérifié le
+  24 déc.), non fusionnée. `pnpm audit` est rouge sur `#78`, `#81` et toute pull request tant que `#80` n'est pas
+  sur `main`, pour une raison sans rapport avec leur contenu. **Une exception d'audit n'est pas une correction** :
+  les sept avis restent ouverts, l'examen du 5 janv. 2027 est à tenir, et l'atteignabilité de `cron-parser` et de
+  `domutils` n'a été lue que dans le code, jamais exécutée. Ce n'est pas un P0 du pilote ; c'est un risque suivi.
 - Pour #61 et #65, ce dernier échec a été lancé après 22 h à N'Djamena : signature probable de `TEST-13`, corrigé
   sur `main` par la PR #68. À relancer de jour après la mise à jour depuis `main`. Les trois PR sont à **relire
   avant** d'être fusionnées (étapes 1 et 2 du § 6).
@@ -128,6 +136,23 @@ ou le moyen de paiement concerné reste fermé.
    se joue d'abord à blanc sur un hôte vierge.
 7. **F-11, F-45 et F-82 ne retardent aucun P0**, sauf une sous-fonction déjà identifiée : les alertes « aucun
    livreur trouvé » et « livraison échouée » pour l'équipe (voir F-45).
+8. **Un événement émis en mémoire n'est pas un traitement durable.** Tant que B-91 n'est pas fait, un paiement
+   d'avance réussi dont la commande n'est pas placée n'est jamais remboursé (B-91 a) : **B-91 passe P0 dès qu'un
+   moyen de paiement d'avance s'ouvre** (décision A-18). Aucun test unitaire ne vaut preuve d'un de ces parcours : il
+   faut le test d'intégration qui arrête l'API entre le commit et la réaction.
+
+### Le pilote de janvier 2027, en un coup d'œil
+
+Rien de neuf ici : un renvoi vers ce qui précède. Un point n'est « prêt » que s'il est coché **et** vérifié (§ « Comment
+se servir de ce fichier ») ; sinon il reste NON TESTÉ ou BLOQUÉ.
+
+| Classe                             | Quoi                                                                                                                                                                                                                             |
+| ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **P0 bloquants**                   | B-88 (échec après récupération), B-60 (code bloqué), B-65 (espèces), A-01 + B-89 + B-02 (copie hors serveur, clés, restauration), B-90 + A-02 (démo → production), B-10 + F-53 (PR #61), B-20 + F-38 (PR #67), B-33 / A-10, F-20 |
+| **P1 reportables, sous condition** | B-91 (P0 si paiement d'avance), B-12 (le `courierId` : à faire avec B-88), B-11, B-61, F-55, F-84 ; F-11 et F-82 ne retardent aucun P0 (règle 7)                                                                                 |
+| **P2 différables**                 | B-67 (E13 à E16), F-45 (hors le sous-ensemble d'alertes de la règle 7)                                                                                                                                                           |
+| **Décisions du dirigeant**         | A-15, A-16, A-17, A-18, A-10, A-09 ; A-01 (compte Oracle) ; A-19 (procédure)                                                                                                                                                     |
+| **Non fait, non daté**             | Aucun essai de bout en bout en espèces ou en mobile money n'a été rejoué ; aucun accès au serveur de production n'a servi à cette revue                                                                                          |
 
 ### Décisions attendues du dirigeant
 
@@ -659,7 +684,7 @@ Détails, preuves et correction attendue : [`docs_2/FINDINGS.md`](../docs_2/FIND
       `DB-01`, `CI-02`, `OPS-01`, et `SEC-05` avec le frontend (jetons hors de `localStorage`, ce qui
       demande des cookies côté serveur). **Revue du 23 déc. :** `OPS-01` ne vise que le fichier de développement ;
       le même défaut dans le fichier de production (`minio`) est traité dans B-90.
-- [ ] **B-91** (P1) **Rattraper les réactions perdues, et le dire** (revue du 23 déc., E6, E7 ; `ARCH-01`). Les
+- [ ] **B-91** (P1 ; **P0 dès qu'un paiement d'avance s'ouvre**, règle 8) **Rattraper les réactions perdues, et le dire** (revue du 23 déc., E6, E7 ; `ARCH-01`). Les
       réactions qui changent l'état des commandes et de l'argent sont des événements **en mémoire**, sans reprise : un
       redémarrage au mauvais moment les perd, et rien ne le détecte. **Constaté** : (a) une commande dont le paiement a
       réussi mais qui n'a pas été placée est expirée par le travail d'expiration, et le paiement n'est jamais
