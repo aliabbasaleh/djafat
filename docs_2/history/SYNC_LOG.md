@@ -10,6 +10,46 @@ One entry per review of new commits against this documentation, newest first. Th
 
 ---
 
+## S-122 — 2026-12-25 — the owner's PR #78 to #81: the journey runner on Windows, two dependency branches, the CTO review of the plan
+
+**Trigger:** the sync reminder after `git fetch`, during the user's review of the frontend work left to do. **Range:**
+four new branches of the owner, none merged — `origin/fix/e2e-windows-node-spawn` (`c1d8309`, from `a54395c`),
+`origin/security/plist-expo-audit` (`8c18756`), `origin/security/audit-baseline-cron-domutils` (`8c18756`, `bc09edc`,
+`335e07a`, `dc15e47`) and `origin/docs/plan-commercial-p0-revision` (`68e20dc`, `549bac7`), the last three from
+`769d4e6`; `HEAD` `769d4e6..0a16ba7` (S-121, docs_2 only). `origin/main` (`769d4e6`) and PR #53, #58, #61, #65, #67
+unchanged.
+
+- **Added (BRANCH, read, not run by us; details in [`../UNMERGED_BRANCHES.md`](../UNMERGED_BRANCHES.md)):**
+  - PR #78 — the browser-journey runner (`scripts/e2e/browser/run.mjs`) starts the API and the worker without a shell
+    on Windows (a Node path with a space broke under `cmd.exe`); new `run.test.mjs`. No version of its own. Every
+    check passes except pnpm audit.
+  - PR #79 « 0.51.2 » — `plist` pinned to 5.0.1 (`GHSA-rwwr-mcmf-whxp`, high, Expo's build tooling). Its pnpm audit
+    still fails on the seven advisories below.
+  - PR #80 « 0.51.3 », contains #79 — those seven advisories accepted in the audit baseline with a reason and a review
+    by 2027-01-05; `engines.node` now `^20.19.0 || >=22.12.0 <25` (`plist` 5 is ESM-only). Every check passes, pnpm
+    audit included.
+  - PR #81 (the plan only) — the CTO review of 2026-12-23: B-88 (new), B-60 and B-65 become launch blockers (P0),
+    with the backups off the server (A-01, B-02, B-89) and demo to production (B-90); decisions A-15 to A-19; launch
+    rules 1 to 8. For the front: new F-84 (resolve a failed delivery or a locked code from the admin order panel) and
+    an alert subset of F-45. Documentation checks pass; pnpm audit fails.
+- **Changed, RUN (GitHub):** pnpm audit fails on `main`'s lock file — seven advisories published after `main`'s weekly
+  run of 2026-12-21, which still passed it: `cron-parser` via BullMQ and six `domutils` via `react-native-svg` (run
+  `51663814239`, PR #81, plan only: 7 errors). Every pull request fails it until #80 is on `main`
+  ([`DEP-01`](../FINDINGS.md#dep-01)). That weekly run (`50791996657`) failed on gitleaks again: the full-history scan
+  finds the known test fixtures, as every week since 2026-11-09 (`T-109`, unchanged).
+- **Removed:** `docs/plan-notifications-resilience` (merged as PR #71) deleted on GitHub.
+- **Fixed:** nothing on `main`. Counts unchanged: 56 open, 47 resolved.
+- **Notes added, all « plan, BRANCH », the code unchanged:** [`DEP-01`](../FINDINGS.md#dep-01),
+  [`PAY-04`](../FINDINGS.md#pay-04) (the failure after pickup is now B-88), [`ARCH-01`](../FINDINGS.md#arch-01) (B-91,
+  rule 8), [`PAY-08`](../FINDINGS.md#pay-08) (B-65), [`DLV-02`](../FINDINGS.md#dlv-02) (B-60, F-84),
+  [`OPS-06`](../FINDINGS.md#ops-06) (B-89, B-90).
+- **Not verified:** none of the four branches checked out or run by us; the results above are GitHub's. Whether the
+  accepted advisories can be reached is the owner's reading (`dc15e47` says what was examined and what was not).
+- **Marker:** `HEAD` at `0a16ba7`; the four branches followed at `c1d8309`, `8c18756`, `dc15e47` and `549bac7`; the
+  rest unchanged.
+
+---
+
 ## S-121 — 2026-12-20 — PR #77 merged (0.51.1 on `main`)
 
 **Trigger:** the merge of PR #77 on all-green checks (the user's « yes sure » to the fix). **Range:** `main`

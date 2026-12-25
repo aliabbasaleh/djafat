@@ -8,6 +8,15 @@ Format: date · what changed · affected areas · verification · newly discover
 
 ---
 
+## 2026-12-25 — Sync S-122: the owner's PR #78 to #81, none merged
+
+Read, not run: a Windows fix to the browser-journey runner (#78), `plist` 5.0.1 (#79, 0.51.2), seven new advisories
+accepted until 2027-01-05 with Node 20.19 or 22.12 required (#80, 0.51.3, every check green) and the CTO review of the
+plan (#81: B-88, B-60 and B-65 become launch blockers; new F-84; an alert subset of F-45). Learned: pnpm audit fails on
+`main`'s lock file, so on every pull request, until #80 merges. Nothing fixed on `main`.
+
+---
+
 ## 2026-12-20 — Sync S-121: 0.51.1 on `main`
 
 PR #77 merged as `769d4e6` on all-green checks: the three unreliable tests (`TEST-15` to `TEST-17`) fixed, and `main`'s

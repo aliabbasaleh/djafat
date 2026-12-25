@@ -486,6 +486,14 @@ verified.
   (`semver`, moderate, ReDoS in range parsing; fixed in 6.3.2 and 7.8.6) — `check:audit` went from 0 to 2 errors on
   `main`'s lock file. Fixed on our branch `feat/premier-chargement` (`cb813b2`): `pnpm.overrides` pins 6.3.2 and 7.8.6
   (6.3.1, 7.6.3, 7.8.1 and 7.8.5 were locked); `check:audit` 0 errors, `verify:fast` green. Open on `main` until merged.
+- _(updated 2026-12-25, sync S-122)_ **Seven new advisories against an unchanged lock file, RUN (GitHub):** published
+  after `main`'s weekly run of 2026-12-21 (its pnpm audit passed): `GHSA-r9w7-75q6-r884` (`cron-parser` via BullMQ,
+  moderate) and six `domutils` advisories through `react-native-svg` in the courier app, the path of the `css-what`
+  ones above (`GHSA-42h4-gpjh-8xhf`, `-5pwf-qwq7-cwxj`, `-67qx-9g9r-35qr`, `-f3vc-4w2g-4762`, `-pvqx-4ghw-x6gp`,
+  `-qx47-vpjg-465w`; two high, four moderate). `check:audit` has 7 errors on `main`'s lock file (run `51663814239`,
+  PR #81, plan only), so on every pull request. The owner's PR #80 (BRANCH, not merged; it contains #79, which pins
+  `plist` 5.0.1 for `GHSA-rwwr-mcmf-whxp`) accepts the seven in the baseline with a reason and a review by 2027-01-05
+  — an exception, not a fix — and requires Node `^20.19.0 || >=22.12.0`; all its checks pass. Open on `main`.
 
 ### MOB-01
 
@@ -561,6 +569,9 @@ regenerator-runtime/runtime` from `react-native`. Because `turbo run build` incl
   hand-completed refund and a relayed event delivered twice; ledger balanced, payables at zero where
   expected. A delivery that fails after pickup still has no order-side reaction (unchanged).
 - **Sync S-034 (2026-11-18), merges:** Merged at the user's request with the refund split of `docs/37` (before cooking: accrual reversed; after: DJAFAT absorbs); DJAFAT can still change it.
+- _(updated 2026-12-25, sync S-122)_ **Plan, BRANCH (the owner's PR #81, not merged):** the failure after pickup noted
+  above is now plan B-88, a launch blocker (P0): a delivery failed or cancelled after pickup leaves the order stuck and
+  a prepaid order unrefunded; its support screen is plan F-84. Code unchanged on `main`.
 
 ### PAY-05
 
@@ -641,6 +652,10 @@ regenerator-runtime/runtime` from `react-native`. Because `turbo run build` incl
   Not reproduced live (timing-dependent); established by reading every emitter and listener.
 - **Sync S-021 re-check (2026-11-18), CODE:** unchanged: 17 in-process `emit` calls and 16
   `@OnEvent` listeners in `apps/api`, no outbox relay for these reactions.
+- _(updated 2026-12-25, sync S-122)_ **Plan, BRANCH (PR #81, not merged):** the CTO review of 2026-12-23 makes this
+  finding plan B-91 (P1, P0 as soon as a prepaid payment method opens — rule 8: « an event emitted in memory is not
+  durable processing »). The owner's PR #61 adds one more in-memory reaction (`payment.door_claimed`), to be made
+  durable before it merges. Code unchanged on `main`.
 
 ### ORD-01
 
@@ -1145,6 +1160,9 @@ linux/arm64`). The stack started only with MinIO skipped and PostgreSQL forced t
 - **Depends on:** a DJAFAT decision (cost); console access.
 - **Verify:** the console shows a Pay As You Go account (or the demo runs elsewhere), and an off-server
   backup copy exists and passes `restore-check.sh`.
+- _(updated 2026-12-25, sync S-122)_ **Plan, BRANCH (PR #81, not merged):** the backups off the server and the keys of
+  `.env.prod` (A-01, B-02, new B-89) and the move from demo to production (B-90) are launch blockers (P0) in the CTO
+  review of 2026-12-23. The server not checked by us.
 
 ### FE-12
 
@@ -1275,6 +1293,9 @@ linux/arm64`). The stack started only with MinIO skipped and PostgreSQL forced t
 - **Where:** `deliveries.service.ts` (`MAX_PROOF_ATTEMPTS = 5`, 4-hour TTL; message says "contact support").
 - **Fix:** staff action to re-issue a code or force-complete, audited and step-up protected.
 - **Verify:** locked delivery can be completed by support.
+- _(updated 2026-12-25, sync S-122)_ **Plan, BRANCH (PR #81, not merged):** B-60 raised from P1 to P0 by the CTO review
+  of 2026-12-23; the support screen becomes plan F-84 (from the admin order panel: reissue the code or finish the
+  delivery), which waits B-60 — until then a procedure (A-19). Code unchanged on `main`.
 
 ### DLV-03
 
@@ -1441,6 +1462,8 @@ linux/arm64`). The stack started only with MinIO skipped and PostgreSQL forced t
 - **Risk:** pending balances go negative in between and stay so if the second step fails. Unreachable today (`PAY-02`).
 - **Fix:** settle cash in one transaction, accrual first; allow one open payment per order.
 - **Verify:** integration test of a cash delivery; balances never negative.
+- _(updated 2026-12-25, sync S-122)_ **Plan, BRANCH (PR #81, not merged):** the CTO review of 2026-12-23 finds this
+  reachable and raises B-65 (cash settlement) from P1 to P0. Code unchanged on `main`.
 
 ### API-01
 
