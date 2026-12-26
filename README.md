@@ -34,7 +34,7 @@ docs/       conception + rapports de blocs
 ## Démarrage local
 
 ```bash
-# Prérequis : Node >= 20, pnpm >= 9, Docker
+# Prérequis : Node ^20.19 ou >= 22.12 (< 25), pnpm >= 9, Docker
 corepack enable                      # active pnpm
 cp .env.example .env                 # placeholders — adapter si besoin
 pnpm install
