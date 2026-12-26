@@ -17,15 +17,15 @@ après toute modification de code, spec, capture ou config qualité, relancer.
 | Banc (SC15, R-25, F-04) | fait     | 2026-12-26 | 18/18 sur une construction neuve de la branche finale (1,7 min) ; avant, 18/18 le 25 déc. sur la construction d'alors                                                                                                                                                                                                                                                                                                                 |
 | R-18                    | fait     | 2026-12-26 | départ et branche mesurés, égaux ; `experimental.inlineCss` essayé, retiré (perte sur la page d'un restaurant) ; arrêt (R4) ; la ligne R-18 réécrite ; mesurée sur la construction finale : à 26 ms au plus de `main` ; Q12 à trancher                                                                                                                                                                                                |
 | Visuel                  | fait     | 2026-12-26 | captures refaites sur la construction finale, comparées une à une à celles du 25 déc. et vues : l'inscription du livreur changée comme prévu (S4), quatre vues de l'accueil changées par l'heure seulement, cinq identiques ; une nouvelle, le paiement après « J'ai payé » (Q34)                                                                                                                                                     |
-| Revue qualité           | fait     | 2026-12-26 | sept passages par des relecteurs neufs (plus bas), le dernier arrêté avant son rapport, à la demande de l'utilisateur ; `verify --full` (15:36 UTC) : 12 sur 13, `audit` hors de la branche ; `review.md` écrit : prêt une fois la branche mise à jour depuis `main`                                                                                                                                                                  |
-| PR                      | en cours | 2026-12-26 | `pr.md` écrit, à refaire après la mise à jour depuis `main` ; rien d'envoyé : commit, envoi et PR attendent l'accord de l'utilisateur                                                                                                                                                                                                                                                                                                 |
+| Revue qualité           | fait     | 2026-12-26 | sept passages par des relecteurs neufs (plus bas), le dernier arrêté avant son rapport, à la demande de l'utilisateur ; `verify --full` sur `ec76a2e`, la branche à jour de `main` (16:29 à 16:35 UTC) : les 13 passent ; `review.md` : prêt pour la pull request                                                                                                                                                                     |
+| PR                      | en cours | 2026-12-26 | `pr.md` refait sur ce passage ; avant l'envoi, `pnpm check:audit` (passe) et `gitleaks` (rien, après un fichier de test réécrit et les commits refaits, plus bas) ; l'envoi de la branche et la PR approuvés par l'utilisateur le 26 déc. ; la fusion attend son accord et le vert de Linux et de Windows                                                                                                                             |
 
 ## Point de départ
 
 Branche `feat/site-finitions`, partie de `0a16ba7` (`main` 0.51.1 et la synchronisation S-121), sans branche distante.
 Deux commits locaux avant le code : `422e33a` (synchronisation docs_2 S-122) et `ee6a587` (feature et clarifications,
-à fusionner dans le commit de la feature). Ordre des portails décidé le 2026-12-25 : site, livreur, admin, restaurant ;
-une feature et une PR par portail (mémoire `djafat-portal-by-portal`).
+fondu ensuite dans le commit de la feature, `922bed3`). Ordre des portails décidé le 2026-12-25 : site, livreur,
+admin, restaurant ; une feature et une PR par portail (mémoire `djafat-portal-by-portal`).
 
 ## Le changement de cap (2026-12-25, pendant la construction)
 
@@ -130,24 +130,39 @@ revue :
   remis, les deux passent. La configuration d'avant remise un moment (`.next` exclu) : la vérification échoue sur
   `Unused '@ts-expect-error' directive`, comme prévu.
 
-## `verify --full` (2026-12-26, 15:36 UTC, sur `ee6a587` + les changements non commités, avant la mise à jour depuis `main`)
+## `verify --full` (2026-12-26, 16:29 à 16:35 UTC, sur `ec76a2e`, la branche à jour de `main`, sans modification en cours)
 
 Le banc arrêté. Base `djafat_e2e` recréée, migrée et peuplée, Redis 13 vidé, secrets jetables, les seules variables de
 la tâche d'intégration de la CI ; le parcours du navigateur sur sa propre base (`djafat_e2e_verify_e2e`, Redis 15).
-Rapport : `verification.md`, repris dans `review.md` (section 1). Le passage du 25 déc. (20:01 UTC), sur le code
-d'avant les revues des paiements, ne vaut plus.
+Rapport : `verification.md`, repris dans `review.md` (section 1).
 
-- 12 vérifications sur 13 passent : `format`, `specs`, `hygiene`, `arch`, `pipeline-tooling`, `prisma`, `typecheck`
-  (24/24), `lint` (24/24), `test` (24/24), `build` (16/16), `test:int` (73 s), `e2e` (221 s).
-- **`audit` : nouvel échec, hors de cette branche** — les mêmes 7 avis que le 25 déc., publiés les 21 et 22 déc. sur
-  `cron-parser` (1 modéré) et `domutils` (2 élevés, 4 modérés), contre le `pnpm-lock.yaml` de `main` 0.51.1
-  (`769d4e6`), que la branche ne change pas. La PR #80 du propriétaire, fusionnée dans `main` le 26 déc., les accepte
-  avec leur raison et retire l'entrée `glob` de l'avertissement : relancé après la mise à jour depuis `main`.
-- Aucun échec connu, rien de sauté ni d'indisponible.
-- Après ce passage, des documents seulement (`progress.md`, `docs/REFONTE-CE-QUI-RESTE.md`, `review.md`, `pr.md`, puis
-  la décision Q36 : `clarifications.md`, une note de SPEC-045-01, `brief.md`, le plan et la feuille de route) :
-  `pnpm verify:fast` (16:04 UTC) — format, specs, hygiène, architecture, lint 24/24, types 24/24, tests unitaires
-  24/24 — tout passe (le code n'a pas changé depuis le passage complet).
+- Les 13 vérifications passent : `format`, `specs`, `hygiene`, `arch`, `pipeline-tooling`, `prisma`, `typecheck`
+  (24/24), `lint` (24/24), `test` (24/24), `build` (16/16), `audit`, `test:int` (73 s), `e2e` (225 s). Aucun nouvel
+  échec, aucun échec connu, rien de sauté ni d'indisponible.
+- `audit` passe depuis la mise à jour : la base des avis de `main` (PR #80) accepte, avec leur raison, les 7 avis de
+  `cron-parser` et de `domutils` qui le faisaient échouer à 15:36 UTC (sur `ee6a587` et les changements non commités :
+  12 sur 13), et l'entrée `glob` de l'avertissement en est partie.
+- Un passage à 16:13 UTC sur `1bd1bef` donnait déjà les 13 ; ce commit et les deux d'avant ont été refaits ensuite
+  (ci-dessous), d'où ce passage-ci. Après lui, sur `ec76a2e` : le site, 71 fichiers et 637 tests, tous verts, aucun
+  avertissement ; la matrice de FEAT-045, 0 erreur, identique.
+- Après ce passage, des documents seulement (`verification.md`, `review.md`, `pr.md`, `progress.md`) :
+  `pnpm verify:fast` — format, specs, hygiène et architecture passent ; lint, types et tests unitaires sautés, aucun
+  paquet touché (ils passent dans le passage complet sur `ec76a2e`).
+
+## Avant l'envoi (2026-12-26)
+
+- `pnpm check:audit` (16:22 UTC) : 69 avis, tous dans la base ; aucune erreur, aucun avertissement.
+- `gitleaks` 8.24.3 sur les commits de la branche, comme la tâche `gitleaks` de la CI pour une pull request
+  (`--no-merges --first-parent 0a16ba7^..HEAD`, la configuration `.gitleaks.toml`). Le premier passage (16:22 UTC, sur
+  `1bd1bef`) relève deux `generic-api-key` dans `apps/web/src/lib/payment-memory.spec.ts` (deux tests de SPEC-045-02
+  R1) : la clé d'idempotence d'un paiement Tigo de test, `pay-o-1-…`, écrite en toutes lettres — pas un secret, mais
+  la CI aurait fait le même relevé sur les commits de la PR. Ce paiement passe maintenant par une fonction `tigo()`,
+  comme `airtel()` : la même valeur, les mêmes assertions, les 15 tests du fichier passent, `prettier` et `eslint`
+  sans remarque. Rien n'étant envoyé, les trois commits ont été refaits avec ce seul fichier changé — mêmes messages,
+  mêmes auteurs et dates d'auteur, même résolution de la fusion, comparés commit par commit : `922bed3`, `199c1cc`,
+  `ec76a2e` (avant : `0ce4b33`, `0f3084f`, `1bd1bef`). Le second passage, sur les 4 commits : rien. Aucune entrée
+  ajoutée à la configuration de `gitleaks`.
+- Relancés juste avant l'envoi : `gitleaks` sur chaque commit, l'activité du propriétaire, la visibilité du dépôt.
 
 ## Sur le banc (base `djafat_e2e_045` neuve, Redis 13, fournisseurs simulés, Airtel Money et Tigo Cash ouverts dans cette base seulement)
 
@@ -393,12 +408,12 @@ clients est donc F-85).
   indisponible tant que la fenêtre « Payer autrement ? » est ouverte).
 - F-36 (« Se déconnecter de tous les appareils » dans l'admin) : à redemander avant le portail admin.
 
-## Reste à faire avant la PR
+## Reste à faire
 
-- Avec l'accord de l'utilisateur : le commit de la feature (`ee6a587` fondu dedans, la date de 0.52.0 dans
-  `docs/ROADMAP.md`) ; la mise à jour depuis `main` (trois conflits simples — le journal, la version, une ligne du §
-  2.7 du plan — les lignes de résumé du plan, `pnpm install --frozen-lockfile`) ; `verify --full` relancé sur le
-  résultat, `review.md` (section 1) et `pr.md` (« Vérifications exécutées », « Échecs préexistants ») refaits sur ce
-  passage.
-- Avant l'envoi : `gitleaks` sur chaque commit, `pnpm check:audit` le jour même, l'activité du propriétaire ; la
-  synchronisation `docs_2` (S-123) ensuite, à part.
+- Après ce commit : la synchronisation `docs_2` (S-123), dans son propre commit ; puis, juste avant l'envoi,
+  `gitleaks` sur chaque commit, l'activité du propriétaire et la visibilité du dépôt.
+- L'envoi de la branche et la PR vers `main` (approuvés par l'utilisateur le 26 déc.).
+- Dans le passage Windows de la PR : la durée de SPEC-029-03-SC01, puis F-70 cochée (un autre envoi, avec l'accord de
+  l'utilisateur).
+- La fusion : avec l'accord de l'utilisateur, une fois toutes les vérifications Linux et Windows au vert ; puis la
+  branche supprimée.

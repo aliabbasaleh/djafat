@@ -7,38 +7,48 @@ Produit par /feature-review (relecteurs neufs, en lecture seule). Deux parties s
 
 ## 1. Résultats déterministes
 
-**verify:full** sur `ee6a587` + modifications non commitées — 2026-12-26T15:36:55.192Z
+**verify:full** sur `ec76a2e` — 2026-12-26T16:35:28.636Z
 
-| Vérification       | Résultat            | Détail                  |
-| ------------------ | ------------------- | ----------------------- |
-| `format`           | ✅ pass             | 10s                     |
-| `specs`            | ✅ pass             | 0s                      |
-| `hygiene`          | ✅ pass             | 0s                      |
-| `arch`             | ✅ pass             | 2s                      |
-| `pipeline-tooling` | ✅ pass             | 2s                      |
-| `prisma`           | ✅ pass             | 1s                      |
-| `typecheck`        | ✅ pass             | 24/24 tasks ok          |
-| `lint`             | ✅ pass             | 24/24 tasks ok          |
-| `test`             | ✅ pass             | 24/24 tasks ok          |
-| `build`            | ✅ pass             | 16/16 tasks ok          |
-| `audit`            | ❌ **nouvel échec** | NEW production advisory |
-| `test:int`         | ✅ pass             | 73s                     |
-| `e2e`              | ✅ pass             | 221s                    |
+| Vérification       | Résultat | Détail                          |
+| ------------------ | -------- | ------------------------------- |
+| `format`           | ✅ pass  | 10s                             |
+| `specs`            | ✅ pass  | 0s                              |
+| `hygiene`          | ✅ pass  | 0s                              |
+| `arch`             | ✅ pass  | 2s                              |
+| `pipeline-tooling` | ✅ pass  | 2s                              |
+| `prisma`           | ✅ pass  | 1s                              |
+| `typecheck`        | ✅ pass  | 24/24 tasks ok                  |
+| `lint`             | ✅ pass  | 24/24 tasks ok                  |
+| `test`             | ✅ pass  | 24/24 tasks ok                  |
+| `build`            | ✅ pass  | 16/16 tasks ok                  |
+| `audit`            | ✅ pass  | no advisory beyond the baseline |
+| `test:int`         | ✅ pass  | 73s                             |
+| `e2e`              | ✅ pass  | 225s                            |
 
-**Verdict** : NEW FAILURE(S): 1
+**Verdict** : all checks pass
 
-Classement : 12 vérifications sur 13 passent. `audit` : **nouvel échec, qui ne vient pas de cette branche** — 7 avis
-publiés les 21 et 22 déc. sur `cron-parser` (1 modéré) et `domutils` (2 élevés, 4 modérés), contre le `pnpm-lock.yaml`
-de `main` 0.51.1 (`769d4e6`), que la branche ne change pas. Sur `main`, la PR #80 du propriétaire, fusionnée le 26
-déc., les accepte avec leur raison dans `scripts/pipeline/baselines/audit.json` et en retire l'entrée `glob`
-(GHSA-c6wh-w8c3-cv3g) que l'avertissement du rapport signale : l'échec et l'avertissement partent avec la mise à jour
-depuis `main`, et `verify --full` est relancé sur ce résultat avant l'envoi. Aucun échec connu
-(`scripts/pipeline/baselines/known-failures.json` est vide), rien de sauté. Le banc était arrêté ; le parcours du
-navigateur a tourné sur ses propres données (base `djafat_e2e_verify_e2e`, Redis 15).
+Classement : les 13 vérifications passent ; aucun nouvel échec, aucun échec préexistant
+(`scripts/pipeline/baselines/known-failures.json` est vide), rien de sauté ni d'indisponible. Le passage, de 16:29 à
+16:35 UTC, porte sur la branche committée, à jour de `main` 0.51.4 (`97ac125`), sans modification en cours ; le banc
+arrêté, le parcours du navigateur sur sa propre base (`djafat_e2e_verify_e2e`, Redis 15). `audit` passe : la base des
+avis de `main` (PR #80) accepte, avec leur raison, les 7 avis de `cron-parser` et de `domutils` qui le faisaient
+échouer avant la mise à jour, et l'entrée `glob` de l'avertissement en est partie.
 
-`node scripts/pipeline/check-specs.mjs --matrix FEAT-045` : 0 erreur ; chaque scénario a son test, ou sa preuve
-manuelle (SPEC-045-02-SC15, SPEC-045-04-SC03, SPEC-045-06-SC01 à SC03, dans `progress.md`) ou de revue
-(SPEC-045-06-SC04).
+Les passages d'avant ne valent plus : à 15:36 UTC, sur `ee6a587` et les modifications non commitées, avant la mise à
+jour, 12 sur 13 (`audit` en nouvel échec, hors de la branche : ces 7 avis, contre le `pnpm-lock.yaml` de `main`
+0.51.1) ; à 16:13 UTC, sur `1bd1bef`, les 13. Ce commit et les deux d'avant ont été refaits avant l'envoi, avec un
+seul fichier de test changé pour le balayage des secrets (ci-dessous) : d'où ce passage-ci.
+
+Avant l'envoi : `pnpm check:audit` (16:22 UTC) — 69 avis, tous dans la base, aucune erreur ni avertissement.
+`gitleaks` 8.24.3 sur les commits de la branche, comme la tâche de la CI (sans les fusions, premier parent) : le
+premier passage relevait deux `generic-api-key` dans `apps/web/src/lib/payment-memory.spec.ts`, la clé d'idempotence
+d'un paiement de test écrite en toutes lettres — pas un secret ; elle passe maintenant par une fonction, comme celle
+d'Airtel Money (la même valeur, les mêmes assertions), et le second passage ne relève rien. Le site, sur `ec76a2e` :
+71 fichiers, 637 tests, tous verts.
+
+`node scripts/pipeline/check-specs.mjs --matrix FEAT-045`, relancé sur `ec76a2e` : 0 erreur, la même matrice ; chaque
+scénario a son test, ou sa preuve manuelle (SPEC-045-02-SC15, SPEC-045-04-SC03, SPEC-045-06-SC01 à SC03, dans
+`progress.md`) ou de revue (SPEC-045-06-SC04).
 
 ## 2. Constats de revue
 
@@ -230,12 +240,11 @@ critères visuels et accessibilité.
 
 ## 3. Verdict
 
-**Prêt pour la pull request, une fois la branche mise à jour depuis `main`.** Les PR #80 et #81 du propriétaire y sont
-fusionnées depuis le 26 déc. : un essai de fusion donne trois conflits simples (`docs/ROADMAP.md`, les deux journaux
-gardés ; `package.json`, 0.52.0 gardé ; une ligne des objectifs du plan, § 2.7, les deux gardées), le reste du plan
-fusionne seul et sans numéro en double. `verify --full` est relancé sur le résultat avant l'envoi, et la section 1
-remplacée par ce rapport-là. Le seul échec de la section 1, `audit`, ne vient pas de la branche et part avec cette
-mise à jour.
+**Prêt pour la pull request.** La branche est à jour de `main` 0.51.4 (`97ac125`, les PR #79 à #81 du propriétaire) :
+trois conflits simples, résolus dans la fusion (`199c1cc`) — `docs/ROADMAP.md`, les deux journaux gardés ;
+`package.json`, 0.52.0 gardé avec le reste de `main` ; une ligne des objectifs du plan, § 2.7, les deux gardées —,
+puis les lignes de résumé du plan (`ec76a2e`). Sur ce résultat, `verify --full` : les 13 vérifications passent
+(section 1).
 
 Aucun constat bloquant ou majeur n'est ouvert : chacun est corrigé, sans objet ou laissé avec sa raison (section 2).
 

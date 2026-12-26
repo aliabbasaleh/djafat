@@ -112,23 +112,34 @@ manuelle (SPEC-045-02-SC15, SPEC-045-04-SC03, SPEC-045-06-SC01 à SC03, dans `pr
 
 ## Vérifications exécutées
 
-Sur `ee6a587` et les modifications non commitées, **avant la mise à jour depuis `main`** : relancé sur le résultat de
-la fusion avant l'envoi, et cette section remplacée par ce passage-là.
+Sur `ec76a2e` : la branche committée, à jour de `main` 0.51.4, sans modification en cours.
 
-`node scripts/pipeline/verify.mjs --full` — 2026-12-26 15:36 UTC (`verification.md`, `review.md` section 1) :
+`node scripts/pipeline/verify.mjs --full` — 2026-12-26, de 16:29 à 16:35 UTC (`verification.md`, `review.md`
+section 1) :
 
-| Classement           | Vérifications                                                                                                                                                                                  |
-| -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| pass (12)            | `format`, `specs`, `hygiene`, `arch`, `pipeline-tooling`, `prisma`, `typecheck` (24/24), `lint` (24/24), `test` (24/24), `build` (16/16), `test:int` (73 s), `e2e` (221 s, sur sa propre base) |
-| **nouvel échec** (1) | `audit` — ne vient pas de cette branche (voir « Échecs préexistants »)                                                                                                                         |
-| échec préexistant    | aucun                                                                                                                                                                                          |
-| sauté                | aucun                                                                                                                                                                                          |
-| indisponible         | aucun                                                                                                                                                                                          |
+| Classement        | Vérifications                                                                                                                                                                                           |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| pass (13)         | `format`, `specs`, `hygiene`, `arch`, `pipeline-tooling`, `prisma`, `typecheck` (24/24), `lint` (24/24), `test` (24/24), `build` (16/16), `audit`, `test:int` (73 s), `e2e` (225 s, sur sa propre base) |
+| nouvel échec      | aucun                                                                                                                                                                                                   |
+| échec préexistant | aucun                                                                                                                                                                                                   |
+| sauté             | aucun                                                                                                                                                                                                   |
+| indisponible      | aucun                                                                                                                                                                                                   |
 
-En plus, sur ce même code :
+Avant l'envoi :
 
-- Le site : 637 tests (71 fichiers), dont 141 pour les paiements (mémoire 15, changement 15, page de la commande 50,
-  panier 61). Chaque test d'un comportement corrigé a été vu en échec sur le code d'avant (`review.md`).
+- `gitleaks` 8.24.3 sur les commits de la branche, comme la tâche de la CI (sans les fusions, premier parent) : rien.
+  Le premier passage relevait deux `generic-api-key` dans `apps/web/src/lib/payment-memory.spec.ts` : la clé
+  d'idempotence d'un paiement de test écrite en toutes lettres, pas un secret. Elle passe maintenant par une fonction,
+  comme celle d'Airtel Money (la même valeur, les mêmes assertions) ; les commits, pas encore envoyés, ont été refaits
+  avec ce seul changement.
+- `pnpm check:audit` (16:22 UTC) : 69 avis, tous dans la base des avis ; aucune erreur, aucun avertissement.
+
+En plus, sur le même code des applications (la mise à jour depuis `main` n'y touche pas ; depuis, seul ce fichier de
+test a changé) :
+
+- Le site, relancé sur `ec76a2e` : 637 tests (71 fichiers), dont 141 pour les paiements (mémoire 15, changement 15,
+  page de la commande 50, panier 61). Chaque test d'un comportement corrigé a été vu en échec sur le code d'avant
+  (`review.md`).
 - Variantes du code des paiements, une à la fois : 24 à la quatrième vérification (23 font échouer un test, la 24ᵉ un
   test ajouté ensuite) ; 23 à la cinquième, arrêtée (18 ; des 5 autres, Y1 a reçu deux tests, vus en échec sans la
   garde, Y2 et Y3 sont laissés avec leur raison).
@@ -164,13 +175,11 @@ livreur mène, qui montre son seul formulaire.
 
 ## Échecs préexistants
 
-Aucun : `scripts/pipeline/baselines/known-failures.json` est vide (`tasks` et `commands`). `audit` compte dans le
-rapport ci-dessus comme **nouvel échec**, mais ne vient pas de cette branche : 7 avis publiés les 21 et 22 déc. sur
-`cron-parser` (1 modéré) et `domutils` (2 élevés, 4 modérés), contre le `pnpm-lock.yaml` de `main` 0.51.1, que cette
-branche ne change pas. La PR #80 du propriétaire, fusionnée le 26 déc., les accepte avec leur raison dans
-`scripts/pipeline/baselines/audit.json` (à revoir au plus tard le 5 janv. 2027) et en retire l'entrée `glob` que
-l'avertissement du rapport signale : l'échec part avec la mise à jour depuis `main`, à confirmer par le nouveau
-passage.
+Aucun : `scripts/pipeline/baselines/known-failures.json` est vide (`tasks` et `commands`), et le passage ci-dessus
+n'en rencontre pas. Avant la mise à jour depuis `main`, `audit` échouait, hors de cette branche, sur 7 avis publiés
+les 21 et 22 déc. (`cron-parser`, 1 modéré ; `domutils`, 2 élevés et 4 modérés) ; la PR #80 du propriétaire les
+accepte avec leur raison dans `scripts/pipeline/baselines/audit.json` (à revoir au plus tard le 5 janv. 2027) : sur la
+branche à jour, `audit` passe.
 
 ## Risques, exceptions, migrations, limites
 
@@ -198,14 +207,16 @@ passage.
   du serveur (`recheckLive`, `packages/sdk/src/form-checks.ts`, qui sert aussi d'autres formulaires).
 - **F-70** : la durée de SPEC-029-03-SC01 dans le passage Windows de cette PR est à relever dans `progress.md` avant
   la fusion (`review.md`), puis F-70 cochée dans `docs/PLAN-DE-SUIVI.md`.
-- **Mise à jour depuis `main`** : les PR #79, #80 et #81 du propriétaire y sont fusionnées depuis le 26 déc. (0.51.2 à
-  0.51.4 au journal ; rien dans `apps/`, `packages/` ni `scripts/e2e/`). Trois conflits, simples : le journal de
-  `docs/ROADMAP.md` (la ligne 0.52.0 au-dessus des trois siennes), la version de `package.json` (0.52.0) et une ligne
-  des objectifs de `docs/PLAN-DE-SUIVI.md` (§ 2.7 : celle du support, avec F-84, puis la nôtre, F-86 à F-88). Le reste
-  du plan fusionne seul, sans numéro en double (F-84 et B-91 à elle, F-85 à F-88 et B-92 à B-95 à nous) ; ses lignes
-  de résumé (en-tête, « La qualité ») gagnent F-04 et les autres tâches faites ici, avec la date.
-- **La PR #78 du propriétaire**, encore ouverte (0.51.5 sur sa branche), change `scripts/e2e/run.mjs`, que cette PR ne
-  touche pas ; la seconde fusionnée prend le numéro suivant.
+- **La mise à jour depuis `main`** (`199c1cc`) : les PR #79, #80 et #81 du propriétaire (0.51.2 à 0.51.4 au journal ;
+  rien dans `apps/`, `packages/` ni `scripts/e2e/`). Trois conflits, résolus : le journal de `docs/ROADMAP.md` (la
+  ligne 0.52.0 au-dessus des trois siennes, chaque ligne relue contre la base commune), la version de `package.json`
+  (0.52.0 ; la version de Node et la dépendance forcée de `main` gardées) et une ligne des objectifs de
+  `docs/PLAN-DE-SUIVI.md` (§ 2.7 : celle du support, avec F-84, puis la nôtre, F-86 à F-88). Le reste du plan a
+  fusionné seul, sans numéro en double (F-84 et B-91 au propriétaire, F-85 à F-88 et B-92 à B-95 à nous) ; ses lignes
+  de résumé (en-tête, « La qualité ») gagnent F-04 et les autres tâches faites ici, avec la date (`ec76a2e`).
+- **La PR #78 du propriétaire**, encore ouverte (0.51.5 sur sa branche ; le 26 déc., ses contrôles passent, celui des
+  documents sauté par sa portée), change `scripts/e2e/browser/run.mjs`, que cette PR ne touche pas ; la seconde
+  fusionnée prend le numéro suivant.
 - **L'application client Expo** garde « Quel compte voulez-vous créer ? » (`apps/mobile`, après le pilote).
 - **Les pages légales** parlent encore des livreurs et des restaurants, sans inviter à s'inscrire : leurs textes
   définitifs attendent F-03 (A-08).
