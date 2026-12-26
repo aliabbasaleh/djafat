@@ -100,6 +100,13 @@
   font-size: 11px;
   font-weight: 600;
 }
+/* FEAT-045 (R-25, FEAT-045-Q22): three columns leave « WhatsApp » no room on the narrowest phones —
+   its name (107 px with the icon) ran past its button at 320 and 360 px. One channel per line there. */
+@media (max-width: 379.98px) {
+  .channels {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
 
 .hint {
   margin: 0;
@@ -107,7 +114,7 @@
   font-size: calc(var(--djafat-type-size-caption) * 1px);
 }
 
-/* FEAT-022 — « Quel compte voulez-vous créer ? » and the typed forms. */
+/* FEAT-022 — the courier's and the restaurant's own fields (sign-up steps, « Mon profil »). */
 .stepTitle {
   margin: 0;
   font-size: calc(var(--djafat-type-size-h2) * 1px);
@@ -117,54 +124,6 @@
 .stepTitle:focus-visible {
   outline: 3px solid var(--djafat-color-focus-ring);
   outline-offset: 2px;
-}
-.typeList {
-  display: flex;
-  flex-direction: column;
-  gap: calc(var(--djafat-space-3) * 1px);
-}
-.typeCard {
-  display: flex;
-  align-items: center;
-  gap: calc(var(--djafat-space-3) * 1px);
-  min-height: 64px;
-  padding: calc(var(--djafat-space-3) * 1px) calc(var(--djafat-space-4) * 1px);
-  border: 1px solid var(--djafat-color-border-strong);
-  border-radius: calc(var(--djafat-radius-lg) * 1px);
-  background: var(--djafat-color-bg-surface);
-  color: var(--djafat-color-text-primary);
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-.typeCard:hover {
-  border-color: var(--djafat-color-brand-primary);
-}
-.typeCard:focus-visible {
-  outline: 3px solid var(--djafat-color-focus-ring);
-  outline-offset: 2px;
-}
-.typeIcon {
-  display: inline-grid;
-  place-items: center;
-  flex: none;
-  width: 44px;
-  height: 44px;
-  border-radius: calc(var(--djafat-radius-md) * 1px);
-  background: var(--djafat-color-brand-primary-subtle);
-  color: var(--djafat-color-text-brand);
-}
-.typeText {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-.typeTitle {
-  font-weight: 700;
-}
-.typeDescription {
-  color: var(--djafat-color-text-secondary);
-  font-size: calc(var(--djafat-type-size-small) * 1px);
 }
 .formHeader {
   display: flex;
@@ -205,7 +164,7 @@
   margin-top: 1px;
 }
 
-/* FEAT-029 (SPEC-029-04 R2): « Étape 2 sur 3 · Livreur » and its bar. */
+/* FEAT-029 (SPEC-029-04 R2): « Étape 1 sur 2 · Livreur » and its bar (FEAT-045: two steps). */
 .stepHeader {
   display: grid;
   gap: calc(var(--djafat-space-2) * 1px);
@@ -218,6 +177,8 @@
 }
 .stepCount {
   margin: 0;
+  /* FEAT-029-VIS07 (review FEAT-045 S4): on the right on both steps, « Retour » before it or not. */
+  margin-inline-start: auto;
   color: var(--djafat-color-text-secondary);
   font-size: calc(var(--djafat-type-size-label) * 1px);
   font-weight: 700;
@@ -317,9 +278,10 @@
   color: var(--djafat-color-state-success);
   font-weight: 700;
 }
-.progress2 span {
-  width: 66.67%;
+/* FEAT-045 (SPEC-045-01 R2): a courier's or a restaurant's sign-up has two steps. */
+.progress1 span {
+  width: 50%;
 }
-.progress3 span {
+.progress2 span {
   width: 100%;
 }

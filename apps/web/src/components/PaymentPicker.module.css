@@ -78,3 +78,21 @@
   background: var(--djafat-color-state-info-bg);
   color: var(--djafat-color-text-primary);
 }
+
+/* FEAT-045 (SPEC-045-02 R1): « Choisir un autre moyen de paiement », as in the checkout's step. */
+.linkButton {
+  align-self: flex-start;
+  min-height: 44px;
+  padding: 4px 0;
+  border: 0;
+  background: transparent;
+  color: var(--djafat-color-text-brand);
+  font: inherit;
+  font-weight: var(--djafat-type-weight-bold);
+  cursor: pointer;
+}
+.linkButton:focus-visible {
+  outline: 3px solid var(--djafat-color-focus-ring);
+  outline-offset: 2px;
+  border-radius: 4px;
+}

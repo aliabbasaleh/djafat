@@ -1,11 +1,11 @@
 // @vitest-environment jsdom
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fakeApi, resetBrowser, resetFakeApi } from '@/test/fake-api';
 import { LoginPanel } from './LoginPanel';
 import { RegisterPanel } from './RegisterPanel';
-import { field, fillAccount } from './signup-test-kit';
+import { field, setAccount } from './signup-test-kit';
 
 /**
  * Audit TEST-10 (FEAT-034, SPEC-034-06 R3): these tests type whole forms through `userEvent`; with
@@ -27,9 +27,14 @@ function renderCustomerSignup() {
   );
 }
 
+/**
+ * FEAT-045 (F-70, FEAT-045-Q23): the account is only the way to the code here — SC01 and SC02 check
+ * the code field. Typed, it took up to 4.2 s of SC01's 5 s on GitHub's Windows machines (run
+ * 50303183062, 18 Dec); set in one change per field, the code's checks unchanged.
+ */
 async function reachTheCode(user: ReturnType<typeof userEvent.setup>) {
   renderCustomerSignup();
-  await fillAccount(user);
+  setAccount();
   await user.click(screen.getByRole('button', { name: 'Créer mon compte' }));
   return screen.findByRole('textbox', { name: 'Code à 6 chiffres' });
 }
@@ -74,6 +79,52 @@ describe('SPEC-029-03 — les aides à la saisie', () => {
     expect(fakeApi.auth.requestEmailCode).toHaveBeenCalledWith('abakar@gmail.com');
     await user.click(screen.getByRole('button', { name: 'Modifier l’adresse e-mail' }));
     expect(await screen.findByRole('textbox', { name: 'E-mail' })).toHaveValue('abakar@gmail.com');
+  });
+
+  // Review FEAT-045 S3: the sign-up's code too — the e-mail field, written, with the focus.
+  it('SPEC-029-03-SC03 — inscription d’un client : « Modifier l’adresse e-mail » revient au champ de l’e-mail, l’adresse écrite, le focus dessus', async () => {
+    const user = userEvent.setup({ delay: null });
+    await reachTheCode(user);
+    await user.click(screen.getByRole('button', { name: 'Modifier l’adresse e-mail' }));
+    await waitFor(() => expect(field.email()).toHaveFocus());
+    expect(field.email()).toHaveValue('abakar@gmail.com');
+  });
+
+  it('SPEC-029-03-SC03 — inscription d’un livreur : « Modifier l’adresse e-mail » revient à l’étape 1 (« Vous »), l’adresse écrite, le focus dessus', async () => {
+    const user = userEvent.setup({ delay: null });
+    fakeApi.auth.neighbourhoods.mockResolvedValue({
+      neighbourhoods: [{ id: 'n-moursal', name: 'Moursal' }],
+    });
+    render(
+      <RegisterPanel
+        onSignedIn={vi.fn()}
+        onSignedUp={vi.fn()}
+        onGoToLogin={vi.fn()}
+        initialType="livreur"
+        methods={null}
+      />,
+    );
+    setAccount();
+    await user.click(screen.getByRole('button', { name: 'Continuer' }));
+    await user.click(await screen.findByRole('radio', { name: 'Moto' }));
+    const quartier = screen.getByRole('combobox', { name: 'Quartier où vous travaillez' });
+    await waitFor(() =>
+      expect(within(quartier).getByRole('option', { name: 'Moursal' })).toBeInTheDocument(),
+    );
+    await user.selectOptions(quartier, 'n-moursal');
+    fireEvent.change(screen.getByLabelText('Date de naissance'), {
+      target: { value: '1995-03-14' },
+    });
+    await user.click(
+      screen.getByRole('checkbox', { name: "J'accepte les conditions d'utilisation" }),
+    );
+    await user.click(screen.getByRole('button', { name: 'Créer mon compte' }));
+    await screen.findByRole('textbox', { name: 'Code à 6 chiffres' });
+
+    await user.click(screen.getByRole('button', { name: 'Modifier l’adresse e-mail' }));
+    expect(await screen.findByText('Étape 1 sur 2 · Livreur')).toBeInTheDocument();
+    await waitFor(() => expect(field.email()).toHaveFocus());
+    expect(field.email()).toHaveValue('abakar@gmail.com');
   });
 
   it('SPEC-029-03-SC04 — les règles du nouveau mot de passe se cochent pendant la saisie, sans message rouge', async () => {

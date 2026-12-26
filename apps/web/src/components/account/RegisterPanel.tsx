@@ -23,11 +23,10 @@ import {
   VEHICLE_CHOICES,
   OTHER_NEIGHBOURHOOD,
   accountErrorMessage,
-  backToAccountTypes,
+  accountTypeFromQuery,
   checkOnBlur,
   checkOnChange,
   checkOnSubmit,
-  chooseAccountType,
   emailSuggestionFor,
   emailSuggestionText,
   emailTypoCheck,
@@ -39,7 +38,6 @@ import {
   problemsTitle,
   registrationRequest,
   signupFieldErrors,
-  startSignup,
   validateCourierFields,
   validateRegisterForm,
   validateRestaurantFields,
@@ -49,9 +47,7 @@ import {
   type FieldChecks,
   type RegisterFormValues,
   type RestaurantFieldValues,
-  type SignupFlow,
 } from '@/lib/account';
-import { AccountTypeChoice } from './AccountTypeChoice';
 import { focusField, focusFirstInvalid } from './focus';
 import { CodeStep } from './CodeStep';
 import { NeighbourhoodField, type NeighbourhoodOption } from './NeighbourhoodField';
@@ -67,7 +63,10 @@ interface RegisterPanelProps {
   readonly onSignedUp: (result: SignedIn) => void;
   /** « Se connecter » under a number that already has an account. */
   readonly onGoToLogin: () => void;
-  /** `?inscription=livreur | restaurant | client` (SPEC-022-01 R4). */
+  /**
+   * `?inscription=livreur | restaurant` (SPEC-022-01 R6): the sign-up links of the courier app and
+   * the restaurant console. Anything else, or nothing, is a customer's (FEAT-045, SPEC-045-01 R2).
+   */
   readonly initialType?: string | null;
   /** FEAT-023 (SPEC-023-05 R4): the number that wrote on WhatsApp, already filled in. */
   readonly initialPhone?: string | null;
@@ -87,8 +86,18 @@ type Field =
 /** FEAT-029 (SPEC-029-04 R2): a courier or a restaurant fills « Vous », then their activity. */
 type Part = 'account' | 'details';
 
+/**
+ * What takes the focus once the screen on show has mounted (WCAG 2.4.3): a new step's title
+ * (SPEC-029-04 R3), the field the server refused (R5), the e-mail back from the code (SPEC-029-03 R4).
+ */
+type FocusTarget = 'title' | 'refused' | 'email';
+const FIELD_TO_FOCUS: Readonly<Record<Exclude<FocusTarget, 'title'>, string>> = {
+  refused: '[aria-invalid="true"]',
+  email: '[data-field="email"]',
+};
+
 interface SignupValues {
-  readonly type: AccountType | null;
+  readonly type: AccountType;
   readonly account: RegisterFormValues;
   readonly courier: CourierFieldValues;
   readonly restaurant: RestaurantFieldValues;
@@ -127,11 +136,13 @@ function typedPhone(e: ChangeEvent<HTMLInputElement>): string {
 }
 
 /**
- * « Créer un compte » (FEAT-020-VIS02; FEAT-022, SPEC-022-01 to 03): first
- * « Quel compte voulez-vous créer ? », then the type's form — the customer's
- * of FEAT-020 unchanged, the courier's with vehicle, neighbourhood, birth date
- * and terms, the restaurant's with its name and neighbourhood — checked
- * before sending (FEAT-024 rules included), then the e-mail code.
+ * « Créer un compte » (FEAT-020-VIS02; FEAT-022, SPEC-022-01 to 03): the
+ * customer's form of FEAT-020 — FEAT-045 (SPEC-045-01 R2): the site no longer
+ * asks « Quel compte voulez-vous créer ? ». The courier's form (vehicle,
+ * neighbourhood, birth date, terms) and the restaurant's (name, neighbourhood)
+ * open only from the courier app's and the restaurant console's links
+ * (`initialType`). Each is checked before sending (FEAT-024 rules included),
+ * then the e-mail code.
  *
  * FEAT-029: a courier or a restaurant fills two numbered steps (SPEC-029-04);
  * messages show when a field is left and go as soon as it is fixed, sending
@@ -146,9 +157,12 @@ export function RegisterPanel({
   initialPhone,
   methods,
 }: RegisterPanelProps) {
-  const [flow, setFlow] = useState<SignupFlow<RegisterFormValues>>(() =>
-    startSignup(initialType, { ...EMPTY, phone: initialPhone ?? '' }),
-  );
+  /** Decided once: no choice of account on the site any more (FEAT-045, SPEC-045-01 R2). */
+  const [type] = useState<AccountType>(() => accountTypeFromQuery(initialType) ?? 'customer');
+  const [values, setValues] = useState<RegisterFormValues>(() => ({
+    ...EMPTY,
+    phone: initialPhone ?? '',
+  }));
   const [part, setPart] = useState<Part>('account');
   /** FEAT-023 (SPEC-023-06 R3): the session of a foreign number, waiting for its WhatsApp step. */
   const [confirming, setConfirming] = useState<SignedIn | null>(null);
@@ -161,10 +175,11 @@ export function RegisterPanel({
   const [general, setGeneral] = useState<string | null>(null);
   /** The last API error's code: the « Se connecter » link under the number depends on it. */
   const [errorCode, setErrorCode] = useState<string | null>(null);
-  /** Review 2 (WCAG 2.4.3): back from the code step, the form's first field takes the focus. */
-  const [returned, setReturned] = useState(false);
-  /** SPEC-022-01 « UI »: the focus follows the step (form title, then the choice again). */
-  const [moved, setMoved] = useState(false);
+  /**
+   * SPEC-022-01 « UI »: the focus follows the step. Review FEAT-045 S3, S6: asked with the change of
+   * screen, taken once it has mounted — a refused field or the e-mail never loses it to the title.
+   */
+  const [focusNext, setFocusNext] = useState<{ readonly target: FocusTarget } | null>(null);
   const [busy, setBusy] = useState(false);
   const [registration, setRegistration] = useState<{ id: string; email: string } | null>(null);
   const [done, setDone] = useState<{ type: 'courier' | 'restaurant'; name: string } | null>(null);
@@ -175,9 +190,13 @@ export function RegisterPanel({
   const [emailHint, setEmailHint] = useState<string | null>(null);
   const formTitle = useRef<HTMLHeadingElement>(null);
   const form = useRef<HTMLFormElement>(null);
+  /**
+   * SPEC-029-02 R7: a field the server refused keeps its message until it changes — leaving it does
+   * not check it again. With the focus on it (SPEC-029-04 R5), « Se connecter » under the number is
+   * reached by leaving it (review FEAT-045 S6).
+   */
+  const refused = useRef(new Set<Field>());
 
-  const values = flow.account;
-  const type = flow.step === 'choice' ? null : flow.step;
   const stepped = type === 'courier' || type === 'restaurant';
   const all: SignupValues = { type, account: values, courier, restaurant };
 
@@ -196,8 +215,10 @@ export function RegisterPanel({
   }, [type, neighbourhoods]);
 
   useEffect(() => {
-    if (moved && type) formTitle.current?.focus();
-  }, [moved, type, part]);
+    if (!focusNext) return;
+    if (focusNext.target === 'title') formTitle.current?.focus();
+    else form.current?.querySelector<HTMLElement>(FIELD_TO_FOCUS[focusNext.target])?.focus();
+  }, [focusNext]);
 
   useEffect(() => {
     if (!created) return;
@@ -232,19 +253,23 @@ export function RegisterPanel({
     );
   }
 
-  const changed = (field: Field, next: Partial<SignupValues>) =>
+  const changed = (field: Field, next: Partial<SignupValues>) => {
+    refused.current.delete(field);
     setChecks((c) => checkOnChange(c, field, { ...all, ...next }, rule));
-  const left = (field: Field) => setChecks((c) => checkOnBlur(c, field, all, rule));
+  };
+  const left = (field: Field) => {
+    if (!refused.current.has(field)) setChecks((c) => checkOnBlur(c, field, all, rule));
+  };
   const message = (field: Field) => messageOf(checks, field);
   const errorProp = (field: Field) => (message(field) ? { error: message(field) } : {});
 
   const set = (field: keyof RegisterFormValues) => (e: ChangeEvent<HTMLInputElement>) => {
     const value = field === 'phone' ? typedPhone(e) : e.target.value;
     const account: RegisterFormValues = {
-      ...flow.account,
+      ...values,
       ...({ [field]: value } as Partial<RegisterFormValues>),
     };
-    setFlow((f) => ({ ...f, account: { ...f.account, [field]: value } }));
+    setValues((v) => ({ ...v, [field]: value }));
     changed(field, { account });
     if (field === 'phone') setErrorCode(null);
     if (field === 'email') setEmailHint(null);
@@ -261,16 +286,7 @@ export function RegisterPanel({
     changed(field, { restaurant: next });
   };
 
-  function choose(next: AccountType) {
-    setFlow((f) => chooseAccountType(f, next));
-    setPart('account');
-    setChecks({});
-    setSummaryOn(false);
-    setGeneral(null);
-    setMoved(true);
-  }
-
-  /** « Changer de type » from the first form; « Retour » from step 3 (SPEC-029-04 R4). */
+  /** « Retour » from a courier's or a restaurant's second step (SPEC-029-04 R4). */
   function back() {
     // The account's messages stay; the activity's go with its screen.
     setChecks(
@@ -281,12 +297,8 @@ export function RegisterPanel({
     );
     setSummaryOn(false);
     setGeneral(null);
-    setMoved(true);
-    if (stepped && part === 'details') {
-      setPart('account');
-      return;
-    }
-    setFlow((f) => backToAccountTypes(f));
+    setFocusNext({ target: 'title' });
+    setPart('account');
   }
 
   /** SPEC-029-02 R4, R5: every field of the screen; true when all are right. */
@@ -313,14 +325,15 @@ export function RegisterPanel({
   }
 
   async function submit() {
-    if (!type) return;
     setGeneral(null);
+    // A new sending checks every field of the screen again: the server's last refusal no longer stands.
+    refused.current.clear();
     if (!screenIsRight()) return;
     if (stepped && part === 'account') {
       // SPEC-029-04 R3: « Continuer » checks « Vous » only; the address is checked once more here.
       if (stopForTypo()) return;
       setPart('details');
-      setMoved(true);
+      setFocusNext({ target: 'title' });
       return;
     }
     if (!stepped && stopForTypo()) return;
@@ -333,13 +346,15 @@ export function RegisterPanel({
       setRegistration({ id: registrationId, email: values.email.trim().toLowerCase() });
     } catch (err) {
       const mapped = signupFieldErrors(err, "L'inscription n'a pas pu être envoyée.");
+      refused.current = new Set(Object.keys(mapped.fields) as Field[]);
       setChecks((c) => withServerErrors(c, mapped.fields));
       setGeneral(mapped.general);
       setErrorCode(mapped.code);
-      // SPEC-029-04 R5: a refusal on « Vous » brings that step back.
+      // SPEC-029-04 R5: a refusal on « Vous » brings that step back, the focus on the refused field
+      // once it is on screen, not on the step's title (review FEAT-045 S6).
       const onAccount = (Object.keys(mapped.fields) as Field[]).some((f) => ACCOUNT_FIELDS.has(f));
       if (stepped && onAccount) setPart('account');
-      focusFirstInvalid(form.current);
+      setFocusNext({ target: 'refused' });
     } finally {
       setBusy(false);
     }
@@ -352,7 +367,7 @@ export function RegisterPanel({
    */
   function finishSignup(result: SignedIn) {
     const next = afterSignup({
-      type: type ?? 'customer',
+      type,
       phone: result.user.phone,
       methods,
       whatsappStepDone: true,
@@ -425,7 +440,7 @@ export function RegisterPanel({
               try {
                 const result = await api.auth.verifyRegistration(registration.id, code);
                 const next = afterSignup({
-                  type: type ?? 'customer',
+                  type,
                   phone: result.user.phone,
                   methods,
                 });
@@ -451,19 +466,13 @@ export function RegisterPanel({
           }}
           backLabel="Modifier l’adresse e-mail"
           onBack={() => {
-            setReturned(true);
+            // SPEC-029-03 R4 (review FEAT-045 S3): back to the e-mail field — « Vous », for every type.
             setRegistration(null);
             setGeneral(null);
+            setPart('account');
+            setFocusNext({ target: 'email' });
           }}
         />
-      </StepIn>
-    );
-  }
-
-  if (!type) {
-    return (
-      <StepIn key="choice">
-        <AccountTypeChoice onChoose={choose} focusTitle={moved} />
       </StepIn>
     );
   }
@@ -500,7 +509,6 @@ export function RegisterPanel({
   const accountFields = (
     <>
       <Input
-        autoFocus={returned}
         label="Nom complet"
         autoComplete="name"
         autoCapitalize="words"
@@ -550,8 +558,8 @@ export function RegisterPanel({
         actionLabel="Oui, corriger"
         onAction={() => {
           if (emailHint) {
-            const account = { ...flow.account, email: emailHint };
-            setFlow((f) => ({ ...f, account: { ...f.account, email: emailHint } }));
+            const account = { ...values, email: emailHint };
+            setValues((v) => ({ ...v, email: emailHint }));
             changed('email', { account });
           }
           setEmailHint(null);
@@ -605,14 +613,10 @@ export function RegisterPanel({
   const fields = screenFields();
   const problems = fields.filter((f) => message(f));
   const showSummary = summaryOn && fields.length >= SUMMARY_MIN_FIELDS && problems.length > 0;
-  const stepNumber = !stepped ? null : part === 'account' ? 2 : 3;
-  const title = !stepped
-    ? TITLES[type]
-    : part === 'account'
-      ? 'Vous'
-      : type === 'courier'
-        ? 'Votre activité'
-        : 'Votre restaurant';
+  // FEAT-045 (SPEC-045-01 R2): two steps — no choice of account before them any more.
+  const stepNumber = part === 'account' ? 1 : 2;
+  const title =
+    part === 'account' ? 'Vous' : type === 'courier' ? 'Votre activité' : 'Votre restaurant';
 
   return (
     <StepIn key={`${type}-${part}`}>
@@ -625,38 +629,41 @@ export function RegisterPanel({
           void submit();
         }}
       >
-        <div className={styles['stepHeader']}>
-          <div className={styles['stepRow']}>
-            <button
-              type="button"
-              className={`${styles['linkButton']} ${styles['backLink']}`}
-              onClick={back}
-            >
-              <Icon name="arrow-left" size={16} />
-              {stepped && part === 'details' ? 'Retour' : 'Changer de type'}
-            </button>
-            {stepNumber && (
+        {/* A customer's form has no header: the tab « Créer un compte » is its title (FEAT-020). */}
+        {stepped && (
+          <div className={styles['stepHeader']}>
+            <div className={styles['stepRow']}>
+              {part === 'details' && (
+                <button
+                  type="button"
+                  className={`${styles['linkButton']} ${styles['backLink']}`}
+                  onClick={back}
+                >
+                  <Icon name="arrow-left" size={16} />
+                  Retour
+                </button>
+              )}
               <p className={styles['stepCount']}>
-                Étape {stepNumber} sur 3 · {TITLES[type]}
+                Étape {stepNumber} sur 2 · {TITLES[type]}
               </p>
-            )}
-          </div>
-          {stepNumber && (
+            </div>
             <div
               className={`${styles['progress']} ${styles[`progress${stepNumber}`]}`}
               role="progressbar"
-              aria-label={`Étape ${stepNumber} sur 3`}
+              aria-label={`Étape ${stepNumber} sur 2`}
               aria-valuemin={1}
-              aria-valuemax={3}
+              aria-valuemax={2}
               aria-valuenow={stepNumber}
+              // Review FEAT-045 S5: its value is read as its step, not as a bare number.
+              aria-valuetext={`Étape ${stepNumber} sur 2`}
             >
               <span />
             </div>
-          )}
-          <h2 ref={formTitle} tabIndex={-1} className={styles['stepTitle']}>
-            {title}
-          </h2>
-        </div>
+            <h2 ref={formTitle} tabIndex={-1} className={styles['stepTitle']}>
+              {title}
+            </h2>
+          </div>
+        )}
         {general && <Alert tone="danger">{general}</Alert>}
         {showSummary && (
           <ErrorSummary

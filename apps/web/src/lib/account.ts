@@ -4,17 +4,15 @@
  * site's own navigation rules. Pure.
  */
 export {
-  ACCOUNT_TYPES,
   OTHER_NEIGHBOURHOOD,
   VEHICLE_CHOICES,
-  backToAccountTypes,
-  chooseAccountType,
+  // FEAT-045 (SPEC-045-01 R2): no choice of account on the site — the link's type, or a customer.
+  accountTypeFromQuery,
   courierSignupFields,
   registrationRequest,
   restaurantSignupFields,
   signupFieldErrors,
   signupDoneText,
-  startSignup,
   validateCourierFields,
   validateRestaurantFields,
   type AccountType,
@@ -22,7 +20,6 @@ export {
   type CourierFieldValues,
   type RestaurantField,
   type RestaurantFieldValues,
-  type SignupFlow,
   COMING_SOON,
   DIAL_CODE,
   RESEND_COOLDOWN_SECONDS,

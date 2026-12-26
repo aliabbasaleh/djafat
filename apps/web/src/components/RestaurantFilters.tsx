@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import type { Route } from 'next';
 import type { CategoryOption } from '@djafat/sdk';
 import { CategoryChip, Drawer, PageLink, Popover, WIDE_QUERY, cx, useMediaQuery } from '@djafat/ui';
 import { Icon } from '@/components/ui-client';
@@ -78,7 +79,8 @@ export function RestaurantFilters({
         return (
           <li key={choice.value}>
             <PageLink
-              href={sortHref(filters, choice.value)}
+              // FEAT-045 (SPEC-045-04 R3): a built link, typed where it is given.
+              href={sortHref(filters, choice.value) as Route}
               className={cx(styles['choice'], chosen && styles['choiceCurrent'])}
               aria-current={chosen ? 'true' : undefined}
               onClick={close}

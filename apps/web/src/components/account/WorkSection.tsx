@@ -80,28 +80,32 @@ function fieldsOf(v: WorkValues): readonly Field[] {
 }
 
 /**
- * « Travailler avec DJAFAT » in « Mon profil » (FEAT-022, SPEC-022-08): « Devenir
- * livreur » and « Inscrire mon restaurant » add the role to THIS account — same
- * e-mail, same phone — with the type's fields. A role already held shows the
- * way to its app instead (R3); a restaurant owner has one restaurant (R5).
- * `initial` opens a form on arrival (`/profil?devenir=livreur`).
+ * In « Mon profil » (FEAT-022, SPEC-022-08): « Devenir livreur » or « Inscrire
+ * mon restaurant » adds the role to THIS account — same e-mail, same phone —
+ * with the type's fields. A role already held shows the way to its app instead
+ * (R3); a restaurant owner has one restaurant (R5).
+ *
+ * FEAT-045 (SPEC-045-01 R3): only for the account that came to sign up, from the
+ * courier app's or the restaurant console's link (`/profil?devenir=livreur`):
+ * `kind`'s form, open on arrival — never the other kind, never « Travailler avec
+ * DJAFAT » on the profile of a customer.
  */
 export function WorkSection({
   me,
-  initial,
+  kind,
   onUpdated,
   cardClassName,
   labelClassName,
   mutedClassName,
 }: {
   readonly me: MeProfile;
-  readonly initial: Kind | null;
+  readonly kind: Kind;
   readonly onUpdated: (profile: MeProfile) => void;
   readonly cardClassName: string;
   readonly labelClassName: string;
   readonly mutedClassName: string;
 }) {
-  const [open, setOpen] = useState<Kind | null>(initial);
+  const [open, setOpen] = useState<Kind | null>(kind);
   const [courier, setCourier] = useState<CourierFieldValues>(EMPTY_COURIER);
   const [restaurant, setRestaurant] = useState<RestaurantFieldValues>(EMPTY_RESTAURANT);
   const [neighbourhoods, setNeighbourhoods] = useState<NeighbourhoodOption[] | null>(null);
@@ -117,6 +121,9 @@ export function WorkSection({
   const isOwner = me.roles.includes('restaurant_owner');
   // SPEC-022-08 R5 (v4): one account, one restaurant — staff register theirs with another account.
   const isStaff = me.roles.includes('restaurant_staff');
+  // Review FEAT-045 2.2: the e-mail is asked for where the form is offered only — a role already
+  // held shows the way to its app instead (SPEC-022-08 R3, R5).
+  const offered = kind === 'courier' ? !isCourier : !isOwner && !isStaff;
 
   useEffect(() => {
     if (!open || neighbourhoods !== null) return;
@@ -259,7 +266,7 @@ export function WorkSection({
     <section className={cx(cardClassName)} aria-labelledby="work-title">
       <Stack gap="sm">
         <p id="work-title" className={cx(labelClassName)}>
-          Travailler avec DJAFAT
+          {kind === 'courier' ? 'Livreur' : 'Restaurant'}
         </p>
         {done && (
           // The success box draws its own check: the title goes without the SDK's emoji.
@@ -268,14 +275,14 @@ export function WorkSection({
           </Alert>
         )}
         {error && <Alert tone="danger">{error}</Alert>}
-        {!me.emailVerified && (
+        {!me.emailVerified && offered && (
           <p className={cx(mutedClassName)}>
-            Pour devenir livreur ou inscrire un restaurant, confirmez d’abord votre adresse e-mail
-            (plus haut).
+            {kind === 'courier' ? 'Pour devenir livreur' : 'Pour inscrire votre restaurant'},
+            confirmez d’abord votre adresse e-mail (plus haut).
           </p>
         )}
 
-        {isCourier ? (
+        {kind !== 'courier' ? null : isCourier ? (
           courierLink ? (
             <a className={styles['linkButton']} href={courierLink}>
               Mon dossier de livreur
@@ -346,7 +353,7 @@ export function WorkSection({
           )
         )}
 
-        {isOwner ? (
+        {kind !== 'restaurant' ? null : isOwner ? (
           consoleLink ? (
             <a className={styles['linkButton']} href={consoleLink}>
               Mon restaurant

@@ -348,6 +348,21 @@ describe('SPEC-044-02 — le formulaire d’adresse', () => {
     expect(input).not.toHaveProperty('coordinates');
   });
 
+  it('SPEC-045-03-SC01 — vider les instructions en modifiant envoie `instructions: null`', async () => {
+    const withNote = address({ instructions: 'Sonnez deux fois' });
+    const user = await openPage([withNote]);
+    await user.click(within(card('Domicile')).getByRole('button', { name: /^Modifier/ }));
+    const note = await screen.findByLabelText('Instructions de livraison (facultatif)');
+    expect(note).toHaveValue('Sonnez deux fois');
+    fakeApi.addresses.update.mockResolvedValue({ ...withNote, instructions: null });
+    await user.clear(note);
+    await user.click(screen.getByRole('button', { name: 'Enregistrer' }));
+    await waitFor(() => expect(fakeApi.addresses.update).toHaveBeenCalledTimes(1));
+    const [id, input] = fakeApi.addresses.update.mock.calls[0] as [string, Record<string, unknown>];
+    expect(id).toBe('a-dom');
+    expect(input).toHaveProperty('instructions', null);
+  });
+
   it('SPEC-044-02-SC09 — aucun repère trouvé', async () => {
     const user = await openNewForm();
     // SPEC-044-02 UI: the line is announced — its live region is in the page before it appears.

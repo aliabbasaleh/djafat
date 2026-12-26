@@ -49,37 +49,8 @@
   color: var(--djafat-color-text-brand);
 }
 
-/* SPEC-043-01 point 3: « Travailler avec DJAFAT », the page's last block. */
-.band {
-  display: flex;
-  flex-direction: column;
-  gap: calc(var(--djafat-space-4) * 1px);
-  margin-top: calc(var(--djafat-space-10) * 1px);
-  padding: calc(var(--djafat-space-6) * 1px) calc(var(--djafat-space-4) * 1px);
-  border-radius: 16px;
-  background: var(--djafat-color-bg-surface);
-  border: 1px solid var(--djafat-color-border-default);
-}
-.bandLinks {
-  display: flex;
-  flex-wrap: wrap;
-  gap: calc(var(--djafat-space-3) * 1px);
-}
-.bandLinks > * {
-  flex: 1 1 220px;
-}
-
 @media (min-width: 905px) {
   .points {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-  .band {
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
-    padding-inline: calc(var(--djafat-space-6) * 1px);
-  }
-  .bandLinks > * {
-    flex: 0 0 auto;
   }
 }

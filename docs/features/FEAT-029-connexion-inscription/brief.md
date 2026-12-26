@@ -1,6 +1,6 @@
 ---
 feature: FEAT-029
-specs: [SPEC-029-01@2, SPEC-029-02@2, SPEC-029-03@2, SPEC-029-04@2]
+specs: [SPEC-029-01@3, SPEC-029-02@2, SPEC-029-03@2, SPEC-029-04@4]
 ---
 
 # FEAT-029 — Brief d'exécution
