@@ -107,9 +107,8 @@ revue : ils servent à retrouver une preuve, jamais à remplacer un numéro de t
 - **PR #78** (le lanceur du parcours dans un navigateur sous Windows) : ouverte, ses contrôles passent sauf
   `pnpm audit`. **PR #79 et #80** (dépendances) : `#79` remplace `plist` par la 5.0.1 ; `#80` contient `#79` et
   ajoute une **exception datée** (jusqu'au 5 janv. 2027) pour sept avis de `cron-parser` et de `domutils`, avec une
-  version minimale de Node (`^20.19.0 || >=22.12.0`). `#80` est ouverte, tous ses contrôles passent (vérifié le
-  24 déc.), non fusionnée. `pnpm audit` est rouge sur `#78`, `#81` et toute pull request tant que `#80` n'est pas
-  sur `main`, pour une raison sans rapport avec leur contenu. **Une exception d'audit n'est pas une correction** :
+  version minimale de Node (`^20.19.0 || >=22.12.0`). **`#80` est fusionnée le 26 déc.** (0.51.3, `50e7a1b`), tous
+  ses contrôles verts ; `#79`, qu'elle contient, est marquée fusionnée avec elle. **Une exception d'audit n'est pas une correction** :
   les sept avis restent ouverts, l'examen du 5 janv. 2027 est à tenir, et l'atteignabilité de `cron-parser` et de
   `domutils` n'a été lue que dans le code, jamais exécutée. Ce n'est pas un P0 du pilote ; c'est un risque suivi.
 - Pour #61 et #65, ce dernier échec a été lancé après 22 h à N'Djamena : signature probable de `TEST-13`, corrigé
