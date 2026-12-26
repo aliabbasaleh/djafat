@@ -1,7 +1,7 @@
 # Plan de suivi DJAFAT — frontend, backend et le reste
 
-> **Mis à jour le 24 déc. 2026** (revue CTO du parcours commercial du 23 déc. : § 1 bis), sur `main` en 0.51.1 ;
-> dernières cases cochées avec la 0.47.0 (F-78, F-76).
+> **Mis à jour le 26 déc. 2026** (revue CTO du parcours commercial du 23 déc. : § 1 bis ; le site client, FEAT-045),
+> sur `main` en 0.52.0 ; dernières cases cochées avec la 0.52.0 (F-04, F-06, F-73, F-85 ; F-05 retiré).
 > Établi à partir du code lui-même (les 183 routes de l'API, le SDK, les écrans des cinq
 > applications), de [`ROADMAP.md`](ROADMAP.md), des dossiers [`features/`](features/) et de l'audit
 > [`docs_2/`](../docs_2/FINDINGS.md).
@@ -463,8 +463,8 @@ Nouveaux écrans, routes déjà là :
   F-31, F-51).
 - **Le support pendant le pilote :** F-38, F-39, F-40, F-41, F-84, F-32.
 - **Chaque portail chez lui (connexion et inscription à son adresse) :** F-86, F-87, F-88.
-- **La qualité :** F-02, F-04, F-70, F-71, F-72, F-75, F-76, F-77, F-78, F-79, F-80, F-81 (faits : F-02, F-71, F-72,
-  F-75, F-76, F-77, F-78, F-79).
+- **La qualité :** F-02, F-04, F-70, F-71, F-72, F-75, F-76, F-77, F-78, F-79, F-80, F-81 (faits : F-02, F-04, F-71,
+  F-72, F-75, F-76, F-77, F-78, F-79).
 
 ## 3. Backend — à faire par `aliabbasaleh`
 
