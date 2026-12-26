@@ -16,7 +16,17 @@ const POINTS = [
   'Des livreurs de votre quartier',
   'Suivez votre commande en direct',
 ];
-const BAND = 'Travailler avec DJAFAT';
+/** FEAT-045 (SPEC-045-01 R1): what the site no longer shows — the other portals' sign-ups. */
+const OTHER_PORTALS = /Travailler avec DJAFAT|Devenir livreur|Inscrire mon restaurant/;
+
+/** Nothing on the page invites to become a courier or to register a restaurant. */
+function expectNoOtherPortal(): void {
+  expect(screen.queryByRole('region', { name: 'Travailler avec DJAFAT' })).toBeNull();
+  expect(screen.queryByText(OTHER_PORTALS)).toBeNull();
+  for (const link of screen.queryAllByRole('link')) {
+    expect(link.getAttribute('href') ?? '').not.toMatch(/inscription=(livreur|restaurant)/);
+  }
+}
 
 function restaurant(id: string, name: string, availability = 'OPEN') {
   return {
@@ -61,7 +71,7 @@ afterEach(() => {
   resetBrowser();
 });
 
-describe('SPEC-043-01 — les points de confiance et la bande de l’accueil', () => {
+describe('SPEC-043-01 — les points de confiance de l’accueil', () => {
   it('SPEC-043-01-SC01 — trois points, dans l’ordre, chacun avec une icône décorative, après la recherche et avant « Catégories »', async () => {
     render(await HomePage());
 
@@ -79,48 +89,31 @@ describe('SPEC-043-01 — les points de confiance et la bande de l’accueil', (
     expect(before(list, categories)).toBe(true);
   });
 
-  it('SPEC-043-01-SC03 — la région « Travailler avec DJAFAT » mène aux deux inscriptions', async () => {
-    render(await HomePage());
-
-    const band = screen.getByRole('region', { name: BAND });
-    expect(within(band).getByRole('heading', { level: 2, name: BAND })).toBeInTheDocument();
-    expect(within(band).getByRole('link', { name: 'Devenir livreur' })).toHaveAttribute(
-      'href',
-      '/compte?inscription=livreur',
-    );
-    expect(within(band).getByRole('link', { name: 'Inscrire mon restaurant' })).toHaveAttribute(
-      'href',
-      '/compte?inscription=restaurant',
-    );
-  });
-
-  it('SPEC-043-01-SC04 — la bande est le dernier bloc, après « Voir tous les restaurants »', async () => {
+  // FEAT-045 (SPEC-043-01 v4, SPEC-045-01 R1): the band « Travailler avec DJAFAT » went.
+  it('SPEC-043-01-SC03 (v4), SPEC-045-01-SC01 — l’accueil finit sur « Voir tous les restaurants » ; ni la bande, ni ses liens, rien n’invite à devenir livreur ni à inscrire un restaurant', async () => {
     render(await HomePage());
 
     const main = screen.getByRole('main');
-    const band = screen.getByRole('region', { name: BAND });
-    expect(main.lastElementChild).toBe(band);
-    expect(before(screen.getByRole('link', { name: 'Voir tous les restaurants' }), band)).toBe(
-      true,
-    );
+    const seeMore = screen.getByRole('link', { name: 'Voir tous les restaurants' });
+    expect(main.lastElementChild?.contains(seeMore)).toBe(true);
+    expectNoOtherPortal();
   });
 
-  it('SPEC-043-01-SC04 — la liste des restaurants ne se charge pas : les trois points et la bande sont là', async () => {
+  it('SPEC-043-01-SC04, SPEC-045-01-SC01 — la liste des restaurants ne se charge pas : les trois points sont là, rien des autres portails', async () => {
     fakeApi.catalog.listRestaurants.mockRejectedValue(new Error('offline'));
     render(await HomePage());
 
     expect(screen.getByText('Impossible de charger les restaurants')).toBeInTheDocument();
     expect(within(pointsList()).getAllByRole('listitem')).toHaveLength(3);
-    const band = screen.getByRole('region', { name: BAND });
-    expect(screen.getByRole('main').lastElementChild).toBe(band);
+    expectNoOtherPortal();
   });
 
-  it('SPEC-043-01 point 4 — un client connecté voit aussi les trois points et la bande', async () => {
+  it('SPEC-043-01 point 4, SPEC-045-01-SC01 — un client connecté voit aussi les trois points, rien des autres portails', async () => {
     signIn();
     render(await HomePage());
 
     expect(within(pointsList()).getAllByRole('listitem')).toHaveLength(3);
-    expect(screen.getByRole('region', { name: BAND })).toBeInTheDocument();
+    expectNoOtherPortal();
   });
 });
 

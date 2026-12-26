@@ -126,6 +126,38 @@ describe('orders.create (Bloc 8, docs/29 §checkout)', () => {
   });
 });
 
+// FEAT-045 (SPEC-045-02, F-06): cancelling a payment still waiting, before paying another way.
+describe('payments.cancel (SPEC-045-02)', () => {
+  it('SPEC-045-02 R5 — POST /payments/:id/cancel, sans corps, avec la clé donnée', async () => {
+    const seen: Array<{ url: string; method: string; key: string | null; body: unknown }> = [];
+    const client = createApiClient({
+      baseUrl: 'http://api.test/v1',
+      fetchImpl: mockFetch((url, init) => {
+        seen.push({
+          url,
+          method: String(init.method),
+          key: new Headers(init.headers).get('idempotency-key'),
+          body: init.body,
+        });
+        return new Response(
+          JSON.stringify({ status: 'created', payment: { id: 'p 1', status: 'cancelled' } }),
+          { status: 200, headers: { 'content-type': 'application/json' } },
+        );
+      }),
+    });
+    const res = await client.payments.cancel('cancel-p 1-a1', 'p 1');
+    expect(seen).toEqual([
+      {
+        url: 'http://api.test/v1/payments/p%201/cancel',
+        method: 'POST',
+        key: 'cancel-p 1-a1',
+        body: undefined,
+      },
+    ]);
+    expect(res.payment.status).toBe('cancelled');
+  });
+});
+
 describe('addresses client (Bloc 8, docs/29)', () => {
   it('lists, creates, updates, sets default and removes against the expected routes', async () => {
     const calls: Array<{ method: string; url: string; body: unknown }> = [];

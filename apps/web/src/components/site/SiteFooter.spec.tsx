@@ -23,7 +23,7 @@ describe('SPEC-031-03 — le pied de page et ses pages', () => {
     expect(container.querySelector('img')).toBeNull();
   });
 
-  it('SPEC-031-03-SC02 — chaque page a son titre ; « À propos » mène aux inscriptions, « Contact » à WhatsApp', async () => {
+  it('SPEC-031-03-SC02, SPEC-045-01-SC02 — chaque page a son titre ; « À propos » dit ce qu’est DJAFAT, sans les inscriptions livreur et restaurant ; « Contact » mène à WhatsApp', async () => {
     const pages = [
       ['Confidentialité', (await import('@/app/confidentialite/page')).default],
       ['Accessibilité', (await import('@/app/accessibilite/page')).default],
@@ -34,14 +34,13 @@ describe('SPEC-031-03 — le pied de page et ses pages', () => {
       const { unmount } = render(<Page />);
       expect(screen.getByRole('heading', { level: 1, name: title })).toBeInTheDocument();
       if (title === 'À propos') {
-        expect(screen.getByRole('link', { name: 'devenir livreur' })).toHaveAttribute(
-          'href',
-          '/compte?inscription=livreur',
-        );
-        expect(screen.getByRole('link', { name: 'inscrire mon restaurant' })).toHaveAttribute(
-          'href',
-          '/compte?inscription=restaurant',
-        );
+        // FEAT-045 (SPEC-031-03 v2, SPEC-045-01 R1): the site speaks to customers only.
+        expect(
+          screen.getByText(/DJAFAT livre les repas des restaurants de N’Djamena/),
+        ).toBeVisible();
+        expect(screen.queryByRole('heading', { name: 'Travailler avec DJAFAT' })).toBeNull();
+        expect(screen.queryByRole('link')).toBeNull();
+        expect(screen.queryByText(/devenir livreur|inscrire mon restaurant/i)).toBeNull();
       }
       if (title === 'Contact') {
         // WhatsApp, and the phone (the order number when no call number is set).

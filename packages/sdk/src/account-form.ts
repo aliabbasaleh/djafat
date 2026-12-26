@@ -437,7 +437,10 @@ const FROM_QUERY: Readonly<Record<string, AccountType>> = {
   restaurant: 'restaurant',
 };
 
-/** SPEC-022-01 R4: `?inscription=livreur` opens the courier form; anything else shows the choice. */
+/**
+ * SPEC-022-01 R4: `?inscription=livreur` opens the courier form. An unknown value gives null: the
+ * site then opens the customer's form (FEAT-045, SPEC-045-01 R2), the Expo app the choice.
+ */
 export function accountTypeFromQuery(value: unknown): AccountType | null {
   return typeof value === 'string' && Object.prototype.hasOwnProperty.call(FROM_QUERY, value)
     ? (FROM_QUERY[value] ?? null)

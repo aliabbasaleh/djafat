@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import type { Route } from 'next';
 import { usePathname } from 'next/navigation';
 import { ApiClientError, type CustomerOrderSummary } from '@djafat/sdk';
 import { Icon, PageLink as Link } from '@djafat/ui';
@@ -117,7 +118,8 @@ export function OrderBar() {
 
   if (!view) return null;
   return (
-    <Link href={view.href} className={styles['bar']}>
+    // FEAT-045 (SPEC-045-04 R3): a built link (`/commandes/<id>`), typed where it is given.
+    <Link href={view.href as Route} className={styles['bar']}>
       <span className={styles['inner']}>
         <span className={styles['live']} aria-hidden="true" />
         <span className={styles['text']}>{view.text}</span>

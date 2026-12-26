@@ -135,7 +135,11 @@ export function toAddressInput(values: AddressFormValues, editing: boolean): Add
   if (quartier) input.quartier = quartier;
   if (street) input.street = street;
   if (landmark) input.landmark = landmark;
+  // FEAT-045 (SPEC-045-03): emptied while editing, the instructions are erased (the PATCH schema
+  // accepts null); a new address never sends null, the create schema refuses it. Label, street and
+  // landmark cannot be erased yet: the PATCH schema refuses null and "" for them (owner, B-92).
   if (instructions) input.instructions = instructions;
+  else if (editing) input.instructions = null;
   // FEAT-018
   if (values.landmarkId) {
     input.landmarkId = values.landmarkId;

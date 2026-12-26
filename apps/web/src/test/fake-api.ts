@@ -34,7 +34,14 @@ export const fakeApi = {
   },
   notifications: { unreadCount: vi.fn(), list: vi.fn(), markRead: vi.fn() },
   orders: { listMine: vi.fn(), get: vi.fn(), create: vi.fn() },
-  payments: { methodsForOrder: vi.fn(), create: vi.fn(), claimTransfer: vi.fn() },
+  payments: {
+    methodsForOrder: vi.fn(),
+    create: vi.fn(),
+    claimTransfer: vi.fn(),
+    // FEAT-045 (SPEC-045-02): « Payer autrement », and the order page after a reload.
+    cancel: vi.fn(),
+    get: vi.fn(),
+  },
   // FEAT-043 (SPEC-043-02): « Recommander » reads each dish of the order before touching the cart.
   catalog: { listRestaurants: vi.fn(), listCategories: vi.fn(), getProduct: vi.fn() },
   auth: {
@@ -103,6 +110,8 @@ export function resetFakeApi(): void {
   fakeApi.payments.methodsForOrder.mockResolvedValue([]);
   fakeApi.payments.create.mockRejectedValue(new Error('no payment in this test'));
   fakeApi.payments.claimTransfer.mockRejectedValue(new Error('no claim in this test'));
+  fakeApi.payments.cancel.mockRejectedValue(new Error('no cancel in this test'));
+  fakeApi.payments.get.mockRejectedValue(new Error('no payment read in this test'));
   fakeApi.catalog.listRestaurants.mockResolvedValue({
     items: CATALOG,
     page: 1,

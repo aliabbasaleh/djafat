@@ -30,9 +30,12 @@ const HELP_HREF = whatsappHelpHref(process.env['NEXT_PUBLIC_DJAFAT_ORDER_NUMBER'
 /**
  * « Mon compte » (FEAT-020, SPEC-020-07, SPEC-020-10): the header's « Compte »
  * leads here. Two tabs — « Se connecter » (default) and « Créer un compte »
- * (`?onglet=inscription`, or `?inscription=livreur | restaurant` straight to
- * that form, FEAT-022). After logging in, back to `redirect` (internal paths
- * only) or the home page.
+ * (`?onglet=inscription`), a customer's account (FEAT-045, SPEC-045-01 R2).
+ * `?inscription=livreur | restaurant` opens that form instead (FEAT-022): the
+ * links of the courier app and the restaurant console, which the site itself
+ * no longer shows. After logging in, back to `redirect` (internal paths only)
+ * or the home page — from those links, « Mon profil » with that form open
+ * (SPEC-045-01-SC08).
  *
  * FEAT-027 (SPEC-027-01 R6): a customer already signed in who opens `/compte`
  * without `redirect` or `inscription` gets the Compte page (`CompteHub`); with
@@ -54,8 +57,13 @@ function Compte() {
   const router = useRouter();
   const params = useSearchParams();
   const redirectTo = safeRedirect(params.get('redirect'));
-  // FEAT-022 (SPEC-022-01 R4): `?inscription=livreur | restaurant` opens « Créer un compte » on that form.
+  // FEAT-022 (SPEC-022-01 R6, v4): `?inscription=livreur | restaurant`, the link of the courier app or the
+  // restaurant console, opens « Créer un compte » on that form.
   const signupType = params.get('inscription');
+  const role = signupType === 'livreur' || signupType === 'restaurant' ? signupType : null;
+  // SPEC-022-08 R4 v7, SPEC-045-01-SC08 (review FEAT-045 S1): signed in from that link — already, or
+  // on this page — the account goes on to « Mon profil », that role's form open; else to `redirect`.
+  const signedInTo = role ? `/profil?devenir=${role}` : redirectTo;
   const [tab, setTab] = useState<TabId>(
     params.get('onglet') === 'inscription' || signupType ? 'inscription' : 'connexion',
   );
@@ -77,9 +85,8 @@ function Compte() {
       return;
     }
     // SPEC-022-08: signed in already, « Devenir livreur » adds the role in « Mon profil ».
-    const role = signupType === 'livreur' || signupType === 'restaurant' ? signupType : null;
-    router.replace((role ? `/profil?devenir=${role}` : redirectTo) as Route);
-  }, [router, redirectTo, signupType, params]);
+    router.replace(signedInTo as Route);
+  }, [router, signedInTo, signupType, params]);
 
   useEffect(() => {
     api.auth
@@ -105,7 +112,7 @@ function Compte() {
 
   function onSignedIn(result: SignedIn) {
     keepSession(result);
-    router.push(redirectTo as Route);
+    router.push(signedInTo as Route);
   }
 
   if (hub) return <CompteHub user={hub.user} />;
@@ -154,7 +161,9 @@ function Compte() {
                 onSignedIn={onSignedIn}
                 onSignedUp={keepSession}
                 onGoToLogin={() => setTab('connexion')}
-                initialType={prefillPhone ? 'client' : signupType}
+                // SPEC-023-05 R4 v3, SPEC-045-01-SC09 (review FEAT-045 S2): after WhatsApp, the
+                // link's form with the number filled in; without the link, the customer's.
+                initialType={role ?? (prefillPhone ? 'client' : signupType)}
                 initialPhone={prefillPhone}
                 methods={methods ?? null}
               />

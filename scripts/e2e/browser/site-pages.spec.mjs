@@ -1,0 +1,182 @@
+// FEAT-045 (SPEC-045-05-SC01, SC02, R-25 for the site; SPEC-045-03-SC04): the site's pages not yet
+// measured, on the production build — none wider than the window at the 7 sizes, each showing its title;
+// and an address's instructions really cleared by the server. The customer is this journey's own number
+// (SPEC-045-05 R6); its address, its cancelled order and its cart are made through the existing routes.
+// The owner opens the demo restaurant all day first, as the order journeys do, so that the order can be
+// placed at any hour (its third code in a full suite: the limit reached, not passed).
+import { randomUUID } from 'node:crypto';
+import { expect, test } from '@playwright/test';
+import { ORIGIN, PHONES, PORTS, call, signIn, signedInContext } from './support.mjs';
+
+test.describe.configure({ mode: 'serial' });
+
+const SIZES = [320, 360, 390, 768, 1024, 1366, 1920];
+const PHONE = '+23566000046';
+const LABEL = 'Parcours FEAT-045';
+
+/** How far the document is wider than the window (0 or less: nothing wider than the screen). */
+const overflow = (page) =>
+  page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+
+/** Waits until the page's animations that end (a sheet sliding up, a fade) have ended. */
+const settled = (page) =>
+  page.evaluate(() =>
+    Promise.all(
+      document
+        .getAnimations()
+        .filter((a) => a.effect?.getComputedTiming().iterations !== Infinity)
+        .map((a) => a.finished.catch(() => {})),
+    ),
+  );
+
+const viewport = (width) => ({ width, height: width < 905 ? 844 : 900 });
+const EMPTY_STATES = {
+  '/panier': 'Votre panier est vide',
+  '/une-page-qui-n-existe-pas': 'Page introuvable',
+};
+
+let customer, address, cancelled;
+
+async function addFrites() {
+  const menu = await call(null, 'GET', '/restaurants/chez-fatime/menu');
+  const dish = (menu.categories ?? menu)
+    .flatMap((c) => c.products ?? [])
+    .find((p) => p.name === 'Frites');
+  await call(customer.access, 'POST', '/carts/items', {
+    productId: dish.id,
+    quantity: 1,
+    selectedOptionIds: [],
+    replaceCart: true,
+  });
+}
+
+async function removeOurs() {
+  const list = await call(customer.access, 'GET', '/users/me/addresses');
+  for (const a of list.filter((x) => x.label === LABEL)) {
+    await call(customer.access, 'DELETE', `/users/me/addresses/${a.id}`);
+  }
+}
+
+test.beforeAll(async () => {
+  const owner = await signIn(PHONES.owner);
+  await call(owner.access, 'PUT', '/restaurants/me/hours', {
+    hours: [0, 1, 2, 3, 4, 5, 6].map((weekday) => ({ weekday, opensMinutes: 0, closesMinutes: 0 })),
+  });
+  customer = await signIn(PHONE);
+  await removeOurs();
+  address = await call(customer.access, 'POST', '/users/me/addresses', {
+    label: LABEL,
+    quartier: 'Klemat',
+    landmark: 'Marché central',
+    recipientPhone: PHONE,
+    instructions: 'Sonnez deux fois',
+    coordinates: { lat: 12.13, lng: 15.06 },
+    isDefault: true,
+  });
+  await addFrites();
+  const { order } = await call(customer.access, 'POST', '/orders', {}, randomUUID());
+  cancelled = await call(customer.access, 'POST', `/orders/${order.id}/cancel`, {});
+  cancelled = cancelled.order ?? cancelled;
+  await addFrites(); // « le panier avec un plat »
+});
+
+test.afterAll(async () => {
+  if (!customer) return;
+  await call(customer.access, 'DELETE', '/carts').catch(() => {});
+  await removeOurs();
+});
+
+test('SPEC-045-05-SC01 (FEAT-045-AC09) — pages des visiteurs : rien de plus large que l’écran aux 7 tailles, chacune avec son titre', async ({
+  browser,
+}) => {
+  const pages = [
+    '/compte',
+    '/panier',
+    '/a-propos',
+    '/accessibilite',
+    '/conditions',
+    '/confidentialite',
+    '/contact',
+    '/une-page-qui-n-existe-pas',
+  ];
+  const wider = [];
+  for (const width of SIZES) {
+    for (const route of pages) {
+      const ctx = await browser.newContext({
+        baseURL: ORIGIN(PORTS.web),
+        viewport: viewport(width),
+      });
+      const page = await ctx.newPage();
+      await page.goto(route);
+      // The empty cart and the unknown page are an empty state: their title is its first line.
+      const emptyState = EMPTY_STATES[route];
+      const title = emptyState
+        ? page.getByText(emptyState, { exact: true })
+        : page.getByRole('heading', { level: 1 }).first();
+      await expect(title, `${route} à ${width} px`).toBeVisible({ timeout: 30_000 });
+      await page.waitForLoadState('networkidle');
+      await settled(page);
+      const extra = await overflow(page);
+      if (extra > 0) wider.push(`${route} à ${width} px : +${extra} px`);
+      await ctx.close();
+    }
+  }
+  expect(wider).toEqual([]);
+});
+
+test('SPEC-045-05-SC02 (FEAT-045-AC09) — pages d’un client : rien de plus large que l’écran aux 7 tailles, chacune avec son titre', async ({
+  browser,
+}) => {
+  const pages = [
+    ['/compte', 'Compte'],
+    ['/profil', 'Mon profil'],
+    ['/adresses', 'Mes adresses'],
+    ['/adresses?ajout=1', 'Nouvelle adresse'],
+    ['/commandes', 'Mes commandes'],
+    [`/commandes/${cancelled.id}`, null],
+    ['/panier', 'Mon panier'],
+  ];
+  const wider = [];
+  for (const width of SIZES) {
+    for (const [route, name] of pages) {
+      const ctx = await signedInContext(browser, 'web', customer, { viewport: viewport(width) });
+      const page = await ctx.newPage();
+      await page.goto(route);
+      const title = name
+        ? page.getByRole('heading', { name, exact: true }).first()
+        : page.getByRole('heading', { level: 1 }).first();
+      await expect(title, `${route} à ${width} px`).toBeVisible({ timeout: 30_000 });
+      await page.waitForLoadState('networkidle');
+      await settled(page);
+      const extra = await overflow(page);
+      if (extra > 0) wider.push(`${route} à ${width} px : +${extra} px`);
+      await ctx.close();
+    }
+  }
+  expect(wider).toEqual([]);
+});
+
+test('SPEC-045-03-SC04 (FEAT-045-AC07) — vider les instructions d’une adresse : le serveur les efface vraiment', async ({
+  browser,
+}) => {
+  const ctx = await signedInContext(browser, 'web', customer, { viewport: viewport(390) });
+  const page = await ctx.newPage();
+  await page.goto('/adresses');
+  const card = page.getByRole('listitem').filter({ hasText: LABEL });
+  await expect(card).toBeVisible({ timeout: 30_000 });
+  await card.getByRole('button', { name: /^Modifier/ }).click();
+  const field = page.getByLabel('Instructions de livraison (facultatif)');
+  await expect(field).toHaveValue('Sonnez deux fois');
+  await field.fill('');
+  const saved = page.waitForResponse(
+    (r) =>
+      r.request().method() === 'PATCH' &&
+      new URL(r.url()).pathname === `/v1/users/me/addresses/${address.id}`,
+  );
+  await page.getByRole('button', { name: 'Enregistrer', exact: true }).click();
+  expect((await saved).ok()).toBe(true);
+
+  const again = await call(customer.access, 'GET', `/users/me/addresses/${address.id}`);
+  expect(again.instructions).toBeNull();
+  await ctx.close();
+});

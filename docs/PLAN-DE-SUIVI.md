@@ -58,11 +58,36 @@ nouvel écran ajoute sa fonction au SDK (`packages/sdk`) : jamais d'appel direct
       n'a pas été faite). **Fait (13 déc.)** : vérifié dans Chrome, jetons de 900 s, quatre applications ouvertes 18 min (tableau du restaurant, console admin, application livreur, page d'une commande du site) : chacune renouvelle sa session vers 14 min sans renvoi à la connexion et rouvre sa connexion en direct ; après le renouvellement, une nouvelle commande arrive sur le tableau, l'annulation d'une commande sur la page du client, la liste des commandes se relit dans l'admin, et une offre plein écran arrive au livreur (vu avec des jetons de 60 s). Audit `FE-02` résolu.
 - [ ] **F-03** (P0) Mettre les textes définitifs dans `/conditions`, `/confidentialite`, `/a-propos` et
       `/contact` (textes provisoires aujourd'hui). Attend A-08.
-- [ ] **F-04** (P1) Finir la vérification du message anglais « Failed to fetch » (audit `FE-15` :
-      correction sur `main` depuis la 0.40.0, vérifiée en partie).
-- [ ] **F-05** (P2) « Se déconnecter de tous les appareils » dans la page Compte (`POST /auth/logout-all`).
-- [ ] **F-06** (P2) Changer d'avis sur un paiement mobile money en attente, par exemple pour passer aux
-      espèces (`POST /payments/:id/cancel`).
+- [x] **F-04** (P1) Finir la vérification du message anglais « Failed to fetch » (audit `FE-15` :
+      correction sur `main` depuis la 0.40.0, vérifiée en partie). **Fait (0.52.0, 25 déc., FEAT-045)** :
+      `scripts/e2e/browser/network-cut.spec.mjs` coupe le serveur dans le navigateur, dans les quatre applications
+      (site, console admin, console restaurant, application livreur) : la connexion par code dit « Connexion au serveur
+      impossible. Vérifiez votre connexion Internet, puis réessayez. », et une action dans chacune (le total du panier,
+      les commandes de l'admin, la disponibilité d'un plat, « En ligne » du livreur) dit sa phrase française ; jamais
+      « Failed to fetch » ni un autre texte du navigateur. Audit `FE-15` résolu. Le livreur relit son état après le
+      refus et son accueil devient « Connexion au serveur impossible. » : à revoir avec son portail (FEAT-045-Q21).
+- **F-05** (P2, retirée : ni faite, ni à faire) « Se déconnecter de tous les appareils » dans la page Compte
+  (`POST /auth/logout-all`).
+  **Retiré (25 déc., décision de l'utilisateur, FEAT-045-Q24)** : une seule façon de se déconnecter,
+  « Déconnexion » sur la page Compte et « Se déconnecter » en bas de « Mon profil », comme aujourd'hui. Construit
+  puis retiré avant toute publication : rien de cette tâche n'est livré ; `POST /auth/logout-all` reste dans l'API.
+- [x] **F-06** (P2) Changer d'avis sur un paiement mobile money en attente, par exemple pour passer aux
+      espèces (`POST /payments/:id/cancel`). **Fait (0.52.0, 25 déc., FEAT-045)** : « Choisir un autre moyen de
+      paiement » à l'étape du paiement du panier et sur la page de la commande, puis la fenêtre « Payer autrement ? » :
+      les paiements mobile money en attente de la commande sont annulés un par un, puis les moyens permis sont
+      proposés de nouveau (un autre opérateur ou les espèces). Une clé neuve à chaque changement ; le paiement en
+      attente est retrouvé après un rechargement dans ce navigateur ; après « J'ai payé », la commande ne propose plus
+      de changer de moyen (l'argent est peut-être parti). Vérifié sur le banc avec Airtel Money et Tigo Cash. Sur un
+      autre téléphone : B-93.
+- [x] **F-85** (P2) Le site pour les clients seulement (demande de l'utilisateur du 25 déc., FEAT-045-Q25).
+      **Fait (0.52.0, 25 déc., FEAT-045)** : rien sur le site n'invite plus à devenir livreur ni à inscrire un
+      restaurant — la bande « Travailler avec DJAFAT » de l'accueil, la section de « À propos » et la carte de « Mon
+      profil » sont retirées ; « Créer un compte » ouvre directement le formulaire du client, sans « Quel compte
+      voulez-vous créer ? ». Les liens « Pas encore de compte ? » de l'application livreur et de la console restaurant
+      ouvrent encore leur formulaire sur le site, en deux étapes, jusqu'à ce que ces portails aient le leur : chaque
+      portail sa connexion et son inscription, à son adresse (demande de l'utilisateur du 26 déc., FEAT-045-Q36 ;
+      F-86, F-87, F-88). L'application client Expo garde le choix du type (après le pilote). La même règle pour les
+      portails livreur et restaurant, avec leur PR.
 - À brancher quand le backend est prêt :
   - [ ] **F-07** (P1) Le nom du restaurant dans « Mes commandes », sans relire la liste publique.
         Attend B-41.
@@ -92,6 +117,13 @@ nouvel écran ajoute sa fonction au SDK (`packages/sdk`) : jamais d'appel direct
 - [ ] **F-23** (P1) Les versements et les ventes par jour dans le Relevé. Attend B-33.
 - [ ] **F-24** (P2) Le retard compté depuis l'acceptation, et non depuis l'arrivée. Attend B-32.
 - [ ] **F-25** (P2) Une pause qui se lève toute seule après une durée choisie. Attend B-34.
+- [ ] **F-87** (P1) S'inscrire dans la console restaurant, à son adresse (`resto.djafat.com`), et non plus sur le site
+      (demande de l'utilisateur du 26 déc., FEAT-045-Q36) : « Pas encore de compte ? Inscrire mon restaurant » ouvre
+      le formulaire en deux étapes de la console (« Vous », puis le nom du restaurant et son quartier ;
+      `POST /auth/register`, puis le code), suivi du dossier en 5 étapes déjà là ; un compte qui existe déjà,
+      connecté, inscrit son restaurant là aussi (`POST /me/roles/restaurant`) au lieu de « Ce compte n'est rattaché à
+      aucun restaurant DJAFAT. ». Le formulaire du restaurant sur le site (`/compte?inscription=restaurant`,
+      `/profil?devenir=restaurant`) part avec cette PR. Rien de nouveau côté serveur.
 
 ### 2.3 Console admin (`apps/admin`)
 
@@ -129,6 +161,10 @@ Nouveaux écrans, routes déjà là :
 - [ ] **F-37** (P2) Livraisons à la main : voir, créer, annuler une livraison (`GET /deliveries/:id`,
       `POST /deliveries`, `POST /deliveries/:id/cancel`). Attend B-28 (savoir si ces routes sont faites
       pour l'équipe).
+- [ ] **F-88** (P2) L'équipe dans la console admin, à son adresse (`admin.djafat.com`) (demande de l'utilisateur du
+      26 déc., FEAT-045-Q36) : la connexion y est déjà ; l'inscription, à décider avec l'utilisateur avant ce portail.
+      Aujourd'hui, un administrateur donne le rôle à un compte qui existe (« Utilisateurs »,
+      `POST /admin/users/:id/roles`, avec la double authentification) ; l'API n'a pas d'inscription de l'équipe.
 
 À brancher quand le backend est prêt :
 
@@ -164,6 +200,13 @@ Nouveaux écrans, routes déjà là :
 - [ ] **F-57** (P2) Changer de fournisseur de fonds de carte si besoin. Attend A-13.
 - [ ] **F-59** (P1) Donner au livreur le numéro marchand DJAFAT où envoyer ses espèces. Attend B-15.
 - [ ] **F-58** (P3) Les offres quand l'application est fermée, la position en arrière-plan. Attend B-14.
+- [ ] **F-86** (P1) S'inscrire dans l'application livreur, à son adresse (`livreur.djafat.com`), et non plus sur le
+      site (demande de l'utilisateur du 26 déc., FEAT-045-Q36) : « Pas encore de compte ? Devenir livreur » ouvre le
+      formulaire en deux étapes de l'application (« Vous », puis le véhicule, le quartier, la date de naissance et les
+      conditions ; `POST /auth/register`, puis le code), suivi du dossier déjà là ; un compte qui existe déjà,
+      connecté, devient livreur là aussi (`POST /me/roles/courier`) au lieu de « Ce compte n'est pas enregistré comme
+      livreur DJAFAT. ». Le formulaire du livreur sur le site (`/compte?inscription=livreur`,
+      `/profil?devenir=livreur`) part avec cette PR. Rien de nouveau côté serveur.
 
 ### 2.5 Application client Expo (`apps/mobile`) — après le pilote
 
@@ -175,14 +218,29 @@ Nouveaux écrans, routes déjà là :
 
 - [ ] **F-70** (P1) Finir la vérification de `TEST-10` : deux passages Windows de plus (deux tests de
       connexion du site au bord de la limite de 5 s). **Correction faite (0.42.1, 13 déc.)** : `Errors.spec.tsx` tape aussi sans délai (7 tests : 740 → 443 ms en local) ; reste à voir trois passages Windows de suite.
+      **Corrigé de nouveau (0.52.0, 25 déc., FEAT-045), à cocher quand le passage Windows de sa pull request l'aura
+      montré** : 26 passages Windows de suite sans échec depuis la correction (13 au 24 déc.) ;
+      le plus lent des tests de connexion de chaque passage de 1,5 à 4,2 s (SPEC-029-03-SC01, 4 163 ms le 18 déc.), donc
+      pas encore « bien sous la limite ». Ce test et SPEC-029-03-SC02 remplissent maintenant le compte d'un seul
+      changement par champ (`setAccount`), le chemin vers le code et non ce qu'ils vérifient ; leurs vérifications ne
+      changent pas, et `Steps.spec.tsx` et `Errors.spec.tsx` tapent toujours le compte touche par touche
+      (FEAT-045-Q23). Reste à relever le temps de SPEC-029-03-SC01 dans ce passage Windows, ici et dans le
+      `progress.md` de FEAT-045, puis cocher (la pull request suivante, si celle-ci est déjà fusionnée).
 - [x] **F-71** (P1) Des tests de bout en bout dans un navigateur : commande → acceptation → livraison →
       code (audit `TEST-02`, tâche T-602). Aujourd'hui `verify` les dit « indisponibles ». **Fait (0.44.0, 13 déc., FEAT-037)** : `pnpm test:e2e` construit et lance l'API, le worker, le site, les deux consoles et l'application livreur contre une base de test, puis Playwright (Chrome) joue la commande en espèces du site jusqu'à « Livrée » (restaurant, livreur, code) et l'annulation par un admin avec son code à six chiffres ; un travail de la CI le lance sur chaque pull request qui touche du code, `verify --full` aussi quand la base répond. Vert 5 fois de suite en local sur une base neuve. Prochains parcours possibles : mobile money, commande par téléphone.
 - [x] **F-72** (P1) Mesurer l'accessibilité et la vitesse sur un téléphone d'entrée de gamme en 3G (audit
       `QA-01`). **Fait (0.44.0, 13 déc., FEAT-037)** : Lighthouse sur 9 pages (site, application livreur, tableau du restaurant), `node scripts/e2e/browser/measure.mjs` ; accessibilité 100 partout après correction (badge « Fermé temporairement » illisible sur l'accueil, titres des plats `h4` → `h3`) ; décalage de mise en page sous 0,1 partout (le pied de page poussé sur le compte, une commande et un plat : 0,19 → 0,001) ; photos de plat d'un tiers plus légères. Reste la vitesse du premier chargement : F-75, F-76.
-- [ ] **F-73** (P3) Petites dettes : les routes typées jamais vérifiées (`FE-07`) ; revoir puis fermer
+- [x] **F-73** (P3) Petites dettes : les routes typées jamais vérifiées (`FE-07`) ; revoir puis fermer
       `FE-06` (petits défauts d'interface, sans doute réglés par la refonte) ; dans le kit, `Input`
       désigne encore son aide cachée quand une erreur s'affiche (`aria-describedby`, vu le 13 déc. ; corrigé
       dans `Select`). **`Input` corrigé (0.42.1, 13 déc., `FE-17`)** ; restent `FE-07` et `FE-06`.
+      **Fait (0.52.0, 25 déc., FEAT-045)** : `FE-07` — `.next` n'est plus exclu de `apps/web/tsconfig.json` et
+      `typecheck` lance `next typegen` avant `tsc` : un lien vers une page qui n'existe pas fait échouer la vérification
+      des types et la construction du site (essayé avec `/nope`) ; les trois liens construits sont typés (`as Route`),
+      `typed-routes.spec.ts` garde la configuration. `FE-06` revu et fermé sur le code, avec un coup d'œil dans le
+      navigateur à 390 et 1366 px : l'icône du site servie, la barre du site sur une ligne, les statuts lisibles dans la
+      console, le livreur par son nom, des erreurs de connexion claires ; deux replis notés (aucun fichier
+      `/favicon.ico` à la racine, « Livreur » et 8 caractères quand le nom manque).
 - [x] **F-75** (P1) Alléger le premier chargement du site et des consoles. Mesuré le 13 déc. (FEAT-037,
       cache vide, téléphone d'entrée de gamme) : 380 à 570 Kio par page du site, contenu principal en 11 à 15 s en
       3G lente (3,2 à 4,8 s en 4G lente) ; tableau du restaurant 304 Kio, 11 s. Pistes, à mesurer une à une avant
@@ -271,6 +329,7 @@ Nouveaux écrans, routes déjà là :
 - **L'argent juste (espèces et mobile money) :** F-53, F-47, F-59, F-23, F-34, F-35, F-46 (faits : F-30,
   F-31, F-51).
 - **Le support pendant le pilote :** F-38, F-39, F-40, F-41, F-32.
+- **Chaque portail chez lui (connexion et inscription à son adresse) :** F-86, F-87, F-88.
 - **La qualité :** F-02, F-04, F-70, F-71, F-72, F-75, F-76, F-77, F-78, F-79, F-80, F-81 (faits : F-02, F-71, F-72,
   F-75, F-76, F-77, F-78, F-79).
 
@@ -407,6 +466,27 @@ dossier de la feature citée.
       détail (`addresses.service.ts`) ; avec `details: [{ path: 'landmarkId' }]`, le site dirait « Ce repère n’est plus
       proposé : choisissez-en un autre. » sous le champ, au lieu de « Impossible d’enregistrer cette adresse pour le
       moment. Réessayez. » en haut (qui échoue de nouveau).
+- [ ] **B-92** (P2) Vider en la modifiant le nom d'une adresse, sa rue ou son « Autre précision » :
+      `PATCH /users/me/addresses/:id` refuse `null` et `""` pour `label`, `street` et `landmark` (`.min(1)` sans
+      `.nullable()`, `addresses.schema.ts`), alors qu'il accepte `null` pour `instructions` et `doorHint`. Un texte
+      vidé reste donc enregistré, et le livreur le lit encore. Le site efface déjà les instructions et l'indication
+      pour le portail (FEAT-045, SPEC-045-03) ; il enverra `null` pour les trois autres dès que le serveur l'acceptera.
+- [ ] **B-93** (P2) Les paiements d'une commande pour sa cliente (par exemple `GET /orders/:id/payments`, ou
+      `GET /payments?orderId=`) : aujourd'hui aucune route ne les donne, il faut l'identifiant d'un paiement
+      (`GET /payments/:id`). Le site retrouve un paiement mobile money commencé, après un rechargement, seulement dans le
+      navigateur qui l'a commencé (`localStorage`, FEAT-045, SPEC-045-02 R8) : sur un autre téléphone, la page de la
+      commande propose de nouveau les moyens de paiement. → F-06
+- [ ] **B-94** (P3) `POST /payments/:id/cancel` et le paiement en espèces d'une commande : seul l'état est vérifié
+      (`pending` ou `authorized`, `payments.service.ts`, `doCancelPayment`), donc la cliente peut l'annuler par l'API.
+      Le site ne le demande jamais (FEAT-045, SPEC-045-02 R6). À décider : le refuser (409), ou dire ce que devient la
+      commande.
+- [ ] **B-95** (P2) `POST /payments/:id/cancel` annule un paiement mobile money déjà déclaré payé : la cliente
+      a touché « J'ai payé » (`transferClaim` écrit, le paiement reste `pending`) et l'annulation passe quand même
+      (`doCancelPayment`, `payments.service.ts`). L'argent envoyé ne se rapproche plus (`autoMatchReceipt` ne lit que
+      les paiements `pending`) : remboursement à la main. Le site ne propose plus de changer après « J'ai payé »,
+      ni pendant qu'il attend sa réponse, ni quand un autre onglet l'a eue (FEAT-045, SPEC-045-02 R1) ; restent une
+      réponse perdue (réseau) et un autre téléphone. Demandé : refuser l'annulation d'un paiement déclaré (409 avec un
+      code à lui, que le site dira en français). → F-06
 
 ### 3.6 Pour la connexion (toutes les applications)
 

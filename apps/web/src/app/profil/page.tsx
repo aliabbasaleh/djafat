@@ -35,6 +35,7 @@ import {
   isAuthenticated,
   setSession,
 } from '@/lib/auth-storage';
+import { compteHref } from '@/lib/account';
 import { signOut } from '@/lib/session';
 import type { AuthMethods } from '@/components/account/LoginPanel';
 import { PasswordSection } from '@/components/account/PasswordSection';
@@ -55,6 +56,12 @@ interface EmailValues {
 const nameRule = (_field: NameField, name: string): string | null => personNameError(name);
 const emailRule = (field: EmailField, v: EmailValues): string | null =>
   field === 'email' ? loginEmailError(v.email) : loginPasswordError(v.emailPassword);
+
+/**
+ * SPEC-045-01-SC08 (review FEAT-045 S1): the sign-in brings the account back to this very page,
+ * `?devenir=` included — `/compte?redirect=%2Fprofil%3Fdevenir%3Dlivreur`.
+ */
+const signInHere = (): Route => compteHref(`/profil${window.location.search}`) as Route;
 
 /**
  * "Mon profil": the name shown to the courier and the restaurant, the phone
@@ -99,7 +106,7 @@ export default function ProfilePage() {
     } catch (err) {
       if (err instanceof ApiClientError && err.status === 401) {
         clearSession();
-        router.push('/compte?redirect=/profil' as Route);
+        router.push(signInHere());
       }
     }
   }, [router]);
@@ -118,7 +125,7 @@ export default function ProfilePage() {
 
   useEffect(() => {
     if (!isAuthenticated()) {
-      router.push('/compte?redirect=/profil' as Route);
+      router.push(signInHere());
       return;
     }
     void load();
@@ -422,15 +429,22 @@ export default function ProfilePage() {
           </form>
         </section>
 
-        <WorkSection
-          key={become ?? 'none'}
-          me={me}
-          initial={become}
-          onUpdated={setMe}
-          cardClassName={styles['card'] ?? ''}
-          labelClassName={styles['label'] ?? ''}
-          mutedClassName={styles['muted'] ?? ''}
-        />
+        {/*
+          FEAT-045 (SPEC-045-01 R3): the site speaks to customers only — this form shows only to an
+          account arriving from the courier app's or the restaurant console's sign-up link
+          (`/compte?inscription=…` then `/profil?devenir=…`).
+        */}
+        {become && (
+          <WorkSection
+            key={become}
+            me={me}
+            kind={become}
+            onUpdated={setMe}
+            cardClassName={styles['card'] ?? ''}
+            labelClassName={styles['label'] ?? ''}
+            mutedClassName={styles['muted'] ?? ''}
+          />
+        )}
 
         <PasswordSection
           me={me}
