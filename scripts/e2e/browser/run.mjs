@@ -19,6 +19,7 @@ import net from 'node:net';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { BACKEND, PHONES, PORTS, ORIGIN } from './support.mjs';
+import { isMainModule } from '../../pipeline/lib/common.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 const CACHE = path.join(ROOT, '.cache/e2e');
@@ -32,7 +33,7 @@ const CADDY_IMAGE = 'caddy:2.8.4-alpine';
 const CADDY_NAME = 'djafat-e2e-caddy';
 const CADDY_CA = path.join(CACHE, 'caddy-root.crt');
 const isWin = process.platform === 'win32';
-const children = [];
+export const children = [];
 
 function log(msg) {
   console.log(`[e2e] ${msg}`);
@@ -89,21 +90,27 @@ function run(cmd, args, env = {}, cwd = ROOT) {
   });
 }
 
-/** Start a long-running server in its own process group, its output in .cache/e2e/logs. */
-function start(name, cmd, args, env, cwd = ROOT) {
+/**
+ * Start a long-running server in its own process group, its output in .cache/e2e/logs.
+ * `shell` defaults to Windows needing one to resolve a `.cmd`/`.bat` launcher (`next.cmd`) — but a
+ * direct executable path (`process.execPath`) never needs one, on either OS, and `shell: true` on
+ * Windows mis-splits a path containing a space (e.g. `C:\Program Files\nodejs\node.exe`) because it
+ * is not quoted for `cmd.exe`. Callers that spawn `process.execPath` pass `shell: false` explicitly.
+ */
+export function start(name, cmd, args, env, cwd = ROOT, shell = isWin) {
   const out = fs.openSync(path.join(LOGS, `${name}.log`), 'w');
   const p = spawn(cmd, args, {
     cwd,
     env: { ...process.env, ...env },
     stdio: ['ignore', out, out],
     detached: !isWin,
-    shell: isWin,
+    shell,
   });
   children.push({ name, p });
   return p;
 }
 
-function stopAll() {
+export function stopAll() {
   for (const { p } of children) {
     try {
       if (isWin) spawn('taskkill', ['/pid', String(p.pid), '/T', '/F']);
@@ -336,8 +343,8 @@ async function main() {
   log(`starting Caddy (${CADDY_IMAGE}, HTTPS and HTTP/2 like production)`);
   await startCaddy();
   log('starting the API and the worker');
-  start('api', process.execPath, ['apps/api/dist/main.js'], server);
-  start('worker', process.execPath, ['apps/worker/dist/main.js'], server);
+  start('api', process.execPath, ['apps/api/dist/main.js'], server, ROOT, false);
+  start('worker', process.execPath, ['apps/worker/dist/main.js'], server, ROOT, false);
   await waitFor(`http://127.0.0.1:${BACKEND.api}/v1/health`, 'api');
 
   log('starting the site and the consoles');
@@ -392,16 +399,19 @@ async function main() {
   process.exit(code);
 }
 
-process.on('SIGTERM', () => {
-  stopAll();
-  process.exit(143);
-});
-process.on('SIGINT', () => {
-  stopAll();
-  process.exit(130);
-});
-main().catch((err) => {
-  console.error(`[e2e] ${err.message}`);
-  stopAll();
-  process.exit(1);
-});
+// Guarded so a non-regression test can `import { start, stopAll }` without running the orchestration.
+if (isMainModule(import.meta.url)) {
+  process.on('SIGTERM', () => {
+    stopAll();
+    process.exit(143);
+  });
+  process.on('SIGINT', () => {
+    stopAll();
+    process.exit(130);
+  });
+  main().catch((err) => {
+    console.error(`[e2e] ${err.message}`);
+    stopAll();
+    process.exit(1);
+  });
+}
