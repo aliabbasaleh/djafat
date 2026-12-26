@@ -11,7 +11,7 @@ GitHub. La feuille de route à jour est dans [`ROADMAP.md`](ROADMAP.md).
    **Add people**, rôle _Write_). Le collègue accepte l'invitation reçue par e-mail.
 2. **Installer** sur l'ordinateur (Windows, Mac ou Linux) :
    - [Git](https://git-scm.com/downloads)
-   - [Node.js 22](https://nodejs.org/) (version LTS)
+   - [Node.js 22](https://nodejs.org/) (version LTS, 22.12 ou plus récent)
    - [Docker Desktop](https://www.docker.com/products/docker-desktop/) (lancé)
    - un éditeur, par exemple [VS Code](https://code.visualstudio.com/)
 3. **Récupérer le code** (dans un terminal) :

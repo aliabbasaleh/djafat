@@ -1,10 +1,10 @@
 {
   "name": "djafat",
-  "version": "0.51.1",
+  "version": "0.51.3",
   "private": true,
   "description": "DJAFAT — plateforme de livraison multi-plateforme (Tchad). Monorepo.",
   "engines": {
-    "node": ">=20 <25",
+    "node": "^20.19.0 || >=22.12.0 <25",
     "pnpm": ">=9"
   },
   "packageManager": "pnpm@9.15.4",
@@ -54,6 +54,7 @@
   "pnpm": {
     "overrides": {
       "node-forge": "^1.4.4",
+      "plist": "5.0.1",
       "semver@>=6.0.0 <6.3.2": "6.3.2",
       "semver@>=7.0.0 <7.8.6": "7.8.6",
       "ws@8": "^8.23.0"

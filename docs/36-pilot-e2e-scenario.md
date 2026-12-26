@@ -36,7 +36,7 @@ Tout ce qui suit réutilise les scripts déjà présents dans le dépôt (`packa
 
 ### 0.0 Prérequis
 
-Node ≥ 20, pnpm ≥ 9 (`corepack enable`), Docker + Docker Compose v2. Sous Windows sans
+Node ^20.19 ou ≥ 22.12 (< 25), pnpm ≥ 9 (`corepack enable`), Docker + Docker Compose v2. Sous Windows sans
 Docker Desktop natif : Docker à l'intérieur de WSL2 fonctionne aussi — mais aucune
 distribution WSL n'était installée au moment de la rédaction (voir rapport).
 
