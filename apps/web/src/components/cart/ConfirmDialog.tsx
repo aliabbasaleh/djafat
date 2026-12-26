@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 import { AdaptiveDialog, Text } from '@djafat/ui';
-import { Button } from '@/components/ui-client';
+import { Alert, Button } from '@/components/ui-client';
 import styles from './Cart.module.css';
 
 /**
@@ -18,6 +18,7 @@ export function ConfirmDialog({
   cancelLabel = 'Garder',
   confirmVariant = 'danger',
   busy = false,
+  error = null,
   onConfirm,
   onClose,
   returnFocus,
@@ -31,6 +32,11 @@ export function ConfirmDialog({
   /** FEAT-043: « Remplacer » keeps FEAT-027's main button. */
   readonly confirmVariant?: 'danger' | 'primary';
   readonly busy?: boolean;
+  /**
+   * FEAT-045 (SPEC-045-02 R10): why the confirmed action failed, said in the window, which stays
+   * open so that the button can try again.
+   */
+  readonly error?: string | null;
   readonly onConfirm: () => void;
   readonly onClose: () => void;
   /**
@@ -72,6 +78,7 @@ export function ConfirmDialog({
       }
     >
       <Text>{message}</Text>
+      {error && <Alert tone="danger">{error}</Alert>}
     </AdaptiveDialog>
   );
 }

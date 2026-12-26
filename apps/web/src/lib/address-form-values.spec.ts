@@ -73,6 +73,37 @@ describe('SPEC-044-02 R4 — la position déjà enregistrée', () => {
   });
 });
 
+// FEAT-045 (SPEC-045-03): emptying the instructions while editing erases them.
+describe('SPEC-045-03 — vider les instructions d’une adresse les efface', () => {
+  it('SPEC-045-03-SC01 — en modifiant, les instructions vidées (ou laissées en espaces) partent à `null`', () => {
+    const values = editAddressValues(address({ instructions: 'Sonnez deux fois' }));
+    expect(values.instructions).toBe('Sonnez deux fois');
+    expect(toAddressInput({ ...values, instructions: '' }, true).instructions).toBeNull();
+    expect(toAddressInput({ ...values, instructions: '   ' }, true).instructions).toBeNull();
+  });
+
+  it('SPEC-045-03-SC02 — une nouvelle adresse aux instructions vides n’envoie pas la clé', () => {
+    const values = { ...newAddressValues('+23566000001'), quartier: 'Klemat', instructions: '' };
+    expect(toAddressInput(values, false)).not.toHaveProperty('instructions');
+    expect(toAddressInput({ ...values, instructions: '  ' }, false)).not.toHaveProperty(
+      'instructions',
+    );
+  });
+
+  it('SPEC-045-03-SC03 — un texte gardé part sans les espaces autour', () => {
+    const values = editAddressValues(address());
+    expect(toAddressInput({ ...values, instructions: '  Portail bleu  ' }, true).instructions).toBe(
+      'Portail bleu',
+    );
+    expect(
+      toAddressInput(
+        { ...newAddressValues(null), quartier: 'Klemat', instructions: ' Portail bleu ' },
+        false,
+      ).instructions,
+    ).toBe('Portail bleu');
+  });
+});
+
 describe('SPEC-044-03 R1 — des changements non enregistrés', () => {
   it('SPEC-044-03-SC02 — le numéro prérempli compte comme une valeur d’ouverture', () => {
     expect(

@@ -64,9 +64,10 @@
 
 **Accueil et liste des restaurants**
 
-- [x] **R-14** Accueil : trois points de confiance (paiement à la livraison ou mobile money, livreurs du
-      quartier, suivi en direct), la bande « Devenir livreur · Inscrire mon restaurant », « Recommander » la
-      dernière commande d'un client connecté. Fait : FEAT-043 (0.50.0).
+- [x] **R-14** Accueil : trois points de confiance (paiement à la livraison ou mobile money, livreurs du quartier,
+      suivi en direct), la bande « Devenir livreur · Inscrire mon restaurant », « Recommander » la dernière
+      commande d'un client connecté. Fait : FEAT-043 (0.50.0). La bande est retirée en 0.52.0 (FEAT-045) : le site
+      ne parle qu'aux clients.
 - [x] **R-15** Liste : une rangée de filtres collée en haut (Ouvert maintenant, Mieux notés, Plus rapides,
       catégories) au lieu du formulaire ; sur téléphone, le tri dans une fenêtre par le bas. Fait : FEAT-043 (0.50.0),
       sur une ligne à toutes les largeurs ; une catégorie cherche son nom, **attend B-86** pour un vrai filtre.
@@ -81,6 +82,14 @@
       erreurs que la connexion (FEAT-029) : erreur dite en quittant le champ, résumé, ce qui est tapé gardé.
 - [ ] **R-18** La vitesse visée par le plan : contenu principal en moins de 2,5 s sur un téléphone ralenti.
       Aujourd'hui en 3G lente réelle : accueil 4,2 s, restaurant 6,3 s (`measure.mjs`, audit `FE-18`).
+      **Mesurée de nouveau (FEAT-045, 0.52.0, 25 déc. ; visiteur, médiane de 6 passages)** : en 3G lente (`--real`),
+      accueil 4,0 s et page d'un restaurant 5,8 s ; en 4G lente (`--slow4g`, la cible de `docs/03`), 1,5 s et 2,1 s ;
+      `main` et la branche égaux, puis la construction finale (26 déc.) à 26 ms au plus de `main`. Essayés : les
+      styles écrits dans la page (`experimental.inlineCss`) font gagner 1,2 s à l'accueil mais perdre 1,4 s à la page
+      d'un restaurant (sa photo part plus tard) — retirés. En 3G lente, la page puis sa photo attendent chacune
+      1,5 s : 2,5 s n'y est pas atteignable pour une page dont le contenu principal est une photo. Reste à décider
+      quel profil compte (FEAT-045-Q12) ; une dernière piste, la police sans préchargement, défait FEAT-038-Q01 et
+      attend l'accord de l'utilisateur. Aucune piste trouvée qui ne dépende que du serveur.
 
 ## 2. Application livreur
 
@@ -101,7 +110,12 @@
 - [ ] **R-24** Un seul tableau (`DataTable`) dans `packages/ui`, au lieu des deux copies de l'admin et du
       restaurant.
 - [ ] **R-25** Une vérification automatique « aucune page plus large que l'écran », aux 7 tailles d'essai,
-      dans `pnpm test:e2e` (faite à la main jusqu'ici).
+      dans `pnpm test:e2e` (faite à la main jusqu'ici). **Le site fait (FEAT-045, 0.52.0)** :
+      `scripts/e2e/browser/site-pages.spec.mjs` ouvre aux 7 tailles les pages des visiteurs (compte, panier vide, les
+      cinq pages d'information, la page introuvable) et celles d'un client (compte, profil, adresses et leur
+      formulaire, commandes, une commande annulée, panier). En la faisant tourner, un défaut vu et corrigé : sur la
+      connexion, « WhatsApp » sortait de son bouton sous 370 px environ. Restent les écrans des deux consoles et de
+      l'application livreur, avec leurs portails (FEAT-045-Q07, Q22).
 
 ## Ordre proposé
 
@@ -110,7 +124,9 @@
    seulement : les nouveaux essais sont dans F-82, au propriétaire), derniers émoji : R-10, R-11, R-13, R-16.
 3. ~~**FEAT-043**~~ (fait, 0.50.0) — accueil et liste des restaurants : R-14, R-15.
 4. ~~**FEAT-044**~~ (fait, 0.51.0) — formulaires des adresses et du profil : R-17.
-5. R-20 avec la nouvelle construction de l'application livreur (F-50).
-6. R-21 à R-25, petits, ensemble ; R-18 mesurée après FEAT-041 à FEAT-043.
+5. ~~**FEAT-045**~~ (fait, 0.52.0) — la fin du plan pour le site : R-25 pour ses pages, R-18 mesurée de nouveau (pas
+   cochée : le profil à choisir, FEAT-045-Q12), avec F-04, F-06, F-73 et F-85 du plan de suivi.
+6. R-20 avec la nouvelle construction de l'application livreur (F-50).
+7. R-21 à R-24, petits, ensemble ; R-25 pour les deux consoles et l'application livreur, avec leurs portails.
 
 Chaque feature : questions d'abord, puis le `feature.md` à confirmer, puis la construction.

@@ -1,6 +1,6 @@
 // FEAT-043: the home page and the restaurant list in a real browser, on the production build — the
-// three trust points (lines on a phone, columns on a computer) and the sign-up band at the end of
-// the home page; the list's row of filters stuck under the site's bar, sideways on a phone, and
+// three trust points (lines on a phone, columns on a computer), and since FEAT-045 (SPEC-045-01 R1)
+// no sign-up of the other portals at the end of the home page; the list's row of filters stuck under the site's bar, sideways on a phone, and
 // « Trier » opening its sheet or its menu; the greeting's line kept for a signed-in visit
 // (SPEC-043-01 v2 point 6). Nothing is ordered or changed.
 import { expect, test } from '@playwright/test';
@@ -40,7 +40,7 @@ async function visitorPage(browser, width, route) {
   return { ctx, page };
 }
 
-test('SPEC-043-01-SC02, SPEC-043-01-SC05 (FEAT-043-AC01, AC06, AC10) — l’accueil : trois lignes à 390 px, trois colonnes à 1366 px, la bande à la fin, rien de plus large que l’écran aux 7 tailles', async ({
+test('SPEC-043-01-SC02, SPEC-043-01-SC05, SPEC-045-01-SC01 (FEAT-043-AC01, AC06, AC10; FEAT-045-AC01) — l’accueil : trois lignes à 390 px, trois colonnes à 1366 px, « Voir tous les restaurants » à la fin sans invitation à devenir livreur ni à inscrire un restaurant, rien de plus large que l’écran aux 7 tailles', async ({
   browser,
 }) => {
   for (const width of SIZES) {
@@ -73,19 +73,21 @@ test('SPEC-043-01-SC02, SPEC-043-01-SC05 (FEAT-043-AC01, AC06, AC10) — l’acc
       expect(box.x + box.width, `point at ${width} px`).toBeLessThanOrEqual(width);
     }
 
-    const band = page.getByRole('region', { name: 'Travailler avec DJAFAT' });
-    await expect(band).toBeVisible();
-    await expect(band.getByRole('link', { name: 'Devenir livreur' })).toHaveAttribute(
-      'href',
-      '/compte?inscription=livreur',
-    );
-    // The page's last block is the band itself.
+    // FEAT-045 (SPEC-045-01 R1): the page ends with « Voir tous les restaurants »; nothing on it
+    // invites to become a courier or to register a restaurant.
+    const seeMore = page.getByRole('link', { name: 'Voir tous les restaurants' });
+    await expect(seeMore).toBeVisible();
     expect(
-      await band.evaluate((section) => section === section.closest('main')?.lastElementChild),
-      `band last at ${width} px`,
+      await seeMore.evaluate((link) =>
+        Boolean(link.closest('main')?.lastElementChild?.contains(link)),
+      ),
+      `« Voir tous les restaurants » last at ${width} px`,
     ).toBe(true);
-    const bandBox = await band.boundingBox();
-    expect(bandBox.x + bandBox.width, `band at ${width} px`).toBeLessThanOrEqual(width);
+    await expect(page.getByRole('region', { name: 'Travailler avec DJAFAT' })).toHaveCount(0);
+    await expect(page.getByText(/Devenir livreur|Inscrire mon restaurant/)).toHaveCount(0);
+    await expect(
+      page.locator('a[href*="inscription=livreur"], a[href*="inscription=restaurant"]'),
+    ).toHaveCount(0);
     expect(await overflow(page), `home page at ${width} px`).toBeLessThanOrEqual(0);
     await ctx.close();
   }

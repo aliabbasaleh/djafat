@@ -1,6 +1,6 @@
 ---
 feature: FEAT-031
-specs: [SPEC-031-01@1, SPEC-031-02@1, SPEC-031-03@1]
+specs: [SPEC-031-01@1, SPEC-031-02@1, SPEC-031-03@2]
 ---
 
 # FEAT-031 — Brief d'exécution

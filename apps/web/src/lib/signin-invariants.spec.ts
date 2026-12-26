@@ -10,7 +10,6 @@ const SCREENS = [
   'components/account/RegisterPanel.tsx',
   'components/account/CodeStep.tsx',
   'components/account/PasswordField.tsx',
-  'components/account/AccountTypeChoice.tsx',
   'components/account/SignupDone.tsx',
   'components/account/NeighbourhoodField.tsx',
 ];

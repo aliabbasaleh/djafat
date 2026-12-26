@@ -10,6 +10,141 @@ One entry per review of new commits against this documentation, newest first. Th
 
 ---
 
+## S-124 — 2026-12-26 — our 0.52.1: F-70 ticked on the Windows run of PR #82
+
+**Trigger:** our own commit, before pushing it to PR #82 (approved by the user: tick F-70 as 0.52.1, then merge when
+green). **Range:** `HEAD` `21d50d9..8de0191` — `0e45cf2` (S-123, docs_2 only, pushed with the branch) and `8de0191`
+(0.52.1: `package.json`, `docs/ROADMAP.md`, `docs/PLAN-DE-SUIVI.md`, FEAT-045's `progress.md`, `review.md`, `pr.md`,
+`clarifications.md`; documentation only). `origin/main` (`97ac125`) and the owner's branches unchanged.
+
+- **Changed, RUN (GitHub):** PR #82, opened on `0e45cf2`, passed every check — integration, lint · typecheck · test ·
+  build, the Windows setup, the browser journey, gitleaks, pnpm audit (the documentation job skipped, as on any pull
+  request that touches code). Its Windows run gives F-70's times: [`TEST-10`](../FINDINGS.md#test-10) note.
+- **Added, Removed, Fixed:** nothing in the code. Counts unchanged: 56 open, 47 resolved.
+- **Not verified:** the Windows run of `8de0191` itself, still to come; `TEST-10` needs two more runs with the change.
+- **Marker:** `HEAD` at `8de0191`; the rest unchanged.
+
+---
+
+## S-123 — 2026-12-26 — the owner's PR #79 to #81 merged; our branch `feat/site-finitions` (FEAT-045, 0.52.0)
+
+**Trigger:** before pushing our branch, in the sequence the user approved (commit, update from `main`, checks, this
+sync, push). **Range:** `origin/main` `769d4e6..97ac125` — PR #80 merged as `50e7a1b` (it contains #79's `8c18756`, so
+#79 shows merged), PR #81 as `97ac125` after `a926c73` (`main` merged in) and `58165f4` (« 0.51.4 »);
+`origin/fix/e2e-windows-node-spawn` `c1d8309..c1f47e2` (`701482d`, `e271226`: `main` merged in; `c1f47e2` « 0.51.5 »);
+`origin/docs/plan-commercial-p0-revision` `549bac7..58165f4`; `HEAD` `0a16ba7..21d50d9` — `422e33a` (S-122, docs_2
+only), `922bed3` (FEAT-045, 0.52.0), `199c1cc` (`main` merged in, three conflicts), `ec76a2e` (the plan's summary
+lines), `21d50d9` (the feature's review and PR documents), none pushed yet; three of them rebuilt before any push
+(below). PR #53, #58, #61, #65, #67 and the Copilot branch unchanged.
+
+- **Added (ours, CODE and RUN on the branch; details in `docs/features/FEAT-045-site-fin-du-plan/`):** the customer
+  site finished with the plan —
+  - F-04: `scripts/e2e/browser/network-cut.spec.mjs`, the API cut inside the browser in the four web apps
+    ([`FE-15`](../FINDINGS.md#fe-15)).
+  - F-06: « Payer autrement » — a mobile money payment still waiting can be cancelled to pay another way (the existing
+    `POST /payments/:id/cancel`, through a new `api.payments.cancel` in the SDK); the browser remembers the payments
+    it started (`djafat.payments`: number, operator, key and request, no amount). For the owner: B-92 to B-95 (a
+    payment is found only in the browser that started it, B-93; the API still accepts cancelling a cash payment, B-94,
+    or one declared paid, B-95).
+  - F-73: typed routes checked ([`FE-07`](../FINDINGS.md#fe-07)); [`FE-06`](../FINDINGS.md#fe-06) reviewed.
+  - F-85: the site for customers only — no invitation to the other portals: the home page's « Travailler avec DJAFAT »
+    band, the profile's card of the same name and the sign-up's account-type choice are gone; the courier and
+    restaurant sign-up forms open only from those portals' links until each portal has its own (plan F-86, F-87; F-88
+    for the admin team, to decide — the user's decision of 2026-12-26, FEAT-045-Q36).
+  - F-70: two sign-in tests fill the account in one change per field ([`TEST-10`](../FINDINGS.md#test-10)), ticked
+    after the pull request's Windows run. R-18 measured, not ticked ([`FE-18`](../FINDINGS.md#fe-18)). F-05 withdrawn
+    by the user (one way to sign out). New browser test `site-pages.spec.mjs`; `measure.mjs` gains `--visitor`,
+    `--runs`, `--out`, `--slow4g`.
+- **Added (`main`, read as branches in S-122, now merged):** `plist` 5.0.1; the seven advisories accepted until
+  2027-01-05 ([`DEP-01`](../FINDINGS.md#dep-01)); `engines.node` `^20.19.0 || >=22.12.0 <25`
+  ([`OPS-04`](../FINDINGS.md#ops-04)); the CTO review of the plan. `58165f4` adds only the plan's record of #80's
+  merge and the 0.51.4 journal line.
+- **Removed (our branch):** `apps/web/src/components/account/AccountTypeChoice.tsx` and the two « Travailler avec
+  DJAFAT » blocks above.
+- **Fixed (our branch, open until it merges):** [`FE-07`](../FINDINGS.md#fe-07) — fix present and its Verify step run
+  (a link to `/nope` fails `tsc` and `next build`); [`FE-15`](../FINDINGS.md#fe-15) — its Verify step run in the four
+  apps; [`FE-06`](../FINDINGS.md#fe-06) — every item reviewed, two fallbacks noted. Nothing resolved on `main`. Counts
+  unchanged: 56 open, 47 resolved.
+- **Changed, RUN:** pnpm audit passes again — on `main` (CI and Security runs of `50e7a1b` and `97ac125`), on PR #78
+  and, locally, on our branch (`pnpm check:audit`, 2026-12-26 16:22 UTC: 69 advisories, all baselined).
+  `verify --full` on `ec76a2e` (our branch, up to date with `main`, committed, nothing uncommitted): 13 of 13 pass,
+  the browser step on its own database.
+- **Learned:** gitleaks' `generic-api-key` rule flags a payment idempotency key written out in a test
+  (`key: 'pay-o-1-…'`, entropy 3.57): not a secret, but the pull request's gitleaks job scans every commit of the PR,
+  so it would have failed. The test now builds the key like its Airtel Money neighbour (same value, same assertions),
+  and the unpushed commits were rebuilt with only that change (`922bed3`, `199c1cc`, `ec76a2e`, formerly `0ce4b33`,
+  `0f3084f`, `1bd1bef`); nothing was added to `.gitleaks.toml`.
+- **Notes added:** [`FE-06`](../FINDINGS.md#fe-06), [`FE-07`](../FINDINGS.md#fe-07), [`FE-15`](../FINDINGS.md#fe-15),
+  [`FE-18`](../FINDINGS.md#fe-18), [`TEST-10`](../FINDINGS.md#test-10), [`DEP-01`](../FINDINGS.md#dep-01),
+  [`OPS-04`](../FINDINGS.md#ops-04); T-408 and T-501; `DEPLOYMENT_AND_ENVIRONMENT.md` (the Node range);
+  `UNMERGED_BRANCHES.md` (#78 to #81); `PROJECT_STATUS.md` (« Last synced »).
+- **Not verified:** our branch's checks are local (macOS); its hosted Linux and Windows runs come with its pull
+  request (`TEST-10` needs that Windows run). PR #78 not run by us: GitHub's results above. The owner's reading of the
+  accepted advisories, as in S-122.
+- **Marker:** `HEAD` at `21d50d9`; `origin/main` at `97ac125`; `origin/fix/e2e-windows-node-spawn` at `c1f47e2`;
+  `origin/docs/plan-commercial-p0-revision` at `58165f4`; the rest unchanged.
+
+---
+
+## S-122 — 2026-12-25 — the owner's PR #78 to #81: the journey runner on Windows, two dependency branches, the CTO review of the plan
+
+**Trigger:** the sync reminder after `git fetch`, during the user's review of the frontend work left to do. **Range:**
+four new branches of the owner, none merged — `origin/fix/e2e-windows-node-spawn` (`c1d8309`, from `a54395c`),
+`origin/security/plist-expo-audit` (`8c18756`), `origin/security/audit-baseline-cron-domutils` (`8c18756`, `bc09edc`,
+`335e07a`, `dc15e47`) and `origin/docs/plan-commercial-p0-revision` (`68e20dc`, `549bac7`), the last three from
+`769d4e6`; `HEAD` `769d4e6..0a16ba7` (S-121, docs_2 only). `origin/main` (`769d4e6`) and PR #53, #58, #61, #65, #67
+unchanged.
+
+- **Added (BRANCH, read, not run by us; details in [`../UNMERGED_BRANCHES.md`](../UNMERGED_BRANCHES.md)):**
+  - PR #78 — the browser-journey runner (`scripts/e2e/browser/run.mjs`) starts the API and the worker without a shell
+    on Windows (a Node path with a space broke under `cmd.exe`); new `run.test.mjs`. No version of its own. Every
+    check passes except pnpm audit.
+  - PR #79 « 0.51.2 » — `plist` pinned to 5.0.1 (`GHSA-rwwr-mcmf-whxp`, high, Expo's build tooling). Its pnpm audit
+    still fails on the seven advisories below.
+  - PR #80 « 0.51.3 », contains #79 — those seven advisories accepted in the audit baseline with a reason and a review
+    by 2027-01-05; `engines.node` now `^20.19.0 || >=22.12.0 <25` (`plist` 5 is ESM-only). Every check passes, pnpm
+    audit included.
+  - PR #81 (the plan only) — the CTO review of 2026-12-23: B-88 (new), B-60 and B-65 become launch blockers (P0),
+    with the backups off the server (A-01, B-02, B-89) and demo to production (B-90); decisions A-15 to A-19; launch
+    rules 1 to 8. For the front: new F-84 (resolve a failed delivery or a locked code from the admin order panel) and
+    an alert subset of F-45. Documentation checks pass; pnpm audit fails.
+- **Changed, RUN (GitHub):** pnpm audit fails on `main`'s lock file — seven advisories published after `main`'s weekly
+  run of 2026-12-21, which still passed it: `cron-parser` via BullMQ and six `domutils` via `react-native-svg` (run
+  `51663814239`, PR #81, plan only: 7 errors). Every pull request fails it until #80 is on `main`
+  ([`DEP-01`](../FINDINGS.md#dep-01)). That weekly run (`50791996657`) failed on gitleaks again: the full-history scan
+  finds the known test fixtures, as every week since 2026-11-09 (`T-109`, unchanged).
+- **Removed:** `docs/plan-notifications-resilience` (merged as PR #71) deleted on GitHub.
+- **Fixed:** nothing on `main`. Counts unchanged: 56 open, 47 resolved.
+- **Notes added, all « plan, BRANCH », the code unchanged:** [`DEP-01`](../FINDINGS.md#dep-01),
+  [`PAY-04`](../FINDINGS.md#pay-04) (the failure after pickup is now B-88), [`ARCH-01`](../FINDINGS.md#arch-01) (B-91,
+  rule 8), [`PAY-08`](../FINDINGS.md#pay-08) (B-65), [`DLV-02`](../FINDINGS.md#dlv-02) (B-60, F-84),
+  [`OPS-06`](../FINDINGS.md#ops-06) (B-89, B-90).
+- **Not verified:** none of the four branches checked out or run by us; the results above are GitHub's. Whether the
+  accepted advisories can be reached is the owner's reading (`dc15e47` says what was examined and what was not).
+- **Marker:** `HEAD` at `0a16ba7`; the four branches followed at `c1d8309`, `8c18756`, `dc15e47` and `549bac7`; the
+  rest unchanged.
+
+---
+
+## S-121 — 2026-12-20 — PR #77 merged (0.51.1 on `main`)
+
+**Trigger:** the merge of PR #77 on all-green checks (the user's « yes sure » to the fix). **Range:** `main`
+`bd98e83..769d4e6` — `341ccd9` (S-119), `ca39cc9` (reviewed in S-120), `118e80b` (S-120) and the merge `769d4e6`. The
+owner's branches unchanged (fetched).
+
+- **Merged:** `769d4e6`; its tree is identical to `118e80b`'s, the commit PR #77's checks ran on. RUN
+  (`gh pr checks 77`): lint · typecheck · test · build, local setup on Windows, integration, browser journey, gitleaks,
+  pnpm audit, scope — all pass; « docs (format · specs) » skipped by design. After the merge, `main`'s CI and Security
+  on `769d4e6`: success (every job, the browser journey included). Branch `fix/tests-ci-instables` deleted (GitHub and
+  local); the local `docs/audit-sync-s119` deleted (its commit is on `main`).
+- **Fixed:** [`TEST-15`](../FINDINGS.md#test-15) to [`TEST-17`](../FINDINGS.md#test-17) — the fixes are on `main`, green
+  on two CI runs (PR #77 and `main`); still open until more green runs. Counts unchanged: 56 open, 47 resolved.
+- **Added / Removed:** nothing beyond S-120.
+- **Not verified:** nothing deployed by us; the live server is behind `main`.
+- **Marker:** `HEAD` and `origin/main` at `769d4e6`; the owner's lines unchanged.
+
+---
+
 ## S-120 — 2026-12-20 — three unreliable tests made safe (0.51.1, our branch)
 
 **Trigger:** our own commit, before the push the user asked for (« yes sure » to the fix). **Range:**

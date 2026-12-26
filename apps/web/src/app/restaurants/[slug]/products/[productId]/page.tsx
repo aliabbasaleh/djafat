@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+import type { Metadata, Route } from 'next';
 import { PageLink as Link } from '@djafat/ui';
 import { notFound } from 'next/navigation';
 import { ApiClientError } from '@djafat/sdk';
@@ -24,7 +24,8 @@ function BreadcrumbLink({
   children: string;
 }) {
   return (
-    <Link href={href} className={className}>
+    // FEAT-045 (SPEC-045-04 R3): the breadcrumb builds its links; typed where they are given.
+    <Link href={href as Route} className={className}>
       {children}
     </Link>
   );

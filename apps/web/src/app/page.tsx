@@ -52,6 +52,9 @@ async function loadHomeData(): Promise<HomeData | null> {
  * Home page (docs/20 §41, §60 mockup; docs/21 §9 — real value proposition +
  * strong visual hierarchy). Everything below the hero is PostgreSQL data
  * fetched through `@djafat/sdk`; nothing here is hardcoded.
+ *
+ * FEAT-045 (SPEC-045-01 R1): it ends with « Voir tous les restaurants » — no
+ * « Travailler avec DJAFAT » band any more: the site speaks to customers.
  */
 export default async function HomePage() {
   const data = await loadHomeData();
@@ -165,24 +168,6 @@ export default async function HomePage() {
           </p>
         </>
       )}
-
-      {/*
-        SPEC-043-01 point 3 (FEAT-043-Q21): the sign-ups, last — named like the section of
-        « Mon profil »; the links open the existing forms.
-      */}
-      <section aria-labelledby="work-heading" className={cx(styles['band'])}>
-        <Heading level={2} id="work-heading">
-          Travailler avec DJAFAT
-        </Heading>
-        <div className={cx(styles['bandLinks'])}>
-          <Button href="/compte?inscription=livreur" variant="secondary" size="lg">
-            Devenir livreur
-          </Button>
-          <Button href="/compte?inscription=restaurant" variant="secondary" size="lg">
-            Inscrire mon restaurant
-          </Button>
-        </div>
-      </section>
     </Container>
   );
 }

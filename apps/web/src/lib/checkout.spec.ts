@@ -104,6 +104,13 @@ describe('SPEC-028-02 — après « Commander »', () => {
     expect(paymentKey('o-1', 'tigo_cash')).not.toBe(paymentKey('o-1', 'airtel_money'));
   });
 
+  it('SPEC-045-02 R5 — après n changements, une clé neuve par opérateur ; sans changement, la clé d’avant', () => {
+    expect(paymentKey('o-1', 'airtel_money', 0)).toBe('pay-o-1-airtel_money');
+    expect(paymentKey('o-1', 'airtel_money', 1)).toBe('pay-o-1-airtel_money-1');
+    expect(paymentKey('o-1', 'airtel_money', 2)).toBe('pay-o-1-airtel_money-2');
+    expect(paymentKey('o-1', 'cash')).toBe('pay-o-1-cash');
+  });
+
   it('SPEC-028-02 R3 — le temps qui reste avant `expiresAt`, l’horloge du téléphone corrigée ; jamais négatif', () => {
     const created = '2026-12-06T12:00:00.000Z';
     const expires = '2026-12-06T12:15:00.000Z';
