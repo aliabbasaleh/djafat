@@ -1,7 +1,7 @@
 # Plan de suivi DJAFAT — frontend, backend et le reste
 
 > **Mis à jour le 26 déc. 2026** (revue CTO du parcours commercial du 23 déc. : § 1 bis ; le site client, FEAT-045),
-> sur `main` en 0.52.0 ; dernières cases cochées avec la 0.52.0 (F-04, F-06, F-73, F-85 ; F-05 retiré).
+> sur `main` en 0.52.1 ; dernières cases cochées : F-04, F-06, F-73, F-85 (0.52.0 ; F-05 retiré), F-70 (0.52.1).
 > Établi à partir du code lui-même (les 183 routes de l'API, le SDK, les écrans des cinq
 > applications), de [`ROADMAP.md`](ROADMAP.md), des dossiers [`features/`](features/) et de l'audit
 > [`docs_2/`](../docs_2/FINDINGS.md).
@@ -349,16 +349,16 @@ Nouveaux écrans, routes déjà là :
 
 ### 2.6 Commun à tous les portails
 
-- [ ] **F-70** (P1) Finir la vérification de `TEST-10` : deux passages Windows de plus (deux tests de
+- [x] **F-70** (P1) Finir la vérification de `TEST-10` : deux passages Windows de plus (deux tests de
       connexion du site au bord de la limite de 5 s). **Correction faite (0.42.1, 13 déc.)** : `Errors.spec.tsx` tape aussi sans délai (7 tests : 740 → 443 ms en local) ; reste à voir trois passages Windows de suite.
-      **Corrigé de nouveau (0.52.0, 25 déc., FEAT-045), à cocher quand le passage Windows de sa pull request l'aura
-      montré** : 26 passages Windows de suite sans échec depuis la correction (13 au 24 déc.) ;
-      le plus lent des tests de connexion de chaque passage de 1,5 à 4,2 s (SPEC-029-03-SC01, 4 163 ms le 18 déc.), donc
-      pas encore « bien sous la limite ». Ce test et SPEC-029-03-SC02 remplissent maintenant le compte d'un seul
-      changement par champ (`setAccount`), le chemin vers le code et non ce qu'ils vérifient ; leurs vérifications ne
-      changent pas, et `Steps.spec.tsx` et `Errors.spec.tsx` tapent toujours le compte touche par touche
-      (FEAT-045-Q23). Reste à relever le temps de SPEC-029-03-SC01 dans ce passage Windows, ici et dans le
-      `progress.md` de FEAT-045, puis cocher (la pull request suivante, si celle-ci est déjà fusionnée).
+      **Corrigé de nouveau (0.52.0, 25 déc., FEAT-045) ; fait (0.52.1, 26 déc.)** : 26 passages Windows de suite sans
+      échec depuis la correction (13 au 24 déc.) ; le plus lent des tests de connexion de chaque passage de 1,5 à
+      4,2 s (SPEC-029-03-SC01, 4 163 ms le 18 déc.), donc pas encore « bien sous la limite ». Ce test et
+      SPEC-029-03-SC02 remplissent maintenant le compte d'un seul changement par champ (`setAccount`), le chemin vers
+      le code et non ce qu'ils vérifient ; leurs vérifications ne changent pas, et `Steps.spec.tsx` et
+      `Errors.spec.tsx` tapent toujours le compte touche par touche (FEAT-045-Q23). Le passage Windows de sa pull
+      request (PR #82, le 26 déc.) : SPEC-029-03-SC01 en 535 ms, le plus lent des tests de connexion en 1 625 ms
+      (SPEC-029-04-SC01) — bien sous la limite.
 - [x] **F-71** (P1) Des tests de bout en bout dans un navigateur : commande → acceptation → livraison →
       code (audit `TEST-02`, tâche T-602). Aujourd'hui `verify` les dit « indisponibles ». **Fait (0.44.0, 13 déc., FEAT-037)** : `pnpm test:e2e` construit et lance l'API, le worker, le site, les deux consoles et l'application livreur contre une base de test, puis Playwright (Chrome) joue la commande en espèces du site jusqu'à « Livrée » (restaurant, livreur, code) et l'annulation par un admin avec son code à six chiffres ; un travail de la CI le lance sur chaque pull request qui touche du code, `verify --full` aussi quand la base répond. Vert 5 fois de suite en local sur une base neuve. Prochains parcours possibles : mobile money, commande par téléphone.
 - [x] **F-72** (P1) Mesurer l'accessibilité et la vitesse sur un téléphone d'entrée de gamme en 3G (audit
@@ -463,8 +463,8 @@ Nouveaux écrans, routes déjà là :
   F-31, F-51).
 - **Le support pendant le pilote :** F-38, F-39, F-40, F-41, F-84, F-32.
 - **Chaque portail chez lui (connexion et inscription à son adresse) :** F-86, F-87, F-88.
-- **La qualité :** F-02, F-04, F-70, F-71, F-72, F-75, F-76, F-77, F-78, F-79, F-80, F-81 (faits : F-02, F-04, F-71,
-  F-72, F-75, F-76, F-77, F-78, F-79).
+- **La qualité :** F-02, F-04, F-70, F-71, F-72, F-75, F-76, F-77, F-78, F-79, F-80, F-81 (faits : F-02, F-04, F-70,
+  F-71, F-72, F-75, F-76, F-77, F-78, F-79).
 
 ## 3. Backend — à faire par `aliabbasaleh`
 

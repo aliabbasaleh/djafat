@@ -3,7 +3,7 @@
 <!--
 Contenu de PR préparé par /feature-pr, en local : rien n'est envoyé sans l'accord de l'utilisateur. Dans le même
 commit que le code : la version 0.52.0 (`package.json`) et sa ligne du journal de `docs/ROADMAP.md` ; F-04, F-06, F-73
-et F-85 cochés, F-05 retiré, F-70 avec ses preuves (coché après le passage Windows de cette PR) dans
+et F-85 cochés, F-05 retiré, F-70 avec ses preuves (cochée avec la 0.52.1, après le passage Windows de cette PR) dans
 `docs/PLAN-DE-SUIVI.md`, F-86 à F-88 ajoutés (chaque portail sa connexion et son inscription, FEAT-045-Q36), B-92 à
 B-95 pour le propriétaire ; R-18 et R-25 notées dans `docs/REFONTE-CE-QUI-RESTE.md`. La synchronisation de `docs_2/`
 (S-123) suit dans son propre commit.
@@ -147,7 +147,12 @@ test a changé) :
   `network-cut`, 18 sur 18 (1,7 min).
 - R-18, sur la construction finale, 6 passages par mesure, accessibilité 100 : à 26 ms au plus de `main` (accueil
   4027,5 ms et Chez Fatimé 5773 ms en profil réel ; 1505,5 ms et 2042 ms en 4G lente) ; les éléments du LCP inchangés.
-- Pas lancé ici : Windows, dont le premier passage est celui de cette PR (F-70).
+- Windows : le passage de cette PR (le 26 déc., sur `0e45cf2`) passe ; SPEC-029-03-SC01 en 535 ms, le plus lent des
+  tests de connexion en 1 625 ms — F-70 cochée avec la 0.52.1.
+
+Sur GitHub, la PR #82 sur `0e45cf2` : intégration, lint · types · tests · construction, installation sous Windows,
+parcours du navigateur, gitleaks, pnpm audit — tout passe ; « docs (format · specs) » sauté, ses vérifications faites
+par le travail principal.
 
 ## Captures
 
@@ -205,8 +210,7 @@ branche à jour, `audit` passe.
   quand la session expire (Q29).
 - **Laissé, d'avant cette PR** : après un numéro refusé à l'inscription, taper dans un autre champ efface le message
   du serveur (`recheckLive`, `packages/sdk/src/form-checks.ts`, qui sert aussi d'autres formulaires).
-- **F-70** : la durée de SPEC-029-03-SC01 dans le passage Windows de cette PR est à relever dans `progress.md` avant
-  la fusion (`review.md`), puis F-70 cochée dans `docs/PLAN-DE-SUIVI.md`.
+- **F-70** : cochée avec la 0.52.1, après le passage Windows de cette PR (SPEC-029-03-SC01 en 535 ms ; `progress.md`).
 - **La mise à jour depuis `main`** (`199c1cc`) : les PR #79, #80 et #81 du propriétaire (0.51.2 à 0.51.4 au journal ;
   rien dans `apps/`, `packages/` ni `scripts/e2e/`). Trois conflits, résolus : le journal de `docs/ROADMAP.md` (la
   ligne 0.52.0 au-dessus des trois siennes, chaque ligne relue contre la base commune), la version de `package.json`

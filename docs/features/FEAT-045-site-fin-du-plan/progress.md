@@ -18,7 +18,7 @@ après toute modification de code, spec, capture ou config qualité, relancer.
 | R-18                    | fait     | 2026-12-26 | départ et branche mesurés, égaux ; `experimental.inlineCss` essayé, retiré (perte sur la page d'un restaurant) ; arrêt (R4) ; la ligne R-18 réécrite ; mesurée sur la construction finale : à 26 ms au plus de `main` ; Q12 à trancher                                                                                                                                                                                                |
 | Visuel                  | fait     | 2026-12-26 | captures refaites sur la construction finale, comparées une à une à celles du 25 déc. et vues : l'inscription du livreur changée comme prévu (S4), quatre vues de l'accueil changées par l'heure seulement, cinq identiques ; une nouvelle, le paiement après « J'ai payé » (Q34)                                                                                                                                                     |
 | Revue qualité           | fait     | 2026-12-26 | sept passages par des relecteurs neufs (plus bas), le dernier arrêté avant son rapport, à la demande de l'utilisateur ; `verify --full` sur `ec76a2e`, la branche à jour de `main` (16:29 à 16:35 UTC) : les 13 passent ; `review.md` : prêt pour la pull request                                                                                                                                                                     |
-| PR                      | en cours | 2026-12-26 | `pr.md` refait sur ce passage ; avant l'envoi, `pnpm check:audit` (passe) et `gitleaks` (rien, après un fichier de test réécrit et les commits refaits, plus bas) ; l'envoi de la branche et la PR approuvés par l'utilisateur le 26 déc. ; la fusion attend son accord et le vert de Linux et de Windows                                                                                                                             |
+| PR                      | en cours | 2026-12-26 | PR #82 ouverte le 26 déc. sur `0e45cf2`, toutes ses vérifications au vert (Linux et Windows) ; F-70 cochée avec la 0.52.1 sur son passage Windows ; la fusion, approuvée par l'utilisateur, une fois les vérifications de nouveau au vert                                                                                                                                                                                             |
 
 ## Point de départ
 
@@ -162,7 +162,15 @@ Rapport : `verification.md`, repris dans `review.md` (section 1).
   mêmes auteurs et dates d'auteur, même résolution de la fusion, comparés commit par commit : `922bed3`, `199c1cc`,
   `ec76a2e` (avant : `0ce4b33`, `0f3084f`, `1bd1bef`). Le second passage, sur les 4 commits : rien. Aucune entrée
   ajoutée à la configuration de `gitleaks`.
-- Relancés juste avant l'envoi : `gitleaks` sur chaque commit, l'activité du propriétaire, la visibilité du dépôt.
+- Relancés juste avant l'envoi : `gitleaks` sur les 6 commits (rien), l'activité du propriétaire (rien de nouveau,
+  `main` à `97ac125`), la visibilité du dépôt (public).
+
+## La pull request #82 (2026-12-26)
+
+Ouverte sur `0e45cf2`. Sur GitHub, tout passe : intégration (Postgres et Redis), lint · types · tests · construction,
+installation sous Windows, parcours du navigateur, gitleaks, pnpm audit ; « docs (format · specs) » sauté, comme pour
+toute PR qui touche au code (son travail principal fait ces vérifications). Le passage Windows donne les temps de F-70
+(plus haut) : F-70 cochée avec la 0.52.1, un envoi de plus, approuvé par l'utilisateur.
 
 ## Sur le banc (base `djafat_e2e_045` neuve, Redis 13, fournisseurs simulés, Airtel Money et Tigo Cash ouverts dans cette base seulement)
 
@@ -289,8 +297,13 @@ maintenant le compte d'un seul changement par champ (`setAccount`) ; leurs véri
 
 En local (3 passages chacun, la version de `main` lancée à côté puis effacée) : SC01 211 → 150 ms, SC02 97 → 47 ms,
 verts. SC01 est le premier test du fichier : le reste est surtout la mise en route et les six chiffres du code, ce
-qu'il vérifie. Ramené au passage Windows le plus lent, environ 3,0 s au lieu de 4,2 s. **À faire avant la fusion**
-(revue n° 14) : relever ici la durée de SC01 dans le passage Windows de la pull request.
+qu'il vérifie. Ramené au passage Windows le plus lent, environ 3,0 s au lieu de 4,2 s.
+
+**Le passage Windows de la pull request** (PR #82, passage `51977673478`, sur `0e45cf2`, le 26 déc.) :
+SPEC-029-03-SC01 en 535 ms, SC02 sous 300 ms (vitest ne nomme que les tests plus lents que 300 ms) ; le plus lent des
+tests de connexion en 1 625 ms (SPEC-029-04-SC01, `Steps.spec.tsx`) ; par fichier, `Helpers.spec.tsx` 7 tests en
+1 471 ms, `Errors.spec.tsx` 7 en 1 576 ms, `Steps.spec.tsx` 10 en 6 358 ms. Bien sous la limite de 5 s : F-70 cochée
+avec la 0.52.1 (revue n° 14).
 
 ## La vérification visuelle (construction de production, banc ; refaite le 2026-12-26 sur la construction finale)
 
@@ -343,7 +356,8 @@ dans `review.md` (section 2).
 
 1. **Première revue** (`spec-reviewer`, 25 déc., avant le retrait de F-05) : « corrections requises », 2 majeurs (la
    ligne R-18 sans les mesures ; un paiement déclaré payé encore annulable depuis la page de la commande), 6 mineurs,
-   10 notes. Corrigés, ou sans objet après le retrait de F-05 ; restent à faire n° 14 (le temps Windows de F-70).
+   10 notes. Corrigés, ou sans objet après le retrait de F-05 ; le n° 14 (le temps Windows de F-70) fait le 26 déc.
+   (0.52.1).
 2. **Seconde revue** (25 déc., après le retrait) : 12 constats, 3 mineurs (`claimed` sur la page de la commande, la
    phrase de la carte « Livreur », « Garder » après un essai arrêté en route), corrigés ; Q26 posée à l'utilisateur.
 3. **Deux critiques** (26 déc.) — l'argent : « J'ai payé » qui attend sa réponse ou répondu dans un autre onglet, un
@@ -410,10 +424,6 @@ clients est donc F-85).
 
 ## Reste à faire
 
-- Après ce commit : la synchronisation `docs_2` (S-123), dans son propre commit ; puis, juste avant l'envoi,
-  `gitleaks` sur chaque commit, l'activité du propriétaire et la visibilité du dépôt.
-- L'envoi de la branche et la PR vers `main` (approuvés par l'utilisateur le 26 déc.).
-- Dans le passage Windows de la PR : la durée de SPEC-029-03-SC01, puis F-70 cochée (un autre envoi, avec l'accord de
-  l'utilisateur).
-- La fusion : avec l'accord de l'utilisateur, une fois toutes les vérifications Linux et Windows au vert ; puis la
-  branche supprimée.
+- La fusion de la PR #82 (approuvée par l'utilisateur le 26 déc.), une fois toutes les vérifications Linux et Windows
+  de nouveau au vert ; puis la branche supprimée, sur GitHub et ici.
+- Après la fusion : la synchronisation `docs_2` de la fusion, en tête de la branche suivante (le portail livreur).
