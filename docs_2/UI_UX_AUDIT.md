@@ -65,6 +65,8 @@ courier will ask for is not shown anywhere ([`FE-03`](FINDINGS.md#fe-03)). A cus
 - No offline or poor-network handling was observed, although the design brief stresses it; no
   service worker or web manifest exists in the source (the design calls for an installable web
   app; the `pwa_install_prompt` flag is off).
+  _(updated 2026-12-20, sync S-115: the customer site now says when it has lost the connection and when it is back —
+  FEAT-042, 0.49.0, on `main`; nothing is retried, the retry queue is the owner's F-82 in `docs/PLAN-DE-SUIVI.md`)_
 
 ## 3. Restaurant console (patched pass)
 

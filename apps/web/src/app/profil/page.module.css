@@ -25,6 +25,11 @@
   color: var(--djafat-color-text-primary);
 }
 .ok {
+  /* FEAT-042: the drawn check in front of « vérifié » / « Confirmé » (it was « ✓ »). */
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  vertical-align: middle;
   color: var(--djafat-color-state-success);
   font-size: 14px;
   margin-left: 6px;

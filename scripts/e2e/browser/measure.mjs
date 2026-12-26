@@ -155,11 +155,17 @@ async function main() {
 
   const pages = [
     ['site-accueil', `${web}/`],
+    // FEAT-043 (SPEC-043-04-SC12): the restaurant list and its row of filters; « Mes commandes ».
+    ['site-liste', `${web}/restaurants`],
+    ['site-commandes', `${web}/commandes`],
     ['site-restaurant', `${web}/restaurants/chez-fatime`],
     ['site-plat', `${web}/restaurants/chez-fatime/products/${fries.id}`],
     ['site-panier', `${web}/panier`],
     ['site-commande', `${web}/commandes/${orderId}`],
     ['site-compte', `${web}/compte`],
+    // FEAT-044 (SPEC-044-06 R2): the address book and « Mon profil », signed in.
+    ['site-adresses', `${web}/adresses`],
+    ['site-profil', `${web}/profil`],
     ['livreur-accueil', `${app}/home`],
     ['livreur-gains', `${app}/earnings`],
     ['restaurant-tableau', `${resto}/restaurant`],

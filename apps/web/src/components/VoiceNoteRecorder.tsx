@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import type { VoiceNote } from '@djafat/sdk';
-import { Text } from '@djafat/ui';
+import { Icon, Text } from '@djafat/ui';
 import { Alert, Button } from '@/components/ui-client';
 
 /** FEAT-018 (SPEC-018-03) — what the server accepts. */
@@ -108,26 +108,43 @@ export function VoiceNoteRecorder({
   }
 
   return (
-    <div role="group" aria-label="Note vocale pour le livreur">
-      <Text weight="bold">Note vocale pour le livreur</Text>
+    // FEAT-044 (SPEC-044-02 R1): an optional part of the address, named so like the others.
+    <div role="group" aria-label="Note vocale pour le livreur (facultatif)">
+      <Text weight="bold">Note vocale pour le livreur (facultatif)</Text>
       <Text size="small" tone="secondary">
         10 secondes maximum, par exemple : « portail bleu, juste après la boutique ».
       </Text>
       {error && <Alert tone="danger">{error}</Alert>}
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 8 }}>
         {recording ? (
-          <Button type="button" variant="secondary" onClick={stop} aria-live="polite">
-            ⏹ Arrêter l’enregistrement
+          <Button
+            type="button"
+            variant="secondary"
+            leftIcon={<Icon name="square" />}
+            onClick={stop}
+            aria-live="polite"
+          >
+            Arrêter l’enregistrement
           </Button>
         ) : (
-          <Button type="button" variant="secondary" onClick={() => void start()}>
-            🎙 Enregistrer une note pour le livreur (10 s max)
+          <Button
+            type="button"
+            variant="secondary"
+            leftIcon={<Icon name="mic" />}
+            onClick={() => void start()}
+          >
+            Enregistrer une note pour le livreur (10 s max)
           </Button>
         )}
         {pending && (
           <>
-            <Button type="button" variant="ghost" onClick={playPending}>
-              ▶ Écouter ({Math.round(pending.durationMs / 1000)} s)
+            <Button
+              type="button"
+              variant="ghost"
+              leftIcon={<Icon name="play" />}
+              onClick={playPending}
+            >
+              Écouter ({Math.round(pending.durationMs / 1000)} s)
             </Button>
             <Button type="button" variant="ghost" onClick={() => onRecorded(null)}>
               Effacer
@@ -137,8 +154,13 @@ export function VoiceNoteRecorder({
         {!pending && hasSaved && (
           <>
             {onPlaySaved && (
-              <Button type="button" variant="ghost" onClick={onPlaySaved}>
-                ▶ Écouter la note enregistrée
+              <Button
+                type="button"
+                variant="ghost"
+                leftIcon={<Icon name="play" />}
+                onClick={onPlaySaved}
+              >
+                Écouter la note enregistrée
               </Button>
             )}
             {onRemove && (

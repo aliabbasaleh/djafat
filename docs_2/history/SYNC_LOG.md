@@ -10,6 +10,166 @@ One entry per review of new commits against this documentation, newest first. Th
 
 ---
 
+## S-120 — 2026-12-20 — three unreliable tests made safe (0.51.1, our branch)
+
+**Trigger:** our own commit, before the push the user asked for (« yes sure » to the fix). **Range:**
+`fix/tests-ci-instables` `bd98e83..ca39cc9` — `341ccd9` (S-119, docs_2 only) and `ca39cc9` (ours, 5 files). `main`
+(`bd98e83`) and the owner's branches unchanged (fetched).
+
+- **Fixed (ours, on the branch, fix present):** [`TEST-15`](../FINDINGS.md#test-15) — the order bar's unit test waits
+  for the spacing (24 of 24 runs pass, four in parallel); [`TEST-16`](../FINDINGS.md#test-16) — the home page's
+  long-order test builds the delivered-orders answer instead of fetching it again; [`TEST-17`](../FINDINGS.md#test-17)
+  — the offline test waits for `networkidle` before going offline. The job's trace showed the cause of `TEST-17`: two
+  answers arrived 8 ms after the switch. Expected values unchanged; no site, server or SDK code changed.
+- **Checks (RUN, local):** browser suite on its own database, all pass (141 s); `pnpm verify:fast` all pass.
+- **Added / Removed / Changed:** version 0.51.1 and its journal line in `docs/ROADMAP.md`; nothing else.
+- **Not verified:** the three findings stay open until the pull request is merged and CI passes on several runs.
+- **Marker:** `HEAD` at `ca39cc9`, `origin/main` at `bd98e83`; the owner's lines unchanged.
+
+---
+
+## S-119 — 2026-12-20 — FEAT-044 merged (0.51.0 on `main`)
+
+**Trigger:** the user's « commit, push and merge ». **Range:** `main` `6504ef8..bd98e83` — `f654a73` (S-118, docs_2
+only), `210803d` (ours, 96 files, FEAT-044) and the merge `bd98e83`. The owner's branches unchanged (fetched).
+
+- **Added (ours):** FEAT-044 in the customer site (R-17 of `docs/REFONTE-CE-QUI-RESTE.md`, the end of the overhaul's
+  phase 2). The address book (`/adresses`) and « Mon profil » (`/profil`) follow the sign-in's error rule (FEAT-029).
+  An address needs a district, a landmark picked from the list or the phone's position, and a Chad number for the
+  recipient (prefilled with the account's); older addresses that miss something show « À compléter » and stay usable.
+  A question comes before typed changes are lost or an address is deleted; the profile's codes use six boxes. New pure
+  checks in `packages/sdk` (`address-form.ts`; `emailChangeErrors` and `codeCheckError` in `account-form.ts`; exports
+  only added). No server change: the API still accepts an incomplete address — plan B-87 in `docs/PLAN-DE-SUIVI.md`,
+  for the owner. Specs, review (20 findings: 2 major, 10 minor, 8 notes), checks and screenshots in
+  `docs/features/FEAT-044-formulaires/`.
+- **Looked for:** no new route, migration, dependency or environment variable; no test deleted or skipped; the `docs/`
+  edits are the version's journal line, R-17 ticked and B-87.
+- **New:** [`TEST-15`](../FINDINGS.md#test-15) (Low, on `main` since FEAT-042): the « Commande en cours » bar's unit
+  test reads the page spacing right after the link appears, before the bar's effect sets it. It failed once in PR #76's
+  Linux job and passed when that job was run again; 32 of 32 local runs passed.
+- **Removed / Fixed:** nothing removed; no finding closed. Counts 53 → 56 open (`TEST-15` to `TEST-17`), 47 resolved.
+- **Merged:** PR #76 as `bd98e83`; its tree is identical to `210803d`'s (`863c149`), the commit the checks ran on. RUN
+  (`gh pr checks 76`): lint · typecheck · test · build (on its second run), local setup on Windows, integration,
+  browser journey, gitleaks, pnpm audit, scope — all pass; « docs (format · specs) » skipped by design. After the
+  merge, `main`'s runs on `bd98e83`: Security success; CI failure in the browser job only, twice (run `50652635873`: SPEC-043-03-SC08 in both attempts, SPEC-042-03-SC08 in the second) — every other job passed. The same tree passed on PR #76; the browser suite passed locally on `bd98e83` (20 of 20, 18:08 N'Djamena): new [`TEST-16`](../FINDINGS.md#test-16) (Medium) and [`TEST-17`](../FINDINGS.md#test-17) (Low). Branch `feat/formulaires` deleted (GitHub and local); the local
+  `docs/audit-sync-s118` deleted too (its commit is on `main`).
+- **Note:** S-118 is recorded twice below, and in `CHANGELOG.md` — two sessions recorded the same review. Both entries
+  are kept: history is not rewritten.
+- **Not verified:** nothing on a real phone; nothing deployed by us; the live server is behind `main`.
+- **Marker:** `HEAD` and `origin/main` at `bd98e83`; the owner's lines unchanged.
+
+---
+
+## S-118 — 2026-12-20 — PR #75 merged (0.50.1 on `main`)
+
+**Trigger:** the merge of PR #75 (« merge it when green »), then the start of the next branch. **Range:** `main`
+`cd00c9e..6504ef8` — `5f2441d` (S-115, docs_2 only), `91d781a` (FEAT-043, reviewed in S-116), `22dadfe` (S-116),
+`a6f2866` (« Livrer chez vous », reviewed in S-117), `1d14023` (S-117) and the merge `6504ef8`. The owner's branches
+unchanged (fetched).
+
+- **Merged:** `6504ef8`; its tree is identical to `1d14023` (`git diff` empty), the commit PR #75's checks ran on. RUN
+  (`gh pr checks 75`): lint · typecheck · test · build, local setup on Windows, integration, browser journey, gitleaks,
+  pnpm audit, scope — all pass; « docs (format · specs) » skipped by design. Branch `feat/accueil-liste` deleted.
+- **Added / Removed / Fixed:** nothing new to review (no code beyond S-116 and S-117). Counts unchanged: 53 open,
+  47 resolved.
+- **Not verified:** nothing deployed; the live server is still behind `main`.
+- **Marker:** `HEAD` and `origin/main` at `6504ef8`; the owner's lines unchanged.
+
+---
+
+## S-118 — 2026-12-20 — FEAT-043 and « Livrer chez vous » merged (0.50.1)
+
+**Trigger:** the user's « merge it when green ». **Range:** `main` `cd00c9e..6504ef8` — the merge of PR #75, whose
+commits S-115 to S-117 already cover (`5f2441d`, `91d781a`, `22dadfe`, `a6f2866`, `1d14023`).
+
+- **On `main`:** PR #75 merged as `6504ef8` on all-green checks of `1d14023` (lint · typecheck · test · build,
+  integration, Windows, the browser suite, gitleaks, audit; docs skipped by scope); the merged tree is the tested tree
+  (`e912b15`). After the merge, `main`'s CI and Security runs on `6504ef8`: success. Version 0.50.1.
+- **Added / Removed / Fixed:** nothing beyond S-116 and S-117. Counts unchanged: 53 open, 47 resolved.
+- **Not verified:** the site on a real phone; nothing is deployed by us.
+- **Branches:** `feat/accueil-liste` deleted from GitHub and locally. The owner's PR #53, #58, #61, #65, #67 unchanged.
+- **Marker:** `HEAD` and `origin/main` at `6504ef8`; the owner's lines unchanged.
+
+---
+
+## S-117 — 2026-12-20 — « Livrer chez vous » (0.50.1, PR #75)
+
+**Trigger:** our own commit, before the push the user asked for. **Range:** `feat/accueil-liste` `91d781a..a6f2866` —
+`22dadfe` (S-116, docs_2 only) and `a6f2866` (ours, 6 files). `main` and the owner's branches unchanged (fetched).
+
+- **Changed (ours, on the branch):** the site's bar says « Livrer chez vous » when no address is known (a visitor, a
+  customer without an address, addresses that cannot be read) instead of « Livrer à N'Djamena »; a customer with an
+  address keeps « Livrer à Moursal ». SPEC-027-01 now version 2 (R4, SC02, the error case). RUN: `pnpm verify:fast`
+  all pass (Node 22), the header's 14 component tests among them, one new.
+- **Added / Removed / Fixed:** no finding opened or closed. Counts unchanged: 53 open, 47 resolved.
+- **Not verified:** not looked at in a browser (a wording change inside the same element); PR #75's CI not read here.
+- **Marker:** `HEAD` at `a6f2866`, `origin/main` at `cd00c9e`; the owner's lines unchanged.
+
+---
+
+## S-116 — 2026-12-20 — FEAT-043 on our branch (0.50.0, PR #75)
+
+**Trigger:** the reminder hook, before a small change asked by the user. **Range:** `feat/accueil-liste`
+`5f2441d..91d781a` — `91d781a` (ours, 86 files, FEAT-043), pushed, PR #75 open. `main` (`cd00c9e`) and the owner's
+branches unchanged since S-115 (fetched).
+
+- **Added (ours, on the branch):** FEAT-043 in the customer site (R-14, R-15 of `docs/REFONTE-CE-QUI-RESTE.md`) —
+  three trust points and « Votre dernière commande » on the home page; « Recommander » reads the order and each dish
+  before touching the cart (the cart is no longer emptied when nothing can come back); the restaurant list's sticky row
+  (« Ouvert maintenant », « Trier », categories). No server change. Specs, review, checks and screenshots in
+  `docs/features/FEAT-043-accueil-liste/`; plan B-86 (a real category filter) in `docs/PLAN-DE-SUIVI.md`.
+- **Changed:** the signed-in home page's greeting keeps its place from the first paint (an inline script, exception
+  noted in `docs/12` §D.3); layout shift 0.16 → 0.084 per the feature's own measurement (RUN on the branch, not re-run
+  here).
+- **Removed / Fixed:** no finding opened or closed. Counts unchanged: 53 open, 47 resolved.
+- **Not verified here:** the feature's checks are those of its `pr.md` (local `verify --full`, all pass); PR #75's CI on
+  GitHub not read by this sync; nothing on a real phone.
+- **Marker:** `HEAD` at `91d781a`, `origin/main` at `cd00c9e`; the owner's lines unchanged.
+
+---
+
+## S-115 — 2026-12-20 — FEAT-042 merged (0.49.0)
+
+**Trigger:** the user's « commit, push and merge ». **Range:** `main` `a54395c..cd00c9e` — `0a3fb89` (S-114, docs_2
+only), `fdd2b88` (ours, 96 files, FEAT-042) and the merge of PR #74. The owner's branches unchanged since S-114.
+
+- **Added (ours, on `main`):** FEAT-042 in the customer site — the order page puts the order's step first, with drawn
+  icons, a help section (WhatsApp, call) shown only when the numbers are given at build time, drawn map pins; a
+  « Commande en cours » bar on every page until delivery, live; an offline banner, then « De nouveau en ligne »;
+  `socket.io-client` loaded only when a live channel opens; no emoji left in `apps/web/src` (a test keeps it so); four
+  Lucide icons in `packages/tokens`. No server change. Specs, review, checks and screenshots in
+  `docs/features/FEAT-042-suivi-commande/`.
+- **Fixed:** new [`SEC-11`](../FINDINGS.md#sec-11), High — on `main` since `a218796` (2026-11-09), the customer's
+  delivery map wrote the restaurant's name, which its owner sets, as HTML. Found by FEAT-042's review, fixed in
+  `fdd2b88`. RUN: its test fails on `a54395c`'s map and passes on `main`. Resolved on `main`; counts 53 open (unchanged),
+  47 resolved. [`SEC-05`](../FINDINGS.md#sec-05) note: still open, the Next apps send no CSP.
+- **Changed:** [`UI_UX_AUDIT.md`](../UI_UX_AUDIT.md) §2 note — the site now tells the customer when it is offline;
+  nothing is retried (the owner's F-82). Plan: B-85 and F-83 (call the courier) added to `docs/PLAN-DE-SUIVI.md`.
+- **On `main`:** PR #74 merged as `cd00c9e` on all-green checks of `fdd2b88` (lint · typecheck · test · build,
+  integration, Windows, the browser suite, gitleaks, audit; docs skipped by scope); the merged tree is the tested tree
+  (`88b864d`). After the merge, `main`'s CI and Security runs on `cd00c9e`: success. Version 0.49.0.
+- **Not verified:** the site on a real phone (the user's test, pending); nothing is deployed by us.
+- **Branches:** `feat/suivi-commande` deleted from GitHub and locally. The owner's PR #53, #58, #61, #65, #67 unchanged.
+- **Marker:** `HEAD` and `origin/main` at `cd00c9e`; the owner's lines unchanged.
+
+---
+
+## S-114 — 2026-12-19 — PR #73 merged (0.48.1)
+
+**Trigger:** the user's « merge it when green ». **Range:** `main` `6881e0b..a54395c` — the merge of PR #73, whose commits
+S-112 and S-113 already cover (`2c1aefc`, `2e7c81e`, `62d5352`).
+
+- **On `main`:** PR #73 merged as `a54395c` on all-green checks of `62d5352` (lint · typecheck · test · build,
+  integration, Windows, the browser suite, gitleaks, audit; docs skipped by scope); the merged tree is the tested tree
+  (`31fbc3d`). After the merge, `main`'s CI and Security runs on `a54395c`: success. Version 0.48.1.
+- **Resolved:** [`TEST-14`](../FINDINGS.md#test-14) on `main` — its Verify step was run on the branch (RUN, S-113),
+  and the merged tree is that tree. Counts 54 → 53 open, 46 resolved.
+- **Branches:** `fix/verify-full-e2e-db` deleted from GitHub and locally. The owner's PR #53, #58, #61, #65, #67
+  unchanged; `docs/plan-notifications-resilience` still on GitHub.
+- **Marker:** `HEAD` and `origin/main` at `a54395c`; the owner's lines unchanged.
+
+---
+
 ## S-113 — 2026-12-19 — our fix for TEST-14 (0.48.1)
 
 **Trigger:** our own commit. **Range:** `fix/verify-full-e2e-db` `6881e0b..2e7c81e` — `2c1aefc` (S-112, docs_2 only) and

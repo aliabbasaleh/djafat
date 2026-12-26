@@ -8,6 +8,65 @@ Format: date · what changed · affected areas · verification · newly discover
 
 ---
 
+## 2026-12-20 — Sync S-120: three unreliable tests made safe (0.51.1)
+
+Our `ca39cc9` on `fix/tests-ci-instables`: `TEST-15`, `TEST-16` and `TEST-17` fixed in the tests (no site code changed).
+Browser suite and `pnpm verify:fast` pass locally; the findings stay open until merged and seen green in CI.
+
+---
+
+## 2026-12-20 — Sync S-119: 0.51.0 on `main`
+
+PR #76 merged as `bd98e83` on all-green checks (FEAT-044: the customer site's address and profile forms follow the
+sign-in's error rule, an address the courier can find, a question before typed changes are lost or an address is
+deleted). New `TEST-15` (Low): a FEAT-042 unit test that reads the order bar's spacing too early failed once in CI and
+passed on a fresh run. `main`'s runs after the merge: Security green; CI red in the browser job only (two attempts) — new `TEST-16` (Medium, the home page's long-order test loses its re-fetched API answer, « socket hang up ») and `TEST-17` (Low, the offline test missed its banner once). The same tree passed on PR #76 and locally.
+
+---
+
+## 2026-12-20 — Sync S-118: 0.50.1 on `main`
+
+PR #75 merged as `6504ef8` (FEAT-043 and « Livrer chez vous »), on green checks for the same tree. No finding opened or
+closed.
+
+---
+
+## 2026-12-20 — Sync S-118: 0.50.1 on `main`
+
+PR #75 merged as `6504ef8` on all-green checks (FEAT-043: the home page and the restaurant list redone; « Livrer chez
+vous » when no address is known). `main`'s CI and Security runs green after the merge.
+
+---
+
+## 2026-12-20 — Sync S-117: « Livrer chez vous » (0.50.1)
+
+Our `a6f2866` on `feat/accueil-liste` (PR #75): the site's bar says « Livrer chez vous » when no address is known.
+`pnpm verify:fast` all pass. No finding opened or closed.
+
+---
+
+## 2026-12-20 — Sync S-116: FEAT-043 on our branch (0.50.0)
+
+Our `91d781a` on `feat/accueil-liste` (PR #75, open): the home page and the restaurant list redone, « Recommander » no
+longer empties the cart for nothing. No server change, no finding opened or closed.
+
+---
+
+## 2026-12-20 — Sync S-115: 0.49.0 on `main`
+
+PR #74 merged as `cd00c9e` on all-green checks (FEAT-042: the order page, the « Commande en cours » bar, the offline
+banner, the last emoji). New `SEC-11` (High): the delivery map wrote a restaurant's name as HTML since 2026-11-09 —
+found by the feature's review, fixed and resolved on `main`.
+
+---
+
+## 2026-12-19 — Sync S-114: 0.48.1 on `main`
+
+PR #73 merged as `a54395c` on all-green checks: the local `verify --full` gives the browser suite its own database;
+`TEST-14` resolved. `main`'s CI and Security runs green after the merge.
+
+---
+
 ## 2026-12-19 — Sync S-113: our fix for `TEST-14` (0.48.1)
 
 On our branch `fix/verify-full-e2e-db`, `verify --full` gives the browser suite its own database and Redis index, as

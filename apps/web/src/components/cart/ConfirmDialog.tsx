@@ -15,6 +15,8 @@ export function ConfirmDialog({
   title,
   message,
   confirmLabel,
+  cancelLabel = 'Garder',
+  confirmVariant = 'danger',
   busy = false,
   onConfirm,
   onClose,
@@ -24,6 +26,10 @@ export function ConfirmDialog({
   readonly title: string;
   readonly message: string;
   readonly confirmLabel: string;
+  /** FEAT-043 (SPEC-043-02 UI): « Recommander »'s question keeps FEAT-027's « Annuler ». */
+  readonly cancelLabel?: string;
+  /** FEAT-043: « Remplacer » keeps FEAT-027's main button. */
+  readonly confirmVariant?: 'danger' | 'primary';
   readonly busy?: boolean;
   readonly onConfirm: () => void;
   readonly onClose: () => void;
@@ -57,9 +63,9 @@ export function ConfirmDialog({
       footer={
         <div className={styles['dialogActions']}>
           <Button variant="secondary" onClick={onClose} disabled={busy}>
-            Garder
+            {cancelLabel}
           </Button>
-          <Button variant="danger" onClick={onConfirm} loading={busy}>
+          <Button variant={confirmVariant} onClick={onConfirm} loading={busy}>
             {confirmLabel}
           </Button>
         </div>

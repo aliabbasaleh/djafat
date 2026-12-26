@@ -1,0 +1,28 @@
+/*
+ * FEAT-043 (SPEC-043-01 v2 point 6): the greeting's place before the session is read. Hidden for a
+ * visitor (no gap in the hero's stack: a `display: none` child takes none); for a signed-in visit
+ * (`data-session`, set by `lib/pre-paint.ts` before the first paint) it holds the line, invisible,
+ * with the kit's `Greeting` sizes (`packages/ui/src/feedback/Feedback.module.css`).
+ */
+.place {
+  display: none;
+}
+
+:global(html[data-session]) .place {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--djafat-space-1) * 1px);
+  visibility: hidden;
+}
+
+.placeHello {
+  margin: 0;
+  font-family: var(--djafat-type-family-display, inherit);
+  font-weight: 700;
+  font-size: calc(var(--djafat-type-size-h1) * 1px);
+}
+
+.placeMessage {
+  margin: 0;
+  font-size: calc(var(--djafat-type-size-body) * 1px);
+}

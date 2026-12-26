@@ -100,12 +100,12 @@
   gap: calc(var(--djafat-space-2) * 1px);
 }
 
-.question {
-  margin: 0 0 calc(var(--djafat-space-4) * 1px);
-}
-.questionActions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: calc(var(--djafat-space-2) * 1px);
+/* FEAT-043 (SPEC-043-02 point 4): « Fermé pour le moment » takes the button's place, as a text. */
+.closed {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  color: var(--djafat-color-text-secondary);
+  font-size: 14px;
+  font-weight: var(--djafat-type-weight-medium);
 }

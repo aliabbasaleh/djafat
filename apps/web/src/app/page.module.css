@@ -19,3 +19,67 @@
   margin: calc(var(--djafat-space-6) * 1px) 0 0;
   text-align: center;
 }
+
+/* FEAT-043 (SPEC-043-01): the three trust points — lines on a phone, columns from 905 px. */
+.points {
+  display: grid;
+  gap: calc(var(--djafat-space-3) * 1px);
+  margin: 0 0 calc(var(--djafat-space-8) * 1px);
+  padding: 0;
+  list-style: none;
+}
+.point {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--djafat-space-3) * 1px);
+  min-width: 0;
+  color: var(--djafat-color-text-primary);
+  font-size: 15px;
+  font-weight: var(--djafat-type-weight-semibold);
+}
+.pointIcon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: calc(var(--djafat-radius-pill) * 1px);
+  background: var(--djafat-color-brand-soft);
+  color: var(--djafat-color-text-brand);
+}
+
+/* SPEC-043-01 point 3: « Travailler avec DJAFAT », the page's last block. */
+.band {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--djafat-space-4) * 1px);
+  margin-top: calc(var(--djafat-space-10) * 1px);
+  padding: calc(var(--djafat-space-6) * 1px) calc(var(--djafat-space-4) * 1px);
+  border-radius: 16px;
+  background: var(--djafat-color-bg-surface);
+  border: 1px solid var(--djafat-color-border-default);
+}
+.bandLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--djafat-space-3) * 1px);
+}
+.bandLinks > * {
+  flex: 1 1 220px;
+}
+
+@media (min-width: 905px) {
+  .points {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .band {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding-inline: calc(var(--djafat-space-6) * 1px);
+  }
+  .bandLinks > * {
+    flex: 0 0 auto;
+  }
+}
