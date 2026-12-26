@@ -10,6 +10,66 @@ One entry per review of new commits against this documentation, newest first. Th
 
 ---
 
+## S-123 — 2026-12-26 — the owner's PR #79 to #81 merged; our branch `feat/site-finitions` (FEAT-045, 0.52.0)
+
+**Trigger:** before pushing our branch, in the sequence the user approved (commit, update from `main`, checks, this
+sync, push). **Range:** `origin/main` `769d4e6..97ac125` — PR #80 merged as `50e7a1b` (it contains #79's `8c18756`, so
+#79 shows merged), PR #81 as `97ac125` after `a926c73` (`main` merged in) and `58165f4` (« 0.51.4 »);
+`origin/fix/e2e-windows-node-spawn` `c1d8309..c1f47e2` (`701482d`, `e271226`: `main` merged in; `c1f47e2` « 0.51.5 »);
+`origin/docs/plan-commercial-p0-revision` `549bac7..58165f4`; `HEAD` `0a16ba7..21d50d9` — `422e33a` (S-122, docs_2
+only), `922bed3` (FEAT-045, 0.52.0), `199c1cc` (`main` merged in, three conflicts), `ec76a2e` (the plan's summary
+lines), `21d50d9` (the feature's review and PR documents), none pushed yet; three of them rebuilt before any push
+(below). PR #53, #58, #61, #65, #67 and the Copilot branch unchanged.
+
+- **Added (ours, CODE and RUN on the branch; details in `docs/features/FEAT-045-site-fin-du-plan/`):** the customer
+  site finished with the plan —
+  - F-04: `scripts/e2e/browser/network-cut.spec.mjs`, the API cut inside the browser in the four web apps
+    ([`FE-15`](../FINDINGS.md#fe-15)).
+  - F-06: « Payer autrement » — a mobile money payment still waiting can be cancelled to pay another way (the existing
+    `POST /payments/:id/cancel`, through a new `api.payments.cancel` in the SDK); the browser remembers the payments
+    it started (`djafat.payments`: number, operator, key and request, no amount). For the owner: B-92 to B-95 (a
+    payment is found only in the browser that started it, B-93; the API still accepts cancelling a cash payment, B-94,
+    or one declared paid, B-95).
+  - F-73: typed routes checked ([`FE-07`](../FINDINGS.md#fe-07)); [`FE-06`](../FINDINGS.md#fe-06) reviewed.
+  - F-85: the site for customers only — no invitation to the other portals: the home page's « Travailler avec DJAFAT »
+    band, the profile's card of the same name and the sign-up's account-type choice are gone; the courier and
+    restaurant sign-up forms open only from those portals' links until each portal has its own (plan F-86, F-87; F-88
+    for the admin team, to decide — the user's decision of 2026-12-26, FEAT-045-Q36).
+  - F-70: two sign-in tests fill the account in one change per field ([`TEST-10`](../FINDINGS.md#test-10)), ticked
+    after the pull request's Windows run. R-18 measured, not ticked ([`FE-18`](../FINDINGS.md#fe-18)). F-05 withdrawn
+    by the user (one way to sign out). New browser test `site-pages.spec.mjs`; `measure.mjs` gains `--visitor`,
+    `--runs`, `--out`, `--slow4g`.
+- **Added (`main`, read as branches in S-122, now merged):** `plist` 5.0.1; the seven advisories accepted until
+  2027-01-05 ([`DEP-01`](../FINDINGS.md#dep-01)); `engines.node` `^20.19.0 || >=22.12.0 <25`
+  ([`OPS-04`](../FINDINGS.md#ops-04)); the CTO review of the plan. `58165f4` adds only the plan's record of #80's
+  merge and the 0.51.4 journal line.
+- **Removed (our branch):** `apps/web/src/components/account/AccountTypeChoice.tsx` and the two « Travailler avec
+  DJAFAT » blocks above.
+- **Fixed (our branch, open until it merges):** [`FE-07`](../FINDINGS.md#fe-07) — fix present and its Verify step run
+  (a link to `/nope` fails `tsc` and `next build`); [`FE-15`](../FINDINGS.md#fe-15) — its Verify step run in the four
+  apps; [`FE-06`](../FINDINGS.md#fe-06) — every item reviewed, two fallbacks noted. Nothing resolved on `main`. Counts
+  unchanged: 56 open, 47 resolved.
+- **Changed, RUN:** pnpm audit passes again — on `main` (CI and Security runs of `50e7a1b` and `97ac125`), on PR #78
+  and, locally, on our branch (`pnpm check:audit`, 2026-12-26 16:22 UTC: 69 advisories, all baselined).
+  `verify --full` on `ec76a2e` (our branch, up to date with `main`, committed, nothing uncommitted): 13 of 13 pass,
+  the browser step on its own database.
+- **Learned:** gitleaks' `generic-api-key` rule flags a payment idempotency key written out in a test
+  (`key: 'pay-o-1-…'`, entropy 3.57): not a secret, but the pull request's gitleaks job scans every commit of the PR,
+  so it would have failed. The test now builds the key like its Airtel Money neighbour (same value, same assertions),
+  and the unpushed commits were rebuilt with only that change (`922bed3`, `199c1cc`, `ec76a2e`, formerly `0ce4b33`,
+  `0f3084f`, `1bd1bef`); nothing was added to `.gitleaks.toml`.
+- **Notes added:** [`FE-06`](../FINDINGS.md#fe-06), [`FE-07`](../FINDINGS.md#fe-07), [`FE-15`](../FINDINGS.md#fe-15),
+  [`FE-18`](../FINDINGS.md#fe-18), [`TEST-10`](../FINDINGS.md#test-10), [`DEP-01`](../FINDINGS.md#dep-01),
+  [`OPS-04`](../FINDINGS.md#ops-04); T-408 and T-501; `DEPLOYMENT_AND_ENVIRONMENT.md` (the Node range);
+  `UNMERGED_BRANCHES.md` (#78 to #81); `PROJECT_STATUS.md` (« Last synced »).
+- **Not verified:** our branch's checks are local (macOS); its hosted Linux and Windows runs come with its pull
+  request (`TEST-10` needs that Windows run). PR #78 not run by us: GitHub's results above. The owner's reading of the
+  accepted advisories, as in S-122.
+- **Marker:** `HEAD` at `21d50d9`; `origin/main` at `97ac125`; `origin/fix/e2e-windows-node-spawn` at `c1f47e2`;
+  `origin/docs/plan-commercial-p0-revision` at `58165f4`; the rest unchanged.
+
+---
+
 ## S-122 — 2026-12-25 — the owner's PR #78 to #81: the journey runner on Windows, two dependency branches, the CTO review of the plan
 
 **Trigger:** the sync reminder after `git fetch`, during the user's review of the frontend work left to do. **Range:**

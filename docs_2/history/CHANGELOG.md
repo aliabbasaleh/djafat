@@ -8,6 +8,17 @@ Format: date · what changed · affected areas · verification · newly discover
 
 ---
 
+## 2026-12-26 — Sync S-123: the owner's PR #79 to #81 merged; our branch `feat/site-finitions` (FEAT-045, 0.52.0)
+
+On `main` (0.51.4): `plist` 5.0.1, the seven advisories accepted until 2027-01-05 (an exception, not a fix) with Node
+20.19 or 22.12 required, and the CTO review of the plan; pnpm audit passes again on pull requests. On our branch, not
+yet merged: the customer site finished with the plan (F-04, F-06, F-73, F-85) — `FE-07` fixed and verified, `FE-15`'s
+check run in the four apps, `FE-06` reviewed; `verify --full` 13 of 13. Learned: gitleaks' generic rule flags a
+payment key written out in a test; the test now builds it like its neighbour, and the unpushed commits were rebuilt
+with that one change. Nothing resolved on `main`.
+
+---
+
 ## 2026-12-25 — Sync S-122: the owner's PR #78 to #81, none merged
 
 Read, not run: a Windows fix to the browser-journey runner (#78), `plist` 5.0.1 (#79, 0.51.2), seven new advisories

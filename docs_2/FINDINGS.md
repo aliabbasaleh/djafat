@@ -10,6 +10,7 @@ these IDs instead of repeating the detail.
   the hosted CI logs. Environment details: [`TESTING_AND_QUALITY_ASSURANCE.md`](TESTING_AND_QUALITY_ASSURANCE.md) §1.
 - **Vocabulary:** classification and evidence levels are defined in [`README.md`](README.md).
 - **Counts:** 3 Critical · 9 High · 25 Medium · 19 Low = 56 open findings, plus 47 resolved
+  _(updated 2026-12-26, sync S-123: PR #80 merged on `main` (`50e7a1b`, 0.51.3) — `DEP-01`'s seven advisories accepted until 2027-01-05, an exception, not a fix; on our branch `feat/site-finitions` (FEAT-045, 0.52.0), `FE-07` fixed and verified, `FE-15`'s Verify step run, `FE-06` reviewed — all open until it merges; counts unchanged)_
   _(updated 2026-12-20, sync S-121: PR #77 merged as `769d4e6` (0.51.1) — the fixes for `TEST-15` to `TEST-17` are on `main`, green on two CI runs; still open until more runs; counts unchanged)_
   _(updated 2026-12-20, sync S-120: `TEST-15`, `TEST-16` and `TEST-17` fixed on our branch `fix/tests-ci-instables` (0.51.1), open until merged; counts unchanged)_
   _(updated 2026-12-20, sync S-119: PR #76 merged as `bd98e83` (FEAT-044, 0.51.0) — new `TEST-15`, Low, on `main` since FEAT-042: a unit test of the « Commande en cours » bar failed once in PR #76's CI and passed on a fresh run; new `TEST-16`, Medium, and `TEST-17`, Low: two browser tests of FEAT-043 and FEAT-042 failed in `main`'s CI on `bd98e83` (the same tree passed on PR #76 and locally); counts 53 → 56 open)_
@@ -494,6 +495,11 @@ verified.
   PR #81, plan only), so on every pull request. The owner's PR #80 (BRANCH, not merged; it contains #79, which pins
   `plist` 5.0.1 for `GHSA-rwwr-mcmf-whxp`) accepts the seven in the baseline with a reason and a review by 2027-01-05
   — an exception, not a fix — and requires Node `^20.19.0 || >=22.12.0`; all its checks pass. Open on `main`.
+- _(updated 2026-12-26, sync S-123)_ **PR #80 merged on `main` (`50e7a1b`, 0.51.3, 2026-12-26), RUN (GitHub and
+  local):** the seven advisories are accepted in the baseline with their reason until the review of 2027-01-05 — an
+  exception, not a fix — and `plist` 5.0.1 came with it (PR #79, shown merged through #80). `main`'s CI and Security
+  runs on `50e7a1b` and `97ac125` passed; locally, `pnpm check:audit` on our branch up to date with `main`
+  (2026-12-26, 16:22 UTC): 69 advisories, all in the baseline, no error, no warning. Open.
 
 ### MOB-01
 
@@ -1786,6 +1792,12 @@ is missing … but required in type 'ManagementOptionGroup'`. Not run by us: the
   started meanwhile — the same race shows in 7 of 8 earlier simulated home measures. Compare code bytes, observed
   timings or the `--real` profile, not one simulated LCP. `--real` not re-run for FEAT-041. Figures: FEAT-041
   `progress.md`.
+- _(updated 2026-12-26, sync S-123)_ **Re-measured on our branch `feat/site-finitions` (FEAT-045, 0.52.0,
+  SPEC-045-06), RUN:** the final build against `main`, six passes per measure, accessibility 100 — within 26 ms of
+  `main` everywhere: the home page 4,027.5 ms and a restaurant 5,773 ms with the browser's network slowed (`--real`),
+  1,505.5 ms and 2,042 ms on Lighthouse's slow 4G; the LCP elements unchanged. `experimental.inlineCss` was tried and
+  dropped (slower on a restaurant's page). Under 2.5 s on slow 4G (the target of `docs/03`), not on slow 3G: which
+  profile counts is the user's call (FEAT-045-Q12); plan R-18 left unticked. Open.
 
 ### TEST-13
 
@@ -1935,7 +1947,7 @@ total: 1 }`); the customer has no delivered order, so nothing real is lost. Keep
 
 ### FE-06
 
-**Interface polish gaps** · Needs Improvement · Low · LIVE — no favicon in the three apps (404); on a 390 px screen the header wraps "Déconnexion — Client Test"; the admin order list shows raw status identifiers; the courier list shows only a UUID; login errors are generic whatever the cause. _Sync S-020 note (2026-11-18), CODE: the favicon part is fixed on `main` (`b141593`, pull request #12): the three web apps use the « D » icon through Next.js's `app/icon.png`; each is the 2048 px, 521 KB original, heavy for a favicon (a 512 px version would do). Not checked in a browser._ _Sync S-024 note (2026-11-18): the three favicons are 512 px, 44 KB instead of 521 KB, on `fix/favicon-512` (version 0.21.7); same image, resized._ _Sync S-032 note (2026-11-18): the favicon item is on `main` (pull request #12 added the icons, #16 resized them to 512 px, merged as `034123a`); the other items stay open._ _Sync S-064 note (2026-12-04), RUN: on `feat/refonte-ui-identite` the three web apps take `djafat/icon.png` for their tab (48 px, 936 bytes) and home-screen icon (256 px), and the old `icon.png` files are gone; the admin order list still shows raw statuses (« delivered »)._
+**Interface polish gaps** · Needs Improvement · Low · LIVE — no favicon in the three apps (404); on a 390 px screen the header wraps "Déconnexion — Client Test"; the admin order list shows raw status identifiers; the courier list shows only a UUID; login errors are generic whatever the cause. _Sync S-020 note (2026-11-18), CODE: the favicon part is fixed on `main` (`b141593`, pull request #12): the three web apps use the « D » icon through Next.js's `app/icon.png`; each is the 2048 px, 521 KB original, heavy for a favicon (a 512 px version would do). Not checked in a browser._ _Sync S-024 note (2026-11-18): the three favicons are 512 px, 44 KB instead of 521 KB, on `fix/favicon-512` (version 0.21.7); same image, resized._ _Sync S-032 note (2026-11-18): the favicon item is on `main` (pull request #12 added the icons, #16 resized them to 512 px, merged as `034123a`); the other items stay open._ _Sync S-064 note (2026-12-04), RUN: on `feat/refonte-ui-identite` the three web apps take `djafat/icon.png` for their tab (48 px, 936 bytes) and home-screen icon (256 px), and the old `icon.png` files are gone; the admin order list still shows raw statuses (« delivered »)._ _Sync S-123 note (2026-12-26), RUN and CODE, our branch `feat/site-finitions` (FEAT-045, 0.52.0, plan F-73): every item reviewed — the site's icon served and its header on one line (production build, seen at 390 and 1366 px); the admin console's statuses in words, the courier named, clear sign-in errors (CODE). Two fallbacks remain, noted: no `/favicon.ico` file at the root, and « Livreur » followed by 8 characters when a courier has no name. To be marked Resolved when the branch merges._
 
 ### DB-01
 
@@ -1951,7 +1963,7 @@ total: 1 }`); the customer has no delivered order, so nothing real is lost. Keep
 
 ### OPS-04
 
-**Install is refused on the current Node release** · Needs Improvement · Low · RUN — `engines.node` is `>=20 <25` with `engine-strict=true`; `pnpm install` stops on Node 26. Correct behaviour, undocumented: the README should name Node 22 and how to get it.
+**Install is refused on the current Node release** · Needs Improvement · Low · RUN — `engines.node` is `>=20 <25` with `engine-strict=true`; `pnpm install` stops on Node 26. Correct behaviour, undocumented: the README should name Node 22 and how to get it. _Sync S-123 note (2026-12-26), CODE: on `main` since PR #80 (0.51.3, `50e7a1b`), `engines.node` is `^20.19.0 || >=22.12.0 <25` (`plist` 5 is ESM-only) and the README's prerequisites name that range. Node 26 is still refused; within 20 to 24, only 20.19 and later in 20, and 22.12 to 24, are accepted. Not run._
 
 ### RT-01
 
@@ -1977,7 +1989,7 @@ hook in a fresh worktree, with no extra `PATH` (9 ESLint batches of `lint-staged
 
 ### FE-07
 
-**Typed routes are configured but never checked** · Broken · Low · RUN — `apps/web` enables `typedRoutes`, but its `tsconfig.json` lists `.next` under `exclude`, and an exclusion overrides the `.next/types/**/*.ts` include. So the generated link types are loaded neither by `tsc` nor by `next build`. On `next` 15.5.29, a page linking to a route that does not exist built without error. With the generated types loaded, `tsc` reports that link, and one existing one: a plain `string` passed as `href` in `src/app/restaurants/[slug]/products/[productId]/page.tsx` (line 29). The same `tsconfig.json` is on `main` (CODE). Fix: remove `.next` from `exclude` (the `include` list only pulls in `.next/types`) and type that link; optionally run `next typegen` before `tsc` so the typecheck step catches it before the build (T-408). Found in sync S-004.
+**Typed routes are configured but never checked** · Broken · Low · RUN — `apps/web` enables `typedRoutes`, but its `tsconfig.json` lists `.next` under `exclude`, and an exclusion overrides the `.next/types/**/*.ts` include. So the generated link types are loaded neither by `tsc` nor by `next build`. On `next` 15.5.29, a page linking to a route that does not exist built without error. With the generated types loaded, `tsc` reports that link, and one existing one: a plain `string` passed as `href` in `src/app/restaurants/[slug]/products/[productId]/page.tsx` (line 29). The same `tsconfig.json` is on `main` (CODE). Fix: remove `.next` from `exclude` (the `include` list only pulls in `.next/types`) and type that link; optionally run `next typegen` before `tsc` so the typecheck step catches it before the build (T-408). Found in sync S-004. _Sync S-123 note (2026-12-26), RUN, our branch `feat/site-finitions` (FEAT-045, 0.52.0, plan F-73): fix present — `.next` is no longer excluded in `apps/web/tsconfig.json`, and the site's `typecheck` runs `next typegen` before `tsc`. A link to `/nope`, tried for a moment, made both `tsc` and `next build` fail; both pass without it. The three links built from strings are typed (`as Route`), the product page's among them; `apps/web/src/lib/typed-routes.spec.ts` guards the setting (an expected type error on `/nope`). Open until the branch merges (T-408)._
 
 ### FE-09
 
@@ -2177,6 +2189,15 @@ Last updated: 2026-11-17 (sync S-014)
 - **Fix:** turn network failures into one French message in a single place (the SDK's error or `errorText`), keeping the
   server's own messages.
 - **Verify:** with the API stopped, an action in each application shows the French message.
+- _(updated 2026-12-26, sync S-123)_ **Verify run on our branch `feat/site-finitions` (FEAT-045, 0.52.0, plan F-04),
+  RUN:** `scripts/e2e/browser/network-cut.spec.mjs` cuts the API inside the browser in the four web applications
+  (site, admin console, restaurant console, courier app). Sign-in by code says « Connexion au serveur impossible.
+  Vérifiez votre connexion Internet, puis réessayez. », and one action in each — the cart's total, the admin's orders,
+  a dish's availability, the courier's « En ligne » — shows its French sentence; never « Failed to fetch » nor any
+  other browser text. Passed on the bench (18 of 18 with the site's other browser tests) and in `verify --full`'s
+  browser step on `ec76a2e` (2026-12-26). After the refusal, the courier app re-reads its state and its home shows
+  « Connexion au serveur impossible. » — to review with that portal (FEAT-045-Q21). The test arrives with the branch:
+  Resolved when it merges.
 
 ### DOC-05
 
@@ -2230,3 +2251,9 @@ Last updated: 2026-11-17 (sync S-014)
   11.3 s. Two more runs to see.
 - **Sync S-098 note (2026-12-13):** second Windows run with the extended fix (PR #64, run `49139707600`): passed —
   `Errors.spec.tsx` 6.9 s, `Helpers.spec.tsx` 6.4 s, `Steps.spec.tsx` 9.7 s. One more run to see.
+- **Sync S-123 note (2026-12-26):** FEAT-045 (our branch `feat/site-finitions`, 0.52.0, plan F-70) read the 26 passing
+  Windows runs since the fix (13 to 24 Dec., no failure): the slowest sign-in test of each run took 1,494 to 4,163 ms,
+  almost always SPEC-029-03-SC01 (4,163 ms on 18 Dec., run `50303183062`; at most 2.5 s since 20 Dec.). On that
+  branch, SC01 and SC02 in `Helpers.spec.tsx` fill the account with one change per field (`setAccount`), their checks
+  unchanged; `Steps.spec.tsx` and `Errors.spec.tsx` still type key by key. Locally SC01 211 → 150 ms. The branch's
+  pull request gives the next Windows run; F-70 is ticked after it, not before. Open.

@@ -404,7 +404,7 @@ Every known task, grouped by roadmap phase. Order of execution and the reasoning
 
 ### T-408 · Make typed routes actually checked
 
-- **Area:** `apps/web` · **Priority:** Low · **Status:** Not started
+- **Area:** `apps/web` · **Priority:** Low · **Status:** Not started on `main`; done on our branch `feat/site-finitions` (FEAT-045, 0.52.0, plan F-73), RUN — a link to `/nope` fails `tsc` and `next build`, the product page's link typed; on `main` once it merges _(updated 2026-12-26, sync S-123)_
 - **Why:** [`FE-07`](../FINDINGS.md#fe-07) · **Depends on:** — _(added 2026-11-12, sync S-004)_
 - **Done when:** a link to a route that does not exist fails `next build`; the existing untyped `href` on the product page is typed.
 - **Test:** the probe page described in `FE-07` fails the build.
@@ -415,7 +415,7 @@ Every known task, grouped by roadmap phase. Order of execution and the reasoning
 
 ### T-501 · Interface polish
 
-- **Area:** web apps, seed · **Priority:** Low · **Why:** [`FE-05`](../FINDINGS.md#fe-05), [`FE-06`](../FINDINGS.md#fe-06) · **Status:** Not started (the `FE-05` part is on `main`, `c804526`, unverified; _sync S-009_) _(2026-12-04, sync S-064: the favicons are now `djafat/icon.png` on `feat/refonte-ui-identite`; the raw statuses of the admin order list are still there)_
+- **Area:** web apps, seed · **Priority:** Low · **Why:** [`FE-05`](../FINDINGS.md#fe-05), [`FE-06`](../FINDINGS.md#fe-06) · **Status:** Not started (the `FE-05` part is on `main`, `c804526`, unverified; _sync S-009_) _(2026-12-04, sync S-064: the favicons are now `djafat/icon.png` on `feat/refonte-ui-identite`; the raw statuses of the admin order list are still there)_ _(2026-12-26, sync S-123: `FE-06` reviewed on our branch `feat/site-finitions` (FEAT-045, plan F-73) — every item fixed, two fallbacks noted; the `FE-05` part unchanged)_
 - **Test:** visual check at 390 px and 1280 px.
 
 ### T-502 · Notification inbox and real push
