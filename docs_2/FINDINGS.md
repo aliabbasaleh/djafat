@@ -2257,3 +2257,7 @@ Last updated: 2026-11-17 (sync S-014)
   branch, SC01 and SC02 in `Helpers.spec.tsx` fill the account with one change per field (`setAccount`), their checks
   unchanged; `Steps.spec.tsx` and `Errors.spec.tsx` still type key by key. Locally SC01 211 → 150 ms. The branch's
   pull request gives the next Windows run; F-70 is ticked after it, not before. Open.
+- **Sync S-124 note (2026-12-26):** first Windows run with F-70's change, PR #82 (`0e45cf2`, run `51977673478`):
+  passed — SPEC-029-03-SC01 535 ms, the slowest sign-in test SPEC-029-04-SC01 at 1,625 ms; `Helpers.spec.tsx` 7 tests
+  in 1,471 ms, `Errors.spec.tsx` 7 in 1,576 ms, `Steps.spec.tsx` 10 in 6,358 ms. F-70 ticked on our branch (0.52.1,
+  `8de0191`). That push gives the second run with the change; one more after it makes three in a row. Open.

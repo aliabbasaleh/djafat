@@ -10,6 +10,22 @@ One entry per review of new commits against this documentation, newest first. Th
 
 ---
 
+## S-124 — 2026-12-26 — our 0.52.1: F-70 ticked on the Windows run of PR #82
+
+**Trigger:** our own commit, before pushing it to PR #82 (approved by the user: tick F-70 as 0.52.1, then merge when
+green). **Range:** `HEAD` `21d50d9..8de0191` — `0e45cf2` (S-123, docs_2 only, pushed with the branch) and `8de0191`
+(0.52.1: `package.json`, `docs/ROADMAP.md`, `docs/PLAN-DE-SUIVI.md`, FEAT-045's `progress.md`, `review.md`, `pr.md`,
+`clarifications.md`; documentation only). `origin/main` (`97ac125`) and the owner's branches unchanged.
+
+- **Changed, RUN (GitHub):** PR #82, opened on `0e45cf2`, passed every check — integration, lint · typecheck · test ·
+  build, the Windows setup, the browser journey, gitleaks, pnpm audit (the documentation job skipped, as on any pull
+  request that touches code). Its Windows run gives F-70's times: [`TEST-10`](../FINDINGS.md#test-10) note.
+- **Added, Removed, Fixed:** nothing in the code. Counts unchanged: 56 open, 47 resolved.
+- **Not verified:** the Windows run of `8de0191` itself, still to come; `TEST-10` needs two more runs with the change.
+- **Marker:** `HEAD` at `8de0191`; the rest unchanged.
+
+---
+
 ## S-123 — 2026-12-26 — the owner's PR #79 to #81 merged; our branch `feat/site-finitions` (FEAT-045, 0.52.0)
 
 **Trigger:** before pushing our branch, in the sequence the user approved (commit, update from `main`, checks, this

@@ -8,6 +8,14 @@ Format: date · what changed · affected areas · verification · newly discover
 
 ---
 
+## 2026-12-26 — Sync S-124: our 0.52.1, F-70 ticked on PR #82's Windows run
+
+PR #82 (FEAT-045, the site) passed every GitHub check on `0e45cf2`. Its Windows run: SPEC-029-03-SC01 535 ms (up to
+4,163 ms before), the slowest sign-in test 1,625 ms — F-70 ticked as 0.52.1 (documentation only). `TEST-10` stays open
+until three runs in a row with the change.
+
+---
+
 ## 2026-12-26 — Sync S-123: the owner's PR #79 to #81 merged; our branch `feat/site-finitions` (FEAT-045, 0.52.0)
 
 On `main` (0.51.4): `plist` 5.0.1, the seven advisories accepted until 2027-01-05 (an exception, not a fix) with Node
