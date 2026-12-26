@@ -10,6 +10,40 @@ One entry per review of new commits against this documentation, newest first. Th
 
 ---
 
+## S-125 — 2026-12-26 — PR #82 merged (0.52.1 on `main`)
+
+**Trigger:** the merge of PR #82 on all-green checks (the user's « merge when green »), recorded at the head of our
+next branch, `feat/livreur-finitions` (the courier app). **Range:** `main` `97ac125..9473ae1` — the branch's commits,
+read in S-123 and S-124, and the merge `9473ae1`. The owner's branches unchanged (fetched; nothing pushed since
+S-124).
+
+- **Merged:** `9473ae1`; its tree is identical to `26d1937`'s (`a491cbe`), the commit PR #82's last checks ran on. RUN
+  (GitHub): lint · typecheck · test · build, local setup on Windows, integration, browser journey, gitleaks, pnpm
+  audit, scope — all pass, on `0e45cf2` and again on `26d1937`; « docs (format · specs) » skipped by design. After the
+  merge, `main`'s CI (run `51980862760`) and Security (`51980862769`) on `9473ae1`: success, every job that ran (the
+  browser journey 31 of 31); the documentation job skipped by scope. Branch `feat/site-finitions` deleted (GitHub and
+  local); the local draft branches `wip/045-f05`, `wip/045-f06` and `wip/045-f73` (`ee6a587`, folded into `922bed3`)
+  and four scratch worktrees removed.
+- **Resolved on `main`, as S-123 planned at the merge:** [`FE-07`](../FINDINGS.md#fe-07) (typed routes checked; T-408
+  done), [`FE-15`](../FINDINGS.md#fe-15) (its Verify, the API cut in each web application, passes in `main`'s browser
+  job) and [`FE-06`](../FINDINGS.md#fe-06) (every item fixed; two fallbacks noted).
+- **Stale statuses fixed (RUN, GitHub; seen while recounting):** [`TEST-13`](../FINDINGS.md#test-13) — fix on `main`
+  since PR #68 (`e9c1321`, 0.45.0); the browser job passed on four runs started at night since, the first on `main`
+  (`cd00c9e`, 05:33 in N'Djamena). [`TEST-16`](../FINDINGS.md#test-16) and [`TEST-17`](../FINDINGS.md#test-17) — the
+  browser job passed on its first attempt on all 12 CI runs that contain PR #77's fix (4 on `main`, 8 on pull
+  requests). All three resolved. [`TEST-15`](../FINDINGS.md#test-15) stays open: its Verify also asks for a local run
+  under load, not done.
+- **Changed, RUN (GitHub):** [`TEST-10`](../FINDINGS.md#test-10) — the second Windows run with F-70's change passed
+  (PR #82 on `26d1937`, run `51979740191`): SPEC-029-03-SC01 828 ms, the slowest sign-in test 1,530 ms. Two of three;
+  the Windows workflow runs on pull requests only, so the third comes with our next one.
+- **Counts:** 56 → 50 open (Medium 25 → 23, Low 19 → 15), 47 → 53 resolved. Recounted from the entries: the same
+  figures, with `TEST-11` and `TEST-12` (the owner's branches only) left out, as the earlier syncs did.
+- **Added / Removed:** nothing beyond S-123 and S-124.
+- **Not verified:** nothing deployed by us; the live server is behind `main`.
+- **Marker:** `HEAD` and `origin/main` at `9473ae1`; the owner's lines unchanged.
+
+---
+
 ## S-124 — 2026-12-26 — our 0.52.1: F-70 ticked on the Windows run of PR #82
 
 **Trigger:** our own commit, before pushing it to PR #82 (approved by the user: tick F-70 as 0.52.1, then merge when

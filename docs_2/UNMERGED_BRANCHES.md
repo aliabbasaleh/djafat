@@ -407,6 +407,8 @@ _(updated 2026-12-26, sync S-123)_ Now `c1f47e2`: `main` merged in twice (`70148
 (`c1f47e2`, the version and its journal line); the runner and its test unchanged since `c1d8309`. Every check passes,
 pnpm audit included (the documentation job skipped by scope). Our branch `feat/site-finitions` (0.52.0) leaves
 `run.mjs` alone; whichever merges second takes the next version.
+_(updated 2026-12-26, sync S-125)_ Our PR #82 merged first (`9473ae1`, 0.52.1), `run.mjs` untouched: #78 now conflicts
+with `main` only on `package.json` and `docs/ROADMAP.md` (`git merge-tree`), the version and its journal line.
 
 _(added 2026-12-25, sync S-122)_ **`security/plist-expo-audit`, new (the owner, 2026-12-23), PR #79** — BRANCH, read:
 `8c18756` from `769d4e6` (3 files, « 0.51.2 »). `pnpm.overrides` pins `plist` 5.0.1 (`GHSA-rwwr-mcmf-whxp`, high, Expo's

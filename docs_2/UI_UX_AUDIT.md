@@ -22,7 +22,7 @@ Two passes were made, and the difference between them matters:
 
 The message blames the phone number, which is wrong and would send a user and a support agent in
 the wrong direction. The login pages catch every error and show one text
-([`FE-06`](FINDINGS.md#fe-06)).
+([`FE-06`](FINDINGS.md#fe-06)). _(2026-12-26, sync S-125: `FE-06` resolved on `main` with PR #82.)_
 
 ## 2. Customer site (patched pass)
 

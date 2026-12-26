@@ -8,6 +8,17 @@ Format: date · what changed · affected areas · verification · newly discover
 
 ---
 
+## 2026-12-26 — Sync S-125: PR #82 merged (0.52.1 on `main`)
+
+The customer site finished with the plan is on `main` (`9473ae1`, its tree identical to the commit whose checks
+passed); `main`'s CI and Security passed after the merge. Resolved on `main`: `FE-06`, `FE-07` (T-408 done) and
+`FE-15`, as planned at the merge, and three findings whose status had gone stale — `TEST-13` (four night runs green
+since its fix), `TEST-16` and `TEST-17` (12 CI runs in a row). `TEST-10`: two of three Windows runs with F-70's
+change. Counts 56 → 50 open, 47 → 53 resolved. Learned: the findings left « open until more runs » need their runs
+counted at each merge record; nothing else does it.
+
+---
+
 ## 2026-12-26 — Sync S-124: our 0.52.1, F-70 ticked on PR #82's Windows run
 
 PR #82 (FEAT-045, the site) passed every GitHub check on `0e45cf2`. Its Windows run: SPEC-029-03-SC01 535 ms (up to

@@ -9,7 +9,8 @@ these IDs instead of repeating the detail.
   their production builds, HTTP scenarios with `curl`, the three web apps in headless Chrome, and
   the hosted CI logs. Environment details: [`TESTING_AND_QUALITY_ASSURANCE.md`](TESTING_AND_QUALITY_ASSURANCE.md) §1.
 - **Vocabulary:** classification and evidence levels are defined in [`README.md`](README.md).
-- **Counts:** 3 Critical · 9 High · 25 Medium · 19 Low = 56 open findings, plus 47 resolved
+- **Counts:** 3 Critical · 9 High · 23 Medium · 15 Low = 50 open findings, plus 53 resolved
+  _(updated 2026-12-26, sync S-125: PR #82 merged as `9473ae1` (FEAT-045, 0.52.1) — `FE-06`, `FE-07` and `FE-15` resolved on `main`; three statuses left stale fixed on the CI runs since their fixes: `TEST-13` (Medium, four night runs), `TEST-16` (Medium) and `TEST-17` (Low; 12 runs in a row) resolved; counts 56 → 50 open, 47 → 53 resolved, recounted from the entries)_
   _(updated 2026-12-26, sync S-123: PR #80 merged on `main` (`50e7a1b`, 0.51.3) — `DEP-01`'s seven advisories accepted until 2027-01-05, an exception, not a fix; on our branch `feat/site-finitions` (FEAT-045, 0.52.0), `FE-07` fixed and verified, `FE-15`'s Verify step run, `FE-06` reviewed — all open until it merges; counts unchanged)_
   _(updated 2026-12-20, sync S-121: PR #77 merged as `769d4e6` (0.51.1) — the fixes for `TEST-15` to `TEST-17` are on `main`, green on two CI runs; still open until more runs; counts unchanged)_
   _(updated 2026-12-20, sync S-120: `TEST-15`, `TEST-16` and `TEST-17` fixed on our branch `fix/tests-ci-instables` (0.51.1), open until merged; counts unchanged)_
@@ -1801,7 +1802,7 @@ is missing … but required in type 'ManagementOptionGroup'`. Not run by us: the
 
 ### TEST-13
 
-**The browser journey fails between 22:00 and 06:00 N'Djamena: no cash for a new customer** · Broken · Medium · RUN · Status: Fixed on our local branch `feat/premier-chargement` (`96826fb`), open on `main` _(added 2026-12-13, sync S-104)_
+**The browser journey fails between 22:00 and 06:00 N'Djamena: no cash for a new customer** · Broken · Medium · RUN · Status: Resolved on `main` — fix on `main` since PR #68 (`e9c1321`, 0.45.0); the browser job passed on four CI runs started at night since, one of them on `main` _(updated 2026-12-26, sync S-125)_; was fixed on our local branch `feat/premier-chargement` (`96826fb`) _(added 2026-12-13, sync S-104)_
 
 - **Where:** `scripts/e2e/browser/` (FEAT-037, on `main` since 0.44.1) with the seeded customer of a fresh database and
   the cash rule `scoreCustomerTrust` (`packages/core/src/trust/cod-trust.ts`, FEAT-015).
@@ -1819,6 +1820,10 @@ is missing … but required in type 'ManagementOptionGroup'`. Not run by us: the
   « Commander » (line 86).
 - _(updated 2026-12-18, sync S-106)_ **On `main`:** PR #68 merged as `e9c1321` (0.45.0). Its browser job passed (a
   daytime run); the night case is verified locally, not yet in CI.
+- _(updated 2026-12-26, sync S-125)_ **Verified in CI (RUN, GitHub):** four runs started at night since the merge,
+  each on a commit that contains the fix, the browser job passing on its first attempt — `50581306154` (push to
+  `main`, `cd00c9e`, the job at 04:33 UTC, 05:33 in N'Djamena), `50928504298` (PR #78, 00:47), `51209277390` (PR #79,
+  01:33) and `51222015909` (PR #80, 02:49). Resolved.
 
 ## Low
 
@@ -1878,7 +1883,7 @@ is missing … but required in type 'ManagementOptionGroup'`. Not run by us: the
 
 ### TEST-16
 
-**In CI, the home page's long-order browser test loses the API answer it fetches again (« socket hang up »)** · Needs Improvement · Medium · RUN · Status: Open, on `main` since FEAT-043 (`91d781a`, 0.50.0); fix on `main` — PR #77 merged as `769d4e6` (0.51.1), green on PR #77 and on `main` after the merge, two CI runs; resolved after more green runs _(updated 2026-12-20, sync S-121)_; was on our branch `fix/tests-ci-instables` (`ca39cc9`): the answer is built in the test, no `route.fetch`; the browser suite passes locally (RUN) — open until merged and its Verify step run in CI _(updated 2026-12-20, sync S-120)_ _(added 2026-12-20, sync S-119)_
+**In CI, the home page's long-order browser test loses the API answer it fetches again (« socket hang up »)** · Needs Improvement · Medium · RUN · Status: Resolved on `main` — PR #77's fix (`769d4e6`, 0.51.1): the browser job passed on its first attempt on all 12 CI runs that contain it, 20 to 26 Dec. (4 on `main`, 8 on pull requests) _(updated 2026-12-26, sync S-125)_; was open, on `main` since FEAT-043 (`91d781a`, 0.50.0); fix on `main` — PR #77 merged as `769d4e6` (0.51.1), green on PR #77 and on `main` after the merge, two CI runs; resolved after more green runs _(updated 2026-12-20, sync S-121)_; was on our branch `fix/tests-ci-instables` (`ca39cc9`): the answer is built in the test, no `route.fetch`; the browser suite passes locally (RUN) — open until merged and its Verify step run in CI _(updated 2026-12-20, sync S-120)_ _(added 2026-12-20, sync S-119)_
 
 - **Where:** `scripts/e2e/browser/home-and-list.spec.mjs:199-204` (SPEC-043-03-SC08): `page.route` catches
   `/orders/mine?…status=delivered`, calls `route.fetch()` to get the real answer, then fulfils it with one delivered
@@ -1895,10 +1900,14 @@ is missing … but required in type 'ManagementOptionGroup'`. Not run by us: the
 - **Fix:** do not fetch the answer again — fulfil with a body built in the test (`{ items: [order], page: 1, limit: 1,
 total: 1 }`); the customer has no delivered order, so nothing real is lost. Keep the assertions.
 - **Verify:** the browser job passes on several CI runs in a row (pull request and `main`).
+- _(updated 2026-12-26, sync S-125)_ **Verified in CI (RUN, GitHub):** since PR #77's fix (`ca39cc9`), the browser job
+  passed on its first attempt on every CI run whose commit contains it — 12 runs from 20 to 26 Dec.: on `main`
+  `769d4e6`, `50e7a1b`, `97ac125` and `9473ae1`; on pull requests #77, #78 (`c1f47e2`), #79, #80 (three runs) and #82
+  (two runs). None failed. Resolved.
 
 ### TEST-17
 
-**In CI, the offline browser test can miss « Vous êtes hors connexion »** · Needs Improvement · Low · RUN · Status: Open, on `main` since FEAT-042 (`fdd2b88`, 0.49.0); fix on `main` — PR #77 merged as `769d4e6` (0.51.1), green on PR #77 and on `main` after the merge, two CI runs; resolved after more green runs _(updated 2026-12-20, sync S-121)_; was on our branch `fix/tests-ci-instables` (`ca39cc9`): the test waits for `networkidle` before going offline; the browser suite passes locally (RUN) — open until merged and its Verify step run in CI _(updated 2026-12-20, sync S-120)_ _(added 2026-12-20, sync S-119)_
+**In CI, the offline browser test can miss « Vous êtes hors connexion »** · Needs Improvement · Low · RUN · Status: Resolved on `main` — PR #77's fix (`769d4e6`, 0.51.1): the browser job passed on its first attempt on all 12 CI runs that contain it, 20 to 26 Dec. (4 on `main`, 8 on pull requests) _(updated 2026-12-26, sync S-125)_; was open, on `main` since FEAT-042 (`fdd2b88`, 0.49.0); fix on `main` — PR #77 merged as `769d4e6` (0.51.1), green on PR #77 and on `main` after the merge, two CI runs; resolved after more green runs _(updated 2026-12-20, sync S-121)_; was on our branch `fix/tests-ci-instables` (`ca39cc9`): the test waits for `networkidle` before going offline; the browser suite passes locally (RUN) — open until merged and its Verify step run in CI _(updated 2026-12-20, sync S-120)_ _(added 2026-12-20, sync S-119)_
 
 - **Where:** `scripts/e2e/browser/order-tracking.spec.mjs:182-183` (SPEC-042-03-SC08): `ctx.setOffline(true)` then
   `expect(status).toHaveText(OFFLINE)` within 15 s.
@@ -1914,6 +1923,10 @@ total: 1 }`); the customer has no delivered order, so nothing real is lost. Keep
 - **Fix:** find why the page reports « De nouveau en ligne » right after Chrome's offline switch (an `online` event or a
   successful request racing the switch), then make the test wait for the page to be idle before going offline.
 - **Verify:** the browser job passes on several CI runs in a row.
+- _(updated 2026-12-26, sync S-125)_ **Verified in CI (RUN, GitHub):** since PR #77's fix (`ca39cc9`), the browser job
+  passed on its first attempt on every CI run whose commit contains it — 12 runs from 20 to 26 Dec.: on `main`
+  `769d4e6`, `50e7a1b`, `97ac125` and `9473ae1`; on pull requests #77, #78 (`c1f47e2`), #79, #80 (three runs) and #82
+  (two runs). None failed. Resolved.
 
 ### FE-16
 
@@ -1947,7 +1960,7 @@ total: 1 }`); the customer has no delivered order, so nothing real is lost. Keep
 
 ### FE-06
 
-**Interface polish gaps** · Needs Improvement · Low · LIVE — no favicon in the three apps (404); on a 390 px screen the header wraps "Déconnexion — Client Test"; the admin order list shows raw status identifiers; the courier list shows only a UUID; login errors are generic whatever the cause. _Sync S-020 note (2026-11-18), CODE: the favicon part is fixed on `main` (`b141593`, pull request #12): the three web apps use the « D » icon through Next.js's `app/icon.png`; each is the 2048 px, 521 KB original, heavy for a favicon (a 512 px version would do). Not checked in a browser._ _Sync S-024 note (2026-11-18): the three favicons are 512 px, 44 KB instead of 521 KB, on `fix/favicon-512` (version 0.21.7); same image, resized._ _Sync S-032 note (2026-11-18): the favicon item is on `main` (pull request #12 added the icons, #16 resized them to 512 px, merged as `034123a`); the other items stay open._ _Sync S-064 note (2026-12-04), RUN: on `feat/refonte-ui-identite` the three web apps take `djafat/icon.png` for their tab (48 px, 936 bytes) and home-screen icon (256 px), and the old `icon.png` files are gone; the admin order list still shows raw statuses (« delivered »)._ _Sync S-123 note (2026-12-26), RUN and CODE, our branch `feat/site-finitions` (FEAT-045, 0.52.0, plan F-73): every item reviewed — the site's icon served and its header on one line (production build, seen at 390 and 1366 px); the admin console's statuses in words, the courier named, clear sign-in errors (CODE). Two fallbacks remain, noted: no `/favicon.ico` file at the root, and « Livreur » followed by 8 characters when a courier has no name. To be marked Resolved when the branch merges._
+**Interface polish gaps** · Needs Improvement · Low · LIVE · Status: Resolved on `main` — PR #82 merged as `9473ae1` (FEAT-045, 0.52.1; tree identical to `26d1937`, whose checks passed; `main`'s CI and Security green) _(updated 2026-12-26, sync S-125)_ — no favicon in the three apps (404); on a 390 px screen the header wraps "Déconnexion — Client Test"; the admin order list shows raw status identifiers; the courier list shows only a UUID; login errors are generic whatever the cause. _Sync S-020 note (2026-11-18), CODE: the favicon part is fixed on `main` (`b141593`, pull request #12): the three web apps use the « D » icon through Next.js's `app/icon.png`; each is the 2048 px, 521 KB original, heavy for a favicon (a 512 px version would do). Not checked in a browser._ _Sync S-024 note (2026-11-18): the three favicons are 512 px, 44 KB instead of 521 KB, on `fix/favicon-512` (version 0.21.7); same image, resized._ _Sync S-032 note (2026-11-18): the favicon item is on `main` (pull request #12 added the icons, #16 resized them to 512 px, merged as `034123a`); the other items stay open._ _Sync S-064 note (2026-12-04), RUN: on `feat/refonte-ui-identite` the three web apps take `djafat/icon.png` for their tab (48 px, 936 bytes) and home-screen icon (256 px), and the old `icon.png` files are gone; the admin order list still shows raw statuses (« delivered »)._ _Sync S-123 note (2026-12-26), RUN and CODE, our branch `feat/site-finitions` (FEAT-045, 0.52.0, plan F-73): every item reviewed — the site's icon served and its header on one line (production build, seen at 390 and 1366 px); the admin console's statuses in words, the courier named, clear sign-in errors (CODE). Two fallbacks remain, noted: no `/favicon.ico` file at the root, and « Livreur » followed by 8 characters when a courier has no name. To be marked Resolved when the branch merges._ _Sync S-125 note (2026-12-26): merged — Resolved; the two fallbacks stay noted here, without a finding of their own._
 
 ### DB-01
 
@@ -1989,7 +2002,7 @@ hook in a fresh worktree, with no extra `PATH` (9 ESLint batches of `lint-staged
 
 ### FE-07
 
-**Typed routes are configured but never checked** · Broken · Low · RUN — `apps/web` enables `typedRoutes`, but its `tsconfig.json` lists `.next` under `exclude`, and an exclusion overrides the `.next/types/**/*.ts` include. So the generated link types are loaded neither by `tsc` nor by `next build`. On `next` 15.5.29, a page linking to a route that does not exist built without error. With the generated types loaded, `tsc` reports that link, and one existing one: a plain `string` passed as `href` in `src/app/restaurants/[slug]/products/[productId]/page.tsx` (line 29). The same `tsconfig.json` is on `main` (CODE). Fix: remove `.next` from `exclude` (the `include` list only pulls in `.next/types`) and type that link; optionally run `next typegen` before `tsc` so the typecheck step catches it before the build (T-408). Found in sync S-004. _Sync S-123 note (2026-12-26), RUN, our branch `feat/site-finitions` (FEAT-045, 0.52.0, plan F-73): fix present — `.next` is no longer excluded in `apps/web/tsconfig.json`, and the site's `typecheck` runs `next typegen` before `tsc`. A link to `/nope`, tried for a moment, made both `tsc` and `next build` fail; both pass without it. The three links built from strings are typed (`as Route`), the product page's among them; `apps/web/src/lib/typed-routes.spec.ts` guards the setting (an expected type error on `/nope`). Open until the branch merges (T-408)._
+**Typed routes are configured but never checked** · Broken · Low · RUN · Status: Resolved on `main` — PR #82 merged as `9473ae1` (FEAT-045, 0.52.1, plan F-73; tree identical to `26d1937`, whose checks passed; `main`'s CI green) _(updated 2026-12-26, sync S-125)_ — `apps/web` enables `typedRoutes`, but its `tsconfig.json` lists `.next` under `exclude`, and an exclusion overrides the `.next/types/**/*.ts` include. So the generated link types are loaded neither by `tsc` nor by `next build`. On `next` 15.5.29, a page linking to a route that does not exist built without error. With the generated types loaded, `tsc` reports that link, and one existing one: a plain `string` passed as `href` in `src/app/restaurants/[slug]/products/[productId]/page.tsx` (line 29). The same `tsconfig.json` is on `main` (CODE). Fix: remove `.next` from `exclude` (the `include` list only pulls in `.next/types`) and type that link; optionally run `next typegen` before `tsc` so the typecheck step catches it before the build (T-408). Found in sync S-004. _Sync S-123 note (2026-12-26), RUN, our branch `feat/site-finitions` (FEAT-045, 0.52.0, plan F-73): fix present — `.next` is no longer excluded in `apps/web/tsconfig.json`, and the site's `typecheck` runs `next typegen` before `tsc`. A link to `/nope`, tried for a moment, made both `tsc` and `next build` fail; both pass without it. The three links built from strings are typed (`as Route`), the product page's among them; `apps/web/src/lib/typed-routes.spec.ts` guards the setting (an expected type error on `/nope`). Open until the branch merges (T-408)._ _Sync S-125 note (2026-12-26): merged — Resolved; T-408 done._
 
 ### FE-09
 
@@ -2171,7 +2184,7 @@ Last updated: 2026-11-17 (sync S-014)
 
 ### FE-15
 
-**A network error shows the browser's English « Failed to fetch »** · Needs Improvement · Low · RUN · Status: Open — fix on `main` since PR #55 (`45303e8`, 0.40.0), partly verified _(added 2026-12-12, sync S-077; updated 2026-12-13, syncs S-084 and S-085)_
+**A network error shows the browser's English « Failed to fetch »** · Needs Improvement · Low · RUN · Status: Resolved on `main` — its Verify, the API cut in each web application, runs in `main`'s browser job since PR #82 (`9473ae1`, 0.52.1): 8 of 8 passed after the merge _(updated 2026-12-26, sync S-125)_; fix on `main` since PR #55 (`45303e8`, 0.40.0) _(added 2026-12-12, sync S-077; updated 2026-12-13, syncs S-084 and S-085)_
 
 - **Fix on `feat/console-admin` (FEAT-034, SPEC-034-06):** `packages/sdk/src/http.ts` turns a failed `fetch` into
   `code: 'NETWORK'` with « Connexion au serveur impossible : vérifiez votre connexion, puis réessayez. », the browser's
@@ -2198,6 +2211,10 @@ Last updated: 2026-11-17 (sync S-014)
   browser step on `ec76a2e` (2026-12-26). After the refusal, the courier app re-reads its state and its home shows
   « Connexion au serveur impossible. » — to review with that portal (FEAT-045-Q21). The test arrives with the branch:
   Resolved when it merges.
+- _(updated 2026-12-26, sync S-125)_ **Merged (RUN, GitHub):** PR #82 as `9473ae1` (0.52.1). After the merge, `main`'s
+  browser job ran the eight tests of `network-cut.spec.mjs` — sign-in by code in the four applications, the cart's
+  total, the admin's orders, a dish's availability, the courier's « En ligne » — and all passed (run `51980862760`, 31
+  of 31). Resolved. The courier app's home after the refusal is reviewed with that portal (FEAT-045-Q21).
 
 ### DOC-05
 
@@ -2223,7 +2240,7 @@ Last updated: 2026-11-17 (sync S-014)
 
 ### TEST-10
 
-**Two site sign-in tests run at the 5 s limit on Windows and fail at random** · Needs Improvement · Low · RUN · Status: Open — fix on `main` since PR #55 (`45303e8`, 0.40.0); 1 of the 3 Windows runs passed (slowest test 2.07 s) _(added 2026-12-12, sync S-078; updated 2026-12-13, syncs S-084 and S-085)_
+**Two site sign-in tests run at the 5 s limit on Windows and fail at random** · Needs Improvement · Low · RUN · Status: Open — F-70's change on `main` since PR #82 (`9473ae1`, 0.52.1): 2 of the 3 Windows runs passed, the slowest sign-in test at 1.63 s and 1.53 s _(updated 2026-12-26, sync S-125)_; fix on `main` since PR #55 (`45303e8`, 0.40.0) _(added 2026-12-12, sync S-078; updated 2026-12-13, syncs S-084 and S-085)_
 
 - **Fix on `feat/console-admin` (FEAT-034, SPEC-034-06):** both files type with `userEvent.setup({ delay: null })`,
   their checks and vitest's 5 s limit unchanged (a 15 s limit tried first was removed at review). Locally the 11 tests
@@ -2261,3 +2278,8 @@ Last updated: 2026-11-17 (sync S-014)
   passed — SPEC-029-03-SC01 535 ms, the slowest sign-in test SPEC-029-04-SC01 at 1,625 ms; `Helpers.spec.tsx` 7 tests
   in 1,471 ms, `Errors.spec.tsx` 7 in 1,576 ms, `Steps.spec.tsx` 10 in 6,358 ms. F-70 ticked on our branch (0.52.1,
   `8de0191`). That push gives the second run with the change; one more after it makes three in a row. Open.
+- **Sync S-125 note (2026-12-26):** second Windows run with F-70's change, PR #82 (`26d1937`, run `51979740191`):
+  passed — SPEC-029-03-SC01 828 ms, the slowest sign-in test SPEC-029-04-SC01 at 1,530 ms; `Helpers.spec.tsx` 7 tests
+  in 3,299 ms, `Errors.spec.tsx` 7 in 3,235 ms, `Steps.spec.tsx` 10 in 6,553 ms. PR #82 merged as `9473ae1` (0.52.1).
+  The Windows workflow runs on pull requests only, not on `main`: the third run comes with our next pull request.
+  Open.

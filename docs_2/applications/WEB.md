@@ -65,7 +65,8 @@ behind login runs in the browser.
 - Session data — access token, 30-day refresh token, user — is kept in `localStorage`
   ([`SEC-05`](../FINDINGS.md#sec-05)). The refresh token is stored and never used.
 - Every error on the login page shows the same sentence, blaming the phone number
-  ([`FE-06`](../FINDINGS.md#fe-06)).
+  ([`FE-06`](../FINDINGS.md#fe-06)). _(2026-12-26, sync S-125: `FE-06` resolved on `main` with PR #82; the
+  sign-in errors now say what went wrong)_
 - Seeded images fail through the image optimiser ([`FE-05`](../FINDINGS.md#fe-05)).
 - No `public/` directory: no favicon, no icons. _(2026-12-04, sync S-064: still no `public/`; the tab icon exists since 2026-11-17 and comes from `djafat/icon.png` with FEAT-025)_
 - The image configuration allows one remote host (`placehold.co`), used only by seed data; real
@@ -77,7 +78,8 @@ behind login runs in the browser.
   upgrades to 15.5.29; the hosted audit then lists no `next` advisory _(updated 2026-11-12, sync
   S-004)_.
 - `typedRoutes` is enabled but never checked ([`FE-07`](../FINDINGS.md#fe-07)) _(added 2026-11-12,
-  sync S-004)_.
+  sync S-004)_. _(2026-12-26, sync S-125: checked on `main` since PR #82 — the typecheck runs `next typegen`,
+  then `tsc`; `FE-07` resolved)_
 - An uploaded restaurant logo or cover broke the home page: `next/image` allowed only `placehold.co`
   ([`FE-08`](../FINDINGS.md#fe-08)); fixed on `main` by PR #36 _(added 2026-11-28, sync S-058; updated sync S-059)_.
 - Sections and loading states lost their `aria-*` attributes through `Stack` and `Container`
