@@ -1,6 +1,7 @@
 # Plan de suivi DJAFAT — frontend, backend et le reste
 
-> **Mis à jour le 19 déc. 2026**, sur `main` en 0.46.0 ; dernières cases cochées avec la 0.47.0 (F-78, F-76).
+> **Mis à jour le 24 déc. 2026** (revue CTO du parcours commercial du 23 déc. : § 1 bis), sur `main` en 0.51.1 ;
+> dernières cases cochées avec la 0.47.0 (F-78, F-76).
 > Établi à partir du code lui-même (les 183 routes de l'API, le SDK, les écrans des cinq
 > applications), de [`ROADMAP.md`](ROADMAP.md), des dossiers [`features/`](features/) et de l'audit
 > [`docs_2/`](../docs_2/FINDINGS.md).
@@ -11,8 +12,13 @@
 > `packages/core`, le serveur.
 > **But :** démarrer le pilote à N'Djamena le plus tôt possible.
 
-**Urgent cette semaine :** A-01 (essai Oracle, **vers le 16 déc.**), B-01 (PR #53), B-31 (PR #58 : une
-ligne de test à ajouter), A-02 (déploiement de la 0.40.x), A-03 (règles du contrat API).
+**Urgent depuis la revue du 23 déc. :** les sauvegardes et les clés hors du serveur (A-01, B-89), puis le
+déblocage des PR #61 et #67, puis la livraison échouée et le code bloqué (B-88, B-60), puis l'argent des
+espèces (B-65). L'ordre complet est au § 6, les règles de lancement au § 1 bis.
+
+**Urgent la semaine du 14 déc. (à relire au prochain point de suivi) :** A-01 (essai Oracle, **vers le
+16 déc.**), B-01 (PR #53), B-31 (PR #58 : une ligne de test à ajouter), A-02 (déploiement de la 0.40.x),
+A-03 (règles du contrat API).
 
 ## Comment se servir de ce fichier
 
@@ -29,7 +35,8 @@ ligne de test à ajouter), A-02 (déploiement de la 0.40.x), A-03 (règles du co
   pas seulement écrite). Celui qui finit une tâche la coche dans sa propre pull request, avec la version.
 - **Suivi proposé :** un point de 15 minutes deux fois par semaine, ce fichier ouvert : ce qui est fini,
   ce qui bloque, qui prend quoi ensuite.
-- **Le pilote démarre quand toutes les lignes P0 des trois parties sont cochées.**
+- **Le pilote démarre quand toutes les lignes P0 des trois parties sont cochées** et que les règles de
+  lancement du § 1 bis sont tenues.
 
 ## 1. Où on en est
 
@@ -40,7 +47,123 @@ ligne de test à ajouter), A-02 (déploiement de la 0.40.x), A-03 (règles du co
 | Console admin           | Prête pour le quotidien : accueil, commandes, demandes, livreurs, utilisateurs, remboursements, versements, finance (lecture), quartiers, commande par téléphone, événements bloqués, « Paramètres » en partie | Les écrans de l'argent (reçus mobile money, espèces des livreurs, téléphones SMS) ; infos du support |
 | Application livreur     | Prête : dossier, « En ligne », offre qui sonne, livraison pas à pas avec carte et code, gains, retraits                                                                                                        | Nouvelle construction et essai sur de vrais téléphones, espèces, montant à encaisser (backend)       |
 | Application client Expo | 6 écrans de base                                                                                                                                                                                               | Phase 7, après le pilote                                                                             |
-| Serveur                 | En ligne sur djafat.com ; mis à jour le 12 déc. au soir (routes de la 0.38.0 présentes, page « Événements bloqués » de la 0.40.0 absente)                                                                      | Déployer la 0.40.x, surveillance, essai Oracle                                                       |
+| Serveur                 | En ligne sur djafat.com ; mis à jour le 12 déc. au soir (routes de la 0.38.0 présentes, page « Événements bloqués » de la 0.40.0 absente) ; état non revérifié depuis                                          | Déployer `main` (A-02), copie externe (A-01, B-89), surveillance (B-02), production réelle (B-90)    |
+
+## 1 bis. Revue CTO du 23 déc. 2026 — ce qui bloque le lancement commercial
+
+Relecture du parcours « commande → livraison → argent → exploitation » sur le code de `main` en 0.51.1
+(`769d4e6`). Les constats viennent de la **lecture du code** : aucun n'a été rejoué en exécutant le logiciel, et
+rien n'a été vérifié sur le serveur de production (pas d'accès). Les repères `E1` à `E16` sont ceux de la
+revue : ils servent à retrouver une preuve, jamais à remplacer un numéro de tâche. Une tâche existante est
+**complétée** quand elle couvrait déjà le sujet ; une tâche n'est **créée** que si rien ne le couvrait
+(B-88 à B-91, F-84, A-15 à A-19).
+
+### Ce qui passe en P0
+
+- **Livraison échouée ou annulée après la récupération (E1).** Le livreur ne peut déclarer un échec qu'après avoir
+  récupéré la commande (B-11), mais la commande ne suit pas : elle reste « récupérée » ou « en route » pour
+  toujours, et un paiement d'avance n'est jamais remboursé. Un client absent à la porte suffit à y arriver.
+  → **B-88** (nouvelle) ; règles d'argent : **A-15 à A-17** ; procédure : **A-19**.
+- **Code de livraison bloqué ou expiré (E10).** Après cinq essais faux, ou quand le code a plus de quatre heures, le
+  livreur ne peut plus finir la livraison, et l'équipe n'a aucun moyen de le faire à sa place. → **B-60** (P1 → P0).
+- **Règlement des espèces (E3, `PAY-08`).** L'encaissement d'une livraison en espèces n'est qu'une réaction en
+  mémoire, sans reprise : le défaut décrit par `PAY-08` est réel et atteignable. → **B-65** (P1 → P0).
+- **Sauvegardes et clés (`OPS-06`).** Rien ne prouve qu'une copie de la base, des photos et des clés d'`.env.prod`
+  existe hors du serveur, dont l'essai Oracle arrive à échéance. → **A-01**, **B-02** (complétées), **B-89**
+  (nouvelle).
+- **Passage de la démo à la production.** Le mode réel existe, mais aucune procédure ne convertit un serveur
+  installé en démo, et rien n'indique qu'il ait été rejoué sur un hôte vierge. → **B-90** (nouvelle), **A-02**
+  et **B-70** (complétées).
+
+### Ce qui reste P1 ou P2 (même revue, rattaché à des tâches)
+
+- **E2 (P1)** : le signal « absent à la porte » de FEAT-015 compte des lignes d'historique que E1 empêche
+  d'écrire → B-88 (point 4).
+- **E6 et E7 (P1)** : les réactions en mémoire (paiement → commande, commande prête → livraison, livraison →
+  espèces) n'ont ni reprise ni détection, et un transfert mobile money à la porte n'a pas d'échéance → **B-91**
+  (nouvelle). La migration complète d'`ARCH-01` reste en B-67 (P2).
+- **E8 (P1)** : un livreur qui accepte puis disparaît ne peut pas être remplacé → B-11 (complétée) ; d'ici là, la
+  procédure A-19.
+- **E9 (P1)** : une commande en espèces annulée après la préparation ne rapporte rien au restaurant → décision
+  A-17, puis B-33 et A-10.
+- **E11** : les versements aux restaurants (`PAY-06`) sont B-33 et A-10, déjà P0 ; le minimum de commande que le
+  serveur n'applique pas (`ORD-03`) est B-61 (P1, complétée).
+- **E12** : une branche locale non publiée contient deux tâches du worker utiles à E3, E6 et E7 → B-65 et B-91.
+- **E13 à E16 (P2)** : « Prête » en deux transactions, routes sans `Idempotency-Key`, idempotence des paiements,
+  paiement `needs_review` sans sortie → B-67 (complétée). Aucun ne bloque le pilote.
+
+### Pull requests qui bloquent des P0 (état au 23 déc.)
+
+- **PR #61** (B-10, F-53 ; E4) : ouverte le 13 déc., dernière mise à jour le 14 déc., **en conflit avec `main`** ;
+  son dernier échec de CI est le parcours dans un navigateur. Elle touche les mêmes fonctions que B-88 et B-65
+  (`orders.service.ts`, `payments.service.ts`, `deliveries.service.ts`, `mobile-money-receipts.service.ts`) et
+  ajoute une réaction **en mémoire**, `payment.door_claimed` : la rendre durable ou transactionnelle avant de la
+  fusionner (même défaut qu'`ARCH-01`), pour ne pas en ajouter une de plus.
+- **PR #67** (B-20, F-38 ; E5) : documentation seulement, ouverte le 14 déc., **en conflit avec `main`**. Y inscrire
+  l'issue d'une livraison échouée après la récupération (B-88) dans le contrat « commande côté livreur ». Elle
+  réécrit les lignes B-20 et F-38 de ce fichier : la rebaser sur cette version.
+- **PR #65** (B-02) : ouverte le 13 déc., dernière mise à jour le 14 déc., **en conflit avec `main`** ; son dernier
+  échec de CI est aussi le parcours dans un navigateur.
+- **PR #78** (le lanceur du parcours dans un navigateur sous Windows) : ouverte, ses contrôles passent sauf
+  `pnpm audit`. **PR #79 et #80** (dépendances) : `#79` remplace `plist` par la 5.0.1 ; `#80` contient `#79` et
+  ajoute une **exception datée** (jusqu'au 5 janv. 2027) pour sept avis de `cron-parser` et de `domutils`, avec une
+  version minimale de Node (`^20.19.0 || >=22.12.0`). **`#80` est fusionnée le 26 déc.** (0.51.3, `50e7a1b`), tous
+  ses contrôles verts ; `#79`, qu'elle contient, est marquée fusionnée avec elle. **Une exception d'audit n'est pas une correction** :
+  les sept avis restent ouverts, l'examen du 5 janv. 2027 est à tenir, et l'atteignabilité de `cron-parser` et de
+  `domutils` n'a été lue que dans le code, jamais exécutée. Ce n'est pas un P0 du pilote ; c'est un risque suivi.
+- Pour #61 et #65, ce dernier échec a été lancé après 22 h à N'Djamena : signature probable de `TEST-13`, corrigé
+  sur `main` par la PR #68. À relancer de jour après la mise à jour depuis `main`. Les trois PR sont à **relire
+  avant** d'être fusionnées (étapes 1 et 2 du § 6).
+
+### Règles de lancement (CTO, 23 déc.)
+
+Elles s'ajoutent à « toutes les lignes P0 sont cochées ». Quand l'une n'est pas tenue, le pilote ne démarre pas,
+ou le moyen de paiement concerné reste fermé.
+
+1. **Aucun moyen de paiement n'ouvre avant que son parcours soit vérifié de bout en bout** : commande, paiement,
+   livraison, écritures du grand livre, remise de l'argent.
+2. **Pas de lancement en espèces tant que B-65 est ouvert** (E3) : l'encaissement d'une livraison peut ne jamais
+   être écrit.
+3. **Pas de mobile money sans un essai réel de bout en bout et un rapprochement financier validé** : vrais numéros
+   marchands (A-04), reçus et rapprochement (F-30, B-22, F-47), décision A-18.
+4. **Une procédure opérationnelle pour les livraisons échouées** (A-19) avant le premier client réel, même quand
+   B-88 et B-60 sont faits.
+5. **Une sauvegarde hors du serveur et une restauration vérifiée** (A-01, B-89, B-02) avant le premier client
+   réel : base, photos et clés.
+6. **Le passage de la démo à la production a ses conditions** (B-90) : `MODE=live`, aucun compte de démonstration,
+   vrais canaux de connexion et de paiement, premier `super_admin` créé, sauvegarde et restauration vérifiées ; il
+   se joue d'abord à blanc sur un hôte vierge.
+7. **F-11, F-45 et F-82 ne retardent aucun P0**, sauf une sous-fonction déjà identifiée : les alertes « aucun
+   livreur trouvé » et « livraison échouée » pour l'équipe (voir F-45).
+8. **Un événement émis en mémoire n'est pas un traitement durable.** Tant que B-91 n'est pas fait, un paiement
+   d'avance réussi dont la commande n'est pas placée n'est jamais remboursé (B-91 a) : **B-91 passe P0 dès qu'un
+   moyen de paiement d'avance s'ouvre** (décision A-18). Aucun test unitaire ne vaut preuve d'un de ces parcours : il
+   faut le test d'intégration qui arrête l'API entre le commit et la réaction.
+
+### Le pilote de janvier 2027, en un coup d'œil
+
+Rien de neuf ici : un renvoi vers ce qui précède. Un point n'est « prêt » que s'il est coché **et** vérifié (§ « Comment
+se servir de ce fichier ») ; sinon il reste NON TESTÉ ou BLOQUÉ.
+
+| Classe                             | Quoi                                                                                                                                                                                                                             |
+| ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **P0 bloquants**                   | B-88 (échec après récupération), B-60 (code bloqué), B-65 (espèces), A-01 + B-89 + B-02 (copie hors serveur, clés, restauration), B-90 + A-02 (démo → production), B-10 + F-53 (PR #61), B-20 + F-38 (PR #67), B-33 / A-10, F-20 |
+| **P1 reportables, sous condition** | B-91 (P0 si paiement d'avance), B-12 (le `courierId` : à faire avec B-88), B-11, B-61, F-55, F-84 ; F-11 et F-82 ne retardent aucun P0 (règle 7)                                                                                 |
+| **P2 différables**                 | B-67 (E13 à E16), F-45 (hors le sous-ensemble d'alertes de la règle 7)                                                                                                                                                           |
+| **Décisions du dirigeant**         | A-15, A-16, A-17, A-18, A-10, A-09 ; A-01 (compte Oracle) ; A-19 (procédure)                                                                                                                                                     |
+| **Non fait, non daté**             | Aucun essai de bout en bout en espèces ou en mobile money n'a été rejoué ; aucun accès au serveur de production n'a servi à cette revue                                                                                          |
+
+### Décisions attendues du dirigeant
+
+Le code ne peut pas les prendre à la place de DJAFAT. Chacune est une ligne ouverte du § 4, qui dit ce que le
+code fait aujourd'hui et ce qu'elle débloque ; aucune réponse n'est proposée dans ce fichier.
+
+- **A-15** : le client est absent après la récupération — qui supporte la perte ?
+- **A-16** : une commande payée d'avance n'est pas livrée après la récupération — la rembourse-t-on ?
+- **A-17** : le restaurant a préparé, puis la commande est annulée — est-il payé du plat, et par qui ?
+- **A-10** (complétée) : la politique de versement aux restaurants.
+- **A-18** : mobile money ouvert ou fermé pendant le pilote.
+- **A-09** (complétée) : le restaurant du premier essai réel (F-20).
 
 ## 2. Frontend — à faire par `mainoufils`
 
@@ -141,7 +264,17 @@ Nouveaux écrans, routes déjà là :
 - [ ] **F-43** (P2) L'Accueil lit ses nombres et les chiffres du jour en une demande chacun (aujourd'hui
       jusqu'à dix pages de commandes). Attend B-24.
 - [ ] **F-44** (P2) Relancer un événement bloqué depuis sa page. Attend B-25.
-- [ ] **F-45** (P2) Les notifications de l'équipe (cloche). Attend B-27.
+- [ ] **F-45** (P2) Les notifications de l'équipe (cloche). Attend B-27. **Revue du 23 déc. :** ne retarde aucun
+      P0. Un sous-ensemble est à part : les alertes « aucun livreur trouvé » (`delivery.searching_no_courier`) et
+      « livraison échouée » (`delivery.failed`) pour l'admin et le support (1,5 à 2 jours de frontend : ajouter
+      `socket.io-client` à `apps/admin`, s'abonner à la room `admin:ops`, une liste qui ne dure que la session). Sans
+      lui, ces deux cas ne sont visibles nulle part dans la console : aucune route de lecture, aucun temps réel.
+      **À trancher par le CTO** : le sortir en P0, ou s'en passer grâce à la procédure de A-19.
+- [ ] **F-84** (P1) Résoudre depuis le panneau d'une commande les deux impasses de la livraison : une livraison
+      échouée ou annulée après la récupération (annuler avec un motif et la double authentification, voir l'issue
+      et le remboursement) et un code de livraison bloqué ou expiré (réémettre le code ou terminer la livraison).
+      Même panneau que F-40. Attend B-88 et B-60. Tant que l'écran n'existe pas : la procédure de A-19, la route
+      est appelée à la main par le propriétaire. **Passe en P0** si le CTO refuse cette solution d'attente.
 
 ### 2.4 Application livreur (`apps/courier`)
 
@@ -270,7 +403,7 @@ Nouveaux écrans, routes déjà là :
 - **Démarrer le pilote (P0) :** F-01, F-02, F-03, F-20, F-38, F-50, F-53 (faits : F-30, F-31, F-51).
 - **L'argent juste (espèces et mobile money) :** F-53, F-47, F-59, F-23, F-34, F-35, F-46 (faits : F-30,
   F-31, F-51).
-- **Le support pendant le pilote :** F-38, F-39, F-40, F-41, F-32.
+- **Le support pendant le pilote :** F-38, F-39, F-40, F-41, F-84, F-32.
 - **La qualité :** F-02, F-04, F-70, F-71, F-72, F-75, F-76, F-77, F-78, F-79, F-80, F-81 (faits : F-02, F-71, F-72,
   F-75, F-76, F-77, F-78, F-79).
 
@@ -286,6 +419,53 @@ dossier de la feature citée.
       corrigés sur `main` après le départ de la branche : la mise à jour devrait suffire.
 - [ ] **B-02** (P0) Installer la surveillance et le contrôle de restauration sur le serveur
       (`healthcheck.sh`, `restore-check.sh`, prêts depuis la 0.23.1 ; [`38`](38-exploitation-demo.md)).
+      **Revue du 23 déc. :** la case est ouverte et rien dans le dépôt ne prouve que les deux scripts tournent sur
+      le serveur. Leur durcissement est dans la **PR #65** (`fix/b-02-monitoring-restore` : le service ponctuel
+      `migrate` distingué des services permanents, `/v1/ready` jugé sur son corps JSON, une base temporaire unique par
+      passage, un résultat toujours écrit ; tests réels 16/16 et 7/8, le huitième — l'interruption — prouvé dans un
+      conteneur Linux) : à rebaser sur `main`, relancer la CI de jour, relire, fusionner. Puis, sur le serveur : les
+      deux tâches planifiées, `ALERT_NTFY_URL`, un contrôle externe ([`38`](38-exploitation-demo.md) §1), **un premier
+      `restore-check.sh` réussi sur une vraie sauvegarde de production**, puis **une restauration complète,
+      chronométrée, sur un hôte vierge** avec la copie et les clés de B-89. `restore-check.sh` ne vérifie pas encore
+      que les valeurs chiffrées se relisent avec les clés : B-89.
+- [ ] **B-88** (P0) **La fin d'une livraison échouée ou annulée après la récupération** (revue du 23 déc., E1 ; la
+      dette n'était écrite que dans le code et dans [`25`](25-bloc-6-delivery-dispatch.md) §23). **Ce que fait le
+      code** : le livreur peut déclarer l'échec depuis `picked_up` ou `on_the_way`
+      (`packages/core/src/delivery/state-machine.ts:102-120`), mais la commande ne le suit pas : aucune transition
+      ne quitte `picked_up` ou `on_the_way` vers `cancelled`
+      (`packages/core/src/order/state-machine.ts:72-118`, la dette est notée dans le commentaire), l'erreur est avalée
+      au niveau `debug` (`orders.service.ts:1290-1311`), l'annulation par l'équipe s'arrête à `courier_assigned`
+      (`state-machine.ts:76-105`, `orders.service.ts:1090-1098`) et le remboursement n'agit que sur une commande
+      `cancelled` ou `rejected` (`order-refunds.service.ts:87`). Résultat : la commande reste « en route » pour le
+      client, le restaurant et la console, un paiement d'avance n'est pas remboursé, et le code bloqué de B-60 mène à la
+      même impasse. **À faire** : (1) la commande suit `delivery.failed` et `delivery.cancelled` depuis `picked_up` et
+      `on_the_way` (transition système), et l'équipe peut l'annuler avec un motif et la double authentification, comme
+      une annulation par un admin aujourd'hui ; (2) l'issue est écrite dans l'historique de la commande, sans avaler
+      d'erreur ; (3) la règle d'argent décidée en A-15 à A-17 (remboursement du paiement d'avance, part du restaurant,
+      espèces non encaissées) ; (4) **E2 (P1)** : le compte des « absences » du client (`getCustomerTrustSignals`,
+      `orders.service.ts:545-571` ; `cod-trust.ts` : deux absences ferment les espèces) lit des lignes d'historique
+      (`delivery.failed`) qui ne sont pratiquement jamais écrites ; après (1), ne compter que les échecs d'après la
+      récupération — sinon un problème côté restaurant pénaliserait le client — et refaire de jour la vérification de
+      FEAT-015 (son procès-verbal du 9 nov. a tourné à 23 h, quand un compte neuf se voit déjà refuser les espèces :
+      `features/FEAT-015-cod-trust-score/e2e-demo.md`) ; (5) un test d'intégration : récupération, échec, état final de
+      la commande, remboursement, grand livre équilibré, rejeu sans doublon. Même branche que B-60 et que le
+      `courierId` de B-12. Les transitions et la sortie de l'équipe n'attendent pas les décisions ; seule la règle
+      d'argent attend A-15 à A-17. Après la PR #61 (mêmes fichiers). → F-84, A-19
+- [ ] **B-89** (P0) **Sauvegardes hors du serveur et clés d'`.env.prod`** (revue du 23 déc. ; `OPS-06`). **Ce que fait
+      le code** : `backup.sh` garde chaque nuit un `pg_dump -Fc` et l'archive des photos, 14 jours, **sur le disque du
+      serveur** ; la copie hors serveur n'est qu'une commande `rsync` à lancer à la main depuis un ordinateur de
+      l'équipe ([`38`](38-exploitation-demo.md) §2, « indispensable »), sans preuve qu'elle se fasse ; et
+      `infra/deploy/.env.prod` « ne quitte jamais le serveur » (`infra/deploy/README.md` §3) : sans
+      `MFA_ENCRYPTION_KEY`, `DELIVERY_CODE_ENCRYPTION_KEY` et `SMS_GATEWAY_ENCRYPTION_KEY`, une base restaurée
+      ailleurs ne peut plus relire les secrets de double authentification, les codes de livraison ni les secrets des
+      téléphones SMS (lecture de `packages/config/src/env.ts`). Si Oracle reprend le serveur (A-01), tout part avec lui.
+      **À faire** : (1) une copie **chiffrée** de `backups/` chaque jour vers un endroit qui n'est ni ce serveur ni le
+      même compte Oracle (où : décision d'A-01), programmée, avec une alerte quand la dernière copie a plus de 26 h,
+      comme `healthcheck.sh` le fait déjà pour la sauvegarde locale ; (2) les clés d'`.env.prod`, et la clé qui chiffre
+      la copie, dans un coffre chiffré hors du serveur, à accès nominatif — **jamais dans Git** (le dépôt est public)
+      **ni dans une conversation** ; (3) `restore-check.sh` vérifie aussi que les valeurs chiffrées se relisent avec ces
+      clés. **Fini quand** : une base restaurée sur un hôte vierge, avec la copie et les clés du coffre pour seuls
+      ingrédients, ouvre une session avec double authentification. Avec A-01 et B-02.
 
 ### 3.2 Pour l'application livreur
 
@@ -294,9 +474,20 @@ dossier de la feature citée.
       du pilote. → F-53 (FEAT-033-Q15) **En cours (13 déc.) : PR #61, branche `feat/b10-cod-amount-to-collect`** — `DeliveryContext.amountToCollect` (montant ou `null`), calculé par le serveur. Avant la fusion : ajouter `amountToCollect: null` au contexte de `apps/courier/lib/offer.spec.ts` (sinon la vérification des types de l'application livreur échoue, constat `TEST-12`), et la mettre à jour depuis `main` en prenant la version suivante (elle annonce 0.41.0, `main` est en 0.42.x).
 - [ ] **B-11** (P1) Une route « arrivé au restaurant » (l'état `courier_arrived_restaurant` existe déjà).
       Aujourd'hui le serveur refuse l'échec avant la récupération : aucun problème ne peut se signaler
-      avant. → F-54 (FEAT-033-Q28)
+      avant. → F-54 (FEAT-033-Q28) **Revue du 23 déc. (E8) :** même zone, autre impasse — un livreur qui a accepté
+      puis disparaît (panne, batterie) ne peut pas être remplacé : depuis `courier_accepted`, la livraison ne sort que
+      vers `pickup_in_progress` ou `cancelled` (`packages/core/src/delivery/state-machine.ts:38-43, 69-74, 99`),
+      `POST /deliveries` ne crée qu'une livraison manquante (`deliveries.service.ts:201-249`) et annuler la livraison
+      annule la commande (`packages/core/src/order/state-machine.ts:106-118`) : un plat prêt est perdu. À ajouter
+      ici : une action de l'équipe « retirer le livreur et relancer la recherche » (libérer le livreur, nouvelle vague
+      d'offres), avec un test. D'ici là, la procédure de A-19. → F-84
 - [ ] **B-12** (P1) Le `courierId` dans l'événement `offer_expired`, pour que l'application le reçoive
-      tout de suite. → F-55 (FEAT-033-Q29)
+      tout de suite. → F-55 (FEAT-033-Q29) **Même cause, vue le 23 déc. :** `delivery.picked_up`,
+      `delivery.cancelled` (deux chemins) et `delivery.failed` partent eux aussi sans `courierId`, alors que la ligne
+      le fournit (`deliveries.service.ts:735, 1156, 1212, 1299`) : le routeur laisse tomber la room `courier:{id}`
+      (`domain-event-router.ts:153-157`) et l'application du livreur n'apprend pas qu'une livraison a été annulée ou
+      déclarée échouée. À corriger dans la même branche que B-88, avec un test sur le contenu réellement envoyé
+      (`domain-event-router.spec.ts:167-178` fabrique ses événements avec `courierId`).
 - [ ] **B-15** (P1) Les numéros marchands de DJAFAT lisibles par le livreur (pour savoir où envoyer ses
       espèces ; aujourd'hui seule la page « Paramètres » des admins les lit). → F-59 (FEAT-035-Q04)
 - [ ] **B-14** (P3) Les notifications sur le téléphone (offres quand l'application est fermée) et la
@@ -418,15 +609,55 @@ dossier de la feature citée.
 
 Détails, preuves et correction attendue : [`docs_2/FINDINGS.md`](../docs_2/FINDINGS.md).
 
-- [ ] **B-60** (P1) Livraison : aucun moyen de finir une livraison quand le code est bloqué ou expiré
-      (`DLV-02`) ; la récupération n'est pas atomique (`DLV-03`).
-- [ ] **B-61** (P1) Le minimum de commande est affiché mais pas appliqué (`ORD-03`).
+- [ ] **B-60** (P0, était P1 : requalifié à la revue du 23 déc., E10) Livraison : aucun moyen de finir une
+      livraison quand le code est bloqué ou expiré (`DLV-02`) ; la récupération n'est pas atomique (`DLV-03`).
+      **Ce que fait le code** : après `MAX_PROOF_ATTEMPTS = 5` essais faux, le serveur répond 429 « Contact support… »
+      et un code de plus de 4 h (`DELIVERY_CODE_TTL_MS`) est refusé (`deliveries.service.ts:104-106, 947-981`) ; seul
+      le livreur assigné, avec le bon code, peut passer la livraison à « livrée » (`:995-1003`) : l'équipe n'a aucune
+      action pour la terminer ou la débloquer. **À faire** : (1) une action de l'équipe, avec motif, double
+      authentification et trace, pour réémettre le code, terminer la livraison ou l'annuler (jusqu'à la commande : B-88),
+      sans effacer la preuve de livraison ni lever la limite d'essais du livreur ; (2) la récupération en une seule
+      transaction — aujourd'hui `picked_up`, puis `on_the_way`, puis le code, puis l'événement sont des écritures
+      séparées (`doMarkPickedUp`, `:655-740`) et le rejeu ne réémet pas de code (`:699-701`) ; (3) un test d'intégration :
+      code bloqué → l'équipe termine ; coupure au milieu de la récupération → un code existe après la reprise. Même
+      branche que B-88. `DLV-03` seul resterait P1 : il passe avec `DLV-02` parce que les deux se corrigent dans le
+      même code et qu'une coupure pendant la récupération mène à l'impasse de B-88. → F-84
+- [ ] **B-61** (P1) Le minimum de commande est affiché mais pas appliqué (`ORD-03`). **Relu le 23 déc. (E11) :**
+      `loadAndValidateCartForCheckout` (`apps/api/src/modules/carts/carts.service.ts:393`) ne lit jamais
+      `min_order_minor` et le module `carts` n'a aucun contrôle de minimum ; seul le site retient « Commander » sous
+      le minimum, dans le navigateur (`apps/web/src/lib/minimum.ts`). Une commande envoyée directement à l'API
+      l'ignore.
 - [ ] **B-62** (P1) Sécurité : n'importe qui peut bloquer la connexion d'un numéro (`SEC-03`) ;
       `X-Forwarded-For` cru sur parole (`SEC-04`) ; pas de limite générale de requêtes (`SEC-06`).
 - [ ] **B-63** (P1) Les alertes de sécurité des dépendances de production (`DEP-01`).
 - [ ] **B-64** (P1) Le suivi des erreurs (`OBS-01`) et la sonde « prêt » qui répond 200 quand l'API
-      n'est pas prête (`OPS-03`) : la surveillance (B-02) s'appuie dessus.
-- [ ] **B-65** (P1) L'ordre des écritures du règlement des espèces, à vérifier (`PAY-08`).
+      n'est pas prête (`OPS-03`) : la surveillance (B-02) s'appuie dessus. **Revue du 23 déc. :** `/v1/health` annonce
+      aussi `0.0.0` dans le conteneur (`health.controller.ts:8` lit `npm_package_version`, absent quand l'API est
+      lancée par `node`, `infra/docker/api.Dockerfile:40` ; lecture du code, à vérifier sur le serveur) : exposer le
+      SHA déployé, que A-02 note après chaque déploiement.
+- [ ] **B-65** (P0, était P1 : requalifié à la revue du 23 déc., E3) **Le règlement des espèces d'une commande
+      livrée** (`PAY-08`). **Confirmé dans le code : le défaut est réel et atteignable** (`PAY-08` le disait
+      inatteignable tant que `PAY-02` était ouvert ; `PAY-02` est résolu sur `main`). À la livraison, le groupe
+      `funds_available` est écrit dans la transaction de la livraison, puis `delivery.delivered` n'est émis
+      qu'**après** le commit (`deliveries.service.ts:1005-1056`) ; l'encaissement en espèces (`order_accrual`, avec le
+      débit de `CASH_FLOAT:<livreur>`) n'existe que comme réaction **en mémoire** à cet événement
+      (`payments.service.ts:459-474`), comme le passage de la commande à « livrée » (`orders.service.ts:1326-1331`).
+      Aucun consommateur durable ne la reprend (le relais par Redis ne sert que le temps réel, les notifications et
+      le remboursement) et aucune tâche du worker ne la rattrape. Si la réaction est perdue (redémarrage, erreur) : le
+      paiement reste « en attente », `CASH_FLOAT` du livreur n'est jamais débité (les espèces qu'il détient
+      restent invisibles, donc le plafond de FEAT-010, lu dans le grand livre, ne joue plus), les comptes « à
+      payer » du restaurant et du livreur deviennent négatifs, la commande reste « en route ». Aucun test
+      d'intégration ne couvre une commande en espèces. **Fermée quand** : (1) l'encaissement et `funds_available` sont
+      écrits dans **une seule transaction, l'encaissement d'abord** — ou par une réaction durable et idempotente (clé :
+      l'événement de la boîte d'envoi), au choix d'`ARCH-01` ; (2) le grand livre reste cohérent à chaque instant
+      (aucun compte « à payer » négatif entre deux écritures) ; (3) rejouer la livraison ou l'événement n'encaisse pas
+      deux fois ; (4) après un arrêt de l'API entre le commit et la réaction, l'état converge au redémarrage —
+      paiement, commande « livrée » et plafond d'espèces compris ; (5) un détecteur signale une livraison livrée dont
+      le paiement est encore en attente (B-91) ; (6) **un vrai test d'intégration**, dans la CI, d'une commande en
+      espèces livrée, avec des assertions sur le grand livre (`CASH_FLOAT`, comptes « à payer », plafond). Réutiliser,
+      sur une branche neuve depuis `main`, les deux tâches du worker de la branche locale non publiée
+      `fix/payment-reliability-and-cash-management` (B-91) plutôt que de les réécrire. Après les PR #61 et #67
+      (mêmes fichiers) ; sans lui, pas de lancement en espèces (§ 1 bis, règle 2).
 - [ ] **B-66** (P1) Revérifier `DLV-01` (un restaurant créé par l'API ne recevait jamais de livreur)
       depuis l'inscription des restaurants (FEAT-022), puis le fermer ou le corriger.
 - [ ] **B-67** (P2) `SEC-07` (le seul écrivain du grand livre n'est pas imposé par la base), `SEC-08`
@@ -434,29 +665,99 @@ Détails, preuves et correction attendue : [`docs_2/FINDINGS.md`](../docs_2/FIND
       sans clé), `ORD-04` (un restaurateur peut créer d'autres restaurants), `API-01` (erreurs du
       client répondues en 500), `PAY-09`, `WRK-01` (tâches de fond, nettoyage), `ARCH-01`, `ARCH-02`,
       `TEST-03` (tests d'intégration du worker hors CI), `AUTH-02` (ce qui reste, à revérifier :
-      suppression de compte).
+      suppression de compte). **Revue du 23 déc. :** `ARCH-01` reste ici pour sa migration complète vers le flux
+      durable (P2) ; ses effets sur le parcours commercial en sont sortis : B-65 (espèces), B-88 (livraison échouée),
+      B-91 (détection et rattrapage). Constats P2 de la même revue, qui ne bloquent pas le pilote : **E13** « Prête »
+      (`markReady`) passe par deux transitions dans deux transactions (`orders.service.ts:1034-1041`) — une coupure
+      entre les deux laisse la commande « en préparation » ; **E14** confirmer, prête, refuser et l'annulation par le
+      client n'ont pas d'`Idempotency-Key` (`orders.controller.ts:146-201`) : la machine à états refuse le rejeu, mais
+      l'écran affiche une erreur pour une action réussie — traiter « déjà dans l'état demandé » comme un succès
+      (donnée d'entrée de F-82) ; **E15** l'idempotence des paiements (`PAY-09`, `API-01` : portée de la clé,
+      réservation orpheline, plusieurs paiements ouverts par commande ; non revérifié ligne à ligne) ; **E16** un
+      paiement `needs_review` n'a aucune sortie : aucune route ni tâche ne le reprend (`payments.service.ts:307-320`
+      et `:489-497`) — une route de résolution pour l'équipe, avec la double authentification ; il ne naît que du
+      webhook d'un prestataire de paiement, et aucun n'est branché pour le pilote (`PAY-07`).
 - [ ] **B-68** (P2) Les photos sont sur le disque du serveur : un stockage compatible S3 avant de grandir
       (`STOR-01`, l'image MinIO est verrouillée).
 - [ ] **B-69** (P3) `ORD-05` (frais de livraison par zone), `RT-01` (temps réel sur plusieurs serveurs),
       `DB-01`, `CI-02`, `OPS-01`, et `SEC-05` avec le frontend (jetons hors de `localStorage`, ce qui
-      demande des cookies côté serveur).
+      demande des cookies côté serveur). **Revue du 23 déc. :** `OPS-01` ne vise que le fichier de développement ;
+      le même défaut dans le fichier de production (`minio`) est traité dans B-90.
+- [ ] **B-91** (P1 ; **P0 dès qu'un paiement d'avance s'ouvre**, règle 8) **Rattraper les réactions perdues, et le dire** (revue du 23 déc., E6, E7 ; `ARCH-01`). Les
+      réactions qui changent l'état des commandes et de l'argent sont des événements **en mémoire**, sans reprise : un
+      redémarrage au mauvais moment les perd, et rien ne le détecte. **Constaté** : (a) une commande dont le paiement a
+      réussi mais qui n'a pas été placée est expirée par le travail d'expiration, et le paiement n'est jamais
+      remboursé (le remboursement n'agit que sur `cancelled` et `rejected`, `order-refunds.service.ts:22, 87`) ;
+      `markPlacedFromPayment` écrit trois lignes sans transaction (`orders.service.ts:1203-1235`) ; (b) le paiement à
+      la livraison (`payment.on_delivery`, `payments.service.ts:233`) n'existe qu'en mémoire
+      (`orders.service.ts:1242-1274`) : une commande en espèces peut expirer en silence ; (c) si `order.ready` est
+      perdu, aucune livraison n'est créée et aucun travail ne rattrape (`deliveries.service.ts:179-182`) ;
+      `POST /deliveries` répare, sans écran (B-28, F-37) ; (d) un transfert mobile money encaissé à la porte
+      (`doorWallet`) laisse le paiement « en attente », sans échéance ni alerte, quand aucun reçu ne le rapproche
+      (`mobile-money-receipts.service.ts:248-297`, `payments.service.ts:465-472`). **À faire** : un travail du worker
+      qui repère et signale à l'équipe : un paiement réussi dont la commande n'est ni placée ni remboursée ; une
+      commande « prête » sans livraison ; une livraison livrée dont le paiement est encore en attente (avec B-65) ; un
+      transfert à la porte non rapproché après une échéance (un réglage) ; et qui fait rembourser les commandes
+      `expired` payées. Reprendre, sur une branche neuve depuis `main`, les deux travaux de la branche locale non
+      publiée `fix/payment-reliability-and-cash-management` du propriétaire (`payments-reconcile.processor.ts`, qui
+      laisse de côté les paiements en espèces, et `cash-ceiling-reconcile.processor.ts`, qui recalcule le plafond
+      d'espèces depuis le grand livre) plutôt que de les réécrire, sans le reste de cette branche. Tant que la cloche
+      de F-45 n'existe pas, l'alerte doit arriver là où quelqu'un la lit (à fixer avec A-19). Test : arrêter l'API
+      entre le commit et la réaction ; au redémarrage l'état converge, ou l'alerte part. La migration complète vers le
+      flux durable reste en B-67 (P2). Attend B-65 pour le détecteur « livrée + paiement en attente ».
+      → F-45 (sous-ensemble), F-47
 
 ### 3.8 Configuration du serveur (pas de code)
 
 - [ ] **B-70** (P0) Brancher les vrais comptes dès qu'ils existent (A-04 à A-06) : `MOBILE_MONEY_WALLETS`,
       `SMS_PROVIDER=http`, `WHATSAPP_PROVIDER=cloud` dans `.env.prod` (pas à pas dans
-      [`ROADMAP.md`](ROADMAP.md), « Pour que l'API tourne à 100 % »).
+      [`ROADMAP.md`](ROADMAP.md), « Pour que l'API tourne à 100 % »). **Revue du 23 déc. :** si le mobile money est
+      fermé au pilote (A-18), retirer `airtel_money=…` de `MOBILE_MONEY_WALLETS` : un portefeuille absent n'est jamais
+      proposé (`packages/config/src/env.ts`, `MOBILE_MONEY_WALLETS`). Le gabarit du mode `live` y écrit
+      `REPLACE_WITH_AIRTEL_MERCHANT_NUMBER` (`infra/deploy/gen-secrets.sh`), qui ne passe pas la validation du
+      format : l'API ne démarre pas tant qu'il n'est pas remplacé par le vrai numéro ou retiré (lecture du code, à
+      confirmer à blanc dans B-90). Se joue après B-90.
 - [ ] **B-71** (P1) Couper le SMS sur le serveur quand chaque compte de l'équipe a un e-mail vérifié et un
       mot de passe (`infra/deploy/README.md` §4).
+- [ ] **B-90** (P0) **Passer le serveur de la démo à la production** (revue du 23 déc. ; `SEC-02`, `OPS-05`, et
+      `OPS-01` étendu au fichier de production). **Ce que fait le code** : le mode réel existe
+      (`infra/deploy/gen-secrets.sh` avec `MODE=live` ; dans `docker-compose.prod.yml`, le `seed.ts` de démonstration
+      ne tourne que si `SEED_DEMO=1`, et le script refuse de tourner en production sans cela ; les données de
+      référence se rejouent sans écraser un réglage changé sur le serveur, `infra/deploy/README.md` §4). **Ce qui
+      manque** : une procédure pour un serveur **déjà installé en démo**. `install.sh` ne régénère jamais un
+      `.env.prod` existant (`:39-45`) : le serveur reste en `MODE=demo` tant que le fichier n'est pas changé à la
+      main ; sa base a reçu les données de démonstration à la première installation (dont un `super_admin` sur un
+      numéro publié) ; en démo, chaque déploiement remet les réglages à leurs valeurs par défaut (`prisma/seed.ts`,
+      `resetTunables: true`) ; le service `minio` est encore déclaré dans `docker-compose.prod.yml` (`:31-40`) alors
+      que les photos sont sur le disque, et son image est signalée introuvable (`ROADMAP.md`, 23 nov. : à vérifier sur
+      l'hôte vierge). **À faire**, d'abord **à blanc sur un hôte vierge**, puis sur le vrai serveur, en écrivant
+      chaque étape : (1) installer en `MODE=live` sur une base neuve ; (2) créer le premier `super_admin` avec
+      `create-super-admin.ts` sur un vrai numéro, puis activer sa double authentification ; (3) retirer ou isoler
+      `minio` (le seul changement dans le dépôt : `docker-compose.prod.yml`) ; (4) brancher les vrais canaux (B-70) et
+      régler le mobile money comme A-18 l'aura décidé ; (5) vérifier qu'aucun compte de démonstration n'existe et
+      qu'aucune connexion ne passe par la boîte de test ; (6) chronométrer la reconstruction complète, base restaurée
+      avec les clés de B-89. **Fini quand** : le même chemin passe sur un hôte vierge, puis sur le serveur de
+      production, sans étape à la main non écrite. Avec A-02, B-02 et B-70.
 
 ## 4. Le reste — ni frontend ni backend
 
 - [ ] **A-01** (P0, **vers le 16 déc.**) Essai Oracle : le serveur de la démo est payé par les crédits de
       l'essai et sera repris à la fin, sauf passage en « Pay As You Go » ou déménagement
-      ([`38`](38-exploitation-demo.md) §3). Qui : le titulaire du compte Oracle.
+      ([`38`](38-exploitation-demo.md) §3). Qui : le titulaire du compte Oracle. **Revue du 23 déc. :** la date
+      estimée est dépassée, la case « Avant la fin de l'essai Oracle » de [`ROADMAP.md`](ROADMAP.md) est ouverte
+      aussi, et le dépôt ne consigne aucune décision ; l'état réel du compte n'a pas pu être vérifié (aucun accès). À
+      faire tout de suite : lire dans la console Oracle l'état du compte et la date de fin, puis **décider par écrit**
+      (Pay As You Go avec une alerte de budget, ou déménagement) et le consigner ici, avec l'endroit et le coût de la
+      copie hors serveur (B-89). Dans la foulée : copier **hors du serveur** les sauvegardes et les clés d'`.env.prod` —
+      aujourd'hui tout disparaîtrait avec lui (`OPS-06`).
 - [ ] **A-02** (P0) Déployer la 0.40.x (sauvegarde `pg_dump` d'abord, puis `./install.sh` dans
       `infra/deploy`) : la console admin de la phase 6 n'est pas en ligne. Qui : à décider (les deux
-      ont déjà déployé).
+      ont déjà déployé). **Revue du 23 déc. :** la cible n'est plus la 0.40.x mais `main` (0.51.1) : aucune migration
+      n'a été ajoutée depuis la 0.38.0 (`apps/api/prisma/migrations` est identique entre `5f63329` et `769d4e6`), le
+      déploiement n'apporte que du code. Avant : le `pg_dump` pris juste avant, copié hors serveur (B-89). Après :
+      noter le SHA déployé (B-64). À écrire en même temps : la procédure de retour arrière (`OPS-02` : SHA précédent,
+      `install.sh`, restauration du dump pris juste avant) — le dépôt n'en contient aucune. Le passage de la démo à la
+      production réelle n'est pas ce déploiement : B-90.
 - [ ] **A-03** (P0, cette semaine) Adopter ensemble les règles du contrat API (§5).
 - [ ] **A-04** (P0) Les numéros marchands réels Airtel Money, Tigo Cash et Moov Money, et des téléphones
       marchands dédiés ([`39`](39-comptes-externes.md)).
@@ -465,10 +766,18 @@ Détails, preuves et correction attendue : [`docs_2/FINDINGS.md`](../docs_2/FIND
 - [ ] **A-06** (P1) WhatsApp Business (compte Meta vérifié) et le numéro à utiliser.
 - [ ] **A-07** (P0) Les contrats des restaurants et des livreurs relus par un avocat au Tchad.
 - [ ] **A-08** (P0) Les conditions générales et la politique de confidentialité. → F-03
-- [ ] **A-09** (P0) Signer 5 à 10 restaurants pilotes, recruter 10 à 15 livreurs.
+- [ ] **A-09** (P0) Signer 5 à 10 restaurants pilotes, recruter 10 à 15 livreurs. **Décision attendue du dirigeant
+      (revue du 23 déc.) :** confirmer le restaurant du premier essai réel (F-20) — son nom, la date, qui
+      l'accompagne. Sans un restaurant confirmé, F-20 ne peut pas être coché : l'essai dans un vrai restaurant est
+      son texte officiel.
 - [ ] **A-10** (P0) Les décisions du pilote : quartiers, horaires, objectif de commandes par jour,
       commission des restaurants, paiement des restaurants pendant le pilote (lié à B-33), SMS de
-      confirmation des commandes par téléphone (coût).
+      confirmation des commandes par téléphone (coût). **Décision attendue du dirigeant (revue du 23 déc.) — la
+      politique de versement aux restaurants :** B-33 n'existe pas (seul le module des versements aux livreurs
+      existe, `courier-payouts.service.ts` : les restaurants ne sont pas payés par le code) ; décider par écrit entre
+      le construire avant le pilote et payer à la main pendant le pilote, et, dans les deux cas : quand, combien,
+      comment, par qui, et quelle trace garder. Elle dépend de A-17 (commandes annulées après la préparation) et
+      conditionne B-33 et F-23.
 - [ ] **A-11** (P0) Comment les livreurs installent l'application pour le pilote : fichier APK, version
       web ou magasin d'applications. → F-50
 - [ ] **A-12** (P1) Relever les vraies positions GPS des repères (FEAT-018-Q01).
@@ -476,6 +785,40 @@ Détails, preuves et correction attendue : [`docs_2/FINDINGS.md`](../docs_2/FIND
       (sa règle d'usage limite un usage intensif). → F-57
 - [ ] **A-14** (P3) L'accès à l'API officielle Airtel Money (FEAT-019) : à demander tôt, il servira après
       le pilote.
+
+### Décisions attendues du dirigeant (revue du 23 déc.)
+
+Quatre décisions nouvelles, plus **A-09** et **A-10** complétées plus haut. Le code ne les prend pas à la place de
+DJAFAT : chaque ligne dit ce qu'il fait aujourd'hui et ce qu'elle débloque, et reste ouverte jusqu'à une réponse
+écrite ici. Aucune réponse n'est proposée dans ce fichier.
+
+- [ ] **A-15** (P0) **Le client est absent après la récupération** (porte fermée, téléphone éteint, adresse
+      introuvable, code refusé) : que devient la commande, et qui supporte la perte ? Le client est-il facturé, la
+      commande annulée ou reprogrammée, que fait le livreur de la nourriture ? Aujourd'hui : rien n'est défini
+      ([`25`](25-bloc-6-delivery-dispatch.md) §23 le note déjà : la politique commerciale « qui absorbe le coût »
+      n'est pas définie) et la commande reste « en route » pour toujours (B-88). Débloque : B-88, A-19.
+- [ ] **A-16** (P0) **Une commande payée d'avance n'est pas livrée après la récupération** : la rembourse-t-on en
+      entier, en partie, pas du tout ? Aujourd'hui : le remboursement ne se déclenche que pour une commande
+      `cancelled` ou `rejected` (`order-refunds.service.ts:87`) ; pour une annulation par l'équipe après le début de la
+      préparation, [`37`](37-annulations-remboursements.md) dit « remboursé en entier » et DJAFAT absorbe ; rien n'est
+      écrit pour une livraison échouée. Débloque : B-88.
+- [ ] **A-17** (P0) **Le restaurant a préparé, puis la commande est annulée** : est-il payé du plat, et par qui ?
+      Aujourd'hui : [`37`](37-annulations-remboursements.md) dit que le restaurant « garde sa part » après le début de
+      la préparation, sans distinguer le moyen de paiement. Pour une commande **payée d'avance**, c'est ce que fait le
+      code (l'écriture d'encaissement existe, DJAFAT absorbe le remboursement). Pour une commande **en espèces**,
+      l'écriture d'encaissement n'est posée qu'à la livraison (`accrual-entries.ts`) : le restaurant ne reçoit rien.
+      Débloque : B-88, B-33 et A-10.
+- [ ] **A-18** (P0) **Mobile money ouvert ou fermé pendant le pilote** (espèces seulement, ou espèces et mobile
+      money). Aujourd'hui : le choix se fait par `MOBILE_MONEY_WALLETS` dans `.env.prod` — un portefeuille absent n'est
+      jamais proposé (`packages/config/src/env.ts`) ; le parcours n'a pas été essayé de bout en bout avec de vrais
+      numéros (A-04) ; un transfert encaissé à la porte n'a ni échéance ni alerte (B-91). Débloque : B-70, B-91, F-09,
+      F-47 et la règle de lancement 3 (§ 1 bis).
+- [ ] **A-19** (P0) **La procédure écrite pour les livraisons échouées, les codes bloqués et un livreur qui
+      disparaît** (une procédure, pas une décision) : qui appelle qui (client, livreur, restaurant), ce que fait
+      l'équipe, ce qui est dit au client, comment l'argent est rendu ou le restaurant dédommagé (selon A-15 à A-17), et
+      où arrivent les alertes tant que la cloche de F-45 n'existe pas. À finir avant le premier client réel, même
+      quand B-88 et B-60 sont faits ; c'est aussi la solution d'attente de B-11 (E8) et de F-84. Qui : le dirigeant,
+      avec le support.
 
 ## 5. Contrat API commun — travailler en parallèle sans se gêner
 
@@ -527,11 +870,40 @@ second met sa branche à jour depuis `main` juste avant, et prend alors le numé
 
 Proposition, à ajuster au premier point de suivi.
 
-- **Semaine du 14 déc.** — Les urgences : A-01, A-02, A-03, B-01, B-02. Frontend : F-30 et F-31 (les
-  écrans de l'argent, routes déjà là) ; F-01 et F-20 commencés. Backend : B-10, B-20.
-- **Semaine du 21 déc.** — Frontend : F-50, F-51, F-53 (dès B-10), F-38 (dès B-20), F-02, F-32.
-  Backend : B-33 (ou la décision A-10), B-26, B-21, B-22, B-23.
-- **Semaine du 28 déc.** — Toutes les lignes P0 du logiciel finies et vérifiées sur de vrais téléphones.
-  Puis les P1, des deux côtés, dans l'ordre de ce fichier.
+**Depuis la revue du 23 déc.** L'ordre ci-dessous remplace celui par semaines de la première version (14, 21 et
+28 déc.), que les dates ne permettent plus de tenir : il n'a donc **pas de dates**, seulement des dépendances et une
+« porte » à passer avant l'étape suivante. **B** = le backend (`aliabbasaleh`), **F** = le frontend
+(`mainoufils`), **D** = le dirigeant. Les étapes se recouvrent quand rien ne les lie.
+
+1. **Sauvegardes et clés.** B : A-01 (l'état du compte Oracle et la décision écrite, par son titulaire), B-89, B-02
+   avec la PR #65 rebasée. F : rien. _Porte :_ une copie chiffrée de la base, des photos et des clés d'`.env.prod`
+   existe hors du serveur, et un premier `restore-check.sh` a réussi sur une vraie sauvegarde.
+2. **Débloquer les PR #61 et #67, après relecture.** B : les rebaser sur `main`, les relire, rendre
+   `payment.door_claimed` durable (#61), inscrire dans #67 l'issue d'une livraison échouée après la récupération,
+   puis les fusionner (B-10, B-20). F : F-53 dès B-10, F-38 dès B-20. _Porte :_ les deux sont sur `main`, CI verte.
+3. **Livraison échouée et code bloqué** (E1, E10). Après l'étape 2 : mêmes fichiers. B : B-88, B-60 et le `courierId`
+   de B-12, dans une seule branche. D : A-15 à A-17 (seule la règle d'argent de B-88 en dépend) et A-19. F : F-84, et
+   le sous-ensemble de F-45 si le CTO le retient. _Porte :_ les tests d'intégration « échec après la récupération » et
+   « code bloqué » passent en CI.
+4. **L'argent des espèces** (E3). Après les étapes 2 et 3 : mêmes fichiers. B : B-65. F : rien. _Porte :_ le test
+   d'intégration d'une commande en espèces livrée, avec le grand livre, passe en CI ; une livraison livrée sans
+   paiement est détectée.
+5. **Rattrapage des réactions perdues** (E6, E7). Après l'étape 4 : B-91 réutilise le détecteur de B-65. B : B-91 et
+   B-61 ; B-11 (E8) peut attendre les premières semaines du pilote si A-19 couvre le cas. D : A-18 (mobile money ouvert
+   ou fermé : il dit si E7 compte). F : F-47 avec B-22 si le mobile money est ouvert. _Porte :_ un arrêt de l'API entre
+   le commit et la réaction est rattrapé ou signalé.
+6. **Restauration réelle et préparation de la production.** Après l'étape 1 pour la copie et les clés. B : A-02
+   (déployer `main`, dump avant, SHA noté, retour arrière écrit), B-90 (répétition sur un hôte vierge, `MODE=live`,
+   `minio` retiré), la restauration complète chronométrée de B-02, B-70 (vrais comptes : A-04 à A-06, selon A-18) ;
+   B-64 et B-62 (`SEC-06`) restent P1, à confirmer comme prérequis de lancement. F : rien. _Porte :_ le serveur se
+   reconstruit sur un hôte vierge, chronométré ; aucun compte de démonstration ne répond.
+7. **Essai réel et restaurant pilote.** D : A-09 (restaurant confirmé), A-19 (procédure). F : F-20 (l'essai dans le
+   restaurant), F-01 (vrais téléphones), F-50 (application livreur sur de vrais Android, A-11), F-03 (dès A-08).
+   _Porte :_ toutes les lignes P0 cochées et les règles de lancement du § 1 bis tenues.
+
+**En parallèle, sans attendre** (les routes existent déjà) : la préparation de F-01, de F-50 et de F-20 ; B-33 (ou la
+décision A-10), B-26, B-21, B-22 et B-23 pour le support. **Ensuite** les P1, des deux côtés, dans l'ordre de ce
+fichier.
+
 - **Pendant le pilote** — les P1 restants, puis les P2. **Après le pilote** — les P3, dont
   l'application client Expo (F-60).
