@@ -22,6 +22,13 @@ export const DOMAIN_EVENTS = [
   'payment.expired',
   'payment.needs_review',
   'payment.refunded',
+  /**
+   * B-10: the customer declared, at the door, that they paid by transfer
+   * instead of cash — before the transfer is matched. Written in the same
+   * transaction as that declaration; `orders` reacts so the courier stops
+   * seeing cash to collect. Payload `{ paymentId, orderId }`.
+   */
+  'payment.door_claimed',
   'delivery.created',
   'delivery.searching_courier',
   'delivery.searching_no_courier',

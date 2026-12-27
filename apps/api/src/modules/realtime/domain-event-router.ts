@@ -94,6 +94,10 @@ const EVENT_AUDIENCES: Partial<Record<DomainEventType, readonly Audience[]>> = {
   'courier.status_changed': ['courier'],
 
   // ── Deliberately absent ──────────────────────────────────────────────────
+  // `payment.door_claimed` (B-10) — an internal fact for `orders`: the customer
+  //   declared it themselves, and the courier reads it through the delivery
+  //   context. Sending it to `courier:{id}` would need the courierId in the
+  //   payload, which is B-12's subject, not this event's.
   // `delivery.code_issued` — carries the raw delivery code. It is in-process
   //   only and must never reach a socket (docs/25 §B6.1-7).
   // `courier.location_updated` — customer-facing live map is deferred scope

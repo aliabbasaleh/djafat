@@ -18,6 +18,7 @@ import type {
   CustomerTrustFacts,
   OrderDeliveryContext,
   OrderPaymentContext,
+  OutboxEnvelope,
   Role,
 } from '@djafat/types';
 import {
@@ -35,6 +36,7 @@ import { AddressesService, type AddressDto } from '../addresses/addresses.servic
 import { UsersService } from '../users/users.service';
 import { PrismaService } from '../../infra/prisma/prisma.service';
 import { OutboxService } from '../../infra/outbox/outbox.service';
+import { RELAYED_DOMAIN_EVENT } from '../../common/events/relayed-domain-event';
 import { IdempotencyService } from '../../common/idempotency/idempotency.service';
 import { toMoneyJson } from '../../common/money/money.mapper';
 import { resolveOrderAccess, type AccessActor } from '../../common/authz/order-access';
@@ -43,6 +45,9 @@ import {
   type DeliveryTrackingPort,
 } from '../../common/ports/delivery-tracking.port';
 import { generateOrderCode } from './order-code';
+
+/** A relayed event payload comes from JSON: checked before it reaches a `::uuid` cast. */
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export type OrderStatusString =
   | 'draft'
@@ -1316,29 +1321,63 @@ export class OrdersService implements OrderAmountPort {
    * transition (no such column exists on `orders`), so this writes a marker
    * row with `fromStatus = toStatus` — same reason-string convention as
    * `markPlacedFromPayment`/`markPlacedForDelivery` above, just without an
-   * actual change of status. Idempotent on replay: a second marker for the
-   * same payment is harmless (only its existence is ever read), but checked
-   * first anyway to avoid piling up duplicates.
+   * actual change of status.
+   *
+   * Reached twice for one declaration, by design: the fast in-process emit
+   * after `settleAtDoor` commits, and the relayed outbox row (at least once,
+   * possibly at the same moment, possibly after an API restart). Exactly one
+   * marker per payment: the order row is locked first, so two deliveries
+   * never both see "no marker yet". Any database error is thrown — on the
+   * relayed path that leaves the event pending and it is retried.
    */
   @OnEvent('payment.door_claimed')
   async markDoorClaimed(payload: { orderId: string; paymentId: string }): Promise<void> {
     const reason = `payment.door_claimed:${payload.paymentId}`;
-    const already = await this.prisma.orderStatusHistory.findFirst({
-      where: { orderId: payload.orderId, reason },
-      select: { id: true },
+    const written = await this.prisma.$transaction(async (tx) => {
+      const locked = await tx.$queryRaw<Array<{ status: string }>>`
+        SELECT status::text AS status FROM orders WHERE id = ${payload.orderId}::uuid FOR UPDATE`;
+      const status = locked[0]?.status as OrderStatusString | undefined;
+      if (!status) return false;
+      const already = await tx.orderStatusHistory.findFirst({
+        where: { orderId: payload.orderId, reason },
+        select: { id: true },
+      });
+      if (already) return false;
+      await tx.orderStatusHistory.create({
+        data: { orderId: payload.orderId, fromStatus: status, toStatus: status, reason },
+      });
+      return true;
     });
-    if (already) return;
-    const order = await this.prisma.order.findUnique({
-      where: { id: payload.orderId },
-      select: { status: true },
-    });
-    if (!order) return;
-    await this.prisma.orderStatusHistory.create({
-      data: { orderId: payload.orderId, fromStatus: order.status, toStatus: order.status, reason },
-    });
-    this.logger.log(
-      `order ${payload.orderId}: payment ${payload.paymentId} claimed paid at the door`,
-    );
+    if (written) {
+      this.logger.log(
+        `order ${payload.orderId}: payment ${payload.paymentId} claimed paid at the door`,
+      );
+    }
+  }
+
+  /**
+   * B-10: the durable half of `payment.door_claimed` — the outbox row
+   * `recordDoorClaim` committed with the declaration, relayed through Redis
+   * (`RELAYED_DOMAIN_EVENT`, docs/27 §2). Same idempotent reaction as the
+   * in-process emit, so a lost emit (API stopped right after the commit) still
+   * converges. A payload without two UUIDs can never succeed: logged and
+   * dropped instead of being retried forever.
+   */
+  @OnEvent(RELAYED_DOMAIN_EVENT)
+  async onRelayedDomainEvent(envelope: OutboxEnvelope): Promise<void> {
+    if (envelope.eventType !== 'payment.door_claimed') return;
+    const payload = (envelope.payload ?? {}) as { orderId?: unknown; paymentId?: unknown };
+    const { orderId, paymentId } = payload;
+    if (
+      typeof orderId !== 'string' ||
+      typeof paymentId !== 'string' ||
+      !UUID_RE.test(orderId) ||
+      !UUID_RE.test(paymentId)
+    ) {
+      this.logger.error(`payment.door_claimed event ${envelope.id}: malformed payload, dropped`);
+      return;
+    }
+    await this.markDoorClaimed({ orderId, paymentId });
   }
 
   /**

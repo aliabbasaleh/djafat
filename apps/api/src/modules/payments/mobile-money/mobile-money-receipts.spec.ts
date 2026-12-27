@@ -191,6 +191,12 @@ function harness(paymentsSeed: PaymentRow[] = []) {
       return { paymentId, orderId: p.orderId };
     }),
     emitSucceeded: vi.fn(),
+    // B-10: the declaration and its outbox row, one transaction in the real
+    // service; here it writes the payment's metadata like the real one does.
+    recordDoorClaim: vi.fn(async (payment: { id: string }, metadata: unknown) => {
+      const p = payments.find((x) => x.id === payment.id)!;
+      Object.assign(p, { metadata });
+    }),
     emitDoorClaimed: vi.fn(),
   } as unknown as PaymentsService;
 
@@ -385,6 +391,12 @@ describe('Airtel at the door — a cash-on-delivery payment settled by transfer'
       paymentId: 'pay-1',
       orderId: 'ord-1',
     });
+    // …and durably: through `recordDoorClaim` (declaration + outbox row in one
+    // transaction), BEFORE the fast in-process emit.
+    expect(paymentsService.recordDoorClaim).toHaveBeenCalledTimes(1);
+    expect(vi.mocked(paymentsService.recordDoorClaim).mock.invocationCallOrder[0]!).toBeLessThan(
+      vi.mocked(paymentsService.emitDoorClaimed).mock.invocationCallOrder[0]!,
+    );
     const rec = await service.recordReceipt({ ...transfer, receivedAt: AT('14:41') }, 'u-finance');
     expect(rec.matchedPaymentId).toBe('pay-1');
     expect(payments[0]).toMatchObject({ providerCode: 'airtel_money', status: 'succeeded' });

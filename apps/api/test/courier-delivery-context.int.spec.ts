@@ -11,6 +11,10 @@ import { listenOnLoopback } from './listen-on-loopback';
 import { PrismaService } from '../src/infra/prisma/prisma.service';
 import { RedisService } from '../src/common/redis/redis.service';
 import { mockOtpKey } from '../src/modules/auth/providers/mock-otp-delivery.provider';
+import { EventEmitter2 } from '@nestjs/event-emitter';
+import type { OutboxEnvelope } from '@djafat/types';
+import { PaymentsService } from '../src/modules/payments/payments.service';
+import { RELAYED_DOMAIN_EVENT } from '../src/common/events/relayed-domain-event';
 
 /**
  * B-10 (FEAT-033-Q15): `GET /v1/couriers/me/deliveries`' `context.amountToCollect`
@@ -86,118 +90,129 @@ async function freeCourierOfAnyDanglingDelivery(courierAccess: string): Promise<
   }
 }
 
+/**
+ * The flow both scenarios need: a real cash order, confirmed, ready, offered
+ * to and accepted by the seeded courier (walking-skeleton's path with
+ * `providerCode: 'cash'`).
+ */
+async function cashOrderAcceptedByCourier() {
+  const { access: customerAccess } = await loginViaOtp(CUSTOMER_PHONE);
+  const { access: courierAccess } = await loginViaOtp(COURIER_PHONE);
+  const { access: restaurantStaffAccess } = await loginViaOtp(RESTAURANT_STAFF_PHONE);
+  const courierId = (
+    await prisma.user.findFirstOrThrow({ where: { phone: COURIER_PHONE }, select: { id: true } })
+  ).id;
+  await freeCourierOfAnyDanglingDelivery(courierAccess);
+
+  const restaurant = await prisma.restaurant.findFirstOrThrow({ where: { slug: 'chez-fatime' } });
+  const poulet = await prisma.product.findFirstOrThrow({
+    where: { restaurantId: restaurant.id, name: 'Poulet braisé' },
+  });
+  const portionGroup = await prisma.productOptionGroup.findFirstOrThrow({
+    where: { productId: poulet.id, name: 'Portion' },
+  });
+  const entier = await prisma.productOption.findFirstOrThrow({
+    where: { optionGroupId: portionGroup.id, name: 'Entier' },
+  });
+
+  await request(server)
+    .post('/v1/users/me/addresses')
+    .set('Authorization', `Bearer ${customerAccess}`)
+    .send({ label: 'Domicile', quartier: 'Klemat', coordinates: { lat: 12.11, lng: 15.05 } })
+    .expect(201);
+  await request(server)
+    .post('/v1/carts/items')
+    .set('Authorization', `Bearer ${customerAccess}`)
+    .send({ productId: poulet.id, quantity: 1, selectedOptionIds: [entier.id] })
+    .expect(201);
+  const order = await request(server)
+    .post('/v1/orders')
+    .set('Authorization', `Bearer ${customerAccess}`)
+    .set('idempotency-key', `int-b10-order-${randomUUID()}`)
+    .send({})
+    .expect(201);
+  const orderId: string = order.body.order.id;
+  const totalMinor: string = order.body.order.total.minor;
+  const currency: string = order.body.order.total.currency;
+
+  // Real cash payment: `collectedOnDelivery` resolves `pending` synchronously
+  // (no webhook) and emits `payment.on_delivery`, placing the order.
+  await request(server)
+    .post('/v1/payments')
+    .set('Authorization', `Bearer ${customerAccess}`)
+    .set('idempotency-key', `int-b10-payment-${randomUUID()}`)
+    .send({ orderId, providerCode: 'cash', methodCode: 'cash' })
+    .expect(201);
+
+  async function orderStatus(expected: string): Promise<void> {
+    for (let i = 0; i < 50; i++) {
+      const res = await request(server)
+        .get(`/v1/orders/${orderId}`)
+        .set('Authorization', `Bearer ${customerAccess}`)
+        .expect(200);
+      if (res.body.status === expected) return;
+      await new Promise((r) => setTimeout(r, 100));
+    }
+    throw new Error(`order ${orderId} never reached ${expected}`);
+  }
+  await orderStatus('placed');
+
+  await request(server)
+    .post(`/v1/orders/${orderId}/confirm`)
+    .set('Authorization', `Bearer ${restaurantStaffAccess}`)
+    .expect(200);
+
+  const pickup = (
+    await prisma.$queryRaw<Array<{ lat: number; lng: number }>>`
+        SELECT ST_Y(geom::geometry) AS lat, ST_X(geom::geometry) AS lng
+        FROM restaurants WHERE id = ${restaurant.id}::uuid
+      `
+  )[0]!;
+  await request(server)
+    .post('/v1/couriers/me/status')
+    .set('Authorization', `Bearer ${courierAccess}`)
+    .send({ status: 'online' })
+    .expect((r) => expect([200, 201]).toContain(r.status));
+  await request(server)
+    .post('/v1/couriers/me/location')
+    .set('Authorization', `Bearer ${courierAccess}`)
+    .send({ lat: pickup.lat + 0.001, lng: pickup.lng, accuracyM: 10 })
+    .expect((r) => expect([200, 201, 204]).toContain(r.status));
+
+  await request(server)
+    .post(`/v1/orders/${orderId}/ready`)
+    .set('Authorization', `Bearer ${restaurantStaffAccess}`)
+    .expect(200);
+
+  let deliveryId: string | null = null;
+  for (let i = 0; i < 50 && !deliveryId; i++) {
+    const delivery = await prisma.delivery.findUnique({
+      where: { orderId },
+      select: { id: true },
+    });
+    const offer = delivery
+      ? await prisma.deliveryOffer.findFirst({
+          where: { courierId, status: 'offered', deliveryId: delivery.id },
+          select: { deliveryId: true },
+        })
+      : null;
+    if (offer) deliveryId = offer.deliveryId;
+    else await new Promise((r) => setTimeout(r, 100));
+  }
+  expect(deliveryId).not.toBeNull();
+
+  await request(server)
+    .post(`/v1/deliveries/${deliveryId}/accept`)
+    .set('Authorization', `Bearer ${courierAccess}`)
+    .set('idempotency-key', `int-b10-accept-${randomUUID()}`)
+    .expect((r) => expect([200, 201]).toContain(r.status));
+  return { customerAccess, courierAccess, orderId, totalMinor, currency, deliveryId: deliveryId! };
+}
+
 describe('B-10 — amountToCollect over a real cash-on-delivery order', () => {
   it('SC01 — a courier handling an active cash order sees the exact amount to collect', async () => {
-    const { access: customerAccess } = await loginViaOtp(CUSTOMER_PHONE);
-    const { access: courierAccess } = await loginViaOtp(COURIER_PHONE);
-    const { access: restaurantStaffAccess } = await loginViaOtp(RESTAURANT_STAFF_PHONE);
-    const courierId = (
-      await prisma.user.findFirstOrThrow({ where: { phone: COURIER_PHONE }, select: { id: true } })
-    ).id;
-    await freeCourierOfAnyDanglingDelivery(courierAccess);
-
-    const restaurant = await prisma.restaurant.findFirstOrThrow({ where: { slug: 'chez-fatime' } });
-    const poulet = await prisma.product.findFirstOrThrow({
-      where: { restaurantId: restaurant.id, name: 'Poulet braisé' },
-    });
-    const portionGroup = await prisma.productOptionGroup.findFirstOrThrow({
-      where: { productId: poulet.id, name: 'Portion' },
-    });
-    const entier = await prisma.productOption.findFirstOrThrow({
-      where: { optionGroupId: portionGroup.id, name: 'Entier' },
-    });
-
-    await request(server)
-      .post('/v1/users/me/addresses')
-      .set('Authorization', `Bearer ${customerAccess}`)
-      .send({ label: 'Domicile', quartier: 'Klemat', coordinates: { lat: 12.11, lng: 15.05 } })
-      .expect(201);
-    await request(server)
-      .post('/v1/carts/items')
-      .set('Authorization', `Bearer ${customerAccess}`)
-      .send({ productId: poulet.id, quantity: 1, selectedOptionIds: [entier.id] })
-      .expect(201);
-    const order = await request(server)
-      .post('/v1/orders')
-      .set('Authorization', `Bearer ${customerAccess}`)
-      .set('idempotency-key', `int-b10-order-${randomUUID()}`)
-      .send({})
-      .expect(201);
-    const orderId: string = order.body.order.id;
-    const totalMinor: string = order.body.order.total.minor;
-    const currency: string = order.body.order.total.currency;
-
-    // Real cash payment: `collectedOnDelivery` resolves `pending` synchronously
-    // (no webhook) and emits `payment.on_delivery`, placing the order.
-    await request(server)
-      .post('/v1/payments')
-      .set('Authorization', `Bearer ${customerAccess}`)
-      .set('idempotency-key', `int-b10-payment-${randomUUID()}`)
-      .send({ orderId, providerCode: 'cash', methodCode: 'cash' })
-      .expect(201);
-
-    async function orderStatus(expected: string): Promise<void> {
-      for (let i = 0; i < 50; i++) {
-        const res = await request(server)
-          .get(`/v1/orders/${orderId}`)
-          .set('Authorization', `Bearer ${customerAccess}`)
-          .expect(200);
-        if (res.body.status === expected) return;
-        await new Promise((r) => setTimeout(r, 100));
-      }
-      throw new Error(`order ${orderId} never reached ${expected}`);
-    }
-    await orderStatus('placed');
-
-    await request(server)
-      .post(`/v1/orders/${orderId}/confirm`)
-      .set('Authorization', `Bearer ${restaurantStaffAccess}`)
-      .expect(200);
-
-    const pickup = (
-      await prisma.$queryRaw<Array<{ lat: number; lng: number }>>`
-          SELECT ST_Y(geom::geometry) AS lat, ST_X(geom::geometry) AS lng
-          FROM restaurants WHERE id = ${restaurant.id}::uuid
-        `
-    )[0]!;
-    await request(server)
-      .post('/v1/couriers/me/status')
-      .set('Authorization', `Bearer ${courierAccess}`)
-      .send({ status: 'online' })
-      .expect((r) => expect([200, 201]).toContain(r.status));
-    await request(server)
-      .post('/v1/couriers/me/location')
-      .set('Authorization', `Bearer ${courierAccess}`)
-      .send({ lat: pickup.lat + 0.001, lng: pickup.lng, accuracyM: 10 })
-      .expect((r) => expect([200, 201, 204]).toContain(r.status));
-
-    await request(server)
-      .post(`/v1/orders/${orderId}/ready`)
-      .set('Authorization', `Bearer ${restaurantStaffAccess}`)
-      .expect(200);
-
-    let deliveryId: string | null = null;
-    for (let i = 0; i < 50 && !deliveryId; i++) {
-      const delivery = await prisma.delivery.findUnique({
-        where: { orderId },
-        select: { id: true },
-      });
-      const offer = delivery
-        ? await prisma.deliveryOffer.findFirst({
-            where: { courierId, status: 'offered', deliveryId: delivery.id },
-            select: { deliveryId: true },
-          })
-        : null;
-      if (offer) deliveryId = offer.deliveryId;
-      else await new Promise((r) => setTimeout(r, 100));
-    }
-    expect(deliveryId).not.toBeNull();
-
-    await request(server)
-      .post(`/v1/deliveries/${deliveryId}/accept`)
-      .set('Authorization', `Bearer ${courierAccess}`)
-      .set('idempotency-key', `int-b10-accept-${randomUUID()}`)
-      .expect((r) => expect([200, 201]).toContain(r.status));
+    const { customerAccess, courierAccess, orderId, totalMinor, currency, deliveryId } =
+      await cashOrderAcceptedByCourier();
 
     // Order.status stays 'courier_assigned' through accept (Delivery-level
     // sub-states have no Order.status equivalent) — the window B-10 targets.
@@ -255,5 +270,72 @@ describe('B-10 — amountToCollect over a real cash-on-delivery order', () => {
     // `listActiveForCourier` only returns active statuses — delivered drops off the list,
     // which is itself proof the amount is no longer surfaced once collected.
     expect(mineAfter).toBeUndefined();
+  }, 30_000);
+
+  it('SC02 — payment.door_claimed is durable: lost in memory, the relayed outbox row still marks the order, once', async () => {
+    const { courierAccess, orderId, deliveryId } = await cashOrderAcceptedByCourier();
+    try {
+      const payment = await prisma.payment.findFirstOrThrow({
+        where: { orderId, providerCode: 'cash' },
+        select: { id: true, orderId: true, metadata: true },
+      });
+
+      // The declaration as `settleAtDoor` commits it — WITHOUT the in-memory
+      // emit after it: the process "died" between commit and emit.
+      await app.get(PaymentsService).recordDoorClaim(payment, {
+        doorWallet: 'airtel_money',
+        transferClaim: {
+          transactionRef: 'INT-B10-SC02',
+          payerPhone: null,
+          at: new Date().toISOString(),
+        },
+      });
+
+      // Same transaction: the payment row carries the claim AND the outbox row exists.
+      const claimed = await prisma.payment.findUniqueOrThrow({ where: { id: payment.id } });
+      expect((claimed.metadata as Record<string, unknown>)['doorWallet']).toBe('airtel_money');
+      const rows = await prisma.outbox.findMany({
+        where: { aggregate: 'payment', aggregateId: payment.id, eventType: 'payment.door_claimed' },
+      });
+      expect(rows).toHaveLength(1);
+      expect(rows[0]!.payload).toEqual({ paymentId: payment.id, orderId });
+
+      // What DomainEventsConsumer re-emits for that row — delivered twice, as
+      // at-least-once delivery allows.
+      const row = rows[0]!;
+      const envelope: OutboxEnvelope = {
+        id: row.id,
+        aggregate: row.aggregate,
+        aggregateId: row.aggregateId,
+        eventType: 'payment.door_claimed',
+        payload: row.payload,
+        createdAt: row.createdAt.toISOString(),
+      };
+      const events = app.get(EventEmitter2);
+      await events.emitAsync(RELAYED_DOMAIN_EVENT, envelope);
+      await events.emitAsync(RELAYED_DOMAIN_EVENT, envelope);
+
+      const markers = await prisma.orderStatusHistory.findMany({
+        where: { orderId, reason: `payment.door_claimed:${payment.id}` },
+      });
+      expect(markers).toHaveLength(1);
+
+      const listing = await request(server)
+        .get('/v1/couriers/me/deliveries')
+        .set('Authorization', `Bearer ${courierAccess}`)
+        .expect(200);
+      const mine = (
+        listing.body as Array<{
+          id: string;
+          context: { amountToCollect: unknown; doorTransferDeclared: boolean };
+        }>
+      ).find((d) => d.id === deliveryId);
+      expect(mine).toBeDefined();
+      expect(mine!.context.amountToCollect).toBeNull();
+      expect(mine!.context.doorTransferDeclared).toBe(true);
+    } finally {
+      // Leaves the shared seeded courier free for the next file.
+      await freeCourierOfAnyDanglingDelivery(courierAccess);
+    }
   }, 30_000);
 });
