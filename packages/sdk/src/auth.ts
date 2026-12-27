@@ -205,6 +205,36 @@ export function createAuthClient(http: ApiHttp) {
     mfaSetup: () => http.post<MfaEnrolment>('/auth/mfa/setup'),
     mfaVerify: (code: string) =>
       http.post<{ justEnabled: boolean }>('/auth/mfa/verify', { body: { code } }),
+    /**
+     * FEAT-047 (SPEC-047-03 R8): turn the second factor off, to change phones. The server asks for
+     * a fresh code first (`@RequireStepUp`, 428 otherwise); the actions it protects stay open until
+     * that code's window ends.
+     */
+    mfaDisable: () => http.post<void>('/auth/mfa/disable'),
+    /**
+     * FEAT-047 (SPEC-047-03 R4): « Se déconnecter de tous les appareils » — every session of the
+     * account is revoked. Their refresh tokens die at once; an access token already handed out lives
+     * until it expires (15 min). Throws like any request: on a failure nothing has changed.
+     */
+    logoutAll: () => http.post<void>('/auth/logout-all'),
+    /**
+     * FEAT-047 (SPEC-047-01 R7): close the session `accessToken` opens — one a sign-up just
+     * received, never the one this app keeps (no renewal). Never throws.
+     */
+    async closeSession(accessToken: string): Promise<SignOutResult> {
+      try {
+        await http.post<void>('/auth/logout', { accessToken });
+        return { revoked: true };
+      } catch (err) {
+        if (err instanceof ApiClientError && err.code === 'NETWORK') {
+          return { revoked: false, reason: 'network' };
+        }
+        if (err instanceof ApiClientError && err.status === 401) {
+          return { revoked: false, reason: 'already-invalid' };
+        }
+        return { revoked: false, reason: 'server' };
+      }
+    },
     // ── FEAT-020 — accounts with an email and a password ───────────────────
     /** Create an account: a code goes to the email; nothing exists before it. */
     register: (input: RegistrationRequest) =>

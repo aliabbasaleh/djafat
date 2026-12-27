@@ -5,16 +5,12 @@
 # Change these lines ONLY as the last step of an incremental audit sync (docs_2/README.md §3),
 # and name the sync below.
 # Commits that change only docs_2/ are never reported, so recording a review is silent.
-# Last sync: S-127 (2026-12-27)
-f7d2a4fe7d8f91d2f50b6c2b56273cefd088f744 HEAD
-d88b5e265f8cd955f3cbe8398fafcf39b9a49112 origin/main
+# Last sync: S-129 (2026-12-27)
+b3cf7c432e3ee246a1f5fc9889732402855fed7f HEAD
+b3cf7c432e3ee246a1f5fc9889732402855fed7f origin/main
 c493c3b26be9305eb0d9c7886cb8ee0bd6023d30 origin/feat/030b-company-documents
 c4b361d05983f21f7d0bf60207237da218eb4f1f origin/feat/option-groups-editable
 1014ec1d0a1ff58131a67229826be245a06a4888 origin/feat/copilot-development-harness
 d9d1ee8a394f54af8f0b5994f5cb050e88c1cabd origin/feat/b10-cod-amount-to-collect
 5a993e698fff1399ae856eeba5bb350d42000eaa origin/fix/b-02-monitoring-restore
 2bc64aacda766f86fb5b18dd9f88fcc0dd5dd6f3 origin/feat/b20-courier-order-contract
-d8c5d7e045c66118296277bc837d3ff3b1868a34 origin/fix/e2e-windows-node-spawn
-8c18756c8e681c57b7e7a99e3506257347af75ce origin/security/plist-expo-audit
-dc15e47b61dc6d056de5674aa12f514c609f78ee origin/security/audit-baseline-cron-domutils
-58165f492aded246525bdce0450480c15aefa212 origin/docs/plan-commercial-p0-revision

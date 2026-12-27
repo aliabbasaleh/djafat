@@ -225,12 +225,22 @@ async function waitFor(url, name, ms = 90_000) {
  * account with no delivered order 40 - 15 = 25 points, under the 30 any cash needs, so the journey
  * failed at night (seen at 22:10). Aged by 30 days — no route can do it — the account scores 35 at
  * night: still a first-tier customer, cash allowed for a small order, as in the day.
+ *
+ * FEAT-047: the codes asked from one network in an hour (`otp_rate_limit_per_ip`, 30 by default) —
+ * every test asks from the same machine: 34 in a whole run in 0.54.0 (25 from the tests' own calls,
+ * 9 from the browsers, read in Redis after `verify --full`). On Linux (CI) Caddy shares the machine's
+ * network, so all of them count from 127.0.0.1 and the last tests would be refused. This database
+ * only, the budget is raised; the one per number (3 in 10 minutes) stays as in production.
  */
+const CODES_PER_NETWORK = { limit: 200, window_seconds: 3600 };
+
 async function prepareTestData() {
   const file = path.join(CACHE, 'prepare.sql');
   fs.writeFileSync(
     file,
-    `UPDATE users SET created_at = LEAST(created_at, now() - interval '30 days') WHERE phone = '${PHONES.customer}';\n`,
+    `UPDATE users SET created_at = LEAST(created_at, now() - interval '30 days') WHERE phone = '${PHONES.customer}';\n` +
+      `DELETE FROM platform_settings WHERE key = 'otp_rate_limit_per_ip' AND scope = 'global';\n` +
+      `INSERT INTO platform_settings (id, key, scope, value) VALUES (gen_random_uuid(), 'otp_rate_limit_per_ip', 'global', '${JSON.stringify(CODES_PER_NETWORK)}');\n`,
   );
   await run('pnpm', [
     '--filter',
@@ -341,7 +351,7 @@ async function main() {
     SENTRY_DSN: '',
     OTEL_EXPORTER_OTLP_ENDPOINT: '',
   };
-  log('preparing the test data (the customer aged by 30 days)');
+  log('preparing the test data (the customer aged by 30 days, the codes per network raised)');
   await prepareTestData();
   log(`starting Caddy (${CADDY_IMAGE}, HTTPS and HTTP/2 like production)`);
   await startCaddy();

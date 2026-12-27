@@ -213,9 +213,18 @@ export const SEVEN_WIDTHS = [
  * whatever is hidden (`aria-hidden`, the screens behind the one on show), and a text cut on
  * purpose with « … » (`text-overflow: ellipsis`, `-webkit-line-clamp`; FEAT-046-Q22). One line per
  * offender; empty when the screen fits.
+ *
+ * FEAT-047 (SPEC-047-07 R1): `{ scrollingFrames: true }` for the consoles — what lies in a box that
+ * scrolls sideways on purpose (a rule or the element's own style says `overflow-x: auto` or
+ * `scroll`: the tables, the tabs' row) may pass the window's edge, the box being scrolled; the box
+ * itself must fit in the window. Declared, not computed: a window that only scrolls downwards (the
+ * kit's Modal, `overflow-y: auto`) computes `overflow-x: auto` too, and must stay measured. Without
+ * the option (the site, the courier app) nothing changes. Left out too, with or without it: the
+ * words only screen readers read (the kit's `visuallyHiddenStyle`, placed out of the flow and
+ * clipped to nothing — « , indicatif +235 », a rule's « : à faire »), which are not on show.
  */
-export function overflowing(page) {
-  return page.evaluate(() => {
+export function overflowing(page, { scrollingFrames = false } = {}) {
+  return page.evaluate((withFrames) => {
     const width = document.documentElement.clientWidth;
     const found = [];
     if (document.documentElement.scrollWidth > width + 1) {
@@ -237,6 +246,57 @@ export function overflowing(page) {
       }
       return false;
     };
+    const readOutOnly = (el) => {
+      for (let node = el; node && node !== document.body; node = node.parentElement) {
+        const style = getComputedStyle(node);
+        if (style.position === 'absolute' && style.clip.replace(/\s|px/g, '') === 'rect(0,0,0,0)')
+          return true;
+        if (style.clipPath === 'inset(50%)') return true;
+      }
+      return false;
+    };
+    const SIDEWAYS = new Set(['auto', 'scroll']);
+    const declaresSideways = (rules, node) => {
+      for (const rule of rules) {
+        if (rule instanceof CSSMediaRule && !window.matchMedia(rule.media.mediaText).matches)
+          continue;
+        if (rule instanceof CSSStyleRule) {
+          let matches = false;
+          try {
+            matches = node.matches(rule.selectorText);
+          } catch {
+            // A selector `matches` cannot take (a pseudo-element): not this node's.
+          }
+          if (matches && SIDEWAYS.has(rule.style.overflowX)) return true;
+        }
+        if (rule.cssRules && declaresSideways(rule.cssRules, node)) return true;
+      }
+      return false;
+    };
+    const scrollsSideways = (node) => {
+      if (!SIDEWAYS.has(getComputedStyle(node).overflowX)) return false;
+      if (SIDEWAYS.has(node.style.overflowX)) return true;
+      for (const sheet of document.styleSheets) {
+        let rules;
+        try {
+          rules = sheet.cssRules;
+        } catch {
+          continue; // another origin's sheet: not readable, and not the console's
+        }
+        if (declaresSideways(rules, node)) return true;
+      }
+      return false;
+    };
+    const known = new Map();
+    const frameOf = (el) => {
+      if (!withFrames) return null;
+      for (let node = el.parentElement; node && node !== document.body; node = node.parentElement) {
+        if (!known.has(node)) known.set(node, scrollsSideways(node));
+        if (known.get(node)) return node;
+      }
+      return null;
+    };
+    const frames = new Set();
     const CONTROLS =
       'button, a, input, textarea, select, [role="button"], [role="link"], [role="switch"], [role="checkbox"], [role="radio"], [role="tab"]';
     for (const el of document.body.querySelectorAll('*')) {
@@ -246,9 +306,12 @@ export function overflowing(page) {
       );
       if (!ownText && !el.matches(CONTROLS)) continue;
       if (!el.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true })) continue;
+      if (readOutOnly(el)) continue;
       const rect = el.getBoundingClientRect();
       if (rect.width === 0 || rect.height === 0) continue;
-      if (rect.left < -1 || rect.right > width + 1) {
+      const frame = frameOf(el);
+      if (frame) frames.add(frame);
+      if (!frame && (rect.left < -1 || rect.right > width + 1)) {
         found.push(
           `« ${name(el)} » sort de la fenêtre : ${Math.round(rect.left)} à ${Math.round(rect.right)} px pour ${width} px`,
         );
@@ -268,6 +331,38 @@ export function overflowing(page) {
         );
       }
     }
+    // SPEC-047-07 R1: the boxes that scroll sideways must fit in the window (the outermost ones).
+    for (const frame of frames) {
+      if (frameOf(frame)) continue;
+      const rect = frame.getBoundingClientRect();
+      if (rect.left < -1 || rect.right > width + 1) {
+        found.push(
+          `la boîte qui défile « ${name(frame)} » sort de la fenêtre : ${Math.round(rect.left)} à ${Math.round(rect.right)} px pour ${width} px`,
+        );
+      }
+    }
     return found;
-  });
+  }, scrollingFrames);
+}
+
+/**
+ * FEAT-047 (SPEC-047-07 R3, R4): the console's screen on show measured at the seven widths, the
+ * window resized in place — the page, its step and what is typed stay — then set back to `back`.
+ * `ready(size)` waits at each width until the screen is ready, and fails the test saying so when it
+ * never is. The measure is R1's, the boxes that scroll sideways allowed. One line per offender, the
+ * screen and the width first.
+ */
+export async function measureInPlace(page, where, ready, back) {
+  const found = [];
+  for (const size of SEVEN_WIDTHS) {
+    await page.setViewportSize(size);
+    // The layout follows the width (a media query, a list that becomes cards): let it settle.
+    await page.waitForTimeout(400);
+    await ready(size);
+    for (const line of await overflowing(page, { scrollingFrames: true })) {
+      found.push(`${where} à ${size.width} px : ${line}`);
+    }
+  }
+  await page.setViewportSize(back);
+  return found;
 }

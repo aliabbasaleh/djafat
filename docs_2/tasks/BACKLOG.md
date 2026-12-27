@@ -652,7 +652,7 @@ Every known task, grouped by roadmap phase. Order of execution and the reasoning
 - **Area:** `apps/admin` (Accueil, Commandes with tabs and a panel, « Événements bloqués », every other page restyled),
   `packages/sdk` (network message, `outbox.stuck`), `packages/ui` (tab list), with `FE-15`, `DOC-05` and `TEST-10` ·
   **Priority:** High · **Why:** the user's phase 6 request (2026-12-12) after three rounds of questions ·
-  **Owner:** `mainoufils` · **Status:** Merged — PR #55 on green checks (`45303e8`, 0.40.0) _(updated 2026-12-13, sync S-085)_; `TEST-10` waits for two more green Windows runs _(2026-12-26, sync S-125: with F-70's change, two of three passed; see `TEST-10`)_
+  **Owner:** `mainoufils` · **Status:** Merged — PR #55 on green checks (`45303e8`, 0.40.0) _(updated 2026-12-13, sync S-085)_; `TEST-10` waits for two more green Windows runs _(2026-12-26, sync S-125: with F-70's change, two of three passed; see `TEST-10`)_ _(2026-12-27, sync S-128: the third passed on PR #83; `TEST-10` resolved — done)_
 - **Done when:** the pull request is merged on green checks (Linux and Windows); `TEST-10` then needs three green
   Windows runs.
 - **Test:** `docs/features/FEAT-034-console-admin/` — seven specs, `review.md` (1 major re-specified, 9 minors and 8

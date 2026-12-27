@@ -10,6 +10,74 @@ One entry per review of new commits against this documentation, newest first. Th
 
 ---
 
+## S-129 — 2026-12-27 — PR #84 merged (0.54.0 on `main`): the admin console finished with the plan
+
+**Trigger:** the merge of PR #84 on all-green checks (the user's « merge it once the Linux and Windows checks are
+green »), our own work. This record goes up on its own as 0.54.1 (root version and roadmap journal only). **Range:** `main` `7b0484a..b3cf7c4` — `f0eeaac`
+(S-128, `docs_2/` only), `b0f1aa1` (FEAT-047, 93 files) and the merge `b3cf7c4`, whose tree is `b0f1aa1`'s
+(`8fabadb`). The owner's branches and PR #53, #58, #61, #65, #67 unchanged (fetched after the merge).
+
+- **Changed, RUN (GitHub):** PR #84's checks on `b0f1aa1`: 8 passed (CI `52094064090`: scope, lint·typecheck·test·build,
+  integration, the browser journey; Security `52094064051`: gitleaks, pnpm audit; Windows `52094064065`: scope, the
+  local setup), the documentation job skipped by scope. Merged at 10:31 UTC as `b3cf7c4`, the branch deleted. `main`'s
+  CI on it (`52095319854`, 10 min 26 s) and Security (`52095319869`) passed.
+- **Added (on `main`, CODE and RUN; details in `docs/features/FEAT-047-admin-fin-du-plan/`):** the admin console
+  finished with the plan —
+  - F-88: sign-up in the console (form, code by e-mail, « Compte créé » with the phone number to give an
+    administrator); no session kept, the device token kept. A refused account (no staff role) goes back to the form.
+    The existing `POST /auth/register`; no new route.
+  - F-36: « Sécurité » for the whole team — « Vos sessions », « Se déconnecter de tous les appareils », and turning
+    two-step sign-in off with a fresh code; the SDK gains `auth.mfaDisable`, `auth.logoutAll`, `auth.closeSession` on
+    existing routes.
+  - R-21: « Panier moyen » and « Livreurs en ligne » on the home page. R-23: Ctrl K search (users and restaurants).
+    The offline banner (F-82, the screen part), through the kit's `AppShell` (`search`, `banner`; unchanged without
+    them). R-25: every page, the sign-in and sign-up and the dialogs measured at 7 widths in `pnpm test:e2e`.
+  - The browser runner (`scripts/e2e/browser/run.mjs`) sets the bench database's `otp_rate_limit_per_ip` to 200 an
+    hour: the suite asks for 34 codes, over the default 30 when the browser and Node share one address (Linux CI,
+    host network). Bench data only; the API's default is unchanged.
+- **Waiting on the owner:** R-22 (server sorting, plan B-98), F-34 (refund from the order panel needs the payment id,
+  B-22), orders in Ctrl K (B-21).
+- **Removed:** nothing.
+- **Fixed:** no finding changes status. `applications/ADMIN.md` gains a dated note.
+- **Unverified:** the production line for the console (deployment is the owner's); the live addresses not re-checked.
+- **Counts:** unchanged, 51 open, 54 resolved.
+
+## S-128 — 2026-12-27 — PR #83 merged (0.53.1 on `main`); `TEST-10` resolved
+
+**Trigger:** the merge of PR #83 on all-green checks (the user's « merge it once the Linux and Windows checks are
+green »), recorded at the head of our next branch, `feat/admin-finitions` (the admin console, FEAT-047). **Range:**
+`main` `d88b5e2..7b0484a` — the branch's commits, read in S-126 and S-127, and the merge `7b0484a`, whose tree is
+`7ace2ed`'s (`0089703`). The owner's branches and PR #53, #58, #61, #65, #67 unchanged (fetched after the merge).
+
+- **Changed, RUN (GitHub):** PR #83's checks on `7ace2ed`: 8 passed (CI: scope, lint·typecheck·test·build,
+  integration, the browser journey; Security: gitleaks, pnpm audit; Windows: scope, the local setup), the
+  documentation job skipped by scope. Merged at 04:50 UTC as `7b0484a`. `main`'s CI on it (`52059061694`) and
+  Security (`52059061604`) passed, the browser journey included ([`TEST-18`](../FINDINGS.md#test-18) did not recur).
+- **Added (on `main`):** the courier app finished with the plan (FEAT-046, 0.53.0 and 0.53.1), described in S-126
+  and S-127; the notes on [`FE-18`](../FINDINGS.md#fe-18) and [`COUR-01`](../FINDINGS.md#cour-01) and in
+  `applications/COURIER.md`, `WEB.md` and `SHARED_PACKAGES.md` now say « on `main` ».
+- **Removed (on GitHub):** the owner's four merged branches — `fix/e2e-windows-node-spawn` (PR #78),
+  `security/plist-expo-audit` (#79), `security/audit-baseline-cron-domutils` (#80), `docs/plan-commercial-p0-revision`
+  (#81) — deleted, seen at a later fetch the same day (`main` still `7b0484a`); each tip is in `main`
+  (`git merge-base --is-ancestor`), so nothing is lost; their lines leave `LAST_REVIEWED_COMMIT`.
+- **Removed (on `main`):** the site's courier sign-up form; the site's own copy of the connectivity code (now in the
+  SDK); `signupUrl`'s courier case.
+- **Fixed:** [`TEST-10`](../FINDINGS.md#test-10) resolved, RUN: three Windows runs in a row with F-70's change passed
+  — PR #82 (`51977673478`, `51979740191`) and PR #83 (`52058077892`, on `7ace2ed`), the slowest sign-in test at
+  1.63 s, 1.53 s and 1.48 s against vitest's 5 s; PR #83's first Windows run (`52054373640`) stopped before the site's
+  tests and does not count. [`FE-18`](../FINDINGS.md#fe-18) and [`COUR-01`](../FINDINGS.md#cour-01): their courier
+  parts on `main`, both still open.
+- **Learned:** a run that stops at its first failing package (turbo) says nothing about the packages after it; only
+  the runs that reached a finding's tests count for it.
+- **Counts:** 52 → 51 open (Low 17 → 16), 53 → 54 resolved.
+- **Notes added:** [`TEST-10`](../FINDINGS.md#test-10) (resolved), [`TEST-18`](../FINDINGS.md#test-18),
+  [`FE-18`](../FINDINGS.md#fe-18), [`COUR-01`](../FINDINGS.md#cour-01); `tasks/BACKLOG.md` (T-628: `TEST-10`'s
+  condition met); `applications/COURIER.md`, `WEB.md`, `SHARED_PACKAGES.md`; `PROJECT_STATUS.md` (« Last synced »).
+- **Not verified:** nothing tried on a phone (with plan F-50); production's Caddy (B-96); nothing deployed by us.
+- **Marker:** `HEAD` and `origin/main` at `7b0484a`; the rest unchanged.
+
+---
+
 ## S-127 — 2026-12-27 — our 0.53.1: the two failures of PR #83's first CI fixed (FEAT-046)
 
 **Trigger:** before our branch's second push to PR #83, in the sequence the user approved on 2026-12-27 (commit,

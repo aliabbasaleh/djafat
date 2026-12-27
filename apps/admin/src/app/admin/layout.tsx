@@ -6,9 +6,12 @@ import { useRouter, usePathname } from 'next/navigation';
 import { Container, cx, type ShellNavGroup } from '@djafat/ui';
 import { AppShell } from '@/components/ui-client';
 import { AdminCountsProvider } from '@/components/AdminCounts';
+import { OfflineBanner } from '@/components/OfflineBanner';
+import { SearchDialog } from '@/components/SearchDialog';
 import { StepUpProvider } from '@/components/StepUp';
 import { api } from '@/lib/api';
-import { getStoredUser, hasAdminAccess } from '@/lib/auth-storage';
+import { getStoredUser, hasAdminAccess, isFullAdmin } from '@/lib/auth-storage';
+import { isSearchShortcut, shortcutFor } from '@/lib/search';
 import { signOut } from '@/lib/session';
 import { icon, logo } from '@/components/brand';
 import {
@@ -47,6 +50,11 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const shared = useMemo(() => ({ counts, read: readKeys }), [counts, readKeys]);
   const account = useMemo(() => (roles === null ? null : { roles: roles.split(' ') }), [roles]);
   const groups = useMemo<readonly ShellNavGroup[]>(() => adminGroups(account), [account]);
+  // FEAT-047 (SPEC-047-05 R1, R2): « Rechercher » — administrators only (the restaurants' list is theirs).
+  const canSearch = isFullAdmin(account);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [shortcut, setShortcut] = useState<ReturnType<typeof shortcutFor> | null>(null);
+  const closeSearch = useCallback(() => setSearchOpen(false), []);
 
   useEffect(() => {
     const user = getStoredUser();
@@ -96,6 +104,35 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     return () => document.removeEventListener('visibilitychange', onVisible);
   }, [checked, readCounts]);
 
+  // « Ctrl K » or « ⌘ K »: known once in the browser.
+  useEffect(() => {
+    setShortcut(shortcutFor(navigator.platform || navigator.userAgent));
+  }, []);
+
+  // Another page: the search does not stay open over it.
+  useEffect(() => {
+    setSearchOpen(false);
+  }, [pathname]);
+
+  // SPEC-047-05 R1: the shortcut from any page, even in a field; on the open search it closes it;
+  // while another window of the console is open (the security code, a confirmation) it does nothing.
+  useEffect(() => {
+    if (!checked || !canSearch || !shortcut) return undefined;
+    const onKey = (e: KeyboardEvent) => {
+      if (!isSearchShortcut(e, shortcut.mac)) return;
+      if (searchOpen) {
+        e.preventDefault();
+        setSearchOpen(false);
+        return;
+      }
+      if (document.querySelector('[role="dialog"]')) return;
+      e.preventDefault();
+      setSearchOpen(true);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [checked, canSearch, shortcut, searchOpen]);
+
   function logout() {
     // FEAT-004: revoke server-side, then clear locally, then leave.
     void signOut().then(() => router.push('/login'));
@@ -112,12 +149,23 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       groups={withCounts(groups, counts)}
       mid="sidebar"
       account={{ name: userName, role: accountRole(account), onSignOut: logout }}
+      search={
+        canSearch && shortcut
+          ? {
+              onOpen: () => setSearchOpen(true),
+              shortcut: { label: shortcut.label, keys: shortcut.keys },
+            }
+          : undefined
+      }
+      // FEAT-047 (SPEC-047-06): « Vous êtes hors connexion » at the top of every page, in view.
+      banner={<OfflineBanner />}
     >
       <Container className={cx(styles['main'])}>
         <StepUpProvider>
           <AdminCountsProvider value={shared}>{children}</AdminCountsProvider>
         </StepUpProvider>
       </Container>
+      {canSearch && <SearchDialog open={searchOpen} onClose={closeSearch} />}
     </AppShell>
   );
 }

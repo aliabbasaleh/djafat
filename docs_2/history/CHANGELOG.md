@@ -8,6 +8,27 @@ Format: date · what changed · affected areas · verification · newly discover
 
 ---
 
+## 2026-12-27 — Sync S-129: PR #84 merged (0.54.0 on `main`), the admin console finished with the plan
+
+The admin console finished with the plan is on `main` (`b3cf7c4`, its tree `b0f1aa1`'s, whose 8 checks passed);
+`main`'s CI and Security passed after the merge. Sign-up in the console (F-88), « Sécurité » for the whole team
+(F-36), two figures on the home page (R-21), Ctrl K (R-23), the offline banner, every page measured at 7 widths
+(R-25). The browser runner raises the bench database's per-address code limit to 200 an hour (34 codes asked). R-22,
+F-34 and orders in Ctrl K wait on the owner (B-98, B-22, B-21). No finding changes status: 51 open, 54 resolved.
+
+---
+
+## 2026-12-27 — Sync S-128: PR #83 merged (0.53.1 on `main`); `TEST-10` resolved
+
+The courier app finished with the plan is on `main` (`7b0484a`, its tree the one whose checks all passed); `main`'s
+CI and Security passed after the merge, the browser journey included. `TEST-10` resolved: three Windows runs in a row
+with F-70's change passed (the slowest sign-in test 1.63, 1.53 and 1.48 s against 5 s). `FE-18` and `COUR-01` stay
+open, their courier parts on `main`. The owner's four merged branches (PR #78 to #81) were deleted on GitHub,
+their tips in `main`. Counts 52 → 51 open, 53 → 54 resolved. Learned: a run that stops at its first
+failing package says nothing about the packages after it.
+
+---
+
 ## 2026-12-27 — Sync S-127: our 0.53.1, the two failures of PR #83's first CI fixed (FEAT-046)
 
 PR #83's first CI, on `bb10629` (0.53.0), found two new failures of our branch, fixed on it with the tests unchanged:
