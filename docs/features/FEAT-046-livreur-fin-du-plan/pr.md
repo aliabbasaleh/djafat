@@ -26,7 +26,7 @@ questions (26 déc.) valent confirmation du document.
 | Le site                                    | Le formulaire du livreur dans « Créer un compte » et « Mon profil »               | Retiré ; ses anciens liens ouvrent l'inscription du client                                                                                                                                                                      |
 | L'écran pendant le travail                 | S'éteignait selon les réglages du téléphone                                       | Allumé de « En ligne » à « Hors ligne », offre et course comprises ; rendu hors ligne et à la déconnexion ; la phrase de l'accueil le dit                                                                                       |
 | Sans réseau                                | « En ligne » qui échoue : l'écran « Connexion au serveur impossible. »            | L'accueil et l'interrupteur gardés, la phrase sous l'interrupteur, les tuiles avec leurs chiffres ; « Hors connexion : aucune course ne peut vous arriver. » en haut de chaque écran connecté, puis « De nouveau en ligne » 3 s |
-| La version web                             | Compressée à la volée par Caddy : le fichier principal en 372 031 octets          | Brotli 11 et zstd 19 à la construction : 309 673 octets reçus sur le banc ; la ligne de la production au propriétaire (B-96)                                                                                                    |
+| La version web                             | Compressée à la volée par Caddy : le fichier principal en 372 031 octets          | Brotli 11 et zstd 19 à la construction : 309 737 octets en 0.53.1, envoyés tels quels par le banc (309 673 reçus en 0.53.0) ; la ligne de la production au propriétaire (B-96)                                                  |
 | Une fenêtre d'ordinateur                   | La connexion enfermée dans la colonne de 480 px                                   | La connexion et l'inscription sur toute la fenêtre, la photo à côté dès 905 px ; l'étape et ce qui est tapé gardés quand la fenêtre passe 905 px                                                                                |
 | Lecteurs d'écran                           | Le focus perdu au changement d'étape ; l'onglet ouvert non dit dans le navigateur | Le titre de l'étape qui s'ouvre prend le focus, un choix à corriger aussi ; `aria-selected` sur les onglets ; « Afficher / Masquer » de 44 px                                                                                   |
 
@@ -115,28 +115,39 @@ SPEC-046-04-SC07 à la main (l'écran allumé sur un vrai téléphone Android, a
 
 ## Vérifications exécutées
 
-Sur `bb7123e`, tout commité : le commit de la feature (`d8ac35a`, 0.53.0) et `main` fusionné (`d88b5e2`, la PR #78
-du propriétaire, 0.52.2).
+Sur `9601d7b` (0.53.1), tout commité : la branche à jour de `main` (`bb7123e` : la feature, `d8ac35a`, et `main`
+fusionné, `d88b5e2`, la PR #78 du propriétaire, 0.52.2) et les deux correctifs que la première CI de cette PR a
+demandés (ci-dessous).
 
-`node scripts/pipeline/verify.mjs --full` — 2026-12-27, de 03:46 à 03:53 UTC (`verification.md`, `review.md`
+`node scripts/pipeline/verify.mjs --full` — 2026-12-27, de 04:26 à 04:33 UTC (`verification.md`, `review.md`
 section 1) :
 
 | Classement        | Vérifications                                                                                                                                                                                           |
 | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| pass (13)         | `format`, `specs`, `hygiene`, `arch`, `pipeline-tooling`, `prisma`, `typecheck` (24/24), `lint` (24/24), `test` (24/24), `build` (16/16), `audit`, `test:int` (72 s), `e2e` (308 s, sur sa propre base) |
+| pass (13)         | `format`, `specs`, `hygiene`, `arch`, `pipeline-tooling`, `prisma`, `typecheck` (24/24), `lint` (24/24), `test` (24/24), `build` (16/16), `audit`, `test:int` (73 s), `e2e` (286 s, sur sa propre base) |
 | nouvel échec      | aucun                                                                                                                                                                                                   |
 | échec préexistant | aucun                                                                                                                                                                                                   |
 | sauté             | aucun                                                                                                                                                                                                   |
 | indisponible      | aucun                                                                                                                                                                                                   |
 
-Les passages d'avant ne valent plus : le 27 déc., de 02:10 à 02:17 UTC, sur le travail non commité, 13 sur 13 ; le
-26 déc., avant les corrections de la revue, `test:int` en nouvel échec : un fichier d'intégration que la branche ne
+La première CI de cette PR, sur `bb10629` (0.53.0), avait deux **nouveaux échecs, de cette branche**, corrigés en
+0.53.1 sans changer de test (le détail dans `review.md`, section 1) :
+
+- Windows, « Unit tests » : `apps/courier/scripts/precompress.spec.mjs` ne se chargeait pas (« SyntaxError: Invalid
+  or unexpected token »). La ligne `#!/usr/bin/env node` du script, que Vitest n'enlève pas avec les fins de ligne
+  CRLF de Windows, part (`729ce82`).
+- Linux, le parcours dans un navigateur : SPEC-046-07-SC01, le champ du téléphone de « Vous » sortait d'une fenêtre
+  de 320 px (de 77 à 343 px), les polices de Linux étant plus larges que celles de macOS. La case de `PhoneInput` peut
+  maintenant rétrécir (`minWidth: 0`, `9601d7b`) ; avec une police plus large forcée (Verdana), plus rien ne dépasse
+  aux 7 tailles sur la connexion et « Vous ».
+
+Les passages d'avant ne valent plus : le 27 déc., sur `729ce82` (04:12–04:19 UTC), sur `bb7123e` (03:46–03:53) et
+sur le travail non commité (02:10–02:17), 13 sur 13 chacun ; le 26 déc., avant les corrections de la revue, `test:int` en nouvel échec : un fichier d'intégration que la branche ne
 touche pas a tiré au hasard le numéro fixe d'un autre (B-97, `review.md`).
 
 En plus :
 
-- `pnpm verify:fast` sur `bb7123e` : `specs`, `hygiene` et `arch` passent ; `format`, `lint`, `typecheck` et
-  `test:unit` sautés, rien n'ayant changé depuis le commit (`verify --full` les fait tous).
+- `pnpm verify:fast` avant chacun des deux correctifs : les 7 vérifications passent.
 - Les tests unitaires des paquets touchés : l'application livreur 154 (27 fichiers), le SDK 167 (21), le site 634
   (70), `tokens` 27 (4), `ui` 175 (39). La fusion de `main` n'y touche pas.
 - Le banc de développement (la construction de production derrière Caddy, base neuve, fournisseurs simulés) :
@@ -184,5 +195,7 @@ Aucun dans `scripts/pipeline/baselines/known-failures.json` (vide). Hors de cett
 - La PR #78 du propriétaire est dans `main` (0.52.2) et dans cette branche (`bb7123e`) : `scripts/e2e/browser/run.mjs`
   fusionné seul (ses changements et le bloc du livreur) ; la version (0.53.0) et le journal (0.53.0 puis 0.52.2)
   résolus à la main.
+- **Les polices** : la mesure des tailles (R-25) dépend des polices du système ; la CI Linux a vu un dépassement que
+  macOS ne montrait pas (corrigé ci-dessus). Sur un téléphone Android (Roboto), à revoir avec F-50.
 - Q30 (le choix du type de compte dans l'application Expo du client) reste ouverte, hors de cette feature.
 - Migrations : aucune ; aucune route nouvelle.

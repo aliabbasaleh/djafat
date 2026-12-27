@@ -7,7 +7,7 @@ Produit par /feature-review (relecteur neuf, en lecture seule). Deux parties sé
 
 ## 1. Résultats déterministes
 
-**verify:full** sur `bb7123e` — 2026-12-27T03:53:24.268Z
+**verify:full** sur `9601d7b` — 2026-12-27T04:32:55.208Z
 
 | Vérification       | Résultat | Détail                          |
 | ------------------ | -------- | ------------------------------- |
@@ -22,32 +22,55 @@ Produit par /feature-review (relecteur neuf, en lecture seule). Deux parties sé
 | `test`             | ✅ pass  | 24/24 tasks ok                  |
 | `build`            | ✅ pass  | 16/16 tasks ok                  |
 | `audit`            | ✅ pass  | no advisory beyond the baseline |
-| `test:int`         | ✅ pass  | 72s                             |
-| `e2e`              | ✅ pass  | 308s                            |
+| `test:int`         | ✅ pass  | 73s                             |
+| `e2e`              | ✅ pass  | 286s                            |
 
 **Verdict** : all checks pass
 
 Classement : les 13 vérifications passent ; aucun nouvel échec, aucun échec préexistant
-(`scripts/pipeline/baselines/known-failures.json` est vide), rien de sauté ni d'indisponible. Le passage, de 03:46 à
-03:53 UTC le 27 déc., porte sur `bb7123e`, tout commité : le commit de la feature (`d8ac35a`, 0.53.0) et `main`
-fusionné (`d88b5e2`, la PR #78 du propriétaire, 0.52.2) — deux conflits, la version et le journal, résolus à la main
-(0.53.0 ; les lignes 0.53.0 puis 0.52.2) ; `scripts/e2e/browser/run.mjs` fusionné seul, les changements de `main` et
-le bloc du livreur de cette branche. Le banc de développement arrêté, le parcours du navigateur sur sa propre base
-(`djafat_e2e_verify_e2e`, Redis 15), l'intégration sur la base `djafat_e2e` recréée (Redis 13, des secrets jetables,
-sans `.env`). `pnpm verify:fast` juste avant, sur le même commit : `specs`, `hygiene` et `arch` passent ; `format`,
-`lint`, `typecheck` et `test:unit` sautés, rien n'ayant changé depuis le commit (ce passage les fait tous).
+(`scripts/pipeline/baselines/known-failures.json` est vide), rien de sauté ni d'indisponible. Le passage, de 04:26 à
+04:33 UTC le 27 déc., porte sur `9601d7b` (0.53.1), tout commité : la branche à jour de `main` (`bb7123e` : le commit de
+la feature, `d8ac35a`, 0.53.0, et `main` fusionné, `d88b5e2`, la PR #78 du propriétaire, 0.52.2 — deux conflits, la
+version et le journal, résolus à la main ; `scripts/e2e/browser/run.mjs` fusionné seul), deux commits de
+documentation (`9075a42`, `bb10629`) et les deux correctifs de la 0.53.1 (`729ce82`, `9601d7b`, ci-dessous). Le banc
+de développement arrêté, le parcours du navigateur sur sa propre base (`djafat_e2e_verify_e2e`, Redis 15),
+l'intégration sur la base `djafat_e2e` recréée (Redis 13, des secrets jetables, sans `.env`). `pnpm verify:fast` avant
+chaque correctif : les 7 vérifications passent.
+
+La CI de la PR #83 sur `bb10629` (0.53.0) : gitleaks, pnpm audit, l'intégration et `lint · typecheck · test · build`
+passent ; deux **nouveaux échecs, de cette branche** :
+
+- Windows, « Unit tests » (run `52054373640`) : `apps/courier/scripts/precompress.spec.mjs` ne se chargeait pas
+  (« SyntaxError: Invalid or unexpected token » à l'import de `precompress.mjs`), les 26 autres fichiers de
+  l'application livreur passant (145 tests) ; les étapes suivantes n'ont pas tourné. La cause : la ligne
+  `#!/usr/bin/env node` du script, que Vitest n'enlève pas quand Git écrit les fins de ligne CRLF (Windows). Vu en
+  échec sur macOS, le fichier passé en CRLF (le même message) ; corrigé dans `729ce82` : la ligne part (la construction
+  importe le script ; seul, on le lance par `node`) ; ses 9 tests passent, le fichier en CRLF comme en LF.
+- Linux, le parcours dans un navigateur (run `52054373733` : 43 passent, 1 échoue, 1 ne tourne pas) :
+  SPEC-046-07-SC01, « Vous » à 320 px, « Numéro de téléphone, indicatif +235 » sort de la fenêtre, de 77 à 343 px. Une
+  case de saisie ne devient pas plus étroite qu'une vingtaine de caractères de sa police tant qu'on ne le lui permet
+  pas, et les polices de Linux sont plus larges ; sur macOS, la case dépassait déjà de 7 px le bord du formulaire (81 à
+  311 px, le champ du nom finissant à 304), sans sortir de la fenêtre. Vu en échec sur macOS avec une police plus large
+  forcée (Verdana) : de 89 à 350 px ; corrigé dans `9601d7b` : `minWidth: 0` sur la case de `PhoneInput` (partagé par
+  la connexion, l'inscription, le dossier et Mobile Money). La case finit à 304 px avec les deux polices ; mesurées
+  par la fonction des tests (`overflowing`) aux 7 tailles, la connexion et « Vous » n'ont plus rien qui dépasse, avec
+  les deux polices.
+
+Aucun test ne change. La construction web de la 0.53.1 : le fichier principal fait 1 268 883 octets (+11), sa copie
+Brotli 309 737, la zstd 325 548.
 
 Sur `main`, la CI de `d88b5e2` (run `52020499696`) a échoué sur un test du site que la branche ne touche pas :
 `scripts/e2e/browser/restaurant-page.spec.mjs:129` (SPEC-041-01-SC01, SC02), « Plats » sans `aria-current` après la
 molette ; le même arbre passait 20 minutes plus tôt dans la CI de la PR #78, et ce test passe dans l'`e2e` de ce
-passage. Un test instable, consigné dans l'audit (`docs_2`, `TEST-18`), sans changement du test ici.
+passage comme dans la CI de la PR #83 sur `bb10629`. Un test instable, consigné dans l'audit (`docs_2`, `TEST-18`), sans changement du test ici.
 
 Le test du lanceur que la PR #78 ajoute (`scripts/e2e/browser/run.test.mjs`), que ni `verify` ni la CI ne lancent,
 passé à la main sur `bb7123e` : 3 passent, 1 sauté (Windows seulement), 1 échoue sous macOS — de même avec les
 fichiers de `main` (`d88b5e2`) copiés à part : l'enfant renvoie son dossier `/private/var/folders/…`, le test attend
 `/var/folders/…` (`os.tmpdir()`, un lien sous macOS). Sans rapport avec la branche ; pour le propriétaire (`TEST-19`).
 
-Les passages d'avant ne valent plus. Le 27 déc., de 02:10 à 02:17 UTC, sur `6324c7d` et le travail non commité (le
+Les passages d'avant ne valent plus. Le 27 déc., de 04:12 à 04:19 UTC, sur `729ce82` (le premier correctif seul) :
+13 sur 13 ; de 03:46 à 03:53 UTC, sur `bb7123e` (0.53.0, à jour de `main`) : 13 sur 13. De 02:10 à 02:17 UTC, sur `6324c7d` et le travail non commité (le
 même, sauf les dates de la 0.53.0, passées au 27 déc. avant le commit) : 13 sur 13. Le 26 déc. (rapport de 21:26
 UTC), avant les corrections de la revue, 12 sur 13 —
 `test:int` en nouvel échec : dans `apps/api/test/admin-rbac.int.spec.ts:161`, la connexion par code de
@@ -64,8 +87,8 @@ Les tests unitaires des paquets touchés, relancés après le passage de 02:17 (
 Avant l'envoi, le 27 déc. : `pnpm check:audit` — l'étape `audit` de ce passage, le même script, sans alerte hors de la
 liste acceptée (seul, plus tôt le même jour : 69 alertes, toutes dans la liste) ; `gitleaks` 8.24.3 comme la tâche de
 la CI (`--no-merges --first-parent`, du premier commit de la branche à sa tête) : aucune fuite sur `6324c7d` et
-`d8ac35a` (03:50 UTC) ; à repasser sur tous les commits juste avant l'envoi, le résultat dans la description de la
-PR.
+`d8ac35a` (03:50 UTC), puis sur les 4 commits jusqu'à `bb10629` (04:03 UTC, avant le premier envoi) ; à repasser
+avec les commits de la 0.53.1 avant le second envoi, le résultat dans la description de la PR.
 
 `node scripts/pipeline/check-specs.mjs --matrix FEAT-046` : 0 erreur ; les 49 scénarios ont chacun leur preuve, 48
 par des tests, SPEC-046-04-SC07 à la main (l'écran allumé sur un vrai téléphone Android, avec F-50). Les 7 specs sont
@@ -124,8 +147,8 @@ la précompression ; 12 captures conformes.
 
 Prêt pour la PR. Aucun constat bloquant ni majeur ; les cinq mineurs et les notes 6 à 10 corrigés ou consignés,
 la note 11 corrigée sauf (b), laissé avec sa raison. Chaque correction de comportement a son test, vu en échec sur le
-code d'avant ; les vérifications de la section 1 passent toutes sur `bb7123e`, la branche commitée et à jour de
-`main`.
+code d'avant ; les vérifications de la section 1 passent toutes sur `9601d7b` (0.53.1), la branche commitée, à jour
+de `main`, avec les deux correctifs que la CI de la PR #83 a demandés (Windows, et les polices de Linux).
 
 Limites connues : Android et TalkBack ne sont pas essayés (avec F-50 : SPEC-046-04-SC07, le bouton « Retour »,
 l'ordre de lecture, la taille de « Afficher / Masquer ») ; la ligne du `Caddyfile` de la production est au

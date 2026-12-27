@@ -428,7 +428,7 @@ Nouveaux écrans, routes déjà là :
       (FEAT-040). **Fait pour le front (0.53.0, 27 déc., FEAT-046)** : `build:web` écrit les copies `.br` (Brotli 11) et
       `.zst` (zstd 19) des fichiers de texte, gardées si plus petites, et le banc les sert. Sur la construction de
       `main` (1 229 257 octets), le fichier principal fait 301 139 octets en Brotli au lieu de 372 031 compressé à la
-      volée (−19 %) ; avec les écrans de cette version (1 268 872 octets), le banc l'envoie en 309 673 octets. La
+      volée (−19 %) ; avec les écrans de cette version (1 268 883 octets en 0.53.1), le banc l'envoie en 309 737 octets. La
       ligne de la production : B-96.
 - [x] **F-79** (P2) La console restaurant n'affiche rien avant son code (premier affichage à 9 s en 3G lente) :
       envoyer le cadre de la page (menu, titre, squelette) depuis le serveur et ne garder que les données côté
@@ -834,7 +834,7 @@ Détails, preuves et correction attendue : [`docs_2/FINDINGS.md`](../docs_2/FIND
 - [ ] **B-96** (P2) Servir l'application livreur compressée à l'avance en production (F-81) : dans son bloc de
       `infra/deploy/Caddyfile`, `file_server` devient `file_server { precompressed br zstd }` (`encode zstd gzip`
       reste pour le reste). `build:web` écrit déjà les copies `.br` et `.zst` à côté de chaque fichier (0.53.0,
-      FEAT-046), et le banc sert ainsi depuis : le fichier principal arrive en Brotli, 309 673 octets. Sans cette
+      FEAT-046), et le banc sert ainsi depuis : le fichier principal arrive en Brotli, 309 737 octets (0.53.1). Sans cette
       ligne, rien ne casse : Caddy compresse à la volée, comme aujourd'hui. → F-81
 - [ ] **B-97** (P3) Les numéros tirés au hasard par les essais d'intégration ne doivent pas tomber sur les numéros
       fixes. `account-onboarding.int.spec.ts`, `customer-account.int.spec.ts` et `whatsapp-login.int.spec.ts` tirent

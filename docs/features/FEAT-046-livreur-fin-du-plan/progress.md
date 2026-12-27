@@ -17,7 +17,7 @@ après toute modification de code, spec, capture ou config qualité, relancer.
 | Banc                    | fait   | 2026-12-27 | sur la construction de la branche, base `djafat_e2e_046` : `courier-app`, `courier-signup`, `network-cut`, `served-like-production`, 23 tests verts ; puis `courier-app` seul après SPEC-046-01-SC12, 9 verts ; le 27 déc., après la revue, les 23 verts, ses vérifications nouvelles vues en échec (`review.md`). Quatre défauts trouvés et corrigés, trois erreurs d'essai corrigées (plus bas)                                                          |
 | Visuel                  | fait   | 2026-12-27 | 15 captures de la branche (`assets/exec-*.png`), dont 5 reprises et 1 nouvelle le 27 déc. après la revue, ouvertes une à une et comparées aux 7 « actuel » (plus bas)                                                                                                                                                                                                                                                                                      |
 | Revue qualité           | fait   | 2026-12-27 | `review.md` : `spec-reviewer` le 26 déc., aucun bloquant ni majeur ; 5 mineurs et 6 notes traités (11 b laissé, avec sa raison) ; `verify --full` le 27 déc. : les 13 vérifications passent (`verification.md`)                                                                                                                                                                                                                                            |
-| PR                      | fait   | 2026-12-27 | `pr.md` ; avec l'accord de l'utilisateur (27 déc.) : le commit `d8ac35a` (0.53.0), `main` 0.52.2 fusionné (`bb7123e`), `verify --full` 13 sur 13 sur `bb7123e`, la synchronisation S-126, `gitleaks`, l'envoi et la PR, fusionnée quand tout est vert                                                                                                                                                                                                      |
+| PR                      | fait   | 2026-12-27 | `pr.md` ; avec l'accord de l'utilisateur (27 déc.) : `d8ac35a` (0.53.0), `main` 0.52.2 fusionné (`bb7123e`), S-126, la PR #83 ; sa première CI : deux nouveaux échecs de la branche (Windows : le `#!` du script de compression ; Linux : le champ du téléphone à 320 px), corrigés en 0.53.1 (`729ce82`, `9601d7b`) ; `verify --full` 13 sur 13 sur `9601d7b` ; fusion quand tout est vert                                                                |
 
 ## Point de départ
 
@@ -72,12 +72,12 @@ Trois erreurs dans les essais, corrigées vers la spec, jamais vers le code :
   démonstration, créé par l'équipe, n'a pas de dossier (défaut d'avant, lu depuis FEAT-022). Seules ces lignes du
   navigateur, à cette adresse exacte, sont mises de côté ; tout ce que le script écrit compte.
 
-## Mesures de la fin (branche, banc, 2026-12-26 ; tailles reprises le 2026-12-27, après la revue)
+## Mesures de la fin (branche, banc, 2026-12-26 ; tailles reprises le 2026-12-27, après la revue et en 0.53.1)
 
-- La version web : le fichier JavaScript fait 1 268 872 octets (+3 %, les écrans de l'inscription et de « Devenir
-  livreur ») ; ses copies, 309 673 octets en Brotli 11 et 325 550 en zstd 19 ; `index.html`, 472 et 662. Le banc
-  envoie la copie Brotli : 309 673 octets reçus (`encodedBodySize`), contre 372 031 compressés à la volée sur la
-  construction de `main`. La compression prend environ 1,4 s de la construction.
+- La version web : le fichier JavaScript fait 1 268 883 octets en 0.53.1 (1 268 872 en 0.53.0 ; +3 %, les écrans de
+  l'inscription et de « Devenir livreur ») ; ses copies, 309 737 octets en Brotli 11 et 325 548 en zstd 19 ;
+  `index.html`, 473 et 662. Le banc envoie la copie Brotli telle quelle : 309 673 octets reçus (`encodedBodySize`) sur
+  la construction de la 0.53.0, contre 372 031 compressés à la volée sur la construction de `main`. La compression prend environ 1,4 s de la construction.
 - Largeurs (R-25) : aux 7 tailles, rien ne dépasse, ni sur les écrans de départ, ni sur la connexion et les deux
   étapes de l'inscription, ni, la fenêtre redimensionnée sur place, sur l'étape du code, « Compte livreur créé »,
   « Devenir livreur avec ce compte » et l'accueil avec la bannière.
