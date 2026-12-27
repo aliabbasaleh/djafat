@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { liveReconnect } from '@djafat/sdk';
 import { io, type Socket } from 'socket.io-client';
 import { api } from './api';
 import { getAccessToken } from './auth-storage';
@@ -74,23 +75,24 @@ export function useRoomRealtime(
     };
 
     socket.on('connect', join);
-    // The server closes a socket whose access token expired (15 min), and
-    // socket.io never reconnects after a server-side close (FE-02): renew the
-    // session, then reconnect. At most once a minute, so a socket the server
-    // refuses for another reason cannot loop.
-    let lastRenewal = 0;
+    // The server closed the socket, or refused it at the door: the session is renewed first.
+    const back = liveReconnect({
+      renew: () => api.renewSession(connectedWith),
+      signedIn: () => getAccessToken() !== null,
+      connect: () => socket.connect(),
+    });
     socket.on('disconnect', (reason) => {
       setStatus('offline');
-      if (reason !== 'io server disconnect' || Date.now() - lastRenewal < 60_000) return;
-      lastRenewal = Date.now();
-      void api.renewSession(connectedWith).then((renewed) => {
-        if (renewed) socket.connect();
-      });
+      if (reason === 'io server disconnect') back.refused();
     });
-    socket.on('connect_error', () => setStatus('offline'));
+    socket.on('connect_error', () => {
+      setStatus('offline');
+      if (!socket.active) back.refused();
+    });
     socket.onAny(() => notifyChange());
 
     return () => {
+      back.stop();
       socket.off();
       socket.disconnect();
     };

@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { liveReconnect } from '@djafat/sdk';
 import type { Socket, io as openSocket } from 'socket.io-client';
 import { api } from './api';
 import { getAccessToken } from './auth-storage';
@@ -20,13 +21,13 @@ function realtimeOrigin(): string {
   return base.replace(/\/v\d+\/?$/, '');
 }
 
-/** Opens the socket for `room` and wires it (socket.io is loaded by then). */
+/** Opens the socket for `room` and wires it (socket.io is loaded by then). Returns the way to stop. */
 function follow(
   io: typeof openSocket,
   room: string,
   notifyChange: (change: RealtimeChange) => void,
   setStatus: (status: RealtimeStatus) => void,
-): Socket {
+): () => void {
   // FE-02: the token is read at every (re)connection, so a renewed one is
   // used; `connectedWith` remembers which one this socket presented.
   let connectedWith: string | null = getAccessToken();
@@ -51,24 +52,28 @@ function follow(
   };
 
   socket.on('connect', join);
-  // The server closes a socket whose access token expired (15 min), and
-  // socket.io never reconnects after a server-side close (FE-02): renew the
-  // session, then reconnect. At most once a minute, so a socket the server
-  // refuses for another reason cannot loop.
-  let lastRenewal = 0;
+  // The server closed the socket, or refused it at the door: the session is renewed first.
+  const back = liveReconnect({
+    renew: () => api.renewSession(connectedWith),
+    signedIn: () => getAccessToken() !== null,
+    connect: () => socket.connect(),
+  });
   socket.on('disconnect', (reason) => {
     setStatus('offline');
-    if (reason !== 'io server disconnect' || Date.now() - lastRenewal < 60_000) return;
-    lastRenewal = Date.now();
-    void api.renewSession(connectedWith).then((renewed) => {
-      if (renewed) socket.connect();
-    });
+    if (reason === 'io server disconnect') back.refused();
   });
-  socket.on('connect_error', () => setStatus('offline'));
+  socket.on('connect_error', () => {
+    setStatus('offline');
+    if (!socket.active) back.refused();
+  });
   // One handler for every event the room can carry: the hook does not care
   // WHICH event arrived, only that something changed (see the doc comment).
   socket.onAny(() => notifyChange('event'));
-  return socket;
+  return () => {
+    back.stop();
+    socket.off();
+    socket.disconnect();
+  };
 }
 
 /**
@@ -115,15 +120,14 @@ export function useRoomRealtime(
     }
 
     let cancelled = false;
-    let opened: Socket | null = null;
+    let stop: (() => void) | null = null;
     void import('socket.io-client').then(({ io }) => {
       if (cancelled) return;
-      opened = follow(io, room, notifyChange, setStatus);
+      stop = follow(io, room, notifyChange, setStatus);
     });
     return () => {
       cancelled = true;
-      opened?.off();
-      opened?.disconnect();
+      stop?.();
     };
   }, [room]);
 

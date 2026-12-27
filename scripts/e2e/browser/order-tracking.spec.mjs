@@ -210,3 +210,44 @@ test('SPEC-042-03-SC08, SPEC-042-04-SC05 (FEAT-042-AC07, AC09) — hors connexio
     await ctx.close();
   }
 });
+
+// Last: it spends the customer session's refresh token (its access token stays good for `afterAll`).
+test('FE-19 — le suivi coupé, la session expirée entre-temps (le téléphone en veille) : le serveur refuse la reconnexion, la page renouvelle la session, relit la commande et revient en direct sans recharger', async ({
+  browser,
+}) => {
+  const ctx = await signedInContext(browser, 'web', customer, {
+    viewport: { width: 390, height: 844 },
+  });
+  try {
+    const page = await ctx.newPage();
+    const sockets = [];
+    const answers = [];
+    await page.routeWebSocket(/\/socket\.io\//, (socket) => {
+      sockets.push(socket);
+      const server = socket.connectToServer();
+      server.onMessage((message) => {
+        answers.push(String(message));
+        socket.send(message);
+      });
+    });
+    await page.goto(`/commandes/${order.id}`);
+    const live = page.getByText('Suivi en direct activé', { exact: true });
+    await expect(live).toBeVisible({ timeout: 30_000 });
+
+    await page.evaluate(() => {
+      window.localStorage.setItem('djafat.auth.access', 'un-jeton-expire');
+    });
+    const readAgain = page.waitForResponse(
+      (r) => r.url().endsWith(`/v1/orders/${order.id}`) && r.status() === 200,
+      { timeout: 25_000 },
+    );
+    await sockets.at(-1).close({ code: 1012 });
+    await expect(live).toHaveCount(0);
+    // Socket.IO's own words: `44/rt` refuses the namespace. The real server's answer.
+    await expect.poll(() => answers.some((answer) => answer.startsWith('44/rt'))).toBe(true);
+    await expect(live).toBeVisible({ timeout: 20_000 });
+    await readAgain;
+  } finally {
+    await ctx.close();
+  }
+});
