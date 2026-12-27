@@ -43,6 +43,11 @@ SPEC-048-01 à 07 (v1, `implemented`) ; les huit critères AC01 à AC08 ; 36 sc�
 prisma, typecheck, lint, test, build, audit, test:int, e2e). Aucun nouvel échec, aucun préexistant, rien de sauté ni
 d'indisponible. La console mesurée aussi avec Verdana forcée : rien ne sort.
 
+Version 0.55.1, avant la fusion : le premier passage de la CI a fait échouer deux essais du navigateur (une demande
+relayée par l'essai coupée, puis un code de trop) ; les essais sont corrigés, aucune application ne change (`review.md`,
+constat 8). `verify --full` portait sur la 0.55.0 ; après, `verify:fast` et les deux fichiers corrigés en local, le
+parcours entier par la CI.
+
 ## Captures
 
 Quatorze captures d'exécution dans `assets/exec-*.png` (390 et 1366 px), ouvertes une à une, et six « actuel ».

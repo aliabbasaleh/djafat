@@ -1,9 +1,9 @@
 // FEAT-048 (SPEC-048-04, SPEC-048-05-SC05, SPEC-048-06): the restaurant console on the production
 // build behind Caddy, the demo restaurant's owner signed in once for the file. The sign-in and the
 // sign-up at the seven widths, the offline banner on a phone and on a computer, the history as cards
-// then as a table, and every page of the console at the seven widths. The orders shown are written in
-// the API's own answer on its way to the page (one per step of the board, 45 delivered): whatever the
-// other files did, the screens are full, and nothing is written in the database.
+// then as a table, and every page of the console at the seven widths. The answers about
+// the orders are built here (one per step of the board, 45 delivered): whatever the other files did,
+// the screens are full, and nothing is written in the database.
 import { expect, test } from '@playwright/test';
 import {
   ORIGIN,
@@ -47,24 +47,23 @@ const order = (n, status) => ({
 });
 const BOARD = ['placed', 'confirmed', 'ready', 'on_the_way'].map((s, i) => order(i + 1, s));
 
-/** The API's answer about the orders, filled: the board's four, or 45 of the status asked. */
+/**
+ * The answers about the orders, built here in the API's shape: the board's four, or 45 of the
+ * status asked. Not fetched again from the API: in CI that second request can be dropped (« socket
+ * hang up », TEST-16; seen here on PR #87). Every other request is real.
+ */
 async function fillOrders(context) {
   await context.route(
     (url) => url.origin === API_ORIGIN && url.pathname === '/v1/orders',
-    async (route) => {
+    (route) => {
       if (route.request().method() !== 'GET') return route.fallback();
-      const response = await route.fetch();
-      const body = await response.json();
       const query = new URL(route.request().url()).searchParams;
       const status = query.get('status');
-      if (!status) {
-        return route.fulfill({ response, json: { ...body, items: BOARD, total: BOARD.length } });
-      }
       const page = Number(query.get('page') ?? '1');
       const limit = Number(query.get('limit') ?? '20');
-      const all = Array.from({ length: 45 }, (_, i) => order(i + 10, status));
+      const all = status ? Array.from({ length: 45 }, (_, i) => order(i + 10, status)) : BOARD;
       const items = all.slice((page - 1) * limit, page * limit);
-      return route.fulfill({ response, json: { ...body, items, total: all.length, page, limit } });
+      return route.fulfill({ json: { items, page, limit, total: all.length } });
     },
   );
 }
