@@ -10,6 +10,41 @@ One entry per review of new commits against this documentation, newest first. Th
 
 ---
 
+## S-133 — 2026-12-27 — the worker fix takes `main` again (0.55.3); the « no courier » alert is almost never sent
+
+**Trigger:** the reminder, at the start of the admin console's delivery alerts (FEAT-049). **Range:**
+`origin/fix/worker-pg-resilience` `82693a7..573be85`, one commit by `kcerha`: the merge of `main` (0.55.2) into the
+branch. `main` and the other branches unchanged.
+
+- **Changed (BRANCH):** the version lines resolved as 0.55.3; `apps/worker` is byte for byte that of `82693a7`. Against
+  `main`: 8 files, +667 / −51, no conflict (GitHub: mergeable).
+- **Changed, RUN (GitHub):** on `573be85`, Windows `52124056154`, Security `52124056135` and, in CI `52124056180`,
+  lint·typecheck·test·build and integration passed; the browser journey was still running when read.
+- **Added (finding, CODE):** [`WRK-03`](../FINDINGS.md#wrk-03), Medium, on `main` — the worker's courier search never
+  sends `delivery.searching_no_courier`; found while reading the events for FEAT-049.
+- **Added (finding, RUN on our bench):** [`DLV-05`](../FINDINGS.md#dlv-05), Low, on `main` — `POST /deliveries` answers 500
+  when « Prête » creates the same delivery at the same instant.
+- **Not verified:** the branch was not run by us. `WRK-02` stays open on `main` until PR #86 is merged.
+- **Counts:** 52 → 54 open, 54 resolved.
+
+## S-132 — 2026-12-27 — PR #87 merged: the restaurant console finished with the plan (0.55.2 on `main`)
+
+**Trigger:** the merge, asked by the user (« Yes commit push and merge »); our own work. **Range:** `main`
+`8359f7b..99a5b11` — `f6e42d8` (S-130 and S-131), `7ba4250` (FEAT-048, 0.55.0), `d545d8b` (0.55.1), `fb59d14` (0.55.2)
+and the merge, whose tree is `fb59d14`'s. The branch is deleted; the other branches unchanged.
+
+- **Added:** the sign-up of a restaurant in its console (F-87), « Inscrire mon restaurant avec ce compte », the offline
+  banner (F-82, the screen's part), browser tests of the console's pages at 7 widths (R-25).
+- **Changed:** one `DataTable` in `packages/ui` for both consoles (R-24); `held-session` and `become-role` moved from the
+  courier app to the SDK; the customer Expo app creates customer accounts only.
+- **Removed:** the site's restaurant form and its « Restaurant » card; the choice of the account's type.
+- **Fixed, RUN (GitHub, before the merge):** « Retirer » out of the screen on « Horaires » at 320 and 360 px (there since
+  FEAT-032); in the new tests, an answer asked again from the API was lost once (« socket hang up », as in
+  [`TEST-16`](../FINDINGS.md#test-16)): built by the test now.
+- **Verification:** the 8 checks on `fb59d14` and `main`'s CI (`52120428142`) and Security (`52120428210`) passed; `verify
+--full` 13 of 13 on 0.55.0's code. Not verified: a real phone; the customer Expo app's screen.
+- **Counts:** unchanged, 52 open, 54 resolved. PR #86 (0.54.2) stays open: its version lines will conflict with `main`.
+
 ## S-131 — 2026-12-27 — the worker fix has a pull request (#86), its checks pass
 
 **Trigger:** the reminder, during the restaurant console's work (`feat/resto-finitions`). **Range:**

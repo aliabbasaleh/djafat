@@ -147,22 +147,27 @@ export async function signIn(phone) {
 }
 
 /**
- * FEAT-048: the demo owner's session, shared by the files that only need one (`restaurant-pages`,
- * `site-pages`). With the two order files, which open their own, a code each would make four in a
- * whole run: one more than a number may ask for in 10 minutes (`otp_rate_limit_per_phone`, left as
- * in production). Kept in the bench's throwaway Redis under this run's process: Playwright starts a
- * new worker after a failed test, and a session kept in the worker would be asked again (seen on
+ * FEAT-048, FEAT-049: a demo account's session, shared by the files that only call the API with it
+ * or open its pages for a moment. With the files that open their own, a code each would make four
+ * in a whole run: one more than a number may ask for in 10 minutes (`otp_rate_limit_per_phone`, left
+ * as in production). Kept in the bench's throwaway Redis under this run's process: Playwright starts
+ * a new worker after a failed test, and a session kept in the worker would be asked again (seen on
  * PR #87: one failure refused the next file's code, 429). It expires after 10 minutes, before its
  * 15-minute access token ends.
  */
-export async function ownerSignIn() {
-  const key = `e2e:owner-session:${process.ppid}`;
+async function sharedSignIn(phone, name) {
+  const key = `e2e:${name}-session:${process.ppid}`;
   const kept = await redisGet(key);
   if (kept) return JSON.parse(kept);
-  const session = await signIn(PHONES.owner);
+  const session = await signIn(phone);
   await redisSet(key, JSON.stringify(session), 10 * 60);
   return session;
 }
+
+/** The demo owner: `admin-alerts`, `restaurant-pages`, `site-pages` (the two order files open their own). */
+export const ownerSignIn = () => sharedSignIn(PHONES.owner, 'owner');
+/** The demo courier: `admin-alerts`, `order-tracking` (`courier-app` and `order-journey` open their own). */
+export const courierSignIn = () => sharedSignIn(PHONES.courier, 'courier');
 
 /** RFC 6238 TOTP (SHA-1, 6 digits, 30 s), from a base32 secret, as an authenticator app does. */
 export function totp(secretBase32, timeMs = Date.now()) {

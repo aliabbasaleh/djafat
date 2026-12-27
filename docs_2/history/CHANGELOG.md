@@ -8,6 +8,23 @@ Format: date · what changed · affected areas · verification · newly discover
 
 ---
 
+## 2026-12-27 — Sync S-133: the worker fix at 0.55.3; new finding on the « no courier » alert
+
+`fix/worker-pg-resilience` took `main` in again (`573be85`, version 0.55.3), its worker code unchanged; its checks passed
+on GitHub, the browser journey still running when read. New `WRK-03` (Medium, CODE): the worker's courier search never
+tells the team that nobody was found. New `DLV-05` (Low, RUN): a race of `POST /deliveries`. Counts 52 → 54 open, 54
+resolved.
+
+---
+
+## 2026-12-27 — Sync S-132: PR #87 merged (0.55.2 on `main`), the restaurant console finished with the plan
+
+A restaurant signs up in its console (F-87), one table for both consoles (R-24), every page measured at 7 widths (R-25),
+an offline banner. The checks of the PR and of `main` passed after the merge. Its CI found a defect of « Horaires » on
+small phones, fixed before the merge. No finding changes status: 52 open, 54 resolved.
+
+---
+
 ## 2026-12-27 — Sync S-131: the worker fix has a pull request (#86), its checks pass
 
 `fix/worker-pg-resilience` took `main` in (`82693a7`, version 0.54.2), its worker code unchanged. PR #86: CI, Windows and
