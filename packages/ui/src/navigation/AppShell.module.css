@@ -57,6 +57,23 @@
 .menuButton:hover {
   background: var(--djafat-color-bg-surface-hover);
 }
+/* FEAT-047 (SPEC-047-05 R1): « Rechercher » at the end of the top bar, a 44 px target like « Menu ». */
+.searchButton {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  margin-inline-end: calc(var(--djafat-space-2) * -1px);
+  border: none;
+  border-radius: calc(var(--djafat-radius-md) * 1px);
+  background: transparent;
+  color: var(--djafat-color-text-primary);
+  cursor: pointer;
+}
+.searchButton:hover {
+  background: var(--djafat-color-bg-surface-hover);
+}
 .topBrand,
 .sideBrand {
   display: inline-flex;
@@ -378,6 +395,13 @@ a.status:focus-visible {
   display: block;
   min-width: 0;
 }
+/* FEAT-047 (SPEC-047-06 R3): first in the content, it stays in view under the 56 px top bar (above
+   the page, under the bar's layer) and pushes the page down rather than covering a line of it. */
+.banner {
+  position: sticky;
+  top: 56px;
+  z-index: var(--djafat-z-sticky);
+}
 .main:focus {
   outline: none;
 }
@@ -490,6 +514,44 @@ a.status:focus-visible {
   .sideAppName {
     font-weight: var(--djafat-type-weight-bold);
   }
+  /* FEAT-047 (SPEC-047-05 R1): « Rechercher » under the logo, its shortcut written out. */
+  .sideSearch {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 40px;
+    margin: 0 calc(var(--djafat-space-3) * 1px) calc(var(--djafat-space-2) * 1px);
+    padding: 0 10px;
+    border: 1px solid var(--djafat-color-border-default);
+    border-radius: calc(var(--djafat-radius-md) * 1px);
+    background: var(--djafat-color-bg-surface);
+    color: var(--djafat-color-text-secondary);
+    font: inherit;
+    font-size: calc(var(--djafat-type-size-small) * 1px + 1px);
+    text-align: start;
+    cursor: pointer;
+  }
+  .sideSearch:hover {
+    background: var(--djafat-color-bg-surface-hover);
+  }
+  .sideSearchLabel {
+    flex: 1;
+    min-width: 0;
+  }
+  .kbd {
+    flex: none;
+    padding: 1px 6px;
+    border: 1px solid var(--djafat-color-border-default);
+    border-radius: 6px;
+    background: var(--djafat-color-bg-surface-alt);
+    color: var(--djafat-color-text-secondary);
+    font: inherit;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  .banner {
+    top: 0;
+  }
   .place {
     display: flex;
     align-items: center;
@@ -558,6 +620,18 @@ a.status:focus-visible {
     display: block;
     width: 40px;
     height: 40px;
+  }
+  /* FEAT-047: the search keeps its icon only (its name stays « Rechercher »). */
+  .side[data-mid='rail'] .sideSearch {
+    justify-content: center;
+    width: 44px;
+    min-height: 44px;
+    margin: 0 auto calc(var(--djafat-space-2) * 1px);
+    padding: 0;
+  }
+  .side[data-mid='rail'] .sideSearchLabel,
+  .side[data-mid='rail'] .kbd {
+    display: none;
   }
   .side[data-mid='rail'] .place {
     justify-content: center;
@@ -676,6 +750,9 @@ a.status:focus-visible {
 /* On a touch screen every target is at least 44 px (R8). */
 @media (min-width: 905px) and (pointer: coarse) {
   .side .item {
+    min-height: 44px;
+  }
+  .sideSearch {
     min-height: 44px;
   }
   .sideFoot .signOut {

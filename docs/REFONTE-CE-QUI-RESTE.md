@@ -18,7 +18,7 @@
 | 3 Connexion et inscription | Fait                                                                                                                                                        |
 | 4 Console restaurant       | Fait                                                                                                                                                        |
 | 5 Application livreur      | Fait (R-20 : FEAT-046, 0.53.0)                                                                                                                              |
-| 6 Console admin            | Fait, sauf R-21 à R-23                                                                                                                                      |
+| 6 Console admin            | Fait, sauf R-22 (attend B-98)                                                                                                                               |
 | 7 Application client Expo  | Après le pilote (F-60 du plan de suivi)                                                                                                                     |
 
 ## 1. Site client — la fin de la phase 2
@@ -103,11 +103,16 @@
 
 ## 3. Console admin
 
-- [ ] **R-21** « Panier moyen » dans les chiffres du jour (montant livré ÷ commandes livrées, déjà lus) ;
-      « Livreurs en ligne » si `GET /admin/couriers` filtre par cet état (à vérifier).
-- [ ] **R-22** Trier les listes par colonne.
-- [ ] **R-23** Une recherche générale (Ctrl K) : utilisateurs et restaurants (routes là) ; les commandes
-      **attendent B-21**.
+- [x] **R-21** « Panier moyen » dans les chiffres du jour (montant livré ÷ commandes livrées, déjà lus) ;
+      « Livreurs en ligne » si `GET /admin/couriers` filtre par cet état (à vérifier). **Fait (FEAT-047, 0.54.0)** :
+      six chiffres du jour, trois par ligne sur un ordinateur, deux sur un téléphone ; « Livreurs en ligne » lit le
+      filtre par état de `GET /admin/couriers`, qui existe.
+- [ ] **R-22** Trier les listes par colonne. **Attend B-98** (le tri côté serveur : trier dans le navigateur ne
+      trierait que la page affichée ; FEAT-047).
+- [x] **R-23** Une recherche générale (Ctrl K) : utilisateurs et restaurants (routes là) ; les commandes
+      **attendent B-21**. **Fait (FEAT-047, 0.54.0)** : Ctrl K (⌘ K sur un Mac) ou « Rechercher » ouvrent la
+      recherche des administrateurs (cinq utilisateurs et cinq restaurants au plus, au clavier) ; les commandes
+      attendent toujours B-21.
 
 ## 4. Commun
 
@@ -125,7 +130,13 @@
       la fenêtre redimensionnée sur place, l'étape du code, « Compte livreur créé », « Devenir livreur avec ce compte »
       et l'accueil avec la bannière ; rien ne dépasse. En l'écrivant, un défaut vu et corrigé : passer 905 px
       refaisait l'écran de connexion, et « Devenir livreur avec ce compte » perdait ce qui était tapé. Restent les
-      écrans des deux consoles, avec leurs portails.
+      écrans des deux consoles, avec leurs portails. **La console admin faite (FEAT-047, 0.54.0)** :
+      `admin-pages.spec.mjs` mesure la connexion, l'inscription et chaque page de la console aux 7 tailles, puis la
+      recherche, la confirmation des sessions et la bannière ; `admin-signup.spec.mjs` l'étape du code et « Compte
+      créé » ; `order-journey.spec.mjs` la liste des commandes, le panneau d'une commande et la fenêtre du code. Une
+      boîte qui défile de côté (un tableau) compte comme une boîte, si elle tient dans la fenêtre. Rien ne dépassait ;
+      les captures ont montré deux coupures de ligne sur l'inscription, corrigées. Reste la console des restaurants,
+      avec son portail.
 
 ## Ordre proposé
 
@@ -138,6 +149,8 @@
    cochée : le profil à choisir, FEAT-045-Q12), avec F-04, F-06, F-73 et F-85 du plan de suivi.
 6. ~~**FEAT-046**~~ (fait, 0.53.0) — la fin du plan pour l'application livreur : R-20, R-25 pour ses écrans, avec
    F-86 et F-81 (le front) du plan de suivi et la bannière hors connexion ; le vrai téléphone avec F-50.
-7. R-21 à R-24, petits, ensemble ; R-25 pour les deux consoles, avec leurs portails.
+7. ~~**FEAT-047**~~ (fait, 0.54.0) — la console admin : R-21, R-23, R-25 pour ses pages, avec F-88 et F-36 du plan de
+   suivi et la bannière hors connexion ; R-22 attend B-98.
+8. La console des restaurants : R-24, R-25 pour ses pages, avec F-87.
 
 Chaque feature : questions d'abord, puis le `feature.md` à confirmer, puis la construction.

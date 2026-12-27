@@ -277,18 +277,26 @@ Nouveaux écrans, routes déjà là :
 - [ ] **F-48** (P1) Désactiver un téléphone SMS ou changer son secret (téléphone perdu). Attend B-80.
 - [ ] **F-49** (P2) Marquer un SMS mis de côté comme traité, ou le relier au reçu saisi. Attend B-81.
 - [ ] **F-34** (P2) Rembourser un paiement depuis le panneau d'une commande (`POST /payments/:id/refund`,
-      rôles finance et admin).
+      rôles finance et admin). Attend B-22 : le panneau d'une commande n'a pas le numéro du paiement à rembourser
+      (FEAT-047, 27 déc.).
 - [ ] **F-35** (P2) Saisir le relevé d'un opérateur dans Finance (`POST /admin/settlements` : ce que
       l'opérateur dit avoir versé sur une période, comparé au grand livre).
-- [ ] **F-36** (P2) Désactiver sa double authentification et « Se déconnecter de tous les appareils »
-      (`POST /auth/mfa/disable`, `POST /auth/logout-all`).
+- [x] **F-36** (P2) Désactiver sa double authentification et « Se déconnecter de tous les appareils »
+      (`POST /auth/mfa/disable`, `POST /auth/logout-all`). **Fait (FEAT-047, 0.54.0)** : « Sécurité » ouverte à
+      toute l'équipe ; « Vos sessions » et « Se déconnecter de tous les appareils », confirmé, ramène à la connexion
+      (le support n'a que cela) ; la double authentification activée, « Désactiver la double authentification »
+      demande un code frais, même actions protégées ouvertes.
 - [ ] **F-37** (P2) Livraisons à la main : voir, créer, annuler une livraison (`GET /deliveries/:id`,
       `POST /deliveries`, `POST /deliveries/:id/cancel`). Attend B-28 (savoir si ces routes sont faites
       pour l'équipe).
-- [ ] **F-88** (P2) L'équipe dans la console admin, à son adresse (`admin.djafat.com`) (demande de l'utilisateur du
+- [x] **F-88** (P2) L'équipe dans la console admin, à son adresse (`admin.djafat.com`) (demande de l'utilisateur du
       26 déc., FEAT-045-Q36) : la connexion y est déjà ; l'inscription, à décider avec l'utilisateur avant ce portail.
       Aujourd'hui, un administrateur donne le rôle à un compte qui existe (« Utilisateurs »,
       `POST /admin/users/:id/roles`, avec la double authentification) ; l'API n'a pas d'inscription de l'équipe.
+      **Fait (FEAT-047, 0.54.0)** : « Pas encore de compte ? Créer un compte » sur la connexion ouvre l'inscription de
+      la console (un compte DJAFAT ordinaire, le code par e-mail, aucune session gardée), puis « Compte créé » dit de
+      donner son numéro à un administrateur, qui le retrouve dans « Utilisateurs » tapé avec des espaces ; le refus
+      d'un compte sans rôle dit comment obtenir l'accès. Rien de nouveau côté serveur.
 
 À brancher quand le backend est prêt :
 
@@ -467,7 +475,9 @@ Nouveaux écrans, routes déjà là :
       côté serveur, par le propriétaire. **L'application livreur (0.53.0, 27 déc., FEAT-046)** : la même bannière, le
       module passé dans le SDK (`packages/sdk/src/connectivity.ts`, le site s'en sert aussi) ; sans réseau, l'accueil
       garde son écran et l'interrupteur, et dit sous lui qu'un « En ligne » n'est pas parti ; rien n'est rejoué
-      (FEAT-045-Q21). La file des nouveaux essais reste à faire.
+      (FEAT-045-Q21). **La console admin (0.54.0, 27 déc., FEAT-047)** : la même bannière en haut des pages de la
+      console connectée (pas sur la connexion ni l'inscription, qui disent le réseau dans leur phrase) ; rien n'est
+      rejoué. La file des nouveaux essais reste à faire, côté serveur par le propriétaire.
 
 ### 2.7 Le frontend par objectif
 
@@ -475,7 +485,7 @@ Nouveaux écrans, routes déjà là :
 - **L'argent juste (espèces et mobile money) :** F-53, F-47, F-59, F-23, F-34, F-35, F-46 (faits : F-30,
   F-31, F-51).
 - **Le support pendant le pilote :** F-38, F-39, F-40, F-41, F-84, F-32.
-- **Chaque portail chez lui (connexion et inscription à son adresse) :** F-86, F-87, F-88 (fait : F-86).
+- **Chaque portail chez lui (connexion et inscription à son adresse) :** F-86, F-87, F-88 (faits : F-86, F-88).
 - **La qualité :** F-02, F-04, F-70, F-71, F-72, F-75, F-76, F-77, F-78, F-79, F-80, F-81 (faits : F-02, F-04, F-70,
   F-71, F-72, F-75, F-76, F-77, F-78, F-79, F-81 pour le front).
 
@@ -589,6 +599,10 @@ dossier de la feature citée.
       sont faites pour un écran de l'équipe, et pour quels rôles. → F-37
 - [ ] **B-29** (P2) La liste des livreurs et leurs noms lisibles par la finance (`GET /admin/couriers`,
       `GET /admin/users/:id` : admins et support seulement). → F-46 (FEAT-035-Q05)
+- [ ] **B-98** (P3) Trier les listes de l'équipe côté serveur : un paramètre de tri (la colonne et le sens) sur les
+      listes de l'administration (`GET /admin/users`, `/admin/restaurants`, `/admin/couriers`, `/admin/orders`) ;
+      aujourd'hui, toujours les plus récentes d'abord, 20 par page. Trier dans le navigateur ne trierait que la page
+      affichée. → R-22 (FEAT-047)
 
 ### 3.3 bis Pour les téléphones SMS (admin, FEAT-036)
 

@@ -1,7 +1,7 @@
 ---
 feature: FEAT-046
 # prettier-ignore
-specs: [SPEC-046-01@3, SPEC-046-02@3, SPEC-046-03@2, SPEC-046-04@2, SPEC-046-05@1, SPEC-046-06@1, SPEC-046-07@2]
+specs: [SPEC-046-01@3, SPEC-046-02@3, SPEC-046-03@2, SPEC-046-04@2, SPEC-046-05@1, SPEC-046-06@1, SPEC-046-07@3]
 ---
 
 # FEAT-046 — Brief d'exécution

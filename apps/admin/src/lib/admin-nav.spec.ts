@@ -110,11 +110,20 @@ describe('adminGroups — le menu de la console admin (FEAT-026)', () => {
     }
   });
 
-  it('SPEC-026-03-SC02 — le support voit ses deux pages dans le seul groupe Opérations ; il commence au téléphone', () => {
+  // SPEC-026-03 v3 (FEAT-047): the support also sees « Sécurité », for its sessions.
+  it('SPEC-026-03-SC02 — le support voit ses deux pages dans Opérations, et Sécurité dans Réglages ; il commence au téléphone', () => {
     const groups = adminGroups(user('support'));
-    expect(groups.map((group) => group.title)).toEqual(['Opérations']);
-    expect(hrefs(groups)).toEqual(['/admin/phone-order', '/admin/orders']);
+    expect(groups.map((group) => group.title)).toEqual(['Opérations', 'Réglages']);
+    expect(hrefs(groups)).toEqual(['/admin/phone-order', '/admin/orders', '/admin/security']);
     expect(firstAllowedHref(groups)).toBe('/admin/phone-order');
+  });
+
+  it('SPEC-047-03-SC01 — « Sécurité » au menu de toute l’équipe : support, finance, administrateurs', () => {
+    for (const roles of [['support'], ['finance'], ['admin'], ['super_admin']]) {
+      const items = adminGroups(user(...roles)).flatMap((group) => group.items);
+      expect(items.map((item) => item.label)).toContain('Sécurité');
+      expect(isAllowedPath('/admin/security', items)).toBe(true);
+    }
   });
 
   it('SPEC-034-04-SC03 — « Événements bloqués » pour les admins seulement, ni support ni finance', () => {
