@@ -9,7 +9,8 @@ these IDs instead of repeating the detail.
   their production builds, HTTP scenarios with `curl`, the three web apps in headless Chrome, and
   the hosted CI logs. Environment details: [`TESTING_AND_QUALITY_ASSURANCE.md`](TESTING_AND_QUALITY_ASSURANCE.md) §1.
 - **Vocabulary:** classification and evidence levels are defined in [`README.md`](README.md).
-- **Counts:** 3 Critical · 9 High · 23 Medium · 16 Low = 51 open findings, plus 54 resolved
+- **Counts:** 3 Critical · 9 High · 24 Medium · 16 Low = 52 open findings, plus 54 resolved
+  _(updated 2026-12-27, sync S-130: new `WRK-02`, Medium, on `main` — the worker stops when its PostgreSQL connection dies during a job; a fix is on `origin/fix/worker-pg-resilience` (`0ba4036`), read, not run; counts 51 → 52 open)_
   _(updated 2026-12-27, sync S-128: PR #83 merged on `main` (`7b0484a`, 0.53.1, FEAT-046) — `TEST-10` resolved (three Windows runs in a row with F-70's change); the courier parts of `FE-18` and `COUR-01` on `main`, both open; counts 52 → 51 open, 53 → 54 resolved)_
   _(updated 2026-12-27, sync S-127: our 0.53.1 on `feat/livreur-finitions` (FEAT-046) — the two failures of PR #83's first CI, new failures of the branch, fixed on it; notes on `FE-18` (the courier's sizes in 0.53.1), `TEST-10` (that Windows run does not count) and `TEST-18` (passed in it); counts unchanged)_
   _(updated 2026-12-27, sync S-126: PR #78 merged on `main` (`d88b5e2`, 0.52.2); `main`'s CI then failed once on a browser test of the site — new `TEST-18`, Low, on `main` since FEAT-041; new `TEST-19`, Low, on `main` since 0.52.2: the browser runner's own test fails on macOS; on our branch `feat/livreur-finitions` (FEAT-046, 0.53.0), notes on `FE-18` (F-81) and `COUR-01` (R-20) — counts 50 → 52 open)_
@@ -117,6 +118,7 @@ verified.
 | [DLV-03](#dlv-03)     | Pickup is not atomic; a retry can leave a delivery without a code                           | Needs Improvement   | Medium   | CODE     |
 | [OPS-03](#ops-03)     | Readiness probe answers HTTP 200 when not ready                                             | Broken              | Medium   | LIVE     |
 | [WRK-01](#wrk-01)     | Missing background jobs, no cleanup, no worker health signal                                | Not Implemented     | Medium   | CODE     |
+| [WRK-02](#wrk-02)     | The worker stops when its PostgreSQL connection dies during a job                           | Broken              | Medium   | CODE     |
 | [TEST-03](#test-03)   | Worker integration tests fail on a seeded database and are not in CI                        | Broken              | Medium   | RUN      |
 | [ARCH-02](#arch-02)   | Dispatch logic exists twice (API and worker)                                                | Needs Improvement   | Medium   | CODE     |
 | [AUTH-02](#auth-02)   | No profile update, phone change or account deletion                                         | Not Implemented     | Medium   | CODE     |
@@ -1340,6 +1342,21 @@ linux/arm64`). The stack started only with MinIO skipped and PostgreSQL forced t
 - **Missing:** confirmation timeout (`ORD-02`), payment reconciliation, payouts, repair of stuck states (`ARCH-01`), and retention for `otp_codes`, `sessions`, `idempotency_keys`, `outbox`, `webhook_events`, `notifications`, `audit_logs`. The worker exposes no heartbeat; `ledger-assert` only logs.
 - **Fix:** add the jobs with the features they belong to; a heartbeat and an alert on ledger violations.
 - **Verify:** tables stop growing without bound; a stopped worker raises an alert.
+
+### WRK-02
+
+**The worker stops when its PostgreSQL connection dies during a job** · Broken · Medium · CODE · Status: Open on `main` — fix present on `origin/fix/worker-pg-resilience` (`0ba4036`), unverified by us _(added 2026-12-27, sync S-130; updated 2026-12-27, sync S-131: pull request #86, its checks passed on GitHub)_
+
+- **Where:** `apps/worker/src/db.ts` (`withTransaction`), `apps/worker/src/processors/dispatch.processor.ts` (`retrySearching`).
+- **Observed (read, not run):** `pg-pool` listens for `error` on a client only while it is idle. A connection lost while
+  a job holds it (PostgreSQL restarted, PgBouncer, the machine asleep) emits an `error` nobody listens to, and Node ends
+  the process with every queue in it. The pool's own listener, already on `main`, covers idle clients only.
+- **Why it matters:** order expiry, courier search and the outbox stop until the container restarts
+  (`restart: unless-stopped` in production, so a short stop there; a manual one elsewhere), and nothing says so (`WRK-01`).
+- **Fix:** on the branch, `withClient()` listens for as long as it holds a client and destroys a broken one; a 10 s
+  connection time limit and TCP keepalive; `error` listeners on every BullMQ worker and queue.
+- **Verify:** the branch's `db.spec.ts` and `processors.int.spec.ts` pass, and fail without the listener; the worker
+  survives `pg_terminate_backend` during a job.
 
 ### TEST-03
 

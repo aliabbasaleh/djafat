@@ -3,13 +3,13 @@
 **The single source of truth for where DJAFAT stands.** Update it with every meaningful change
 (rules in [`README.md`](README.md)). Details live in the linked documents; this page points.
 
-|                        |                                                                                                                                                                                                                                                            |
-| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Last updated**       | 2026-12-04                                                                                                                                                                                                                                                 |
-| **Branch described**   | `main` @ `c054317` (DJAFAT 0.31.0); §1 to §9 still describe the audit of 2026-11-10 _(updated 2026-12-04, sync S-065)_                                                                                                                                     |
-| **Evidence collected** | 2026-11-10 for the old `main`; 2026-11-13 end-to-end run of the code now on `main`; hosted CI; read-only checks of the live addresses on 2026-11-28 and 2026-12-04 (LIVE)                                                                                  |
-| **Last synced**        | S-129, 2026-12-27 — `main` is `b3cf7c4` (DJAFAT 0.54.0): PR #84 merged, the admin console finished with the plan (FEAT-047); its checks and `main`'s CI and Security passed; no finding changes status: 51 open, 54 resolved; next, the restaurant console |
-| **Updated by**         | Initial full audit; syncs S-001 to S-065                                                                                                                                                                                                                   |
+|                        |                                                                                                                                                                                                                                                |
+| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Last updated**       | 2026-12-04                                                                                                                                                                                                                                     |
+| **Branch described**   | `main` @ `c054317` (DJAFAT 0.31.0); §1 to §9 still describe the audit of 2026-11-10 _(updated 2026-12-04, sync S-065)_                                                                                                                         |
+| **Evidence collected** | 2026-11-10 for the old `main`; 2026-11-13 end-to-end run of the code now on `main`; hosted CI; read-only checks of the live addresses on 2026-11-28 and 2026-12-04 (LIVE)                                                                      |
+| **Last synced**        | S-131, 2026-12-27 — `main` is `8359f7b` (DJAFAT 0.54.1, documentation only); `WRK-02` (Medium): its fix is PR #86, checks passed on GitHub, not merged; 52 open, 54 resolved; next, the restaurant console (our branch `feat/resto-finitions`) |
+| **Updated by**         | Initial full audit; syncs S-001 to S-065                                                                                                                                                                                                       |
 
 ---
 
