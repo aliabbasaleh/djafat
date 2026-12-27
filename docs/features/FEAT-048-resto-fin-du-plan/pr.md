@@ -24,7 +24,7 @@ crée plus que des comptes de client (FEAT-046-Q30).
 
 ## Specs et critères couverts
 
-SPEC-048-01 à 07 (v1, `implemented`) ; les huit critères AC01 à AC08 ; 36 scénarios, 35 prouvés par des tests, un à la main
+SPEC-048-01 à 07 (v1, SPEC-048-06 en v2, `implemented`) ; les huit critères AC01 à AC08 ; 36 scénarios, 35 prouvés par des tests, un à la main
 (SPEC-048-07-SC03). 23 specs d'autres features ont une note datée et leur brief repointé.
 
 ## Changements d'architecture
@@ -48,9 +48,13 @@ relayée par l'essai coupée, puis un code de trop) ; les essais sont corrigés,
 constat 8). `verify --full` portait sur la 0.55.0 ; après, `verify:fast` et les deux fichiers corrigés en local, le
 parcours entier par la CI.
 
+Version 0.55.2 : le deuxième passage de la CI a trouvé un vrai défaut, « Retirer » hors de l'écran sur « Horaires » à 320 et
+360 px quand un jour est ouvert toute la journée ; corrigé (`review.md`, constat 9), et l'essai montre toujours les jours
+les plus longs.
+
 ## Captures
 
-Quatorze captures d'exécution dans `assets/exec-*.png` (390 et 1366 px), ouvertes une à une, et six « actuel ».
+Quinze captures d'exécution dans `assets/exec-*.png` (390 et 1366 px), ouvertes une à une, et six « actuel ».
 
 ## Risques et limites
 

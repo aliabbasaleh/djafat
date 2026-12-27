@@ -9,6 +9,7 @@ import {
   ORIGIN,
   PORTS,
   SEVEN_WIDTHS,
+  call,
   measureInPlace,
   overflowing,
   ownerSignIn,
@@ -65,6 +66,34 @@ async function fillOrders(context) {
       const items = all.slice((page - 1) * limit, page * limit);
       return route.fulfill({ json: { items, page, limit, total: all.length } });
     },
+  );
+}
+
+/**
+ * Every kind of day on « Horaires », whatever hours the other files left: open all day, a night
+ * slot, two slots, closed. The profile is the server's, read once; only its hours are written here.
+ */
+async function fillHours(context) {
+  const profile = await call(owner.access, 'GET', '/restaurants/me');
+  const slot = (weekday, opens, closes) => ({
+    weekday,
+    opensMinutes: opens * 60,
+    closesMinutes: closes * 60,
+  });
+  const hours = [
+    slot(1, 0, 0),
+    slot(2, 18, 2),
+    ...[slot(3, 11, 15), slot(3, 18, 23)],
+    ...[slot(4, 11, 15), slot(4, 22, 2)],
+    slot(5, 11, 11),
+    slot(6, 11, 23),
+  ];
+  await context.route(
+    (url) => url.origin === API_ORIGIN && url.pathname === '/v1/restaurants/me',
+    (route) =>
+      route.request().method() === 'GET'
+        ? route.fulfill({ json: { ...profile, hours } })
+        : route.fallback(),
   );
 }
 
@@ -290,6 +319,7 @@ test('SPEC-048-06-SC02 (FEAT-048-AC07) — chaque page de la console, ouverte à
 }) => {
   test.setTimeout(8 * 60_000);
   const { context, page } = await openConsole(browser, NARROWEST);
+  await fillHours(context);
   const found = [];
   try {
     for (const screen of PAGES) {
@@ -299,6 +329,12 @@ test('SPEC-048-06-SC02 (FEAT-048-AC07) — chaque page de la console, ouverte à
       if (screen.path === '/restaurant') {
         // The board is full: the new order's card is on show, and its two answers.
         await expect(page.getByRole('main').getByText('DJ-26-100001')).toBeVisible();
+      }
+      if (screen.path === '/restaurant/hours') {
+        // The longest lines a day can have.
+        const main = page.getByRole('main');
+        await expect(main.getByText('toute la journée', { exact: true })).toHaveCount(2);
+        await expect(main.getByText('(lendemain)', { exact: true })).toHaveCount(2);
       }
       found.push(...(await measureInPlace(page, screen.name, ready, NARROWEST)));
     }
