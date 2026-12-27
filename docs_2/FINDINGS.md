@@ -9,7 +9,8 @@ these IDs instead of repeating the detail.
   their production builds, HTTP scenarios with `curl`, the three web apps in headless Chrome, and
   the hosted CI logs. Environment details: [`TESTING_AND_QUALITY_ASSURANCE.md`](TESTING_AND_QUALITY_ASSURANCE.md) §1.
 - **Vocabulary:** classification and evidence levels are defined in [`README.md`](README.md).
-- **Counts:** 3 Critical · 9 High · 26 Medium · 17 Low = 55 open findings, plus 54 resolved
+- **Counts:** 3 Critical · 9 High · 25 Medium · 17 Low = 54 open findings, plus 55 resolved
+  _(updated 2026-12-27, sync S-136: PR #90 merged on `main` (`288f2fa`, 0.56.4) — `FE-19` resolved; counts 55 → 54 open, 54 → 55 resolved)_
   _(updated 2026-12-27, sync S-134: new `FE-19`, Medium, on `main` — a refused live connection never comes back; fixed on `fix/resto-temps-reel` (0.56.4), open until merged; counts 54 → 55 open)_
   _(updated 2026-12-27, sync S-133: new `WRK-03`, Medium, on `main` — the worker's courier search never sends `delivery.searching_no_courier`; new `DLV-05`, Low, a race of `POST /deliveries`; counts 52 → 54 open)_
   _(updated 2026-12-27, sync S-130: new `WRK-02`, Medium, on `main` — the worker stops when its PostgreSQL connection dies during a job; a fix is on `origin/fix/worker-pg-resilience` (`0ba4036`), read, not run; counts 51 → 52 open)_
@@ -1860,7 +1861,7 @@ is missing … but required in type 'ManagementOptionGroup'`. Not run by us: the
 
 ### FE-19
 
-**After a long sleep, the live connection is refused once and never comes back** · Broken · Medium · RUN · Status: Open on `main`; fixed on `fix/resto-temps-reel` (0.56.4), resolved once merged _(added 2026-12-27, sync S-134)_
+**After a long sleep, the live connection is refused once and never comes back** · Broken · Medium · RUN · Status: Resolved on `main` for the site and the consoles — PR #90 merged as `288f2fa` (0.56.4) _(added 2026-12-27, sync S-134; updated 2026-12-27, sync S-136)_
 
 - **Where:** `lib/realtime.ts` of the site, the restaurant console, the courier app and the customer app. The admin console
   got the rule with FEAT-049.

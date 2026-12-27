@@ -289,7 +289,8 @@ Nouveaux écrans, routes déjà là :
 - [ ] **F-49** (P2) Marquer un SMS mis de côté comme traité, ou le relier au reçu saisi. Attend B-81.
 - [ ] **F-34** (P2) Rembourser un paiement depuis le panneau d'une commande (`POST /payments/:id/refund`,
       rôles finance et admin). Attend B-22 : le panneau d'une commande n'a pas le numéro du paiement à rembourser
-      (FEAT-047, 27 déc.).
+      (FEAT-047, 27 déc.). Depuis la 0.57.0 (FEAT-050), le panneau lit les paiements, sans bouton : à vérifier
+      avant, `POST /payments/:id/refund` refuse les portefeuilles marchands (`refund: false`, réponse 409).
 - [ ] **F-35** (P2) Saisir le relevé d'un opérateur dans Finance (`POST /admin/settlements` : ce que
       l'opérateur dit avoir versé sur une période, comparé au grand livre).
 - [x] **F-36** (P2) Désactiver sa double authentification et « Se déconnecter de tous les appareils »
@@ -313,7 +314,9 @@ Nouveaux écrans, routes déjà là :
 
 - [ ] **F-38** (P0) Le livreur d'une commande dans son panneau. Attend B-20.
 - [ ] **F-39** (P1) Chercher une commande par numéro ou par date. Attend B-21.
-- [ ] **F-40** (P1) L'adresse, le paiement et l'historique d'une commande dans son panneau. Attend B-22.
+- [ ] **F-40** (P1) L'adresse, le paiement et l'historique d'une commande dans son panneau. **L'écran est écrit**
+      (FEAT-050, 0.57.0) sur le contrat de la PR #89 ; il paraît de lui-même quand le serveur a les deux routes.
+      Attend B-22 : à essayer avec le vrai serveur, puis à cocher.
 - [ ] **F-41** (P1) Le nom du restaurant dans la liste des commandes, aussi pour le support. Attend B-23.
 - [ ] **F-42** (P1) « Paramètres » : le mobile money et les contacts enregistrés pour de vrai.
       Attend B-26.
@@ -597,7 +600,8 @@ dossier de la feature citée.
 - [ ] **B-21** (P1) Chercher une commande par numéro ou par date dans `GET /admin/orders` (aujourd'hui :
       l'étape et le restaurant seulement). → F-39
 - [ ] **B-22** (P1) L'adresse, le paiement et l'historique des états d'une commande, pour l'équipe.
-      Le numéro du paiement permettrait aussi de rapprocher un reçu à la main. → F-40, F-47
+      Le numéro du paiement permettrait aussi de rapprocher un reçu à la main. Contrat : PR #89 ; l'écran l'attend
+      déjà (FEAT-050). → F-40, F-47
 - [ ] **B-23** (P1) Le nom du restaurant dans `GET /admin/orders`, ou une liste des restaurants lisible
       par le support (`GET /admin/restaurants` est réservée aux admins). → F-41
 - [ ] **B-24** (P2) Une route des nombres « à traiter » et une route des chiffres du jour. → F-43

@@ -10,6 +10,20 @@ One entry per review of new commits against this documentation, newest first. Th
 
 ---
 
+## S-136 — 2026-12-27 — PR #90 merged: the live connection comes back after a long sleep (0.56.4 on `main`)
+
+**Trigger:** the merge, asked by the user; our own work. **Range:** `main` `f1ab843..288f2fa` — `f25b62d` (S-134, S-135),
+`5f8a73b` (0.56.4) and the merge. The branch is deleted; the other branches unchanged.
+
+- **Added:** `liveReconnect` in the SDK, two browser tests « FE-19 ». **Changed:** the site and the two consoles use it.
+- **Fixed (RUN):** [`FE-19`](../FINDINGS.md#fe-19) resolved on `main` for the site and the consoles: its Verify step passed in
+  `verify --full` (13/13) and in PR #90's checks, Linux and Windows. The two Expo apps keep the old code (read, not run).
+- **Read (code, for the contract of PR #89):** `POST /payments/:id/refund` refuses the merchant wallets (`refund: false`), so
+  B-22 alone gives no mobile money refund; `GET /admin/orders` and `GET /admin/users/:id` are closed to `finance`. Said to
+  the owner before he codes.
+- **Not verified:** the live server; a real phone.
+- **Counts:** 55 → 54 open, 54 → 55 resolved.
+
 ## S-135 — 2026-12-27 — two of the owner's branches take `main` (0.56.0); the contract of three admin routes
 
 **Trigger:** the reminder, before the push of `fix/resto-temps-reel`. **Range:** `origin/fix/worker-pg-resilience`
