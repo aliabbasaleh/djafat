@@ -136,7 +136,7 @@ ou le moyen de paiement concerné reste fermé.
    vrais canaux de connexion et de paiement, premier `super_admin` créé, sauvegarde et restauration vérifiées ; il
    se joue d'abord à blanc sur un hôte vierge.
 7. **F-11, F-45 et F-82 ne retardent aucun P0**, sauf une sous-fonction déjà identifiée : les alertes « aucun
-   livreur trouvé » et « livraison échouée » pour l'équipe (voir F-45).
+   livreur trouvé » et « livraison échouée » pour l'équipe (voir F-45 ; faites, FEAT-049, 0.56.0).
 8. **Un événement émis en mémoire n'est pas un traitement durable.** Tant que B-91 n'est pas fait, un paiement
    d'avance réussi dont la commande n'est pas placée n'est jamais remboursé (B-91 a) : **B-91 passe P0 dès qu'un
    moyen de paiement d'avance s'ouvre** (décision A-18). Aucun test unitaire ne vaut preuve d'un de ces parcours : il
@@ -317,11 +317,12 @@ Nouveaux écrans, routes déjà là :
       jusqu'à dix pages de commandes). Attend B-24.
 - [ ] **F-44** (P2) Relancer un événement bloqué depuis sa page. Attend B-25.
 - [ ] **F-45** (P2) Les notifications de l'équipe (cloche). Attend B-27. **Revue du 23 déc. :** ne retarde aucun
-      P0. Un sous-ensemble est à part : les alertes « aucun livreur trouvé » (`delivery.searching_no_courier`) et
-      « livraison échouée » (`delivery.failed`) pour l'admin et le support (1,5 à 2 jours de frontend : ajouter
-      `socket.io-client` à `apps/admin`, s'abonner à la room `admin:ops`, une liste qui ne dure que la session). Sans
-      lui, ces deux cas ne sont visibles nulle part dans la console : aucune route de lecture, aucun temps réel.
-      **À trancher par le CTO** : le sortir en P0, ou s'en passer grâce à la procédure de A-19.
+      P0. **Le sous-ensemble mis à part est fait (FEAT-049, 0.56.0, demandé par l'utilisateur le 27 déc.) :** pour les
+      administrateurs et le support, une barre en haut de chaque page de la console, avec un son que chacun peut
+      couper, pour une commande « Prête » depuis 5 minutes sans livreur et pour une livraison échouée, gardée jusqu'à
+      « Vu ». Ses limites : il faut une page de la console ouverte au moment de l'échec ; la console trouve elle-même
+      les commandes sans livreur, car le serveur n'envoie presque jamais `delivery.searching_no_courier` (B-99).
+      Reste la cloche.
 - [ ] **F-84** (P1) Résoudre depuis le panneau d'une commande les deux impasses de la livraison : une livraison
       échouée ou annulée après la récupération (annuler avec un motif et la double authentification, voir l'issue
       et le remboursement) et un code de livraison bloqué ou expiré (réémettre le code ou terminer la livraison).
@@ -603,7 +604,8 @@ dossier de la feature citée.
 - [ ] **B-27** (P2) Les notifications pour l'équipe, en temps réel seulement (arbitrage CTO du
       19 déc.) : la room `admin:ops` existe déjà côté serveur et reçoit déjà les événements
       (`domain-event-router.ts`) — rien à coder côté backend. Pas de cloche persistée ni de nouveau
-      système de notifications d'équipe pour le MVP. → F-45
+      système de notifications d'équipe pour le MVP. **Corrigé le 27 déc. (FEAT-049) :** vrai pour
+      `delivery.failed`, pas pour « aucun livreur trouvé » (B-99). → F-45
 - [ ] **B-28** (P2) Dire si `GET /deliveries/:id`, `POST /deliveries` et `POST /deliveries/:id/cancel`
       sont faites pour un écran de l'équipe, et pour quels rôles. → F-37
 - [ ] **B-29** (P2) La liste des livreurs et leurs noms lisibles par la finance (`GET /admin/couriers`,
@@ -612,6 +614,13 @@ dossier de la feature citée.
       listes de l'administration (`GET /admin/users`, `/admin/restaurants`, `/admin/couriers`, `/admin/orders`) ;
       aujourd'hui, toujours les plus récentes d'abord, 20 par page. Trier dans le navigateur ne trierait que la page
       affichée. → R-22 (FEAT-047)
+- [ ] **B-99** (P2) Le worker prévient quand personne ne prend une course : écrire `delivery.searching_no_courier` une
+      fois, quand la dernière recherche (`dispatch_max_waves`) ne trouve personne. Aujourd'hui, seule l'API l'écrit, à
+      la première recherche ou après un refus ; les recherches suivantes sont celles du worker (`retrySearching`,
+      `dispatch.processor.ts`), qui ne l'écrit jamais (`WRK-03`). La console n'en dépend plus (FEAT-049). → F-45
+- [ ] **B-100** (P3) `POST /deliveries` répond 500 quand « Prête » crée la même livraison au même instant
+      (`createIfMissing` lit puis crée, sans rattraper le doublon ; vu le 27 déc. dans les essais de FEAT-049). Rendre
+      la livraison déjà créée. Aucun écran ne l'appelle aujourd'hui. → F-37
 
 ### 3.3 bis Pour les téléphones SMS (admin, FEAT-036)
 
@@ -946,7 +955,8 @@ DJAFAT : chaque ligne dit ce qu'il fait aujourd'hui et ce qu'elle débloque, et 
 - [ ] **A-19** (P0) **La procédure écrite pour les livraisons échouées, les codes bloqués et un livreur qui
       disparaît** (une procédure, pas une décision) : qui appelle qui (client, livreur, restaurant), ce que fait
       l'équipe, ce qui est dit au client, comment l'argent est rendu ou le restaurant dédommagé (selon A-15 à A-17), et
-      où arrivent les alertes tant que la cloche de F-45 n'existe pas. À finir avant le premier client réel, même
+      où arrivent les alertes tant que la cloche de F-45 n'existe pas (depuis la 0.56.0 : dans la console admin, pour
+      qui a une page ouverte ; une livraison échouée quand personne n'y est ne se voit toujours nulle part). À finir avant le premier client réel, même
       quand B-88 et B-60 sont faits ; c'est aussi la solution d'attente de B-11 (E8) et de F-84. Qui : le dirigeant,
       avec le support.
 
