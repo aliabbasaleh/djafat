@@ -190,7 +190,25 @@ courier 3314; the courier app gzip-compressed like production's Caddy).
 Fixed by the feature after the first pass: a closed restaurant's badge faded with its photo (2.51:1), dish names `h4`
 under an `h2`, the site footer pushed down by content loaded in the browser (layout shift up to 0.194), 88 px dish
 photos fetched at 256 px. The first pass kept the HTTP cache between pages (a defect of the script, fixed: its speed
-figures are not comparable with the second pass). Per-page figures: FEAT-037 `progress.md`.
+figures are not comparable with the second pass). Per-page figures: FEAT-037 `progress.md`. _(updated 2026-12-13, sync
+S-104)_ The journey failed at night ([`TEST-13`](FINDINGS.md#test-13), fixed on `feat/premier-chargement`; resolved
+on `main`, sync S-125); FEAT-038 adds `measure.mjs --real` (the browser's own network slowed) and `--pages`; its
+figures: FEAT-038 `progress.md`.
+_(updated 2026-12-18, sync S-107)_ FEAT-039 adds `console-loading.spec.mjs` (the restaurant console's server answer,
+JavaScript off); the suite has 3 tests. _(updated 2026-12-19, sync S-109)_ FEAT-040 (our branch `feat/banc-http2`,
+`d61f94f`, 0.47.0, not pushed): the bench is served like production — Caddy 2.8.4 (production's image) in Docker in
+front of every app, in HTTPS and HTTP/2 with production's compression and proxies (the servers themselves move to ports
+3320–3323; the courier app is served by Caddy as files); `served-like-production.spec.mjs` checks each app arrives in
+`h2`, compressed; the suite has 4 tests, green on a fresh database and full rebuild (local only so far). Without Docker
+the launcher stops with exit 2 and `verify --full` records the step « unavailable » (RUN). New reference figures and the
+comparison with the old bench: FEAT-040 `progress.md`. _(updated 2026-12-19, sync S-111)_ FEAT-041 (our branch `feat/page-restaurant`,
+`28dd068`, 0.48.0) adds `restaurant-page.spec.mjs` (5 tests: at the 7 widths with a two-dish cart, the page, the dish
+panel, the mini-cart and `/panier` stay within the screen; the tabs; the dish over the menu; the cart column and the
+mini-cart); the suite has 9 tests, 9 of 9 on a fresh database (local). `verify --full` with both `test:int` and
+`e2e` fails the admin journey on the shared database ([`TEST-14`](FINDINGS.md#test-14)). _(updated 2026-12-19, sync
+S-113)_ On our branch `fix/verify-full-e2e-db` (`2e7c81e`, 0.48.1), `verify --full` gives `e2e` its own database
+(`<name>_verify_e2e`, dropped, created, migrated, seeded) and its own Redis index (15, or 14), emptied; `test:int`
+keeps the given ones. On an isolated test database every step passes, `e2e` included (RUN).
 
 ### Sign-up and sign-in of the four account types _(added 2026-11-27, sync S-055)_
 

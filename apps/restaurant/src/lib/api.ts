@@ -3,6 +3,9 @@ import { clearSession, getAccessToken, getRefreshToken, updateTokens } from './a
 
 const baseUrl = process.env['NEXT_PUBLIC_API_BASE_URL'] ?? 'http://localhost:3001/v1';
 
+/** FEAT-038: the API's address, for the photos it serves (`canResizePhoto`). */
+export const API_BASE_URL = baseUrl;
+
 /** FEAT-022 (SPEC-022-01 R6): the site's restaurant sign-up form, found from the API's address. */
 export const RESTAURANT_SIGNUP_URL = signupUrl(baseUrl, 'restaurant');
 

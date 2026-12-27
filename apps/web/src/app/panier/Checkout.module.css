@@ -163,8 +163,10 @@
 .orderBar {
   position: fixed;
   right: 0;
+  /* FEAT-042: above « Commande en cours » too, when it shows. */
   bottom: calc(
-    var(--djafat-touch-target-primary, 48) * 1px + 1px + env(safe-area-inset-bottom, 0px)
+    var(--djafat-touch-target-primary, 48) * 1px + 1px + var(--djafat-order-bar-space, 0px) +
+      env(safe-area-inset-bottom, 0px)
   );
   left: 0;
   z-index: var(--djafat-z-sticky);

@@ -3,7 +3,7 @@
 // sign-in screens have their own tests, FEAT-029); everything else is clicked as a person would.
 import { randomUUID } from 'node:crypto';
 import { expect, test } from '@playwright/test';
-import { PHONES, call, signIn, signedInContext, totp } from './support.mjs';
+import { PHONES, call, measureInPlace, signIn, signedInContext, totp } from './support.mjs';
 
 const RESTAURANT = { lat: 12.136, lng: 15.057 };
 
@@ -59,7 +59,7 @@ test.beforeAll(async () => {
   ]);
 });
 
-test('SPEC-037-01-SC01 (FEAT-037-AC02) — commande en espèces, acceptée, prête, livrée avec le code, « Livrée » chez le client', async ({
+test('SPEC-037-01-SC01 (FEAT-037-AC02), SPEC-041-04-SC04 (FEAT-041-AC12) — commande en espèces, acceptée, prête, livrée avec le code, « Livrée » chez le client', async ({
   browser,
 }) => {
   test.setTimeout(5 * 60_000);
@@ -80,6 +80,8 @@ test('SPEC-037-01-SC01 (FEAT-037-AC02) — commande en espèces, acceptée, prê
   );
   await shop.getByRole('button', { name: 'Ajouter au panier' }).first().click();
   await added;
+  // FEAT-041 (FEAT-041-Q27): the dish opens over the menu and « Ajouter » stays there.
+  await expect(shop.getByRole('status').filter({ hasText: 'Ajouté au panier' })).toBeVisible();
   await shop.goto('/panier');
   await shop.getByLabel('Espèces à la livraison').check();
   await shop.getByRole('button', { name: 'Commander', exact: true }).click();
@@ -93,11 +95,13 @@ test('SPEC-037-01-SC01 (FEAT-037-AC02) — commande en espèces, acceptée, prê
   });
   const board = await consoleCtx.newPage();
   await board.goto('/restaurant');
-  const card = board.locator('article, li, section').filter({ hasText: order.code }).first();
+  // The order's own card (`OrderCard`, an <article>), not its column (a <section>): the board may hold
+  // other orders — the integration tests', when `verify --full` runs both on one database.
+  const card = board.locator('article').filter({ hasText: order.code }).first();
   await expect(card).toBeVisible({ timeout: 30_000 });
   await card.getByRole('button', { name: 'Accepter' }).click();
   const preparing = board
-    .locator('article, li, section')
+    .locator('article')
     .filter({ hasText: order.code })
     .filter({ has: board.getByRole('button', { name: 'Marquer prête' }) })
     .first();
@@ -144,7 +148,7 @@ test('SPEC-037-01-SC01 (FEAT-037-AC02) — commande en espèces, acceptée, prê
   await Promise.all([site.close(), consoleCtx.close(), app.close()]);
 });
 
-test('SPEC-037-01-SC02 (FEAT-037-AC03) — un admin annule une commande avec une raison et son code à six chiffres', async ({
+test('SPEC-037-01-SC02 (FEAT-037-AC03), SPEC-047-07-SC05, SPEC-047-07-SC03 (FEAT-047-AC09) — un admin annule une commande avec une raison et son code à six chiffres ; la liste, le panneau de la commande et la fenêtre du code tiennent aux 7 tailles', async ({
   browser,
 }) => {
   test.setTimeout(3 * 60_000);
@@ -158,20 +162,49 @@ test('SPEC-037-01-SC02 (FEAT-037-AC03) — un admin annule une commande avec une
   // The step-up window is per session (`markStepUpVerified(sessionId)`): enrolling through the API
   // opened it for that session only. The browser gets a fresh session, which must ask for the code.
   const browserSession = await signIn(PHONES.admin);
-  const ctx = await signedInContext(browser, 'admin', browserSession, {
-    viewport: { width: 1366, height: 900 },
-  });
+  const computer = { width: 1366, height: 900 };
+  const ctx = await signedInContext(browser, 'admin', browserSession, { viewport: computer });
   const page = await ctx.newPage();
   await page.goto('/admin/orders');
-  await page.getByText(order.code).first().click({ timeout: 30_000 });
-  await page.getByRole('button', { name: 'Annuler la commande' }).click();
+  // FEAT-047 (SPEC-047-07-SC05): the list with the journey's order, then its panel, measured at the
+  // seven widths (the window resized in place), then back to 1366 px — the cancel goes on as before.
+  const row = () => page.getByText(order.code).filter({ visible: true }).first();
+  await expect(row()).toBeVisible({ timeout: 30_000 });
+  const found = await measureInPlace(
+    page,
+    'la liste des commandes',
+    () => expect(row()).toBeVisible(),
+    computer,
+  );
+  await row().click();
+  const cancel = page.getByRole('button', { name: 'Annuler la commande' });
+  await expect(cancel).toBeVisible();
+  found.push(
+    ...(await measureInPlace(
+      page,
+      'le panneau de la commande',
+      () => expect(cancel).toBeVisible(),
+      computer,
+    )),
+  );
+  await cancel.click();
   await page.getByLabel('Raison').fill('Le client a appelé pour annuler (test du parcours).');
   await page.getByRole('button', { name: 'Confirmer l’annulation' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Confirmez avec votre code' });
+  await expect(dialog).toBeVisible();
+  // SPEC-047-07-SC03: the code's window, measured here — where the step-up is not open yet.
+  found.push(
+    ...(await measureInPlace(
+      page,
+      'la fenêtre « Confirmez avec votre code »',
+      () => expect(dialog).toBeVisible(),
+      computer,
+    )),
+  );
 
   // A code from a new 30-second window: one already used is refused.
   const nextWindow = (Math.floor(enrolledAt / 30_000) + 1) * 30_000;
   if (Date.now() < nextWindow) await page.waitForTimeout(nextWindow - Date.now() + 500);
-  const dialog = page.getByRole('dialog', { name: 'Confirmez avec votre code' });
   await expect(dialog).toBeVisible();
   // The field sends the code on its sixth digit (`onComplete`, as on the sign-in screens).
   await dialog.getByLabel('Code à 6 chiffres').fill(totp(secretBase32));
@@ -183,4 +216,5 @@ test('SPEC-037-01-SC02 (FEAT-037-AC03) — un admin annule une commande avec une
     })
     .toBe('cancelled');
   await ctx.close();
+  expect(found, 'la liste, le panneau et la fenêtre du code tiennent aux 7 tailles').toEqual([]);
 });

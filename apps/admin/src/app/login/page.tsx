@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type ChangeEvent } from 'react';
 import Image from 'next/image';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
   DIAL_CODE,
@@ -44,6 +45,8 @@ import {
 import { connexionPhoto, logo } from '@/components/brand';
 import { api } from '@/lib/api';
 import { adminSessionKeeper, getDeviceToken } from '@/lib/auth-storage';
+import { loginNotice } from '@/lib/security';
+import { SIGNUP_PATH, SIGNUP_TEXTS } from '@/lib/signup';
 import { WhatsappLogin } from '@/components/WhatsappLogin';
 import styles from './page.module.css';
 
@@ -87,6 +90,10 @@ function typedPhone(e: ChangeEvent<HTMLInputElement>): string {
  * FEAT-029: the photo on the left from 905 px (SPEC-029-01, no help line on
  * the admin), messages shown when a field is left (SPEC-029-02), the code in
  * six boxes and the new password's rules (SPEC-029-03), views that slide in.
+ *
+ * FEAT-047: « Créer un compte » under the form (SPEC-047-01 R1); a refusal
+ * always comes back to the form, whatever the path (SPEC-047-02 R2); the
+ * notice after « Se déconnecter partout » (SPEC-047-03 R4).
  */
 export default function LoginPage() {
   const router = useRouter();
@@ -109,6 +116,12 @@ export default function LoginPage() {
   /** FEAT-024 (SPEC-024-04): the address already stopped once, and the suggestion shown. */
   const [emailWarned, setEmailWarned] = useState<string | null>(null);
   const [emailHint, setEmailHint] = useState<string | null>(null);
+
+  // SPEC-047-03 R4: opened by « Se déconnecter partout » — say so.
+  useEffect(() => {
+    const signedOut = loginNotice(window.location.search);
+    if (signedOut) setNotice(signedOut);
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -248,9 +261,17 @@ export default function LoginPage() {
     />
   );
 
+  /**
+   * SPEC-047-02 R2: refused, whatever the path (a remembered device, the code by e-mail or SMS, the
+   * new password, WhatsApp) — back to the e-mail and the password, the address kept, with the sentence.
+   */
   function finish(outcome: 'signed_in' | 'denied') {
-    if (outcome === 'signed_in') router.push(HOME);
-    else setError(adminSessionKeeper.deniedMessage);
+    if (outcome === 'signed_in') {
+      router.push(HOME);
+      return;
+    }
+    go({ kind: 'password' });
+    setError(adminSessionKeeper.deniedMessage);
   }
 
   function login() {
@@ -443,6 +464,11 @@ export default function LoginPage() {
                       </div>
                     </Stack>
                   )}
+                  {/* SPEC-047-01 R1: the console's own sign-up — no other portal named (R10). */}
+                  <p className={cx(styles['signup'])}>
+                    {SIGNUP_TEXTS.noAccount}{' '}
+                    <Link href={SIGNUP_PATH}>{SIGNUP_TEXTS.createAccount}</Link>
+                  </p>
                 </Stack>
               )}
 
@@ -650,10 +676,8 @@ export default function LoginPage() {
                 <WhatsappLogin
                   onSignedIn={(answer) =>
                     void run(async () => {
-                      const outcome = await teamWhatsappSignIn(answer, adminSessionKeeper);
-                      // SPEC-023-07 R2: refused — back to the form, where the refusal shows.
-                      if (outcome === 'denied') go({ kind: 'password' });
-                      finish(outcome);
+                      // SPEC-023-07 R2: refused — back to the form, where the refusal shows (`finish`).
+                      finish(await teamWhatsappSignIn(answer, adminSessionKeeper));
                     })
                   }
                   onEmailLogin={() => go({ kind: 'password' })}

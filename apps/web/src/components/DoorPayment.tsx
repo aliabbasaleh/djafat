@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { ApiClientError, type DoorPanel } from '@djafat/sdk';
-import { cx } from '@djafat/ui';
+import { Icon, cx } from '@djafat/ui';
 import { Alert, Button, Input } from '@/components/ui-client';
 import { api } from '@/lib/api';
 import { getStoredUser } from '@/lib/auth-storage';
@@ -94,12 +94,20 @@ export function DoorPayment({ orderId }: { orderId: string }) {
   if (!open) {
     return (
       <section className={cx(styles['card'])}>
-        <p className={cx(styles['heading'])}>💵 Paiement à la livraison</p>
+        <p className={cx(styles['heading'], styles['headingWithIcon'])}>
+          <Icon name="banknote" size={24} />
+          Paiement à la livraison
+        </p>
         <p className={cx(styles['muted'])}>
           Donnez les espèces au livreur, ou payez maintenant par mobile money.
         </p>
-        <Button fullWidth variant="secondary" onClick={() => setOpen(true)}>
-          📱 Payer par {panel.wallets.map((w) => walletName(w.providerCode)).join(' / ')}
+        <Button
+          fullWidth
+          variant="secondary"
+          leftIcon={<Icon name="smartphone" />}
+          onClick={() => setOpen(true)}
+        >
+          Payer par {panel.wallets.map((w) => walletName(w.providerCode)).join(' / ')}
         </Button>
       </section>
     );
@@ -107,7 +115,10 @@ export function DoorPayment({ orderId }: { orderId: string }) {
 
   return (
     <section className={cx(styles['card'])}>
-      <p className={cx(styles['heading'])}>📱 Payer par {walletName(selected.providerCode)}</p>
+      <p className={cx(styles['heading'], styles['headingWithIcon'])}>
+        <Icon name="smartphone" size={24} />
+        Payer par {walletName(selected.providerCode)}
+      </p>
       {panel.wallets.length > 1 && (
         <div className={cx(styles['options'])} role="radiogroup" aria-label="Portefeuille">
           {panel.wallets.map((w) => (

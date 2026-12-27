@@ -97,7 +97,9 @@ const styles = StyleSheet.create({
     fontSize: tokens.type.size.body,
     fontWeight: '600',
   },
-  box: { flex: 1 },
+  // FEAT-046 (SPEC-046-07 R1): a text box is never narrower than about 20 characters of its font
+  // unless allowed to be; on Linux's wider fonts the sign-up's field ran past a 320 px window.
+  box: { flex: 1, minWidth: 0 },
   affixed: { borderTopLeftRadius: 0, borderBottomLeftRadius: 0 },
   invalid: { borderColor: tokens.color.state.danger },
   error: {

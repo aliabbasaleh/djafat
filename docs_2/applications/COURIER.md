@@ -14,6 +14,12 @@ customer's code, see earnings. It is the **only** interface a courier has.
 
 _(updated 2026-12-04, sync S-065)_ **FEAT-025, on `main` and on the server since 0.31.0 (PR #42):** Logo above « Livreur » on a white sign-in screen, `djafat/icon.png` as the app icon, splash screen and browser tab, the logo's colours; button colours live in `lib/button-colours.ts` and a test measures each. The font stays the system's until the courier phase of the overhaul. Not seen on a phone: the round Android icon.
 
+_(updated 2026-12-27, sync S-126)_ **FEAT-046, on our branch `feat/livreur-finitions` (`d8ac35a`, 0.53.0), not on `main` until its pull request merges — CODE, and RUN in a browser on the bench (production build behind Caddy, mock providers); not tried on a phone:** a courier signs up in the app (`app/(auth)/signup.tsx`: « Vous », then vehicle, neighbourhood, birth date and terms; the code sent by e-mail; « Compte livreur créé », then « Compléter mon dossier ») with the existing `POST /auth/register`; an account without the courier role gets « Devenir livreur avec ce compte » (`components/BecomeCourier.tsx`, `lib/become.ts`, the existing `POST /me/roles/courier`), its session held in memory only until the end; the screen kept on while the courier works (`lib/screen-keeper.ts`, [`COUR-01`](../FINDINGS.md#cour-01) note); without network the home screen stays, with a banner (`components/OfflineBanner.tsx`, the SDK's shared code); the web build precompressed ([`FE-18`](../FINDINGS.md#fe-18) note); its screens measured at 7 widths by `pnpm test:e2e` (`scripts/e2e/browser/courier-app.spec.mjs`, `courier-signup.spec.mjs`). New dependency `expo-keep-awake` ~14.1.4, already in the tree through Expo. The tables below still describe the audit of 2026-11-10.
+
+_(updated 2026-12-27, sync S-127)_ **0.53.1 on the same branch (`9601d7b`), the fixes for PR #83's first CI — CODE, and RUN locally:** the phone field (`components/PhoneInput.tsx`: the sign-in, the sign-up, the courier's file and Mobile Money) may now shrink below its font's default width (`minWidth: 0`), so it stays inside a 320 px window with Linux's wider fonts; `scripts/precompress.mjs` loses its `#!` line, which kept Vitest from loading it on Windows.
+
+_(updated 2026-12-27, sync S-128)_ **FEAT-046 is on `main` since PR #83 (`7b0484a`, 0.53.1)**, the two notes above included; not deployed by us.
+
 ## 1. Structure
 
 ```text

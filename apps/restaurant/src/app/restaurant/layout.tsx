@@ -5,6 +5,7 @@ import { useRouter, usePathname } from 'next/navigation';
 import { ApiClientError, type RestaurantOrderSummary, type RestaurantProfile } from '@djafat/sdk';
 import { Container, cx } from '@djafat/ui';
 import { Alert, AppShell } from '@/components/ui-client';
+import { ConsoleLoading } from '@/components/ConsoleLoading';
 import { PauseQuestion, PauseReminder } from '@/components/PauseControls';
 import { api } from '@/lib/api';
 import { clearSession, getStoredUser, hasRestaurantAccess, isOwner } from '@/lib/auth-storage';
@@ -269,7 +270,9 @@ export default function RestaurantLayout({ children }: { children: React.ReactNo
     [orders, failed, readOrders, live, profile, soundChosen, soundAllowed, chooseSound],
   );
 
-  if (!checked) return null; // avoids a flash of protected chrome before the redirect fires
+  // No menu, name or data before the session is checked (no flash of the console before the sign-in
+  // page) — but no blank page either: FEAT-039 (F-79), a neutral loading screen sent by the server.
+  if (!checked) return <ConsoleLoading />;
 
   const base = restaurantContext(profile);
   const context =

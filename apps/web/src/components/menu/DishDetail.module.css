@@ -1,0 +1,36 @@
+/* FEAT-041: a dish, on its own page and in its panel (moved from the dish page's styles). */
+.imageWrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  margin-top: calc(var(--djafat-space-3) * 1px);
+  background: var(--djafat-color-bg-surface-alt);
+  border-radius: calc(var(--djafat-radius-lg) * 1px);
+  overflow: hidden;
+}
+
+.image {
+  object-fit: cover;
+}
+
+.imageFallback {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  color: var(--djafat-color-text-muted);
+}
+
+.body {
+  padding-top: calc(var(--djafat-space-4) * 1px);
+}
+
+/* Doubled class: wins over the kit's rule whatever the stylesheet order (SPEC-025-06 R8). */
+.price.price {
+  display: block;
+  font-size: calc(var(--djafat-type-size-h1) * 1px);
+}
+
+.unavailable {
+  margin: 0 0 calc(var(--djafat-space-4) * 1px);
+}

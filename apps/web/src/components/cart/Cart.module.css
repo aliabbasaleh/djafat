@@ -1,0 +1,199 @@
+/* FEAT-041 (SPEC-041-02, SPEC-041-03): the page's cart — counters, lines, minimum, column. */
+
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---- dialogs: « Garder » first, both within reach of a thumb ---- */
+.dialogActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: calc(var(--djafat-space-2) * 1px);
+}
+.dialogActions > * {
+  flex: 1 1 140px;
+}
+
+/* ---- « − N + » ---- */
+.stepper {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  border: 1px solid var(--djafat-color-border-default);
+  border-radius: calc(var(--djafat-radius-pill) * 1px);
+  background: var(--djafat-color-bg-surface);
+}
+.stepperButton {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: calc(var(--djafat-radius-pill) * 1px);
+  background: transparent;
+  color: var(--djafat-color-text-brand);
+  cursor: pointer;
+}
+.stepperButton:hover:not(:disabled) {
+  background: var(--djafat-color-brand-soft);
+}
+.stepperButton:focus-visible {
+  outline: 3px solid var(--djafat-color-focus-ring);
+  outline-offset: -3px;
+}
+.stepperButton:disabled {
+  color: var(--djafat-color-text-muted);
+  cursor: not-allowed;
+}
+.stepperValue {
+  min-width: 20px;
+  font-weight: var(--djafat-type-weight-bold);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+/* ---- lines ---- */
+.lines {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--djafat-space-3) * 1px);
+  padding: calc(var(--djafat-space-3) * 1px) 0;
+  border-bottom: 1px solid var(--djafat-color-border-default);
+}
+.lineText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 2px;
+}
+.lineName {
+  font-weight: var(--djafat-type-weight-semibold);
+  overflow-wrap: anywhere;
+}
+.lineOptions {
+  color: var(--djafat-color-text-secondary);
+  font-size: calc(var(--djafat-type-size-small) * 1px);
+  overflow-wrap: anywhere;
+}
+.linePrice {
+  color: var(--djafat-color-text-brand);
+  font-size: calc(var(--djafat-type-size-small) * 1px);
+  font-weight: var(--djafat-type-weight-bold);
+}
+
+/* ---- the panel (column and mini-cart) ---- */
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--djafat-space-3) * 1px);
+}
+.empty {
+  margin: 0;
+  color: var(--djafat-color-text-secondary);
+}
+.empty p {
+  margin: 0 0 calc(var(--djafat-space-2) * 1px);
+}
+.textLink {
+  color: var(--djafat-color-text-brand);
+  font-weight: var(--djafat-type-weight-semibold);
+}
+.restaurantName,
+.elsewhere {
+  margin: 0;
+  font-weight: var(--djafat-type-weight-semibold);
+}
+.elsewhere {
+  padding: calc(var(--djafat-space-2) * 1px) calc(var(--djafat-space-3) * 1px);
+  border-radius: calc(var(--djafat-radius-md) * 1px);
+  background: var(--djafat-color-state-info-bg);
+}
+.subtotal {
+  display: flex;
+  justify-content: space-between;
+  font-weight: var(--djafat-type-weight-bold);
+}
+.panelActions {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--djafat-space-2) * 1px);
+}
+
+/* ---- the minimum (SPEC-041-03 point 2) ---- */
+.minimum {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--djafat-space-1) * 1px);
+}
+.minimumLabel,
+.minimumHint {
+  margin: 0;
+  font-size: calc(var(--djafat-type-size-small) * 1px);
+}
+.minimumLabel {
+  font-weight: var(--djafat-type-weight-semibold);
+}
+.minimumHint {
+  color: var(--djafat-color-text-secondary);
+}
+.minimumProgress {
+  width: 100%;
+  height: 8px;
+  border: 0;
+  border-radius: calc(var(--djafat-radius-pill) * 1px);
+  background: var(--djafat-color-bg-surface-alt);
+  overflow: hidden;
+  appearance: none;
+}
+.minimumProgress::-webkit-progress-bar {
+  border-radius: calc(var(--djafat-radius-pill) * 1px);
+  background: var(--djafat-color-bg-surface-alt);
+}
+.minimumProgress::-webkit-progress-value {
+  border-radius: calc(var(--djafat-radius-pill) * 1px);
+  background: var(--djafat-color-brand-primary);
+}
+.minimumProgress::-moz-progress-bar {
+  border-radius: calc(var(--djafat-radius-pill) * 1px);
+  background: var(--djafat-color-brand-primary);
+}
+
+/* ---- the cart column, from 1240 px (SPEC-041-03 point 4) ---- */
+.column {
+  position: sticky;
+  top: calc(var(--djafat-site-header-height, 64px) + 16px);
+  align-self: start;
+  max-height: calc(100dvh - var(--djafat-site-header-height, 64px) - 32px);
+  overflow-y: auto;
+  padding: calc(var(--djafat-space-4) * 1px);
+  border: 1px solid var(--djafat-color-border-default);
+  border-radius: calc(var(--djafat-radius-lg) * 1px);
+  background: var(--djafat-color-bg-surface);
+}
+.columnTitle {
+  margin: 0 0 calc(var(--djafat-space-3) * 1px);
+  font-size: calc(var(--djafat-type-size-h3) * 1px);
+  font-weight: var(--djafat-type-weight-bold);
+}
+
+/* The panel takes the focus when a removed line's button has gone (SPEC-041-03 UI); it draws no ring for
+   that — it is not a control. */
+.panelRoot:focus {
+  outline: none;
+}

@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import type { Route } from 'next';
 import { useParams, useRouter } from 'next/navigation';
 import { ApiClientError, type Order } from '@djafat/sdk';
-import { Container, Heading, Text, Stack, ErrorState, Skeleton, cx } from '@djafat/ui';
+import { Container, Text, Stack, ErrorState, Skeleton, cx } from '@djafat/ui';
 import { Button } from '@/components/ui-client';
 import { api } from '@/lib/api';
 import { isAuthenticated, clearSession } from '@/lib/auth-storage';
@@ -16,6 +16,7 @@ import { LiveMap } from '@/components/LiveMap';
 import { DoorPayment } from '@/components/DoorPayment';
 import { DeliveryCode } from '@/components/DeliveryCode';
 import { CancelOrder } from '@/components/CancelOrder';
+import { OrderHelp } from '@/components/OrderHelp';
 import styles from './page.module.css';
 
 type LoadState = 'loading' | 'ready' | 'error' | 'not-found';
@@ -25,6 +26,9 @@ type LoadState = 'loading' | 'ready' | 'error' | 'not-found';
  * Component for the same reason as `/panier`: the auth token only exists
  * in the browser. `useParams()` rather than the `params` prop — the
  * documented pattern for a Client Component page (docs/22 §17.6).
+ *
+ * FEAT-042 (SPEC-042-01): the current step first — its title is the page's title —
+ * then the delivery code, the payment, the map, the help, the dishes.
  */
 export default function OrderConfirmationPage() {
   const router = useRouter();
@@ -111,14 +115,12 @@ export default function OrderConfirmationPage() {
   return (
     <Container as="main" maxWidth={640} className={cx(styles['main'])}>
       <Stack gap="lg">
-        <Stack gap="xs">
+        <Stack gap="sm">
           <Text tone="secondary" size="small">
             Commande {order.code}
           </Text>
-          <Heading level={1}>Merci pour votre commande !</Heading>
+          <OrderTracker status={order.status} />
         </Stack>
-
-        <OrderTracker status={order.status} />
         {['picked_up', 'on_the_way'].includes(order.status) && <DeliveryCode orderId={order.id} />}
         {order.status === 'awaiting_payment' && (
           <PaymentPicker orderId={order.id} onChanged={() => void loadOrder()} />
@@ -138,6 +140,8 @@ export default function OrderConfirmationPage() {
             envoyé sur le numéro qui a payé.
           </Text>
         )}
+
+        <OrderHelp orderCode={order.code} />
 
         <Stack gap="xs">
           {/*

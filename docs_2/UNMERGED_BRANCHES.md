@@ -362,7 +362,15 @@ no migration — the owner flags it as a stretch of that table) and `amountToCol
 (`amountToCollect: null` in `apps/courier/lib/offer.spec.ts`). Checks of run `49152025123`: lint · typecheck · test ·
 build, Windows, gitleaks and audit passed; **integration failed** on its own new test
 (`test/courier-delivery-context.int.spec.ts` line 162, « expected null not to be null »: no offer reached the test's
-courier within its 5 s wait). Both PR #61 and PR #65 now claim 0.43.1.
+courier within its 5 s wait). Both PR #61 and PR #65 now claim 0.43.1. _(updated 2026-12-13, sync S-104)_ Moved again onto `main` (`b1f49ea`) as `3d8c309` and
+`c622e07` (« 0.44.2 »; `c622e07` adds a self-repair to its integration test: it first finishes any delivery another
+test left on the shared seeded courier). Checks of `c622e07`: all passed — the new browser job included — except
+integration, which still fails on the same line (no offer for the test's courier within 5 s). _(updated 2026-12-18,
+sync S-105)_ `8dec4f1` (the same commit, its integration test's repair reworked) and `d9d1ee8` (2026-12-14, « 0.44.3 »,
+the owner's answer to a review of `payment.door_claimed`): `DeliveryContext.doorTransferDeclared` (types and SDK) tells
+the courier when « nothing to collect » means « declared, not yet verified »; `getCancellationFacts` now ignores the
+`fromStatus = toStatus` marker rows; three unit tests. Checks of `d9d1ee8`: integration passes now; the browser job
+fails at night ([`TEST-13`](FINDINGS.md#test-13), run started 22:08 UTC).
 
 _(updated 2026-12-13, sync S-098)_ **`fix/b-02-monitoring-restore`, new (the owner, 2026-12-13), PR #65** — BRANCH, read,
 not run by us: `2eace77` from `f18809e` (6 files, « version 0.42.3 »). Plan B-02: `infra/deploy/healthcheck.sh` (the
@@ -375,7 +383,67 @@ fails on the format check only: `docs/ROADMAP.md` not formatted by Prettier (run
 `main` is 0.43.0. Installing the scripts on the server (plan B-02, `OPS-02`) is still to do. _(updated 2026-12-13, sync S-099)_ Rewritten as
 `16a126e` (same base, same content): only its ROADMAP line reformatted — the format check's failure fixed; still 0.42.3,
 so it now conflicts with `main` (0.43.0) and GitHub runs no check on it. _(updated 2026-12-13, sync S-100)_ Moved onto `main` as
-`6faa072` (base `3a65cf5`, version 0.43.1; the scripts and tests unchanged): every check passed, mergeable.
+`6faa072` (base `3a65cf5`, version 0.43.1; the scripts and tests unchanged): every check passed, mergeable. _(updated 2026-12-13, sync S-104)_ Moved
+again onto `b1f49ea` as `93d96b5` (« 0.44.3 », scripts unchanged): every check passed, the browser job included.
+_(updated 2026-12-18, sync S-105)_ `5a993e6` (2026-12-14, « 0.44.4 »): the restore check's interruption test proven on
+a real Linux kernel (`infra/deploy/test/test-restore-check.sh`, a 13 MB dump, SIGTERM during `pg_restore`: lock and
+scratch database removed, `FAIL` written). Its browser job fails at night ([`TEST-13`](FINDINGS.md#test-13)); the rest
+green.
+
+_(added 2026-12-18, sync S-105)_ **`feat/b20-courier-order-contract`, new (the owner, 2026-12-15), PR #67** — BRANCH,
+read: `2bc64aa` from `b1f49ea` (4 files, « 0.44.2 »), documentation only. The B-20 contract
+(`docs/30-bloc-9-admin-operations-security.md` §12): `GET /orders/:id` (`OrderDto`) would gain `courierId`, resolved by
+the existing `DELIVERY_TRACKING_PORT` (no new route); the courier's name and phone stay read by the front through
+`GET /admin/users/:id` (plan F-38). Not implemented yet. Its documentation checks passed; the heavy jobs were skipped
+by scope.
+
+_(added 2026-12-25, sync S-122)_ **`fix/e2e-windows-node-spawn`, new (the owner, 2026-12-19), PR #78** — BRANCH, read,
+not run by us: `c1d8309` from `a54395c` (2 files, no version of its own). The browser-journey runner
+(`scripts/e2e/browser/run.mjs`) starts the API and the worker with `shell: false` on Windows — a Node path with a space
+broke under `cmd.exe` — exports `children`, `start` and `stopAll`, and runs only as the main module; new `run.test.mjs`
+(136 lines). Every check passes, the Windows setup and the browser journey included, except pnpm audit (`DEP-01`). It
+touches the runner of our browser tests: a change of ours to `run.mjs` would conflict with it until it merges.
+_(updated 2026-12-26, sync S-123)_ Now `c1f47e2`: `main` merged in twice (`701482d`, `e271226`), then « 0.51.5 »
+(`c1f47e2`, the version and its journal line); the runner and its test unchanged since `c1d8309`. Every check passes,
+pnpm audit included (the documentation job skipped by scope). Our branch `feat/site-finitions` (0.52.0) leaves
+`run.mjs` alone; whichever merges second takes the next version.
+_(updated 2026-12-26, sync S-125)_ Our PR #82 merged first (`9473ae1`, 0.52.1), `run.mjs` untouched: #78 now conflicts
+with `main` only on `package.json` and `docs/ROADMAP.md` (`git merge-tree`), the version and its journal line.
+_(updated 2026-12-27, sync S-126)_ **Merged** on 2026-12-26 as `d88b5e2` (0.52.2), after `d8c5d7e` (`main` 0.52.1
+merged in, the version and its journal line; the runner and its test unchanged since `c1d8309`); `d88b5e2`'s tree
+is `d8c5d7e`'s. PR #78's checks on `d8c5d7e` passed (CI, Windows, Security); `main`'s CI on `d88b5e2` then failed
+once, on a browser test of the site ([`TEST-18`](FINDINGS.md#test-18)); Security passed. Its new `run.test.mjs`
+fails on macOS and nothing runs it ([`TEST-19`](FINDINGS.md#test-19)). The branch is still on GitHub. _(updated 2026-12-27, sync S-128)_ The branch was deleted on GitHub (seen at the fetch of 2026-12-27, its tip in `main`).
+
+_(added 2026-12-25, sync S-122)_ **`security/plist-expo-audit`, new (the owner, 2026-12-23), PR #79** — BRANCH, read:
+`8c18756` from `769d4e6` (3 files, « 0.51.2 »). `pnpm.overrides` pins `plist` 5.0.1 (`GHSA-rwwr-mcmf-whxp`, high, Expo's
+build tooling only). Its pnpm audit still fails on the seven advisories PR #80 accepts; the rest green. Contained in
+PR #80.
+_(updated 2026-12-26, sync S-123)_ **Merged** with PR #80 on 2026-12-26 (`8c18756` is in `50e7a1b`); the branch is
+still on GitHub. _(updated 2026-12-27, sync S-128)_ The branch was deleted on GitHub (seen at the fetch of 2026-12-27, its tip in `main`).
+
+_(added 2026-12-25, sync S-122)_ **`security/audit-baseline-cron-domutils`, new (the owner, 2026-12-23), PR #80** —
+BRANCH, read: `8c18756`, `bc09edc`, `335e07a`, `dc15e47` from `769d4e6` (7 files, « 0.51.3 »). Seven advisories accepted
+in `scripts/pipeline/baselines/audit.json`, each with its reason and a review by 2027-01-05 — `cron-parser` via BullMQ
+and six `domutils` via `react-native-svg`; the stale `glob` entry removed. `dc15e47` rewords the reasons (what was
+examined, what was not verified) and sets `engines.node` to `^20.19.0 || >=22.12.0 <25`, `plist` 5 being ESM-only
+(README, `docs/36-pilot-e2e-scenario.md`, `docs/TRAVAILLER-EN-LOCAL.md`). Every check passes, pnpm audit included;
+mergeable. Until it merges, pnpm audit fails on every pull request (`DEP-01`).
+_(updated 2026-12-26, sync S-123)_ **Merged** on 2026-12-26 as `50e7a1b` (0.51.3); `main`'s CI and Security runs on it
+passed. The branch is still on GitHub. _(updated 2026-12-27, sync S-128)_ The branch was deleted on GitHub (seen at the fetch of 2026-12-27, its tip in `main`).
+
+_(added 2026-12-25, sync S-122)_ **`docs/plan-commercial-p0-revision`, new (the owner, 2026-12-23), PR #81** — BRANCH,
+read: `68e20dc`, `549bac7` from `769d4e6` (`docs/PLAN-DE-SUIVI.md` only, +400 lines, no version). The CTO review of
+2026-12-23 (§1 bis): launch blockers (P0) B-88 (new: a delivery failed or cancelled after pickup), B-60 and B-65 (raised
+from P1), A-01, B-02 and B-89 (backups off the server), B-90 (demo to production), with B-10/F-53 (PR #61), B-20/F-38
+(PR #67), B-33/A-10 and F-20; decisions A-15 to A-19; launch rules 1 to 8 (F-11, F-45 and F-82 delay no P0; B-91
+becomes P0 once a prepaid payment opens); PR #61, #65 and #67 conflict with `main`, and #61's in-memory
+`payment.door_claimed` reaction is to be made durable before it merges. For the front: new F-84 (P1, admin order panel)
+and an alert subset of F-45 (« no courier found », « delivery failed »), P0 or not being the CTO's call. Documentation
+checks pass; pnpm audit fails (`DEP-01`).
+_(updated 2026-12-26, sync S-123)_ `main` merged in (`a926c73`), then `58165f4` (« 0.51.4 »: the plan records #80's
+merge — an exception, not a fix, its review of 2027-01-05 to hold — and the journal line); **merged** on 2026-12-26 as
+`97ac125`, `main`'s CI and Security runs passed. The branch is still on GitHub. _(updated 2026-12-27, sync S-128)_ The branch was deleted on GitHub (seen at the fetch of 2026-12-27, its tip in `main`).
 
 ## 3. `claude/compassionate-franklin-k23vcj` (41 commits) — merged into `main` on 2026-11-13 (`46d8cae`, sync S-007); branch deleted on 2026-11-28 (sync S-056)
 

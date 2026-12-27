@@ -4,7 +4,15 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiClientError } from '@djafat/sdk';
 import { takeHandoverNotice } from '@/lib/cart-handover';
-import { accountCart, fakeApi, resetBrowser, resetFakeApi, signIn } from '@/test/fake-api';
+import {
+  accountCart,
+  fakeApi,
+  offerProducts,
+  productDetail,
+  resetBrowser,
+  resetFakeApi,
+  signIn,
+} from '@/test/fake-api';
 import { MyOrders } from './MyOrders';
 
 const nav = vi.hoisted(() => ({
@@ -17,13 +25,19 @@ vi.mock('next/navigation', () => ({
 }));
 vi.mock('@/lib/api', async () => ({ api: (await import('@/test/fake-api')).fakeApi }));
 
-function summary(id: string, code: string, status: string, minor: string) {
+function summary(
+  id: string,
+  code: string,
+  status: string,
+  minor: string,
+  restaurantId = 'r-fatime',
+) {
   return {
     id,
     code,
     status,
     total: { minor, currency: 'XAF' },
-    restaurantId: 'r-fatime',
+    restaurantId,
     items: [
       { name: 'Poulet braisé', quantity: 1, options: ['Demi'] },
       { name: 'Frites', quantity: 1, options: [] },
@@ -48,6 +62,17 @@ function detail(withFrites: boolean) {
       { productId: withFrites ? 'p-frites' : null, name: 'Frites', quantity: 1, options: [] },
     ],
   };
+}
+
+/**
+ * FEAT-043 (SPEC-043-02 point 1, Q23): « Recommander » now reads each dish in the catalogue before
+ * touching the cart — the order's dishes are still offered, with the option « Demi ».
+ */
+function offerTheDishes() {
+  offerProducts([
+    productDetail('p-poulet', { options: [{ id: 'o-demi' }] }),
+    productDetail('p-frites'),
+  ]);
 }
 
 function ordersPage(items: ReturnType<typeof summary>[]) {
@@ -111,6 +136,7 @@ describe('SPEC-027-05 — « Mes commandes »', () => {
       ordersPage([summary('o-livree', 'DJF-2002', 'delivered', '5200')]),
     );
     fakeApi.orders.get.mockResolvedValue(detail(true));
+    offerTheDishes();
     render(<MyOrders />);
 
     await user.click(await screen.findByRole('button', { name: 'Recommander' }));
@@ -138,6 +164,7 @@ describe('SPEC-027-05 — « Mes commandes »', () => {
       ordersPage([summary('o-livree', 'DJF-2002', 'delivered', '5200')]),
     );
     fakeApi.orders.get.mockResolvedValue(detail(false));
+    offerTheDishes();
     render(<MyOrders />);
 
     await user.click(await screen.findByRole('button', { name: 'Recommander' }));
@@ -154,6 +181,7 @@ describe('SPEC-027-05 — « Mes commandes »', () => {
     );
     fakeApi.cart.getCart.mockResolvedValue(accountCart(1, 2250));
     fakeApi.orders.get.mockResolvedValue(detail(true));
+    offerTheDishes();
     render(<MyOrders />);
 
     await user.click(await screen.findByRole('button', { name: 'Recommander' }));
@@ -162,7 +190,10 @@ describe('SPEC-027-05 — « Mes commandes »', () => {
     });
     await user.click(within(question).getByRole('button', { name: 'Annuler' }));
     expect(screen.queryByRole('dialog')).toBeNull();
-    expect(fakeApi.orders.get).not.toHaveBeenCalled();
+    // SPEC-043-02 point 1 (FEAT-043, Q23) changes this expectation: the order and its dishes are
+    // now read BEFORE the question (FEAT-027 read the order only after « Remplacer »). Reads only:
+    // « non ne change rien » still holds — nothing below changed the cart.
+    expect(fakeApi.orders.get).toHaveBeenCalledTimes(1);
     expect(fakeApi.cart.clear).not.toHaveBeenCalled();
     expect(fakeApi.cart.addItem).not.toHaveBeenCalled();
     expect(nav.router.push).not.toHaveBeenCalled();
@@ -240,5 +271,166 @@ describe('SPEC-027-05 — « Mes commandes »', () => {
       await screen.findByRole('article', { name: 'Chez Fatimé, commande DJF-3020' }),
     ).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Voir plus' })).toBeNull();
+  });
+});
+
+const NOTHING_LEFT = 'Les plats de cette commande ne sont plus proposés.';
+
+describe('SPEC-043-02 — « Recommander » dans « Mes commandes »', () => {
+  it('SPEC-043-02-SC02 — un panier d’un autre restaurant : la question, puis « Remplacer » vide le panier, ajoute les plats et ouvre /panier', async () => {
+    const user = userEvent.setup();
+    signIn();
+    fakeApi.orders.listMine.mockResolvedValue(
+      ordersPage([summary('o-livree', 'DJF-2002', 'delivered', '5200')]),
+    );
+    const other = accountCart(2, 1500);
+    fakeApi.cart.getCart.mockResolvedValue({ cart: { ...other.cart, restaurantId: 'r-sahel' } });
+    fakeApi.orders.get.mockResolvedValue(detail(true));
+    offerTheDishes();
+    render(<MyOrders />);
+
+    await user.click(await screen.findByRole('button', { name: 'Recommander' }));
+    const question = await screen.findByRole('dialog', {
+      name: 'Remplacer votre panier par cette commande ?',
+    });
+    expect(question).toHaveTextContent('Les plats de votre panier actuel seront retirés.');
+    await user.click(within(question).getByRole('button', { name: 'Remplacer' }));
+
+    await waitFor(() => expect(nav.router.push).toHaveBeenCalledWith('/panier'));
+    expect(fakeApi.cart.clear).toHaveBeenCalledTimes(1);
+    expect(fakeApi.cart.clear.mock.invocationCallOrder[0]).toBeLessThan(
+      fakeApi.cart.addItem.mock.invocationCallOrder[0]!,
+    );
+    expect(fakeApi.cart.addItem).toHaveBeenNthCalledWith(1, {
+      productId: 'p-poulet',
+      quantity: 1,
+      selectedOptionIds: ['o-demi'],
+      replaceCart: true,
+    });
+    expect(fakeApi.cart.addItem).toHaveBeenNthCalledWith(2, {
+      productId: 'p-frites',
+      quantity: 1,
+      selectedOptionIds: [],
+    });
+  });
+
+  it('SPEC-043-02-SC03 — « Annuler » : la question se ferme, aucune demande ne change le panier, la page reste « Mes commandes »', async () => {
+    const user = userEvent.setup();
+    signIn();
+    fakeApi.orders.listMine.mockResolvedValue(
+      ordersPage([summary('o-livree', 'DJF-2002', 'delivered', '5200')]),
+    );
+    fakeApi.cart.getCart.mockResolvedValue(accountCart(1, 2250));
+    fakeApi.orders.get.mockResolvedValue(detail(true));
+    offerTheDishes();
+    render(<MyOrders />);
+
+    await user.click(await screen.findByRole('button', { name: 'Recommander' }));
+    const question = await screen.findByRole('dialog', {
+      name: 'Remplacer votre panier par cette commande ?',
+    });
+    const buttons = within(question)
+      .getAllByRole('button')
+      .map((b) => b.textContent)
+      .filter((text) => text === 'Annuler' || text === 'Remplacer');
+    expect(buttons).toEqual(['Annuler', 'Remplacer']);
+    await user.click(within(question).getByRole('button', { name: 'Annuler' }));
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    expect(fakeApi.cart.clear).not.toHaveBeenCalled();
+    expect(fakeApi.cart.addItem).not.toHaveBeenCalled();
+    expect(fakeApi.cart.updateItem).not.toHaveBeenCalled();
+    expect(fakeApi.cart.removeItem).not.toHaveBeenCalled();
+    expect(nav.router.push).not.toHaveBeenCalled();
+    expect(screen.getByRole('heading', { level: 1, name: 'Mes commandes' })).toBeInTheDocument();
+  });
+
+  it('SPEC-043-02-SC05 — plus rien n’est proposé : aucune question, le panier intact, « Les plats de cette commande ne sont plus proposés. »', async () => {
+    const user = userEvent.setup();
+    signIn();
+    fakeApi.orders.listMine.mockResolvedValue(
+      ordersPage([summary('o-livree', 'DJF-2002', 'delivered', '5200')]),
+    );
+    fakeApi.cart.getCart.mockResolvedValue(accountCart(1, 2250));
+    fakeApi.orders.get.mockResolvedValue(detail(true));
+    offerProducts([]);
+    render(<MyOrders />);
+
+    await user.click(await screen.findByRole('button', { name: 'Recommander' }));
+    const message = await screen.findByText(NOTHING_LEFT);
+    expect(message.closest('[role="status"], [role="alert"]')).not.toBeNull();
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(fakeApi.cart.clear).not.toHaveBeenCalled();
+    expect(fakeApi.cart.addItem).not.toHaveBeenCalled();
+    expect(fakeApi.cart.updateItem).not.toHaveBeenCalled();
+    expect(fakeApi.cart.removeItem).not.toHaveBeenCalled();
+    expect(nav.router.push).not.toHaveBeenCalled();
+    expect(screen.getByRole('heading', { level: 1, name: 'Mes commandes' })).toBeInTheDocument();
+
+    // « UI et accessibilité »: the message goes at the next « Recommander ».
+    offerTheDishes();
+    await user.click(screen.getByRole('button', { name: 'Recommander' }));
+    await screen.findByRole('dialog', { name: 'Remplacer votre panier par cette commande ?' });
+    expect(screen.queryByText(NOTHING_LEFT)).toBeNull();
+  });
+
+  it('SPEC-043-02-SC08 — livrée, annulée, refusée, expirée, de restaurants ouverts : chacune a « Recommander »', async () => {
+    signIn();
+    fakeApi.orders.listMine.mockResolvedValue(
+      ordersPage([
+        summary('o-livree', 'DJF-2101', 'delivered', '5200'),
+        summary('o-annulee', 'DJF-2102', 'cancelled', '3000', 'r-sahel'),
+        summary('o-refusee', 'DJF-2103', 'rejected', '2500'),
+        summary('o-expiree', 'DJF-2104', 'expired', '2000', 'r-sahel'),
+      ]),
+    );
+    render(<MyOrders />);
+
+    // Once the public list is read (the names show), every card still has its button.
+    await screen.findAllByRole('article', { name: /^Sahel Grill, commande/ });
+    const past = screen.getByRole('region', { name: 'Passées' });
+    const cards = within(past).getAllByRole('article');
+    expect(cards).toHaveLength(4);
+    for (const card of cards) {
+      expect(within(card).getByRole('button', { name: 'Recommander' })).toBeInTheDocument();
+    }
+  });
+
+  it('SPEC-043-02-SC09 — restaurant fermé en ce moment : « Fermé pour le moment » à la place du bouton', async () => {
+    signIn();
+    fakeApi.orders.listMine.mockResolvedValue(
+      ordersPage([
+        summary('o-pizza', 'DJF-2201', 'delivered', '4000', 'r-pizza'),
+        summary('o-fatime', 'DJF-2202', 'delivered', '5200'),
+      ]),
+    );
+    render(<MyOrders />);
+
+    const closed = await screen.findByRole('article', { name: 'Pizza N’Djam, commande DJF-2201' });
+    await waitFor(() => expect(closed).toHaveTextContent('Fermé pour le moment'));
+    expect(within(closed).queryByRole('button', { name: 'Recommander' })).toBeNull();
+    expect(within(closed).queryByRole('button', { name: /Fermé pour le moment/ })).toBeNull();
+    const open = screen.getByRole('article', { name: 'Chez Fatimé, commande DJF-2202' });
+    expect(within(open).getByRole('button', { name: 'Recommander' })).toBeInTheDocument();
+    expect(open).not.toHaveTextContent('Fermé pour le moment');
+  });
+
+  it('SPEC-043-02-SC10 — restaurant qui n’est plus sur le site : la carte reste (« Restaurant »), sans bouton ni « Fermé pour le moment »', async () => {
+    signIn();
+    fakeApi.orders.listMine.mockResolvedValue(
+      ordersPage([
+        summary('o-parti', 'DJF-2301', 'delivered', '4000', 'r-parti'),
+        summary('o-fatime', 'DJF-2302', 'delivered', '5200'),
+      ]),
+    );
+    render(<MyOrders />);
+
+    // The public list is read once the other card carries its restaurant's name.
+    await screen.findByRole('article', { name: 'Chez Fatimé, commande DJF-2302' });
+    const gone = screen.getByRole('article', { name: 'Restaurant, commande DJF-2301' });
+    await waitFor(() =>
+      expect(within(gone).queryByRole('button', { name: 'Recommander' })).toBeNull(),
+    );
+    expect(gone).not.toHaveTextContent('Fermé pour le moment');
   });
 });

@@ -38,10 +38,11 @@ export function djafatAppUrl(apiBaseUrl: string, app: DjafatApp): string | null 
   return null;
 }
 
-/** The site's sign-up form for a type (SPEC-022-01 R4, R6): `/compte?inscription=livreur`. */
-export function signupUrl(apiBaseUrl: string, type: 'courier' | 'restaurant'): string | null {
+/**
+ * The site's sign-up form for a restaurant (SPEC-022-01 R4, R6): `/compte?inscription=restaurant`.
+ * FEAT-046 (SPEC-046-01 R1): the courier app has its own sign-up — no courier form on the site.
+ */
+export function signupUrl(apiBaseUrl: string, type: 'restaurant'): string | null {
   const site = djafatAppUrl(apiBaseUrl, 'site');
-  return site
-    ? `${site}/compte?inscription=${type === 'courier' ? 'livreur' : 'restaurant'}`
-    : null;
+  return site ? `${site}/compte?inscription=${type}` : null;
 }

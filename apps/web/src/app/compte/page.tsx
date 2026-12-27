@@ -30,9 +30,13 @@ const HELP_HREF = whatsappHelpHref(process.env['NEXT_PUBLIC_DJAFAT_ORDER_NUMBER'
 /**
  * « Mon compte » (FEAT-020, SPEC-020-07, SPEC-020-10): the header's « Compte »
  * leads here. Two tabs — « Se connecter » (default) and « Créer un compte »
- * (`?onglet=inscription`, or `?inscription=livreur | restaurant` straight to
- * that form, FEAT-022). After logging in, back to `redirect` (internal paths
- * only) or the home page.
+ * (`?onglet=inscription`), a customer's account (FEAT-045, SPEC-045-01 R2).
+ * `?inscription=restaurant` opens the restaurant's form instead (FEAT-022): the
+ * restaurant console's link, which the site itself does not show. After logging
+ * in, back to `redirect` (internal paths only) or the home page — from that
+ * link, « Mon profil » with that form open (SPEC-045-01-SC08). FEAT-046
+ * (SPEC-046-03): `?inscription=livreur`, the courier app's old link, is a
+ * customer's « Créer un compte » — the courier signs up in the courier app.
  *
  * FEAT-027 (SPEC-027-01 R6): a customer already signed in who opens `/compte`
  * without `redirect` or `inscription` gets the Compte page (`CompteHub`); with
@@ -54,8 +58,15 @@ function Compte() {
   const router = useRouter();
   const params = useSearchParams();
   const redirectTo = safeRedirect(params.get('redirect'));
-  // FEAT-022 (SPEC-022-01 R4): `?inscription=livreur | restaurant` opens « Créer un compte » on that form.
+  // FEAT-022 (SPEC-022-01 R6, v5): `?inscription=…` opens « Créer un compte » — the restaurant
+  // console's link (`restaurant`) on its form, any other value (`livreur` included, FEAT-046) on the
+  // customer's.
   const signupType = params.get('inscription');
+  const role = signupType === 'restaurant' ? signupType : null;
+  // SPEC-022-08 R4 v8, SPEC-045-01-SC08 (review FEAT-045 S1): signed in from that link — already, or
+  // on this page — the account goes on to « Mon profil », the restaurant's form open; else to
+  // `redirect` (SPEC-046-03 R2: never to a courier's form).
+  const signedInTo = role ? `/profil?devenir=${role}` : redirectTo;
   const [tab, setTab] = useState<TabId>(
     params.get('onglet') === 'inscription' || signupType ? 'inscription' : 'connexion',
   );
@@ -72,14 +83,13 @@ function Compte() {
     if (arrived.current) return;
     arrived.current = true;
     if (!isAuthenticated()) return;
-    if (!params.has('redirect') && !signupType) {
+    if (!params.has('redirect') && !role) {
       setHub({ user: getStoredUser() });
       return;
     }
-    // SPEC-022-08: signed in already, « Devenir livreur » adds the role in « Mon profil ».
-    const role = signupType === 'livreur' || signupType === 'restaurant' ? signupType : null;
-    router.replace((role ? `/profil?devenir=${role}` : redirectTo) as Route);
-  }, [router, redirectTo, signupType, params]);
+    // SPEC-022-08: signed in already, « Inscrire mon restaurant » adds the role in « Mon profil ».
+    router.replace(signedInTo as Route);
+  }, [router, signedInTo, role, params]);
 
   useEffect(() => {
     api.auth
@@ -88,7 +98,7 @@ function Compte() {
       .catch(() => setMethods(null));
   }, []);
 
-  /** The session of a new courier or restaurant: kept, the « what next » screen stays (SPEC-022-02 R6). */
+  /** The session of a new restaurant: kept, the « what next » screen stays (SPEC-022-03 R4). */
   function keepSession(result: SignedIn) {
     setSession({
       access: result.access,
@@ -105,7 +115,7 @@ function Compte() {
 
   function onSignedIn(result: SignedIn) {
     keepSession(result);
-    router.push(redirectTo as Route);
+    router.push(signedInTo as Route);
   }
 
   if (hub) return <CompteHub user={hub.user} />;
@@ -154,7 +164,9 @@ function Compte() {
                 onSignedIn={onSignedIn}
                 onSignedUp={keepSession}
                 onGoToLogin={() => setTab('connexion')}
-                initialType={prefillPhone ? 'client' : signupType}
+                // SPEC-023-05 R4 v3, SPEC-045-01-SC09 (review FEAT-045 S2): after WhatsApp, the
+                // link's form with the number filled in; without the link, the customer's.
+                initialType={role}
                 initialPhone={prefillPhone}
                 methods={methods ?? null}
               />

@@ -84,10 +84,13 @@
   color: var(--djafat-color-text-muted);
 }
 
-/* R3: the day in four tiles; two per row on a phone. */
+/*
+ * R3: the day's tiles. FEAT-047 (SPEC-047-04 R3): six figures — three per row from 600 px
+ * (two rows of three), two per row below (three rows of two).
+ */
 .tiles {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: calc(var(--djafat-space-3) * 1px);
   margin: 0;
 }
@@ -119,4 +122,11 @@
   font-weight: var(--djafat-type-weight-bold);
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
+}
+
+/* FEAT-047 (SPEC-047-04 R2): « dont 2 en course » under the couriers' number. */
+.tileNote {
+  margin: 0;
+  font-size: calc(var(--djafat-type-size-small) * 1px);
+  color: var(--djafat-color-text-secondary);
 }

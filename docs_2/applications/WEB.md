@@ -14,6 +14,10 @@ phone-first. French.
 
 _(updated 2026-12-04, sync S-065)_ **FEAT-025, on `main` and on the server since 0.31.0 (PR #42):** The site takes the new identity: the logo of `djafat/` in the header and the footer, the logo's colours, Plus Jakarta Sans (served by the site), drawn icons instead of emoji, `djafat/icon.png` in the tab; `/galerie` shows every component in development only. Pages, menus, texts and flows are unchanged. The order-tracking banner is readable again (navy on orange, [`FE-11`](../FINDINGS.md#fe-11)).
 
+_(updated 2026-12-27, sync S-126)_ **On our branch `feat/livreur-finitions` (`d8ac35a`, FEAT-046, 0.53.0), CODE and RUN (unit and browser tests), not on `main` until its pull request merges:** the site no longer has a courier sign-up form — couriers sign up in their app (plan F-86); the old addresses (`/compte?inscription=livreur`, `/profil?devenir=livreur`) open the customer sign-up. The connection banner's logic moves into the SDK (`apps/web/src/lib/connectivity.ts` removed, its tests moved with it).
+
+_(updated 2026-12-27, sync S-128)_ **On `main` since PR #83 (`7b0484a`, 0.53.1).**
+
 ## 1. Structure
 
 ```text
@@ -65,7 +69,8 @@ behind login runs in the browser.
 - Session data — access token, 30-day refresh token, user — is kept in `localStorage`
   ([`SEC-05`](../FINDINGS.md#sec-05)). The refresh token is stored and never used.
 - Every error on the login page shows the same sentence, blaming the phone number
-  ([`FE-06`](../FINDINGS.md#fe-06)).
+  ([`FE-06`](../FINDINGS.md#fe-06)). _(2026-12-26, sync S-125: `FE-06` resolved on `main` with PR #82; the
+  sign-in errors now say what went wrong)_
 - Seeded images fail through the image optimiser ([`FE-05`](../FINDINGS.md#fe-05)).
 - No `public/` directory: no favicon, no icons. _(2026-12-04, sync S-064: still no `public/`; the tab icon exists since 2026-11-17 and comes from `djafat/icon.png` with FEAT-025)_
 - The image configuration allows one remote host (`placehold.co`), used only by seed data; real
@@ -77,7 +82,8 @@ behind login runs in the browser.
   upgrades to 15.5.29; the hosted audit then lists no `next` advisory _(updated 2026-11-12, sync
   S-004)_.
 - `typedRoutes` is enabled but never checked ([`FE-07`](../FINDINGS.md#fe-07)) _(added 2026-11-12,
-  sync S-004)_.
+  sync S-004)_. _(2026-12-26, sync S-125: checked on `main` since PR #82 — the typecheck runs `next typegen`,
+  then `tsc`; `FE-07` resolved)_
 - An uploaded restaurant logo or cover broke the home page: `next/image` allowed only `placehold.co`
   ([`FE-08`](../FINDINGS.md#fe-08)); fixed on `main` by PR #36 _(added 2026-11-28, sync S-058; updated sync S-059)_.
 - Sections and loading states lost their `aria-*` attributes through `Stack` and `Container`

@@ -1,0 +1,68 @@
+/*
+ * FEAT-047 (SPEC-047-05 R3, R5): the search window's states and its two groups.
+ * The window (the kit's Modal) scrolls itself: the results have no scroll area of their own.
+ */
+/* The states, « Réessayer » and the results: one block, so an empty state adds no gap. */
+.body {
+  display: flex;
+  flex-direction: column;
+}
+.status {
+  margin: 0;
+  color: var(--djafat-color-text-secondary);
+}
+.retry {
+  margin-top: calc(var(--djafat-space-2) * 1px);
+}
+
+.results {
+  display: grid;
+  gap: calc(var(--djafat-space-4) * 1px);
+}
+.results[hidden] {
+  display: none;
+}
+
+.group {
+  display: grid;
+  gap: calc(var(--djafat-space-1) * 1px);
+}
+
+.groupTitle {
+  padding-inline: calc(var(--djafat-space-3) * 1px);
+  font-size: calc(var(--djafat-type-size-caption) * 1px);
+  font-weight: var(--djafat-type-weight-bold);
+  color: var(--djafat-color-text-secondary);
+}
+
+.groupNote {
+  padding-inline: calc(var(--djafat-space-3) * 1px);
+  font-size: calc(var(--djafat-type-size-small) * 1px);
+  color: var(--djafat-color-text-secondary);
+}
+
+/* A result: 44 px at least, its name then its phone or its state; a long name goes to the line. */
+.option {
+  display: grid;
+  gap: 2px;
+  align-content: center;
+  min-height: calc(var(--djafat-touch-target-min) * 1px);
+  padding: calc(var(--djafat-space-2) * 1px) calc(var(--djafat-space-3) * 1px);
+  border-radius: calc(var(--djafat-radius-md) * 1px);
+  cursor: pointer;
+}
+.option[aria-selected='true'] {
+  background: var(--djafat-color-bg-surface-alt);
+  box-shadow: inset 3px 0 0 var(--djafat-color-brand-primary);
+}
+
+.optionTitle {
+  font-weight: var(--djafat-type-weight-bold);
+  color: var(--djafat-color-text-primary);
+  overflow-wrap: anywhere;
+}
+.optionDetail {
+  font-size: calc(var(--djafat-type-size-small) * 1px);
+  color: var(--djafat-color-text-secondary);
+  overflow-wrap: anywhere;
+}

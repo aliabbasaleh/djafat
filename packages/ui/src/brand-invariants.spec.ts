@@ -93,4 +93,19 @@ describe('FEAT-025 — brand invariants of @djafat/ui', () => {
     expect(names.some((name) => name.endsWith('.woff2'))).toBe(true);
     expect(read(join(fonts, 'OFL.txt'))).toContain('SIL Open Font License');
   });
+
+  it('SPEC-038-02-SC01 — la version réduite de la police est là, plus légère, et dit comment la refaire', () => {
+    const fonts = join(PACKAGE, 'assets', 'fonts', 'plus-jakarta-sans');
+    const full = statSync(join(fonts, 'PlusJakartaSans-Variable.woff2')).size;
+    const latin = statSync(join(fonts, 'PlusJakartaSans-Variable-latin.woff2')).size;
+    expect(latin).toBeLessThan(full * 0.7);
+    expect(read(join(fonts, 'SUBSET.md'))).toContain('pyftsubset');
+  });
+
+  it('SPEC-038-02-SC02 — le site et la console restaurant la chargent, la console admin garde le fichier complet', () => {
+    const src = (app: string) => read(join(REPO, 'apps', app, 'src', 'app', 'fonts.ts'));
+    expect(src('web')).toContain('PlusJakartaSans-Variable-latin.woff2');
+    expect(src('restaurant')).toContain('PlusJakartaSans-Variable-latin.woff2');
+    expect(src('admin')).toContain('PlusJakartaSans-Variable.woff2');
+  });
 });

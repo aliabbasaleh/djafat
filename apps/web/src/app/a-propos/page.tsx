@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { Container, Heading, Stack, Text } from '@djafat/ui';
 
 export const metadata: Metadata = {
@@ -8,7 +7,9 @@ export const metadata: Metadata = {
 
 /**
  * FEAT-031 (SPEC-031-03 R3): « À propos », linked from the footer — what
- * DJAFAT is, and the two ways to work with it that the footer no longer lists.
+ * DJAFAT is. FEAT-045 (SPEC-045-01 R1): no longer the ways to work with it —
+ * the site speaks to customers; couriers and restaurants sign up from their
+ * own app and console.
  */
 export default function AProposPage() {
   return (
@@ -20,15 +21,6 @@ export default function AProposPage() {
           en espèces à la livraison ou par mobile money, et vous suivez votre commande jusqu’à votre
           porte.
         </Text>
-        <section>
-          <Stack gap="sm">
-            <Heading level={2}>Travailler avec DJAFAT</Heading>
-            <Text>
-              Livreur : <Link href="/compte?inscription=livreur">devenir livreur</Link>. Restaurant
-              : <Link href="/compte?inscription=restaurant">inscrire mon restaurant</Link>.
-            </Text>
-          </Stack>
-        </section>
       </Stack>
     </Container>
   );

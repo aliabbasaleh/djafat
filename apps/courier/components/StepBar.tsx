@@ -1,22 +1,34 @@
+import type { Ref } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { tokens } from '@djafat/tokens';
 import type { StepView } from '../lib/steps';
 
 /**
  * FEAT-033 (SPEC-033-04 R1): « Étape N sur 4 », the step's name, and four segments — read as one:
- * « Étape 2 sur 4, Récupérer la commande ».
+ * « Étape 2 sur 4, Récupérer la commande ». FEAT-046 (SPEC-046-01 R2, R3): the sign-up's two
+ * steps, with `count` 2 — the screen gives it the focus when its step opens (`ref`).
  */
 export function StepBar({
   view,
+  count = 4,
+  ref,
 }: {
   view: Pick<StepView, 'step' | 'progress' | 'title' | 'label'>;
+  count?: number;
+  ref?: Ref<View>;
 }) {
   return (
-    <View accessible accessibilityRole="header" accessibilityLabel={view.label} style={styles.wrap}>
+    <View
+      ref={ref}
+      accessible
+      accessibilityRole="header"
+      accessibilityLabel={view.label}
+      style={styles.wrap}
+    >
       <Text style={styles.progress}>{view.progress}</Text>
       <Text style={styles.title}>{view.title}</Text>
       <View style={styles.segments}>
-        {[1, 2, 3, 4].map((n) => (
+        {Array.from({ length: count }, (_, i) => i + 1).map((n) => (
           <View
             key={n}
             style={[

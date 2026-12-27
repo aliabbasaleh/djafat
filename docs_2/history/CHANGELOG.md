@@ -8,6 +8,243 @@ Format: date · what changed · affected areas · verification · newly discover
 
 ---
 
+## 2026-12-27 — Sync S-129: PR #84 merged (0.54.0 on `main`), the admin console finished with the plan
+
+The admin console finished with the plan is on `main` (`b3cf7c4`, its tree `b0f1aa1`'s, whose 8 checks passed);
+`main`'s CI and Security passed after the merge. Sign-up in the console (F-88), « Sécurité » for the whole team
+(F-36), two figures on the home page (R-21), Ctrl K (R-23), the offline banner, every page measured at 7 widths
+(R-25). The browser runner raises the bench database's per-address code limit to 200 an hour (34 codes asked). R-22,
+F-34 and orders in Ctrl K wait on the owner (B-98, B-22, B-21). No finding changes status: 51 open, 54 resolved.
+
+---
+
+## 2026-12-27 — Sync S-128: PR #83 merged (0.53.1 on `main`); `TEST-10` resolved
+
+The courier app finished with the plan is on `main` (`7b0484a`, its tree the one whose checks all passed); `main`'s
+CI and Security passed after the merge, the browser journey included. `TEST-10` resolved: three Windows runs in a row
+with F-70's change passed (the slowest sign-in test 1.63, 1.53 and 1.48 s against 5 s). `FE-18` and `COUR-01` stay
+open, their courier parts on `main`. The owner's four merged branches (PR #78 to #81) were deleted on GitHub,
+their tips in `main`. Counts 52 → 51 open, 53 → 54 resolved. Learned: a run that stops at its first
+failing package says nothing about the packages after it.
+
+---
+
+## 2026-12-27 — Sync S-127: our 0.53.1, the two failures of PR #83's first CI fixed (FEAT-046)
+
+PR #83's first CI, on `bb10629` (0.53.0), found two new failures of our branch, fixed on it with the tests unchanged:
+on Windows, Vitest could not load the courier's compression script, whose `#!` line fails under CRLF line endings
+(the line removed, `729ce82`); on Linux's wider fonts, the sign-up's phone field ran past a 320 px window
+(`minWidth: 0`, `9601d7b`), reproduced on macOS by forcing Verdana. `verify --full` 13 of 13 on `9601d7b`; `TEST-18`
+passed in that CI. Counts unchanged (52 open, 53 resolved). Learned: measure layouts with a wider font before a push;
+no `#!` in a file Vitest imports.
+
+---
+
+## 2026-12-27 — Sync S-126: PR #78 merged (0.52.2 on `main`); our branch `feat/livreur-finitions` (FEAT-046, 0.53.0)
+
+The owner's Windows fix to the browser runner is on `main` (`d88b5e2`, 0.52.2). `main`'s CI then failed once on a
+browser test of the site whose tree had just passed (new `TEST-18`, Low), and the runner's own new test fails on macOS
+and runs nowhere automatically (new `TEST-19`, Low). Our branch, not pushed yet: the courier app finished with the plan
+— sign-up and « Devenir livreur » in the app (F-86), the screen kept on while working (R-20), the offline banner
+shared through the SDK, the web build precompressed (F-81), its screens measured at 7 widths (R-25); `verify --full`
+13 of 13 on the branch up to date with `main`. Notes on `FE-18` and `COUR-01`, both open. Counts 50 → 52 open, 53
+resolved. Learned: the same tree can pass on the pull request and fail on `main` minutes later; a merge on green
+checks still needs `main`'s run read afterwards.
+
+---
+
+## 2026-12-26 — Sync S-125: PR #82 merged (0.52.1 on `main`)
+
+The customer site finished with the plan is on `main` (`9473ae1`, its tree identical to the commit whose checks
+passed); `main`'s CI and Security passed after the merge. Resolved on `main`: `FE-06`, `FE-07` (T-408 done) and
+`FE-15`, as planned at the merge, and three findings whose status had gone stale — `TEST-13` (four night runs green
+since its fix), `TEST-16` and `TEST-17` (12 CI runs in a row). `TEST-10`: two of three Windows runs with F-70's
+change. Counts 56 → 50 open, 47 → 53 resolved. Learned: the findings left « open until more runs » need their runs
+counted at each merge record; nothing else does it.
+
+---
+
+## 2026-12-26 — Sync S-124: our 0.52.1, F-70 ticked on PR #82's Windows run
+
+PR #82 (FEAT-045, the site) passed every GitHub check on `0e45cf2`. Its Windows run: SPEC-029-03-SC01 535 ms (up to
+4,163 ms before), the slowest sign-in test 1,625 ms — F-70 ticked as 0.52.1 (documentation only). `TEST-10` stays open
+until three runs in a row with the change.
+
+---
+
+## 2026-12-26 — Sync S-123: the owner's PR #79 to #81 merged; our branch `feat/site-finitions` (FEAT-045, 0.52.0)
+
+On `main` (0.51.4): `plist` 5.0.1, the seven advisories accepted until 2027-01-05 (an exception, not a fix) with Node
+20.19 or 22.12 required, and the CTO review of the plan; pnpm audit passes again on pull requests. On our branch, not
+yet merged: the customer site finished with the plan (F-04, F-06, F-73, F-85) — `FE-07` fixed and verified, `FE-15`'s
+check run in the four apps, `FE-06` reviewed; `verify --full` 13 of 13. Learned: gitleaks' generic rule flags a
+payment key written out in a test; the test now builds it like its neighbour, and the unpushed commits were rebuilt
+with that one change. Nothing resolved on `main`.
+
+---
+
+## 2026-12-25 — Sync S-122: the owner's PR #78 to #81, none merged
+
+Read, not run: a Windows fix to the browser-journey runner (#78), `plist` 5.0.1 (#79, 0.51.2), seven new advisories
+accepted until 2027-01-05 with Node 20.19 or 22.12 required (#80, 0.51.3, every check green) and the CTO review of the
+plan (#81: B-88, B-60 and B-65 become launch blockers; new F-84; an alert subset of F-45). Learned: pnpm audit fails on
+`main`'s lock file, so on every pull request, until #80 merges. Nothing fixed on `main`.
+
+---
+
+## 2026-12-20 — Sync S-121: 0.51.1 on `main`
+
+PR #77 merged as `769d4e6` on all-green checks: the three unreliable tests (`TEST-15` to `TEST-17`) fixed, and `main`'s
+CI green again after the merge (browser journey included). The findings stay open until more green runs.
+
+---
+
+## 2026-12-20 — Sync S-120: three unreliable tests made safe (0.51.1)
+
+Our `ca39cc9` on `fix/tests-ci-instables`: `TEST-15`, `TEST-16` and `TEST-17` fixed in the tests (no site code changed).
+Browser suite and `pnpm verify:fast` pass locally; the findings stay open until merged and seen green in CI.
+
+---
+
+## 2026-12-20 — Sync S-119: 0.51.0 on `main`
+
+PR #76 merged as `bd98e83` on all-green checks (FEAT-044: the customer site's address and profile forms follow the
+sign-in's error rule, an address the courier can find, a question before typed changes are lost or an address is
+deleted). New `TEST-15` (Low): a FEAT-042 unit test that reads the order bar's spacing too early failed once in CI and
+passed on a fresh run. `main`'s runs after the merge: Security green; CI red in the browser job only (two attempts) — new `TEST-16` (Medium, the home page's long-order test loses its re-fetched API answer, « socket hang up ») and `TEST-17` (Low, the offline test missed its banner once). The same tree passed on PR #76 and locally.
+
+---
+
+## 2026-12-20 — Sync S-118: 0.50.1 on `main`
+
+PR #75 merged as `6504ef8` (FEAT-043 and « Livrer chez vous »), on green checks for the same tree. No finding opened or
+closed.
+
+---
+
+## 2026-12-20 — Sync S-118: 0.50.1 on `main`
+
+PR #75 merged as `6504ef8` on all-green checks (FEAT-043: the home page and the restaurant list redone; « Livrer chez
+vous » when no address is known). `main`'s CI and Security runs green after the merge.
+
+---
+
+## 2026-12-20 — Sync S-117: « Livrer chez vous » (0.50.1)
+
+Our `a6f2866` on `feat/accueil-liste` (PR #75): the site's bar says « Livrer chez vous » when no address is known.
+`pnpm verify:fast` all pass. No finding opened or closed.
+
+---
+
+## 2026-12-20 — Sync S-116: FEAT-043 on our branch (0.50.0)
+
+Our `91d781a` on `feat/accueil-liste` (PR #75, open): the home page and the restaurant list redone, « Recommander » no
+longer empties the cart for nothing. No server change, no finding opened or closed.
+
+---
+
+## 2026-12-20 — Sync S-115: 0.49.0 on `main`
+
+PR #74 merged as `cd00c9e` on all-green checks (FEAT-042: the order page, the « Commande en cours » bar, the offline
+banner, the last emoji). New `SEC-11` (High): the delivery map wrote a restaurant's name as HTML since 2026-11-09 —
+found by the feature's review, fixed and resolved on `main`.
+
+---
+
+## 2026-12-19 — Sync S-114: 0.48.1 on `main`
+
+PR #73 merged as `a54395c` on all-green checks: the local `verify --full` gives the browser suite its own database;
+`TEST-14` resolved. `main`'s CI and Security runs green after the merge.
+
+---
+
+## 2026-12-19 — Sync S-113: our fix for `TEST-14` (0.48.1)
+
+On our branch `fix/verify-full-e2e-db`, `verify --full` gives the browser suite its own database and Redis index, as
+CI does; run on an isolated test database, every step passes. Plan: a proposed split of F-82 with the owner.
+
+---
+
+## 2026-12-19 — Sync S-112: 0.48.0 on `main`
+
+PR #72 merged as `6881e0b` on all-green checks (FEAT-041: a restaurant's page, the dish and the cart redone); `main`'s
+CI and Security runs green after the merge.
+
+---
+
+## 2026-12-19 — Sync S-111: the owner's plan update (PR #71) and our FEAT-041 (0.48.0)
+
+The owner's PR #71 adds F-82 (network cuts, safe retries) and says B-27, B-30, B-46 need no backend work (real time
+only). Our FEAT-041 redoes a restaurant's page, the dish and the cart (R-01 to R-09, R-12). New `TEST-14`: the local
+`verify --full` runs the integration tests and the browser suite on one database, and the admin journey fails there;
+CI is not affected. `ORD-03` partly addressed in the site.
+
+---
+
+## 2026-12-19 — Sync S-110: 0.47.0 on `main`
+
+PR #70 merged as `2984527` on all-green checks (FEAT-040: the browser bench served like production through Caddy, the
+courier web app built with Expo's tree-shaking). The CI's e2e job ran the bench through Caddy on Linux for the first
+time: 4 tests green.
+
+---
+
+## 2026-12-19 — Sync S-109: FEAT-040 (0.47.0, ours, not pushed)
+
+The browser bench is served like production (Caddy in Docker, HTTPS, HTTP/2); a new speed reference, within a few
+tenths of a second of the old bench on the slowed browser; the courier web app built with Expo's tree-shaking (397 →
+382 KiB sent, first screen 0.4 s sooner). Learned: production's on-the-fly `zstd` leaves about a quarter of the courier
+file's weight on the table (plan F-81). Verification: local only (journey, measurements, no-Docker stop); the CI's Linux
+path not run yet.
+
+---
+
+## 2026-12-18 — Sync S-108: 0.46.0 on `main`
+
+PR #69 merged as `af095e6` on all-green checks (FEAT-039: the cart read once per page, the console's loading screen; the
+courier app's split tried and removed).
+
+---
+
+## 2026-12-18 — Sync S-107: FEAT-039 (0.46.0, ours, not pushed)
+
+The site's cart page reads the cart and the addresses once (content 1.6 s sooner on slow 3G); the restaurant console
+shows a loading screen at 3.8 s instead of a blank page for 9 s; the courier app split per screen was tried, measured
+no faster, and removed.
+
+---
+
+## 2026-12-18 — Sync S-106: 0.45.0 on `main`
+
+PR #68 merged as `e9c1321` on all-green checks (FEAT-038: a lighter first load for the site and the restaurant
+console; the browser journey's night fix; `semver` patched).
+
+---
+
+## 2026-12-18 — Sync S-105: `semver` advisory fixed on our branch; the owner's PRs
+
+A new moderate advisory (`semver`, ReDoS) turned `check:audit` red on `main`'s lock file; pinned to 6.3.2 and 7.8.6 on
+`feat/premier-chargement`. `TEST-13` seen on the owner's PR #61 and #65 at night. PR #61 gains `doorTransferDeclared`;
+PR #65 proves its interruption test on Linux; new PR #67 documents the B-20 contract.
+
+---
+
+## 2026-12-13 — Sync S-104: FEAT-038 (0.45.0, ours, not pushed); the owner's PRs on `main`
+
+A lighter first load for the site and the restaurant console (font subset, per-page code, no advance downloads on a slow
+connection, AVIF, console thumbnails): restaurant page 11.5 → 6.3 s in a slowed browser. New `TEST-13` (the browser
+journey failed at night, fixed on the branch) and `API-05` (no CORS max-age). PR #61 still red on integration; PR #65
+green.
+
+---
+
+## 2026-12-13 — Sync S-103: 0.44.1 on `main`
+
+PR #66 merged as `b1f49ea` on all-green checks, the new browser job included (FEAT-037: the order journey in real
+browsers, Lighthouse measurements and four fixes). `TEST-02` addressed for the order journey; `FE-18` open.
+
+---
+
 ## 2026-12-13 — Sync S-102: FEAT-037's e2e job fixed for CI (0.44.1)
 
 Its first CI run failed: the API needs storage and payment-callback settings CI does not set; the launcher now fills

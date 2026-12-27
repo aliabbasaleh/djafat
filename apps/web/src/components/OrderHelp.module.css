@@ -1,0 +1,21 @@
+/* FEAT-042 (SPEC-042-01 point 6): « Un problème avec la commande ? », two buttons side by side,
+   one under the other on a narrow phone. */
+.help {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--djafat-space-3) * 1px);
+  padding: calc(var(--djafat-space-4) * 1px);
+  border: 1px solid var(--djafat-color-border-default);
+  border-radius: calc(var(--djafat-radius-md) * 1px);
+  background: var(--djafat-color-bg-surface);
+}
+/* Doubled class: wins over the kit's heading size whatever the stylesheet order. */
+.title.title {
+  margin: 0;
+  font-size: 17px;
+}
+.actions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: calc(var(--djafat-space-2) * 1px);
+}

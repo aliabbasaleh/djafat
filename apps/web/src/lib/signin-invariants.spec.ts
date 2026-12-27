@@ -1,5 +1,5 @@
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { readdirSync, readFileSync } from 'node:fs';
+import { join, relative } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { findEmoji } from '@djafat/tokens/scan';
 
@@ -10,7 +10,6 @@ const SCREENS = [
   'components/account/RegisterPanel.tsx',
   'components/account/CodeStep.tsx',
   'components/account/PasswordField.tsx',
-  'components/account/AccountTypeChoice.tsx',
   'components/account/SignupDone.tsx',
   'components/account/NeighbourhoodField.tsx',
 ];
@@ -23,5 +22,28 @@ describe('SPEC-029-01 — les écrans de connexion et d’inscription du site', 
         emoji: [],
       });
     }
+  });
+});
+
+/** The site's own sources: `src`, tests and their support (`src/test`) left out. */
+function siteSources(dir: string): string[] {
+  return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+    const path = join(dir, entry.name);
+    if (entry.isDirectory()) return path === join(SRC, 'test') ? [] : siteSources(path);
+    return /\.(ts|tsx)$/.test(entry.name) && !/\.spec\.(ts|tsx)$/.test(entry.name) ? [path] : [];
+  });
+}
+
+describe('SPEC-046-03 — le site sans formulaire de livreur', () => {
+  it('SPEC-046-03-SC05 — ni `becomeCourier`, ni `validateCourierFields`, ni `VEHICLE_CHOICES`, ni « Votre activité »', () => {
+    const files = siteSources(SRC);
+    expect(files.length).toBeGreaterThan(50);
+    const found = files.flatMap((file) => {
+      const text = readFileSync(file, 'utf8');
+      return ['becomeCourier', 'validateCourierFields', 'VEHICLE_CHOICES', 'Votre activité']
+        .filter((name) => text.includes(name))
+        .map((name) => `${relative(SRC, file)} : ${name}`);
+    });
+    expect(found).toEqual([]);
   });
 });

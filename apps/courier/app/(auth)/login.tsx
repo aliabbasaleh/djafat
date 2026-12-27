@@ -1,8 +1,7 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { useRouter } from 'expo-router';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Link, useRouter } from 'expo-router';
 import {
   Image,
-  Linking,
   Pressable,
   StyleSheet,
   Switch,
@@ -34,10 +33,12 @@ import {
   withServerErrors,
   type ChannelButton,
   type FieldChecks,
+  type SignedIn,
 } from '@djafat/sdk';
 import { tokens } from '@djafat/tokens';
 import logo from '../../../../djafat/logo.png';
-import connexionPhoto from '../../../../djafat/connexion.jpg';
+import { AuthSplit, WIDE } from '../../components/AuthFrame';
+import { BecomeCourier } from '../../components/BecomeCourier';
 import { Screen } from '../../components/Screen';
 import { BigButton } from '../../components/BigButton';
 import { CodeBoxes } from '../../components/CodeBoxes';
@@ -46,9 +47,11 @@ import { FieldMessage, HelpLine, PasswordRules, StepIn } from '../../components/
 import { Icon } from '../../components/Icon';
 import { PhoneInput } from '../../components/PhoneInput';
 import { WhatsappLogin } from '../../components/WhatsappLogin';
-import { COURIER_SIGNUP_URL, HELP_HREF, api } from '../../lib/api';
+import { HELP_HREF, api, createHeldClient } from '../../lib/api';
 import { courierSessionKeeper, loadDeviceToken } from '../../lib/auth-storage';
 import { useAuth } from '../../lib/auth-context';
+import { SESSION_EXPIRED_MESSAGE } from '../../lib/become';
+import { holdSession, type HeldSession } from '../../lib/held-session';
 
 type Step =
   | { readonly kind: 'password' }
@@ -58,7 +61,9 @@ type Step =
   | { readonly kind: 'phone' }
   | { readonly kind: 'phone-code' }
   /** FEAT-023 (SPEC-023-07): the code to send on WhatsApp. */
-  | { readonly kind: 'whatsapp' };
+  | { readonly kind: 'whatsapp' }
+  /** FEAT-046 (SPEC-046-02): an account without the courier role, its session held in memory. */
+  | { readonly kind: 'become'; readonly held: HeldSession };
 
 /** FEAT-029 (SPEC-029-02): the fields whose messages follow the shared rule. */
 type Field = 'email' | 'password' | 'phone' | 'newPassword' | 'confirm';
@@ -72,8 +77,6 @@ interface Values {
 
 const HOME = '/home';
 const FALLBACK = 'Connexion impossible pour le moment.';
-/** FEAT-029 (SPEC-029-01 R1): from this width (the web version on a computer), the photo shows. */
-const WIDE = 905;
 
 /**
  * Courier login (Bloc 11, docs/04 §4.7; FEAT-021, SPEC-021-04): e-mail and
@@ -87,12 +90,16 @@ const WIDE = 905;
  * messages shown when a field is left (SPEC-029-02), the code in six boxes, the
  * drawn eye and the new password's rules, the number grouped (SPEC-029-03), and
  * each step slides in (SPEC-029-04 R7).
+ *
+ * FEAT-046: « Pas encore de compte ? Devenir livreur » opens the app's own sign-up
+ * (SPEC-046-01 R1), and an account without the courier role is no longer refused:
+ * its session is held in memory and « Devenir livreur avec ce compte » opens
+ * instead (SPEC-046-02).
  */
 export default function LoginScreen() {
   const router = useRouter();
   const { width } = useWindowDimensions();
   const { signIn } = useAuth();
-  const keeper = useMemo(() => courierSessionKeeper(signIn), [signIn]);
   const [step, setStep] = useState<Step>({ kind: 'password' });
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -184,6 +191,37 @@ export default function LoginScreen() {
     setStep(next);
   }
 
+  /**
+   * SPEC-046-02 R5 and « Erreurs »: back to the sign-in form — after « Annuler » with no
+   * message, after an expired held session or a role that needs a new sign-in with its words.
+   */
+  const backToForm = useCallback((message: string | null) => {
+    setNotice(null);
+    setCode('');
+    setChecks({});
+    setStep({ kind: 'password' });
+    setError(message);
+  }, []);
+
+  /** SPEC-046-02 R1: the refused session, held in memory only, for « Devenir livreur avec ce compte ». */
+  const openBecome = useCallback(
+    (signedIn: SignedIn) => {
+      const held = holdSession(signedIn, createHeldClient, () =>
+        backToForm(SESSION_EXPIRED_MESSAGE),
+      );
+      setError(null);
+      setNotice(null);
+      setCode('');
+      setChecks({});
+      setStep({ kind: 'become', held });
+    },
+    [backToForm],
+  );
+  const keeper = useMemo(
+    () => courierSessionKeeper(signIn, { onDenied: openBecome }),
+    [signIn, openBecome],
+  );
+
   /** SPEC-024-04 R3, R4: true when the sending stops once to suggest a fixed address. */
   function stopForTypo(): boolean {
     const typo = emailTypoCheck(email, emailWarned);
@@ -204,9 +242,9 @@ export default function LoginScreen() {
     }
   }
 
+  /** A courier goes home; an account without the role is already on « Devenir livreur » (`openBecome`). */
   function finish(outcome: 'signed_in' | 'denied') {
     if (outcome === 'signed_in') router.replace(HOME);
-    else setError(keeper.deniedMessage);
   }
 
   function login() {
@@ -308,7 +346,9 @@ export default function LoginScreen() {
           ? `Saisissez le code reçu à ${email} et votre nouveau mot de passe.`
           : step.kind === 'phone-code'
             ? `Code envoyé au ${phone}.`
-            : 'Connexion livreur.';
+            : step.kind === 'become'
+              ? null
+              : 'Connexion livreur.';
 
   const back = (label = 'Retour', to: Step = { kind: 'password' }) => (
     <BigButton label={label} variant="ghost" onPress={() => go(to)} />
@@ -385,7 +425,7 @@ export default function LoginScreen() {
         <Text style={styles.title} accessibilityRole="header">
           Livreur
         </Text>
-        <Text style={styles.subtitle}>{subtitle}</Text>
+        {subtitle ? <Text style={styles.subtitle}>{subtitle}</Text> : null}
       </View>
 
       {notice && !error && (
@@ -456,21 +496,18 @@ export default function LoginScreen() {
                 </View>
               </View>
             )}
-            {/* FEAT-022 (SPEC-022-01 R6): the same sign-up everywhere — the site's courier form. */}
-            {COURIER_SIGNUP_URL ? (
+            {/* FEAT-046 (SPEC-046-01 R1): the app's own sign-up — no link to the site any more. */}
+            <Link href="/signup" asChild>
               <Pressable
                 accessibilityRole="link"
                 accessibilityLabel="Pas encore de compte ? Devenir livreur"
-                onPress={() => {
-                  if (COURIER_SIGNUP_URL) void Linking.openURL(COURIER_SIGNUP_URL);
-                }}
                 style={styles.signup}
               >
                 <Text style={styles.signupText}>
                   Pas encore de compte ? <Text style={styles.signupLink}>Devenir livreur</Text>
                 </Text>
               </Pressable>
-            ) : null}
+            </Link>
           </View>
         )}
 
@@ -592,14 +629,20 @@ export default function LoginScreen() {
           <WhatsappLogin
             onSignedIn={(answer) =>
               void run(async () => {
-                const outcome = await teamWhatsappSignIn(answer, keeper);
-                // SPEC-023-07 R2: refused — back to the form, where the refusal shows.
-                if (outcome === 'denied') go({ kind: 'password' });
-                finish(outcome);
+                // SPEC-023-07 R2 (FEAT-046): an account without the role goes to « Devenir livreur ».
+                finish(await teamWhatsappSignIn(answer, keeper));
               })
             }
             onEmailLogin={() => go({ kind: 'password' })}
             onBack={() => go({ kind: 'password' })}
+          />
+        )}
+        {step.kind === 'become' && (
+          <BecomeCourier
+            held={step.held}
+            keeper={keeper}
+            onComplete={() => router.replace('/onboarding')}
+            onLeave={backToForm}
           />
         )}
       </StepIn>
@@ -608,47 +651,19 @@ export default function LoginScreen() {
     </>
   );
 
-  if (width < WIDE) return <Screen background="surface">{content}</Screen>;
-
-  // SPEC-029-01 R1: a wide window (the web version on a computer) — the photo, then the form.
+  // SPEC-029-01 R1: from 905 px (the web version on a computer), the photo, then the form; under,
+  // the form alone — at most 440 px wide either way (FEAT-046-Q32). One tree at every width
+  // (FEAT-046-Q36): « Devenir livreur avec ce compte » keeps its step when the window is resized.
   return (
-    <View style={styles.split}>
-      <View style={styles.photoPane}>
-        <Image
-          source={connexionPhoto}
-          style={StyleSheet.absoluteFill}
-          resizeMode="cover"
-          accessible={false}
-        />
-        <View style={styles.caption}>
-          <Text style={styles.captionTitle}>DJAFAT · Livreur</Text>
-          <Text style={styles.captionText}>Vos courses et vos gains, au même endroit</Text>
-        </View>
-      </View>
-      <View style={styles.formPane}>
-        <Screen background="surface">
-          <View style={styles.formColumn}>{content}</View>
-        </Screen>
-      </View>
-    </View>
+    <AuthSplit wide={width >= WIDE}>
+      <Screen background="surface">
+        <View style={styles.formColumn}>{content}</View>
+      </Screen>
+    </AuthSplit>
   );
 }
 
 const styles = StyleSheet.create({
-  split: { flex: 1, flexDirection: 'row', backgroundColor: tokens.color.bg.surface },
-  photoPane: { flex: 1, backgroundColor: tokens.color.text.primary, overflow: 'hidden' },
-  caption: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    bottom: 0,
-    gap: tokens.space['2'],
-    padding: tokens.space['8'],
-    backgroundColor: 'rgba(5, 28, 60, 0.72)',
-  },
-  captionTitle: { color: tokens.color.text.inverse, fontSize: 26, fontWeight: '800' },
-  captionText: { color: tokens.color.text.inverse, fontSize: tokens.type.size.body },
-  formPane: { flex: 1 },
   formColumn: { width: '100%', maxWidth: 440, alignSelf: 'center' },
   header: { marginTop: tokens.space['10'], marginBottom: tokens.space['6'] },
   logo: {
@@ -670,7 +685,15 @@ const styles = StyleSheet.create({
   form: { gap: tokens.space['4'] },
   label: { fontSize: tokens.type.size.label, fontWeight: '600', color: tokens.color.text.primary },
   labelRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  eye: { flexDirection: 'row', alignItems: 'center', gap: tokens.space['1'] },
+  // SPEC-033-07: a 44 px target, which `hitSlop` does not give in a browser; the negative margins
+  // keep the row as tall as its words, the target reaching into the gaps around it.
+  eye: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: tokens.space['1'],
+    minHeight: 44,
+    marginVertical: -12,
+  },
   toggle: {
     fontSize: tokens.type.size.label,
     fontWeight: '600',

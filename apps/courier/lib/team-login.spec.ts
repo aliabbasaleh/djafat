@@ -125,8 +125,30 @@ describe('SPEC-021-04 — courier app login by e-mail and password', () => {
     expect(await loadDeviceToken()).toBeNull();
   });
 
-  // SPEC-021-04-SC04
-  it('SPEC-021-04-SC04 — an account without the courier role is refused and nothing is kept', async () => {
+  // SPEC-021-04-SC04 (v2, FEAT-046: « Devenir livreur avec ce compte » instead of the refusal)
+  it('SPEC-021-04-SC04, SPEC-046-02-SC03 — an account without the courier role: nothing kept, its session handed to « Devenir livreur avec ce compte »', async () => {
+    const signIn = vi.fn(() => Promise.resolve());
+    const onDenied = vi.fn();
+    const step = await teamPasswordLogin(
+      {
+        passwordLogin: () =>
+          Promise.resolve({ status: 'signed_in' as const, ...signedIn(['customer'], 'device-x') }),
+      },
+      { email: EMAIL, password: PASSWORD, deviceToken: null },
+      courierSessionKeeper(signIn, { onDenied }),
+    );
+
+    expect(step).toEqual({ kind: 'denied' });
+    expect(onDenied).toHaveBeenCalledWith(
+      expect.objectContaining({ access: 'acc-c', refresh: 'ref-c', deviceToken: 'device-x' }),
+    );
+    expect(signIn).not.toHaveBeenCalled();
+    // SPEC-046-02-SC04: neither the session nor the device token is written before the role.
+    expect(await loadDeviceToken()).toBeNull();
+    expect([...store.keys()]).toEqual([]);
+  });
+
+  it('SPEC-021-04-SC04 — without `onDenied` (the sign-up), the account without the role is still refused', async () => {
     const signIn = vi.fn(() => Promise.resolve());
     const step = await teamPasswordLogin(
       {
@@ -138,7 +160,7 @@ describe('SPEC-021-04 — courier app login by e-mail and password', () => {
     );
 
     expect(step).toEqual({ kind: 'denied' });
-    // SPEC-021-04-SC04's message (the screen uses the typographic apostrophe).
+    // The refusal's message (the screen uses the typographic apostrophe).
     expect(courierSessionKeeper(signIn).deniedMessage.replace(/’/g, "'")).toBe(
       "Ce compte n'est pas enregistré comme livreur DJAFAT.",
     );

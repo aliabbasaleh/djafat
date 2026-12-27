@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import type { Route } from 'next';
-import Link from 'next/link';
+import { PageLink as Link } from '@djafat/ui';
 import { usePathname, useRouter } from 'next/navigation';
 import type { AppNotification } from '@djafat/sdk';
 import { Popover, VisuallyHidden, cx } from '@djafat/ui';

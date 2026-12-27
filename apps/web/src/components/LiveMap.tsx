@@ -4,9 +4,11 @@ import { useEffect, useRef, useState } from 'react';
 import type { OrderTracking } from '@djafat/sdk';
 import type * as Leaflet from 'leaflet';
 import { tokens } from '@djafat/tokens';
-import { cx } from '@djafat/ui';
+import { Icon, cx } from '@djafat/ui';
+import type { IconName } from '@djafat/tokens/icons';
 import 'leaflet/dist/leaflet.css';
 import { api } from '@/lib/api';
+import { iconSvg } from '@/lib/icon-svg';
 import { COURIER_RIDER_SVG } from './courier-rider-icon';
 import styles from './LiveMap.module.css';
 
@@ -15,6 +17,10 @@ import styles from './LiveMap.module.css';
  * like Deliveroo"): restaurant, home, and the courier gliding between the
  * positions the courier app reports. Polls the tracking route every 3 s while
  * mounted; OpenStreetMap tiles, attribution kept as required.
+ *
+ * FEAT-042 (SPEC-042-01 point 5): the restaurant and the home are the kit's drawn icons in a
+ * round marker, and the estimate starts with the courier's icon; Leaflet stays a separate
+ * `import()`, so the page's step never waits for the map (SC08).
  */
 const POLL_MS = 3000;
 const SPEED_KMH = 20; // average motorbike speed in N'Djamena traffic, for the ETA only
@@ -66,21 +72,28 @@ export function LiveMap({ orderId }: { orderId: string }) {
         maxZoom: 19,
         attribution: '© OpenStreetMap',
       }).addTo(map);
-      const emoji = (e: string, cls = '') =>
+      const pin = (name: IconName) =>
         L.divIcon({
-          className: cx(styles['pin'], cls),
-          html: e,
+          className: cx(styles['pin']),
+          html: iconSvg(name, 20),
           iconSize: [38, 38],
           iconAnchor: [19, 19],
         });
       const r = [tracking.restaurant.lat, tracking.restaurant.lng] as [number, number];
       const d = [tracking.dropoff.lat, tracking.dropoff.lng] as [number, number];
-      L.marker(r, { icon: emoji('🍽️') })
+      // Leaflet writes a text tooltip as HTML: the restaurant's name (typed by its owner) goes in
+      // as text (FEAT-042 review #2).
+      const label = (text: string): HTMLElement => {
+        const span = document.createElement('span');
+        span.textContent = text;
+        return span;
+      };
+      L.marker(r, { icon: pin('store') })
         .addTo(map)
-        .bindTooltip(tracking.restaurant.name);
-      L.marker(d, { icon: emoji('🏠') })
+        .bindTooltip(label(tracking.restaurant.name));
+      L.marker(d, { icon: pin('house') })
         .addTo(map)
-        .bindTooltip('Chez vous');
+        .bindTooltip(label('Chez vous'));
       L.polyline([r, d], {
         color: tokens.color.brand.primary,
         weight: 4,
@@ -143,9 +156,14 @@ export function LiveMap({ orderId }: { orderId: string }) {
     <section className={cx(styles['wrap'])} aria-label="Carte de la livraison">
       <div ref={box} className={cx(styles['map'])} />
       <p className={cx(styles['eta'])}>
-        {tracking?.courier
-          ? `🛵 Le livreur arrive dans environ ${eta} min`
-          : 'La position du livreur apparaîtra dès qu’il prendra votre commande.'}
+        {tracking?.courier ? (
+          <>
+            <Icon name="motorbike" />
+            {`Le livreur arrive dans environ ${eta} min`}
+          </>
+        ) : (
+          'La position du livreur apparaîtra dès qu’il prendra votre commande.'
+        )}
       </p>
     </section>
   );

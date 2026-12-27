@@ -17,6 +17,8 @@ import {
   validateCourierFields,
   validateRestaurantFields,
   accountErrorMessage,
+  codeCheckError,
+  emailChangeErrors,
   emailSuggestionText,
   emailTypoCheck,
   fieldErrorsFromApi,
@@ -345,5 +347,57 @@ describe('review of FEAT-024 — one mapping of refusals, numbers put back in th
     expect(phoneForField('+23566123456')).toBe('66 12 34 56');
     expect(phoneForField('+33612345678')).toBe('+33612345678');
     expect(phoneForField(null)).toBe('');
+  });
+});
+
+describe('SPEC-044-05 — where « Mon profil » puts a refusal', () => {
+  const refusal = (code: ApiClientError['code'], status = 409) =>
+    new ApiClientError({ status, code, message: code });
+
+  it('R3 — EMAIL_ALREADY_USED goes under the address, with the profile’s own words', () => {
+    const mapped = emailChangeErrors(refusal('EMAIL_ALREADY_USED'), 'x');
+    expect(mapped.fields).toEqual({
+      email: 'Cette adresse est déjà utilisée par un autre compte.',
+    });
+    expect(mapped.general).toBeNull();
+  });
+
+  it('R3 — CURRENT_PASSWORD_INCORRECT goes under the current password', () => {
+    const mapped = emailChangeErrors(refusal('CURRENT_PASSWORD_INCORRECT', 401), 'x');
+    expect(mapped.fields).toEqual({ currentPassword: 'Mot de passe actuel incorrect.' });
+    expect(mapped.general).toBeNull();
+  });
+
+  it('R3 — any other refusal stays at the top, with its real cause', () => {
+    const mapped = emailChangeErrors(refusal('RATE_LIMITED', 429), 'Impossible.');
+    expect(mapped.fields).toEqual({});
+    expect(mapped.general).toBe('Trop de demandes. Réessayez dans quelques minutes.');
+  });
+
+  it('R1, R4 — a wrong or locked code goes under the six boxes', () => {
+    expect(codeCheckError(refusal('OTP_INVALID', 400))).toEqual({
+      underCode: 'Code invalide ou expiré.',
+      general: null,
+    });
+    expect(codeCheckError(refusal('OTP_LOCKED', 429))).toEqual({
+      underCode: 'Trop de tentatives. Réessayez dans 15 minutes.',
+      general: null,
+    });
+  });
+
+  it('R1 (cas limites) — the network, a limit or the server go at the top, as before', () => {
+    expect(codeCheckError(refusal('NETWORK', 0))).toEqual({
+      underCode: null,
+      general:
+        'Connexion au serveur impossible. Vérifiez votre connexion Internet, puis réessayez.',
+    });
+    expect(codeCheckError(refusal('RATE_LIMITED', 429)).underCode).toBeNull();
+    expect(codeCheckError(refusal('INTERNAL', 500))).toEqual({
+      underCode: null,
+      general: 'Impossible de vérifier le code. Réessayez.',
+    });
+    expect(codeCheckError(new Error('boom')).general).toBe(
+      'Impossible de vérifier le code. Réessayez.',
+    );
   });
 });
