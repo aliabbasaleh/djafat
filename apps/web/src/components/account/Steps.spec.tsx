@@ -79,38 +79,49 @@ describe('SPEC-029-04 — l’inscription en étapes', () => {
     }
   });
 
-  it('SPEC-029-04-SC02, SPEC-045-01-SC04 — livreur (le lien de l’application) : « Étape 1 sur 2 », sans « Changer de type » ; « Continuer » vérifie l’étape 1 seulement, puis « Étape 2 sur 2 »', async () => {
+  // SPEC-029-04 v5, SPEC-045-01 v4 (FEAT-046): the courier's form left the site for the courier
+  // app (SPEC-046-01); the restaurant's two steps, from the console's link, are these.
+  it('SPEC-029-04-SC02, SPEC-045-01-SC04 — restaurant (le lien de la console) : « Étape 1 sur 2 », sans « Changer de type » ; « Continuer » vérifie l’étape 1 seulement, puis « Étape 2 sur 2 »', async () => {
     const user = userEvent.setup({ delay: null });
-    renderSignup('livreur');
-    expect(screen.getByText('Étape 1 sur 2 · Livreur')).toBeInTheDocument();
+    renderSignup('restaurant');
+    expect(screen.getByText('Étape 1 sur 2 · Restaurant')).toBeInTheDocument();
     expect(screen.getByRole('progressbar', { name: 'Étape 1 sur 2' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Vous' })).toBeInTheDocument();
-    expect(screen.queryByRole('group', { name: 'Véhicule' })).toBeNull();
+    expect(screen.queryByRole('textbox', { name: 'Nom du restaurant' })).toBeNull();
     expect(screen.queryByRole('button', { name: /Changer de type/ })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Retour' })).toBeNull();
 
     await fillAccount(user);
     await user.click(screen.getByRole('button', { name: 'Continuer' }));
-    expect(await screen.findByText('Étape 2 sur 2 · Livreur')).toBeInTheDocument();
+    expect(await screen.findByText('Étape 2 sur 2 · Restaurant')).toBeInTheDocument();
     expect(screen.getByRole('progressbar', { name: 'Étape 2 sur 2' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Votre activité' })).toBeInTheDocument();
-    expect(screen.getByRole('group', { name: 'Véhicule' })).toBeInTheDocument();
-    expect(screen.getByLabelText('Date de naissance')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Votre restaurant' })).toBeInTheDocument();
+    expect(screen.getByRole('textbox', { name: 'Nom du restaurant' })).toBeInTheDocument();
+    expect(screen.getByRole('combobox', { name: "Quartier (N'Djamena)" })).toBeInTheDocument();
     expect(fakeApi.auth.register).not.toHaveBeenCalled();
     // SPEC-029-04 R3 (verification of the FEAT-045 corrections): the step's title takes the focus.
     await waitFor(() =>
-      expect(screen.getByRole('heading', { name: 'Votre activité' })).toHaveFocus(),
+      expect(screen.getByRole('heading', { name: 'Votre restaurant' })).toHaveFocus(),
     );
+  });
+
+  it('SPEC-046-03-SC01 — l’ancien lien de l’application livreur (« ?inscription=livreur ») : le formulaire du client', () => {
+    renderSignup('livreur');
+    expect(field.name()).toBeInTheDocument();
+    expect(screen.getByRole('textbox', { name: 'E-mail' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Créer mon compte' })).toBeInTheDocument();
+    expect(screen.queryByText(/Étape|Livreur/)).toBeNull();
+    expect(screen.queryByRole('group', { name: 'Véhicule' })).toBeNull();
   });
 
   it('SPEC-029-04-SC03 — « Retour » garde ce qui a été saisi, mots de passe compris', async () => {
     const user = userEvent.setup({ delay: null });
-    renderSignup('livreur');
+    renderSignup('restaurant');
     await fillAccount(user);
     await user.click(screen.getByRole('button', { name: 'Continuer' }));
-    await screen.findByText('Étape 2 sur 2 · Livreur');
+    await screen.findByText('Étape 2 sur 2 · Restaurant');
     await user.click(screen.getByRole('button', { name: 'Retour' }));
-    expect(await screen.findByText('Étape 1 sur 2 · Livreur')).toBeInTheDocument();
+    expect(await screen.findByText('Étape 1 sur 2 · Restaurant')).toBeInTheDocument();
     expect(field.name()).toHaveValue('Abakar Mahamat');
     expect(field.phone()).toHaveValue('66 12 34 56');
     expect(field.email()).toHaveValue('abakar@gmail.com');

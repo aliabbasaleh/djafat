@@ -141,11 +141,31 @@ describe('SPEC-027-01 R6 — la page Compte', () => {
     expect(screen.queryByRole('button', { name: 'Déconnexion' })).toBeNull();
   });
 
-  it('SPEC-027-01 R6 — avec inscription dans l’adresse, /compte fait ce qu’il fait aujourd’hui (SPEC-022-08)', async () => {
+  // SPEC-027-01 v3 (FEAT-046): the restaurant console's link, the only one that opens a form.
+  it('SPEC-027-01 R6, SPEC-046-03-SC04 — avec inscription=restaurant dans l’adresse, /compte fait ce qu’il fait aujourd’hui (SPEC-022-08)', async () => {
+    signIn();
+    nav.search = 'inscription=restaurant';
+    render(<ComptePage />);
+    await waitFor(() =>
+      expect(nav.router.replace).toHaveBeenCalledWith('/profil?devenir=restaurant'),
+    );
+  });
+
+  it('SPEC-046-03-SC02 — connectée, /compte?inscription=livreur : la page Compte, pas « Mon profil »', async () => {
     signIn();
     nav.search = 'inscription=livreur';
     render(<ComptePage />);
-    await waitFor(() => expect(nav.router.replace).toHaveBeenCalledWith('/profil?devenir=livreur'));
+    expect(await screen.findByRole('heading', { level: 1, name: 'Compte' })).toBeInTheDocument();
+    expect(nav.router.replace).not.toHaveBeenCalled();
+    expect(nav.router.push).not.toHaveBeenCalled();
+  });
+
+  it('SPEC-046-03-SC02 — connectée, /compte?inscription=livreur&redirect=/panier : elle va à /panier', async () => {
+    signIn();
+    nav.search = 'inscription=livreur&redirect=%2Fpanier';
+    render(<ComptePage />);
+    await waitFor(() => expect(nav.router.replace).toHaveBeenCalledWith('/panier'));
+    expect(nav.router.replace).not.toHaveBeenCalledWith('/profil?devenir=livreur');
   });
 
   it('SPEC-027-01 R6 — un visiteur : la connexion et l’inscription d’aujourd’hui', () => {
@@ -157,16 +177,41 @@ describe('SPEC-027-01 R6 — la page Compte', () => {
   });
 });
 
+// FEAT-046 (SPEC-046-03): the courier signs up in the courier app; its old link here is a customer's.
+describe('SPEC-046-03 — le site sans formulaire de livreur', () => {
+  it('SPEC-046-03-SC01 — un visiteur sur /compte?inscription=livreur : « Créer un compte » montre le formulaire du client', () => {
+    nav.search = 'inscription=livreur';
+    render(<ComptePage />);
+    expect(screen.getByRole('tab', { name: 'Créer un compte' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+    expect(screen.getByRole('textbox', { name: 'E-mail' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Créer mon compte' })).toBeInTheDocument();
+    expect(screen.queryByText(/Livreur|Étape 1 sur 2/)).toBeNull();
+    expect(screen.queryByRole('group', { name: 'Véhicule' })).toBeNull();
+    expect(screen.queryByLabelText(/Date de naissance/)).toBeNull();
+  });
+
+  it('SPEC-046-03-SC04 — un visiteur sur /compte?inscription=restaurant : « Étape 1 sur 2 · Restaurant », comme avant', () => {
+    nav.search = 'inscription=restaurant';
+    render(<ComptePage />);
+    expect(screen.getByText('Étape 1 sur 2 · Restaurant')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Vous' })).toBeInTheDocument();
+  });
+});
+
 // FEAT-045 (SPEC-045-01 v3, review FEAT-045 S1, S2): a visitor who came by the courier app's or the
 // restaurant console's link keeps it — signing in, or creating the account after WhatsApp.
 describe('SPEC-045-01 — le lien d’un autre portail, pour un visiteur', () => {
-  it('SPEC-045-01-SC08 — lien de l’application livreur, connecté par l’onglet « Se connecter » : « Mon profil », la carte « Livreur »', async () => {
+  // SPEC-045-01 v4 (FEAT-046): the courier app's old link is a customer's « Créer un compte ».
+  it('SPEC-045-01-SC08, SPEC-046-03 R2 — l’ancien lien de l’application livreur, connecté par « Se connecter » : l’accueil, comme /compte, pas « Mon profil »', async () => {
     const user = userEvent.setup({ delay: null });
     nav.search = 'inscription=livreur';
     render(<ComptePage />);
     await user.click(screen.getByRole('tab', { name: 'Se connecter' }));
     await signInWithPassword(user);
-    await waitFor(() => expect(nav.router.push).toHaveBeenCalledWith('/profil?devenir=livreur'));
+    await waitFor(() => expect(nav.router.push).toHaveBeenCalledWith('/'));
     expect(nav.router.push).toHaveBeenCalledTimes(1);
     expect(isAuthenticated()).toBe(true);
   });
@@ -208,21 +253,21 @@ describe('SPEC-045-01 — le lien d’un autre portail, pour un visiteur', () =>
     await waitFor(() => expect(nav.router.push).toHaveBeenCalledWith('/panier'));
   });
 
-  it('SPEC-045-01-SC08 — renvoyé par « Mon profil » (`redirect=/profil?devenir=livreur`) : la connexion y ramène, `devenir` compris', async () => {
+  it('SPEC-045-01-SC08 — renvoyé par « Mon profil » (`redirect=/profil?devenir=restaurant`) : la connexion y ramène, `devenir` compris', async () => {
     const user = userEvent.setup({ delay: null });
-    nav.search = 'redirect=%2Fprofil%3Fdevenir%3Dlivreur';
+    nav.search = 'redirect=%2Fprofil%3Fdevenir%3Drestaurant';
     render(<ComptePage />);
     await signInWithPassword(user);
-    await waitFor(() => expect(nav.router.push).toHaveBeenCalledWith('/profil?devenir=livreur'));
+    await waitFor(() => expect(nav.router.push).toHaveBeenCalledWith('/profil?devenir=restaurant'));
   });
 
-  it('SPEC-045-01-SC09 — lien de l’application livreur, « Créer un compte » après WhatsApp : « Étape 1 sur 2 · Livreur », le numéro rempli', async () => {
+  it('SPEC-045-01-SC09, SPEC-046-03-SC01 — l’ancien lien de l’application livreur, « Créer un compte » après WhatsApp : le formulaire du client, le numéro rempli', async () => {
     const user = userEvent.setup({ delay: null });
     nav.search = 'inscription=livreur';
     await createAccountAfterWhatsapp(user, '+23566123456');
-    expect(await screen.findByText('Étape 1 sur 2 · Livreur')).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Vous' })).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: 'Créer mon compte' })).toBeInTheDocument();
     expect(field.phone()).toHaveValue('66 12 34 56');
+    expect(screen.queryByText(/Étape|Livreur/)).toBeNull();
   });
 
   it('SPEC-045-01-SC09 — lien de la console restaurant, « Créer un compte » après WhatsApp : « Étape 1 sur 2 · Restaurant », le numéro rempli', async () => {

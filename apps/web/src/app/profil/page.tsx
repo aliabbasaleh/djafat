@@ -91,8 +91,11 @@ export default function ProfilePage() {
   const [codeSent, setCodeSent] = useState(false);
   const [busy, setBusy] = useState(false);
   const [methods, setMethods] = useState<AuthMethods | undefined>(undefined);
-  /** FEAT-022 (SPEC-022-08): `/profil?devenir=livreur | restaurant` opens that form. */
-  const [become, setBecome] = useState<'courier' | 'restaurant' | null>(null);
+  /**
+   * FEAT-022 (SPEC-022-08): `/profil?devenir=restaurant` opens that form. FEAT-046 (SPEC-046-03
+   * R2): `devenir=livreur` opens nothing — an account becomes courier in the courier app.
+   */
+  const [restaurantAsked, setRestaurantAsked] = useState(false);
   const [message, setMessage] = useState<{
     tone: 'success' | 'danger' | 'info';
     text: string;
@@ -112,8 +115,7 @@ export default function ProfilePage() {
   }, [router]);
 
   useEffect(() => {
-    const asked = new URLSearchParams(window.location.search).get('devenir');
-    setBecome(asked === 'livreur' ? 'courier' : asked === 'restaurant' ? 'restaurant' : null);
+    setRestaurantAsked(new URLSearchParams(window.location.search).get('devenir') === 'restaurant');
   }, []);
 
   useEffect(() => {
@@ -431,14 +433,13 @@ export default function ProfilePage() {
 
         {/*
           FEAT-045 (SPEC-045-01 R3): the site speaks to customers only — this form shows only to an
-          account arriving from the courier app's or the restaurant console's sign-up link
-          (`/compte?inscription=…` then `/profil?devenir=…`).
+          account arriving from the restaurant console's sign-up link (`/compte?inscription=restaurant`
+          then `/profil?devenir=restaurant`). FEAT-046 (SPEC-046-03 R2): the courier's went to the
+          courier app.
         */}
-        {become && (
+        {restaurantAsked && (
           <WorkSection
-            key={become}
             me={me}
-            kind={become}
             onUpdated={setMe}
             cardClassName={styles['card'] ?? ''}
             labelClassName={styles['label'] ?? ''}

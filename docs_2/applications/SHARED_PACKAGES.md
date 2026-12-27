@@ -95,6 +95,8 @@ getAccessToken })` returns `http` plus bindings grouped by domain.
 Session storage and the realtime client are **not** in the SDK; each application carries its own
 copy. Moving them here is the natural home for the token-refresh work.
 
+_(updated 2026-12-27, sync S-126)_ **On our branch `feat/livreur-finitions` (`d8ac35a`, FEAT-046), CODE and RUN (unit tests: 21 files, 167 tests; the bench):** `connectivity.ts` moves here from the site, shared by the site and the courier app — offline when the device says so or a request gets no answer, a check every 15 s while offline and on screen, « De nouveau en ligne » for 3 s, nothing replayed (the retry queue is the owner's, plan F-82); no React. `team-login.ts` gains an optional `holdDenied` that only the courier app sets: it receives a session refused for lack of the role, to hold in memory (never stored) and offer « Devenir livreur avec ce compte »; the consoles still keep nothing. `signupUrl` (`app-links.ts`) now serves the restaurant form only. No new API route.
+
 ## `@djafat/ui`
 
 The React design system for the three web applications: primitives (`Container`, `Stack`, `Text`,

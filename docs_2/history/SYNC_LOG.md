@@ -10,6 +10,146 @@ One entry per review of new commits against this documentation, newest first. Th
 
 ---
 
+## S-127 — 2026-12-27 — our 0.53.1: the two failures of PR #83's first CI fixed (FEAT-046)
+
+**Trigger:** before our branch's second push to PR #83, in the sequence the user approved on 2026-12-27 (commit,
+merge `main`, checks, the review and PR documents, this sync, the secret scan, push, pull request, merge when green).
+**Range:** `HEAD` `9075a42..f7d2a4f` — `bb10629` (S-126, docs_2 only), `729ce82` (0.53.1: the courier's compression
+script without its `#!` line; the version and its journal line), `9601d7b` (the phone field's `minWidth: 0`; the
+journal line names both fixes) and `f7d2a4f` (the feature's review, PR, progress and verification documents; the
+plan's sizes); not pushed yet. `origin/main` still `d88b5e2`; the owner's branches and PR #53, #58, #61, #65, #67
+unchanged (fetched 2026-12-27, 04:34 UTC).
+
+- **Changed, RUN (GitHub):** PR #83 opened on `bb10629` (0.53.0). Passed: scope (CI and Windows), gitleaks, pnpm
+  audit, integration, lint·typecheck·test·build; « docs » skipped by design. Two new failures of our branch, never on
+  `main`:
+  - Windows, « local setup on Windows » (run `52054373640`), its « Unit tests » step:
+    `apps/courier/scripts/precompress.spec.mjs` did not load (« SyntaxError: Invalid or unexpected token »), the
+    courier's 26 other test files passed; turbo stopped there (20 of 24 tasks), before the site's tests.
+  - Linux, the browser journey (run `52054373733`): 43 passed, 1 failed, 1 not run — SPEC-046-07-SC01, the sign-up's
+    « Vous » at 320 px: the phone field ran from 77 to 343 px. `restaurant-page.spec.mjs`
+    ([`TEST-18`](../FINDINGS.md#test-18)) passed.
+- **Fixed (ours, CODE and RUN locally; the tests unchanged):**
+  - `729ce82`: `precompress.mjs` loses its first line `#!/usr/bin/env node`, unused (the build imports the script;
+    alone it runs as `node scripts/precompress.mjs <folder>`). With the CRLF line endings of a Windows checkout,
+    Vitest fails on that line: reproduced on macOS with the file in CRLF (the same error); after the fix its 9 tests
+    pass with the file in CRLF and in LF.
+  - `9601d7b`: `apps/courier/components/PhoneInput.tsx` (the sign-in, the sign-up, the courier's file and Mobile
+    Money) — its text box gets `minWidth: 0`. A text box in a row stays about 20 characters of its font wide unless
+    allowed to shrink, and Linux's fonts are wider than macOS's, where the test passed (the box already ran 7 px past
+    the form's edge, not past the window). Reproduced on macOS with Verdana forced: 89 → 350 px. After the fix the box
+    ends at 304 px, the form's edge, with the build's fonts and with Verdana, and the tests' own measure finds nothing
+    past the window at the 7 widths, on the sign-in and on « Vous ».
+- **Changed, RUN (local):** `verify --full` on `9601d7b` (committed), 04:26–04:33 UTC: 13 of 13 pass (browser 286 s,
+  integration 73 s). The courier's web build in 0.53.1: the script 1,268,883 bytes, 309,737 in Brotli, 325,548 in
+  zstd ([`FE-18`](../FINDINGS.md#fe-18) note).
+- **Removed:** nothing.
+- **Learned:** a layout measured with macOS's fonts only can pass locally and fail on Linux; forcing a wider font
+  (Verdana) shows it before a push. A file Vitest imports must not start with `#!` while a Windows checkout writes
+  CRLF.
+- **Counts:** unchanged — 52 open, 53 resolved.
+- **Notes added:** [`FE-18`](../FINDINGS.md#fe-18) (the sizes in 0.53.1), [`TEST-10`](../FINDINGS.md#test-10) (PR
+  #83's first Windows run does not count), [`TEST-18`](../FINDINGS.md#test-18) (passed in PR #83's run);
+  `applications/COURIER.md` (0.53.1); `PROJECT_STATUS.md` (« Last synced »).
+- **Not verified:** PR #83's checks on the new commits (they come with the push), among them the third Windows run
+  [`TEST-10`](../FINDINGS.md#test-10) waits for; nothing tried on a phone (with plan F-50); production's Caddy
+  (B-96).
+- **Marker:** `HEAD` at `f7d2a4f`; the rest unchanged.
+
+---
+
+## S-126 — 2026-12-27 — PR #78 merged (0.52.2 on `main`); our branch `feat/livreur-finitions` (FEAT-046, 0.53.0)
+
+**Trigger:** before pushing our branch, in the sequence the user approved on 2026-12-27 (commit, merge `main`, checks,
+the review and PR documents, this sync, the secret scan, push, pull request, merge when green). **Range:**
+`origin/main` `9473ae1..d88b5e2` — `d8c5d7e` (the owner: `main` 0.52.1 merged into `fix/e2e-windows-node-spawn`,
+« 0.52.2 » and its journal line) and `d88b5e2` (PR #78 merged, the same tree, `39e9037`); `c1d8309`, `701482d`,
+`e271226` and `c1f47e2` were read in S-122 and S-123. `origin/fix/e2e-windows-node-spawn` `c1f47e2..d8c5d7e`. `HEAD`
+`9473ae1..9075a42` — `6324c7d` (S-125, docs_2 only), `d8ac35a` (FEAT-046, 0.53.0, 138 files), `bb7123e` (`main` merged
+in: `package.json` and `docs/ROADMAP.md` resolved by hand, `run.mjs` merged by git), `9075a42` (the feature's review
+and PR documents); none pushed yet. PR #53, #58, #61, #65, #67 and the Copilot branch unchanged (fetched 2026-12-27).
+
+- **Added (`main`, read as a branch in S-122, now merged):** the browser runner starts the API and the worker without a
+  shell, by Node's own path (`scripts/e2e/browser/run.mjs`: `start(…, shell)`; `children`, `start` and `stopAll`
+  exported; runs only as the main module), and `run.test.mjs` (136 lines, 5 tests). Neither `verify`
+  (`pipeline-tooling` runs `scripts/pipeline/test/*.test.mjs`) nor any CI workflow runs that file; run by hand on
+  macOS: 3 pass, 1 skipped (Windows only), 1 fails, with `main`'s own files too — new
+  [`TEST-19`](../FINDINGS.md#test-19), Low.
+- **Added (ours, CODE and RUN on the branch; details in `docs/features/FEAT-046-livreur-fin-du-plan/`):** the courier
+  app finished with the plan —
+  - F-86: sign-up in the courier app (two steps, the code by e-mail, « Compte livreur créé », then the courier's file);
+    « Devenir livreur avec ce compte » for an account without the role, its session held in memory only, through the
+    SDK's new `holdDenied`. The existing `POST /auth/register` and `POST /me/roles/courier`; no new route.
+  - R-20: the screen kept on while the courier works ([`COUR-01`](../FINDINGS.md#cour-01) note). `expo-keep-awake`
+    ~14.1.4 declared by `apps/courier`; already in the tree through Expo, the lock file gains only that reference.
+  - The offline banner in the courier app; its logic moved from the site into the SDK
+    (`packages/sdk/src/connectivity.ts`).
+  - F-81: the courier web build precompressed (Brotli 11, zstd) and served as is by the bench
+    ([`FE-18`](../FINDINGS.md#fe-18) note); the production line goes to the owner (plan B-96).
+  - R-25 for the courier screens: `courier-app.spec.mjs` and `courier-signup.spec.mjs` measure them at 7 widths. For
+    the owner: B-96, and B-97 — three integration files draw « 66 xx xx xx » at random and can hit the fixed numbers.
+- **Removed (our branch):** the site's courier sign-up form (`/compte?inscription=livreur` and
+  `/profil?devenir=livreur` open the customer sign-up); `apps/web/src/lib/connectivity.ts` (moved to the SDK with its
+  tests); `signupUrl`'s courier case.
+- **Changed, RUN (GitHub):** PR #78's checks on `d8c5d7e` passed (CI `52018385967`, Windows `52018385983`, Security
+  `52018386030`). `main`'s CI on `d88b5e2` (`52020499696`) failed: browser journey 30 of 31,
+  `restaurant-page.spec.mjs:129`, the same tree having passed 20 minutes earlier — new
+  [`TEST-18`](../FINDINGS.md#test-18), Low. `main`'s Security run passed (`52020499758`).
+- **Changed, RUN (local, our branch):** `verify --full` on `bb7123e` (committed, up to date with `main`), 03:46–03:53
+  UTC: 13 of 13 pass, `restaurant-page.spec.mjs` included, the browser step on its own database. `pnpm check:audit`
+  (its `audit` step): no advisory beyond the baseline. gitleaks 8.24.3, like the CI job, on `6324c7d` and `d8ac35a`:
+  no leak; the whole range again before pushing.
+- **Fixed:** nothing on `main`. On our branch, in part: [`FE-18`](../FINDINGS.md#fe-18) (the courier app's bytes) and
+  [`COUR-01`](../FINDINGS.md#cour-01) (the screen kept on while working; background location and push still missing);
+  both stay open.
+- **Learned:** the same tree can pass on the pull request and fail on `main` minutes later; a merge on green checks
+  still needs `main`'s run read afterwards.
+- **Counts:** 50 → 52 open (Low 15 → 17), 53 resolved.
+- **Notes added:** [`FE-18`](../FINDINGS.md#fe-18), [`COUR-01`](../FINDINGS.md#cour-01); `applications/COURIER.md`,
+  `applications/WEB.md` and `applications/SHARED_PACKAGES.md` (FEAT-046 on the branch); `UNMERGED_BRANCHES.md` (#78
+  merged); `PROJECT_STATUS.md` (« Last synced »).
+- **Not verified:** nothing tried on a phone (the screen lock, Android's back button, TalkBack: with plan F-50);
+  production's Caddy (B-96); `TEST-18`'s cause, read, not reproduced. Our branch's hosted Linux and Windows runs come
+  with its pull request, the third Windows run [`TEST-10`](../FINDINGS.md#test-10) waits for among them.
+- **Marker:** `HEAD` at `9075a42`; `origin/main` at `d88b5e2`; `origin/fix/e2e-windows-node-spawn` at `d8c5d7e`; the
+  rest unchanged.
+
+---
+
+## S-125 — 2026-12-26 — PR #82 merged (0.52.1 on `main`)
+
+**Trigger:** the merge of PR #82 on all-green checks (the user's « merge when green »), recorded at the head of our
+next branch, `feat/livreur-finitions` (the courier app). **Range:** `main` `97ac125..9473ae1` — the branch's commits,
+read in S-123 and S-124, and the merge `9473ae1`. The owner's branches unchanged (fetched; nothing pushed since
+S-124).
+
+- **Merged:** `9473ae1`; its tree is identical to `26d1937`'s (`a491cbe`), the commit PR #82's last checks ran on. RUN
+  (GitHub): lint · typecheck · test · build, local setup on Windows, integration, browser journey, gitleaks, pnpm
+  audit, scope — all pass, on `0e45cf2` and again on `26d1937`; « docs (format · specs) » skipped by design. After the
+  merge, `main`'s CI (run `51980862760`) and Security (`51980862769`) on `9473ae1`: success, every job that ran (the
+  browser journey 31 of 31); the documentation job skipped by scope. Branch `feat/site-finitions` deleted (GitHub and
+  local); the local draft branches `wip/045-f05`, `wip/045-f06` and `wip/045-f73` (`ee6a587`, folded into `922bed3`)
+  and four scratch worktrees removed.
+- **Resolved on `main`, as S-123 planned at the merge:** [`FE-07`](../FINDINGS.md#fe-07) (typed routes checked; T-408
+  done), [`FE-15`](../FINDINGS.md#fe-15) (its Verify, the API cut in each web application, passes in `main`'s browser
+  job) and [`FE-06`](../FINDINGS.md#fe-06) (every item fixed; two fallbacks noted).
+- **Stale statuses fixed (RUN, GitHub; seen while recounting):** [`TEST-13`](../FINDINGS.md#test-13) — fix on `main`
+  since PR #68 (`e9c1321`, 0.45.0); the browser job passed on four runs started at night since, the first on `main`
+  (`cd00c9e`, 05:33 in N'Djamena). [`TEST-16`](../FINDINGS.md#test-16) and [`TEST-17`](../FINDINGS.md#test-17) — the
+  browser job passed on its first attempt on all 12 CI runs that contain PR #77's fix (4 on `main`, 8 on pull
+  requests). All three resolved. [`TEST-15`](../FINDINGS.md#test-15) stays open: its Verify also asks for a local run
+  under load, not done.
+- **Changed, RUN (GitHub):** [`TEST-10`](../FINDINGS.md#test-10) — the second Windows run with F-70's change passed
+  (PR #82 on `26d1937`, run `51979740191`): SPEC-029-03-SC01 828 ms, the slowest sign-in test 1,530 ms. Two of three;
+  the Windows workflow runs on pull requests only, so the third comes with our next one.
+- **Counts:** 56 → 50 open (Medium 25 → 23, Low 19 → 15), 47 → 53 resolved. Recounted from the entries: the same
+  figures, with `TEST-11` and `TEST-12` (the owner's branches only) left out, as the earlier syncs did.
+- **Added / Removed:** nothing beyond S-123 and S-124.
+- **Not verified:** nothing deployed by us; the live server is behind `main`.
+- **Marker:** `HEAD` and `origin/main` at `9473ae1`; the owner's lines unchanged.
+
+---
+
 ## S-124 — 2026-12-26 — our 0.52.1: F-70 ticked on the Windows run of PR #82
 
 **Trigger:** our own commit, before pushing it to PR #82 (approved by the user: tick F-70 as 0.52.1, then merge when

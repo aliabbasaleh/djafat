@@ -191,8 +191,9 @@ Fixed by the feature after the first pass: a closed restaurant's badge faded wit
 under an `h2`, the site footer pushed down by content loaded in the browser (layout shift up to 0.194), 88 px dish
 photos fetched at 256 px. The first pass kept the HTTP cache between pages (a defect of the script, fixed: its speed
 figures are not comparable with the second pass). Per-page figures: FEAT-037 `progress.md`. _(updated 2026-12-13, sync
-S-104)_ The journey failed at night ([`TEST-13`](FINDINGS.md#test-13), fixed on `feat/premier-chargement`); FEAT-038
-adds `measure.mjs --real` (the browser's own network slowed) and `--pages`; its figures: FEAT-038 `progress.md`.
+S-104)_ The journey failed at night ([`TEST-13`](FINDINGS.md#test-13), fixed on `feat/premier-chargement`; resolved
+on `main`, sync S-125); FEAT-038 adds `measure.mjs --real` (the browser's own network slowed) and `--pages`; its
+figures: FEAT-038 `progress.md`.
 _(updated 2026-12-18, sync S-107)_ FEAT-039 adds `console-loading.spec.mjs` (the restaurant console's server answer,
 JavaScript off); the suite has 3 tests. _(updated 2026-12-19, sync S-109)_ FEAT-040 (our branch `feat/banc-http2`,
 `d61f94f`, 0.47.0, not pushed): the bench is served like production — Caddy 2.8.4 (production's image) in Docker in

@@ -8,6 +8,41 @@ Format: date · what changed · affected areas · verification · newly discover
 
 ---
 
+## 2026-12-27 — Sync S-127: our 0.53.1, the two failures of PR #83's first CI fixed (FEAT-046)
+
+PR #83's first CI, on `bb10629` (0.53.0), found two new failures of our branch, fixed on it with the tests unchanged:
+on Windows, Vitest could not load the courier's compression script, whose `#!` line fails under CRLF line endings
+(the line removed, `729ce82`); on Linux's wider fonts, the sign-up's phone field ran past a 320 px window
+(`minWidth: 0`, `9601d7b`), reproduced on macOS by forcing Verdana. `verify --full` 13 of 13 on `9601d7b`; `TEST-18`
+passed in that CI. Counts unchanged (52 open, 53 resolved). Learned: measure layouts with a wider font before a push;
+no `#!` in a file Vitest imports.
+
+---
+
+## 2026-12-27 — Sync S-126: PR #78 merged (0.52.2 on `main`); our branch `feat/livreur-finitions` (FEAT-046, 0.53.0)
+
+The owner's Windows fix to the browser runner is on `main` (`d88b5e2`, 0.52.2). `main`'s CI then failed once on a
+browser test of the site whose tree had just passed (new `TEST-18`, Low), and the runner's own new test fails on macOS
+and runs nowhere automatically (new `TEST-19`, Low). Our branch, not pushed yet: the courier app finished with the plan
+— sign-up and « Devenir livreur » in the app (F-86), the screen kept on while working (R-20), the offline banner
+shared through the SDK, the web build precompressed (F-81), its screens measured at 7 widths (R-25); `verify --full`
+13 of 13 on the branch up to date with `main`. Notes on `FE-18` and `COUR-01`, both open. Counts 50 → 52 open, 53
+resolved. Learned: the same tree can pass on the pull request and fail on `main` minutes later; a merge on green
+checks still needs `main`'s run read afterwards.
+
+---
+
+## 2026-12-26 — Sync S-125: PR #82 merged (0.52.1 on `main`)
+
+The customer site finished with the plan is on `main` (`9473ae1`, its tree identical to the commit whose checks
+passed); `main`'s CI and Security passed after the merge. Resolved on `main`: `FE-06`, `FE-07` (T-408 done) and
+`FE-15`, as planned at the merge, and three findings whose status had gone stale — `TEST-13` (four night runs green
+since its fix), `TEST-16` and `TEST-17` (12 CI runs in a row). `TEST-10`: two of three Windows runs with F-70's
+change. Counts 56 → 50 open, 47 → 53 resolved. Learned: the findings left « open until more runs » need their runs
+counted at each merge record; nothing else does it.
+
+---
+
 ## 2026-12-26 — Sync S-124: our 0.52.1, F-70 ticked on PR #82's Windows run
 
 PR #82 (FEAT-045, the site) passed every GitHub check on `0e45cf2`. Its Windows run: SPEC-029-03-SC01 535 ms (up to

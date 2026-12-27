@@ -1,6 +1,11 @@
-import { createApiClient, djafatAppUrl, webLocksMutex, type DjafatApp } from '@djafat/sdk';
+import {
+  createApiClient,
+  djafatAppUrl,
+  watchedFetch,
+  webLocksMutex,
+  type DjafatApp,
+} from '@djafat/sdk';
 import { clearSession, getAccessToken, getRefreshToken, updateTokens } from './auth-storage';
-import { watchedFetch } from './connectivity';
 import { sharedRead, withSharedRead } from './shared-reads';
 
 const publicBaseUrl = process.env['NEXT_PUBLIC_API_BASE_URL'] ?? 'http://localhost:3001/v1';

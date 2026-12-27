@@ -1,7 +1,13 @@
 // @vitest-environment jsdom
 import { act, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { BACK_FOR_MS, CHECK_EVERY_MS, resetConnectivity, watchedFetch } from '@/lib/connectivity';
+// FEAT-046 (SPEC-046-05-SC05): the module now lives in the SDK, shared with the courier app.
+import {
+  CONNECTIVITY_BACK_FOR_MS,
+  CONNECTIVITY_CHECK_EVERY_MS,
+  resetConnectivity,
+  watchedFetch,
+} from '@djafat/sdk';
 import { OfflineBanner } from './OfflineBanner';
 
 /** FEAT-042 (SPEC-042-03): the offline banner, in the site's bar. */
@@ -58,7 +64,7 @@ describe('OfflineBanner — le bandeau hors connexion (FEAT-042)', () => {
     expect(fake.health).toHaveBeenCalledTimes(1);
     expect(screen.getByRole('status')).toHaveTextContent(BACK);
     act(() => {
-      vi.advanceTimersByTime(BACK_FOR_MS);
+      vi.advanceTimersByTime(CONNECTIVITY_BACK_FOR_MS);
     });
     expect(screen.getByRole('status')).toBeEmptyDOMElement();
   });
@@ -69,11 +75,11 @@ describe('OfflineBanner — le bandeau hors connexion (FEAT-042)', () => {
     render(<OfflineBanner />);
     goOffline();
     await act(async () => {
-      await vi.advanceTimersByTimeAsync(CHECK_EVERY_MS);
+      await vi.advanceTimersByTimeAsync(CONNECTIVITY_CHECK_EVERY_MS);
     });
     expect(screen.getByRole('status')).toHaveTextContent(OFFLINE);
     await act(async () => {
-      await vi.advanceTimersByTimeAsync(CHECK_EVERY_MS);
+      await vi.advanceTimersByTimeAsync(CONNECTIVITY_CHECK_EVERY_MS);
     });
     expect(fake.health).toHaveBeenCalledTimes(2);
     expect(screen.getByRole('status')).toHaveTextContent(BACK);

@@ -5,19 +5,10 @@
  */
 export {
   OTHER_NEIGHBOURHOOD,
-  VEHICLE_CHOICES,
-  // FEAT-045 (SPEC-045-01 R2): no choice of account on the site — the link's type, or a customer.
-  accountTypeFromQuery,
-  courierSignupFields,
-  registrationRequest,
   restaurantSignupFields,
   signupFieldErrors,
   signupDoneText,
-  validateCourierFields,
   validateRestaurantFields,
-  type AccountType,
-  type CourierField,
-  type CourierFieldValues,
   type RestaurantField,
   type RestaurantFieldValues,
   COMING_SOON,
@@ -62,7 +53,51 @@ export {
   type FieldChecks,
   type PasswordRule,
 } from '@djafat/sdk';
-import { signupDoneText } from '@djafat/sdk';
+import {
+  accountTypeFromQuery,
+  registrationRequest,
+  signupDoneText,
+  type CourierFieldValues,
+  type RegisterFormValues,
+  type RegistrationRequest,
+  type RestaurantFieldValues,
+} from '@djafat/sdk';
+
+/**
+ * FEAT-046 (SPEC-046-03): the sign-ups the site still makes — a customer's, and a restaurant's from
+ * the restaurant console's link until F-87 moves it there. The courier signs up in the courier app
+ * (SPEC-046-01).
+ */
+export type SiteSignupType = 'customer' | 'restaurant';
+
+/**
+ * SPEC-046-03 R1, R3: `?inscription=restaurant` opens the restaurant's two steps; anything else —
+ * `livreur` included, the courier app's old link — the customer's form (FEAT-045, SPEC-045-01 R2).
+ */
+export function siteSignupType(query: unknown): SiteSignupType {
+  return accountTypeFromQuery(query) === 'restaurant' ? 'restaurant' : 'customer';
+}
+
+/** The courier's part of the SDK's request: never filled on the site (SPEC-046-03 R4). */
+const NO_COURIER: CourierFieldValues = {
+  vehicle: null,
+  neighbourhood: '',
+  neighbourhoodOther: '',
+  birthDate: '',
+  acceptTerms: false,
+};
+
+/**
+ * `POST /auth/register`'s body for the site's sign-ups: the SDK's, which the apps share — a
+ * customer's four fields (SPEC-022-01-SC03), a restaurant's with its type and fields.
+ */
+export function siteRegistrationRequest(
+  type: SiteSignupType,
+  account: RegisterFormValues,
+  restaurant: RestaurantFieldValues,
+): RegistrationRequest {
+  return registrationRequest(type, account, NO_COURIER, restaurant);
+}
 
 /** The account page (FEAT-020-Q04). */
 export const COMPTE_PATH = '/compte';
@@ -112,11 +147,11 @@ export function compteHref(redirect: string | null | undefined, tab?: 'inscripti
 
 /**
  * FEAT-042 (SPEC-042-04-SC03): the sign-up's title as the site shows it — without the SDK's leading
- * emoji (« ✅ Compte livreur créé »), the site drawing its own check. The Expo app keeps the SDK's
- * text as it is.
+ * emoji (« ✅ Compte restaurant créé »), the site drawing its own check. The Expo app keeps the SDK's
+ * text as it is. FEAT-046 (SPEC-046-03 R4): the restaurant's only — the courier's is in its app.
  */
-export function signupDoneTitle(kind: 'courier' | 'restaurant', restaurantName: string): string {
-  return signupDoneText(kind, restaurantName).title.replace(
+export function signupDoneTitle(restaurantName: string): string {
+  return signupDoneText('restaurant', restaurantName).title.replace(
     /^\p{Extended_Pictographic}\uFE0F?\s*/u,
     '',
   );

@@ -278,6 +278,99 @@ describe('SPEC-021-02 — team apps login rules', () => {
 });
 
 // FEAT-023 — docs/features/FEAT-023-whatsapp-gratuit (SPEC-023-07).
+describe('SPEC-046-02 — the courier app holds a refused session instead of refusing it', () => {
+  function holdingKeeper() {
+    const held: SignedIn[] = [];
+    const { keeper, saveSession, saveDeviceToken } = keeperFor('courier');
+    return {
+      keeper: { ...keeper, holdDenied: (session: SignedIn) => void held.push(session) },
+      held,
+      saveSession,
+      saveDeviceToken,
+    };
+  }
+
+  it('SPEC-046-02-SC03 — every way in hands the refused session to holdDenied, and still stores nothing', async () => {
+    const { keeper, held, saveSession, saveDeviceToken } = holdingKeeper();
+    const customer = signedIn(['customer'], 'device-1');
+
+    const outcomes = [
+      await teamPasswordLogin(
+        { passwordLogin: async () => ({ status: 'signed_in', ...customer }) },
+        { email: 'hawa@djafat.td', password: 'Baobab-Moursal-77', deviceToken: null },
+        keeper,
+      ),
+      await teamVerifyCode(
+        { verifyLoginCode: async () => customer },
+        { challengeId: 'ch-1', code: '123456', rememberDevice: true },
+        keeper,
+      ),
+      await teamResetPassword(
+        { resetPassword: async () => customer },
+        {
+          email: 'hawa@djafat.td',
+          code: '123456',
+          password: 'Baobab-Moursal-77',
+          confirm: 'Baobab-Moursal-77',
+        },
+        keeper,
+      ),
+      await teamVerifyPhoneCode(
+        { verifyPhoneLoginCode: async () => customer },
+        { channel: 'sms', phone: PHONE, code: '123456' },
+        keeper,
+      ),
+      await teamWhatsappSignIn({ status: 'signed_in', ...customer }, keeper),
+    ];
+
+    expect(outcomes).toEqual([
+      { kind: 'denied' },
+      'denied',
+      { kind: 'denied' },
+      'denied',
+      'denied',
+    ]);
+    // The held session is the one the server gave, device token included (saved only at the end, R4).
+    expect(held).toHaveLength(5);
+    expect(
+      held.every((session) => session.refresh === 'ref-1' && session.deviceToken === 'device-1'),
+    ).toBe(true);
+    expect(saveSession).not.toHaveBeenCalled();
+    expect(saveDeviceToken).not.toHaveBeenCalled();
+  });
+
+  it('SPEC-046-02-SC03 — an account with the role is kept as before: holdDenied is never called', async () => {
+    const { keeper, held, saveSession, saveDeviceToken } = holdingKeeper();
+    const courier = signedIn(['customer', 'courier'], 'device-2');
+
+    const outcome = await teamVerifyPhoneCode(
+      { verifyPhoneLoginCode: async () => courier },
+      { channel: 'sms', phone: PHONE, code: '123456' },
+      keeper,
+    );
+
+    expect(outcome).toBe('signed_in');
+    expect(held).toEqual([]);
+    expect(saveSession).toHaveBeenCalledWith(courier);
+    expect(saveDeviceToken).toHaveBeenCalledWith('device-2');
+  });
+
+  it('SPEC-046-02-SC03 — the consoles give no holdDenied: refused and cleared exactly as before (R7)', async () => {
+    const { keeper, saveSession, clearSession } = keeperFor('admin', { clearsOnRefusal: true });
+
+    const outcome = await teamVerifyPhoneCode(
+      { verifyPhoneLoginCode: async () => signedIn(['customer']) },
+      { channel: 'sms', phone: PHONE, code: '123456' },
+      keeper,
+    );
+
+    expect(outcome).toBe('denied');
+    expect('holdDenied' in keeper).toBe(false);
+    expect(clearSession).toHaveBeenCalledTimes(1);
+    expect(saveSession).not.toHaveBeenCalled();
+  });
+});
+
 describe('SPEC-023-07 — WhatsApp in the team apps’ login', () => {
   // SPEC-023-07-SC01
   it('SPEC-023-07-SC01 — the session a WhatsApp wait ends with is kept for an account with the role, as any login', async () => {

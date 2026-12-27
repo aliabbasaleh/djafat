@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState, type ChangeEvent } from 'react';
 import { PageLink as Link } from '@djafat/ui';
-import { ndjamenaDate } from '@djafat/core';
 import { WHATSAPP_TEXT, afterSignup, whatsappForeignIntro, type SignedIn } from '@djafat/sdk';
 import { StepIn, SuccessCheck, Text } from '@djafat/ui';
 import {
@@ -13,17 +12,14 @@ import {
   FieldSuggestion,
   Icon,
   Input,
-  Radio,
 } from '@/components/ui-client';
 import { api } from '@/lib/api';
 import {
   DIAL_CODE,
   SIGNUP_STEP_FIELDS,
   SUMMARY_MIN_FIELDS,
-  VEHICLE_CHOICES,
   OTHER_NEIGHBOURHOOD,
   accountErrorMessage,
-  accountTypeFromQuery,
   checkOnBlur,
   checkOnChange,
   checkOnSubmit,
@@ -36,17 +32,16 @@ import {
   passwordChecklist,
   phoneFieldShowsDialCode,
   problemsTitle,
-  registrationRequest,
   signupFieldErrors,
-  validateCourierFields,
+  siteRegistrationRequest,
+  siteSignupType,
   validateRegisterForm,
   validateRestaurantFields,
   withServerErrors,
-  type AccountType,
-  type CourierFieldValues,
   type FieldChecks,
   type RegisterFormValues,
   type RestaurantFieldValues,
+  type SiteSignupType,
 } from '@/lib/account';
 import { focusField, focusFirstInvalid } from './focus';
 import { CodeStep } from './CodeStep';
@@ -59,13 +54,14 @@ import styles from './account.module.css';
 interface RegisterPanelProps {
   /** A customer: the session is kept and the visitor goes on (FEAT-020, unchanged). */
   readonly onSignedIn: (result: SignedIn) => void;
-  /** A courier or a restaurant: the session is kept, the « what next » screen stays (SPEC-022-02 R6). */
+  /** A restaurant: the session is kept, the « what next » screen stays (SPEC-022-03 R4). */
   readonly onSignedUp: (result: SignedIn) => void;
   /** « Se connecter » under a number that already has an account. */
   readonly onGoToLogin: () => void;
   /**
-   * `?inscription=livreur | restaurant` (SPEC-022-01 R6): the sign-up links of the courier app and
-   * the restaurant console. Anything else, or nothing, is a customer's (FEAT-045, SPEC-045-01 R2).
+   * `?inscription=restaurant` (SPEC-022-01 R6): the restaurant console's sign-up link. Anything
+   * else, or nothing, is a customer's (FEAT-045, SPEC-045-01 R2) — `livreur` too since FEAT-046
+   * (SPEC-046-03 R1): the courier signs up in the courier app.
    */
   readonly initialType?: string | null;
   /** FEAT-023 (SPEC-023-05 R4): the number that wrote on WhatsApp, already filled in. */
@@ -76,14 +72,12 @@ interface RegisterPanelProps {
 
 type Field =
   | keyof RegisterFormValues
-  | 'vehicle'
   | 'neighbourhood'
   | 'neighbourhoodOther'
-  | 'birthDate'
   | 'acceptTerms'
   | 'restaurantName';
 
-/** FEAT-029 (SPEC-029-04 R2): a courier or a restaurant fills « Vous », then their activity. */
+/** FEAT-029 (SPEC-029-04 R2): a restaurant fills « Vous », then its restaurant. */
 type Part = 'account' | 'details';
 
 /**
@@ -97,31 +91,17 @@ const FIELD_TO_FOCUS: Readonly<Record<Exclude<FocusTarget, 'title'>, string>> = 
 };
 
 interface SignupValues {
-  readonly type: AccountType;
+  readonly type: SiteSignupType;
   readonly account: RegisterFormValues;
-  readonly courier: CourierFieldValues;
   readonly restaurant: RestaurantFieldValues;
 }
 
 const EMPTY: RegisterFormValues = { fullName: '', phone: '', email: '', password: '', confirm: '' };
-const EMPTY_COURIER: CourierFieldValues = {
-  vehicle: null,
-  neighbourhood: '',
-  neighbourhoodOther: '',
-  birthDate: '',
-  acceptTerms: false,
-};
 const EMPTY_RESTAURANT: RestaurantFieldValues = {
   restaurantName: '',
   neighbourhood: '',
   neighbourhoodOther: '',
   acceptTerms: false,
-};
-
-const TITLES: Record<AccountType, string> = {
-  customer: 'Client',
-  courier: 'Livreur',
-  restaurant: 'Restaurant',
 };
 
 /** SPEC-029-04 R8: how long « Compte créé » stays before a customer goes on. */
@@ -138,13 +118,13 @@ function typedPhone(e: ChangeEvent<HTMLInputElement>): string {
 /**
  * « Créer un compte » (FEAT-020-VIS02; FEAT-022, SPEC-022-01 to 03): the
  * customer's form of FEAT-020 — FEAT-045 (SPEC-045-01 R2): the site no longer
- * asks « Quel compte voulez-vous créer ? ». The courier's form (vehicle,
- * neighbourhood, birth date, terms) and the restaurant's (name, neighbourhood)
- * open only from the courier app's and the restaurant console's links
- * (`initialType`). Each is checked before sending (FEAT-024 rules included),
- * then the e-mail code.
+ * asks « Quel compte voulez-vous créer ? ». The restaurant's form (name,
+ * neighbourhood, terms) opens only from the restaurant console's link
+ * (`initialType`); FEAT-046 (SPEC-046-03): the courier's went to the courier
+ * app. Each is checked before sending (FEAT-024 rules included), then the
+ * e-mail code.
  *
- * FEAT-029: a courier or a restaurant fills two numbered steps (SPEC-029-04);
+ * FEAT-029: a restaurant fills two numbered steps (SPEC-029-04);
  * messages show when a field is left and go as soon as it is fixed, sending
  * lists the problems at the top (SPEC-029-02); the number is grouped, the
  * password's rules tick as they are met (SPEC-029-03); steps slide in.
@@ -158,7 +138,7 @@ export function RegisterPanel({
   methods,
 }: RegisterPanelProps) {
   /** Decided once: no choice of account on the site any more (FEAT-045, SPEC-045-01 R2). */
-  const [type] = useState<AccountType>(() => accountTypeFromQuery(initialType) ?? 'customer');
+  const [type] = useState<SiteSignupType>(() => siteSignupType(initialType));
   const [values, setValues] = useState<RegisterFormValues>(() => ({
     ...EMPTY,
     phone: initialPhone ?? '',
@@ -166,7 +146,6 @@ export function RegisterPanel({
   const [part, setPart] = useState<Part>('account');
   /** FEAT-023 (SPEC-023-06 R3): the session of a foreign number, waiting for its WhatsApp step. */
   const [confirming, setConfirming] = useState<SignedIn | null>(null);
-  const [courier, setCourier] = useState<CourierFieldValues>(EMPTY_COURIER);
   const [restaurant, setRestaurant] = useState<RestaurantFieldValues>(EMPTY_RESTAURANT);
   const [neighbourhoods, setNeighbourhoods] = useState<NeighbourhoodOption[] | null>(null);
   const [checks, setChecks] = useState<FieldChecks<Field>>({});
@@ -182,7 +161,8 @@ export function RegisterPanel({
   const [focusNext, setFocusNext] = useState<{ readonly target: FocusTarget } | null>(null);
   const [busy, setBusy] = useState(false);
   const [registration, setRegistration] = useState<{ id: string; email: string } | null>(null);
-  const [done, setDone] = useState<{ type: 'courier' | 'restaurant'; name: string } | null>(null);
+  /** SPEC-022-03 R4: a restaurant's account just created — its « what next », with its name. */
+  const [done, setDone] = useState<{ readonly name: string } | null>(null);
   /** SPEC-029-04 R8: a customer's account just created — « Compte créé », then on. */
   const [created, setCreated] = useState<SignedIn | null>(null);
   /** FEAT-024 (SPEC-024-04): the address already stopped once, and the suggestion shown. */
@@ -197,12 +177,12 @@ export function RegisterPanel({
    */
   const refused = useRef(new Set<Field>());
 
-  const stepped = type === 'courier' || type === 'restaurant';
-  const all: SignupValues = { type, account: values, courier, restaurant };
+  const stepped = type === 'restaurant';
+  const all: SignupValues = { type, account: values, restaurant };
 
-  // The neighbourhood list (SPEC-022-09 R5, public): once, when a courier or restaurant form opens.
+  // The neighbourhood list (SPEC-022-09 R5, public): once, when the restaurant's form opens.
   useEffect(() => {
-    if (type !== 'courier' && type !== 'restaurant') return;
+    if (type !== 'restaurant') return;
     if (neighbourhoods !== null) return;
     let cancelled = false;
     api.auth
@@ -231,10 +211,6 @@ export function RegisterPanel({
     if (ACCOUNT_FIELDS.has(field)) {
       return validateRegisterForm(v.account)[field as keyof RegisterFormValues] ?? null;
     }
-    if (v.type === 'courier') {
-      const errors = validateCourierFields(v.courier, ndjamenaDate(new Date()));
-      return errors[field as keyof typeof errors] ?? null;
-    }
     if (v.type === 'restaurant') {
       const errors = validateRestaurantFields(v.restaurant);
       return errors[field as keyof typeof errors] ?? null;
@@ -245,11 +221,8 @@ export function RegisterPanel({
   /** The fields on screen, in screen order (SPEC-029-02 R4, R5). */
   function screenFields(): readonly Field[] {
     if (!stepped || part === 'account') return SIGNUP_STEP_FIELDS.account;
-    const detail: readonly Field[] =
-      type === 'courier' ? SIGNUP_STEP_FIELDS.courier : SIGNUP_STEP_FIELDS.restaurant;
-    const neighbourhood = type === 'courier' ? courier.neighbourhood : restaurant.neighbourhood;
-    return detail.filter(
-      (f) => f !== 'neighbourhoodOther' || neighbourhood === OTHER_NEIGHBOURHOOD,
+    return SIGNUP_STEP_FIELDS.restaurant.filter(
+      (f) => f !== 'neighbourhoodOther' || restaurant.neighbourhood === OTHER_NEIGHBOURHOOD,
     );
   }
 
@@ -275,18 +248,13 @@ export function RegisterPanel({
     if (field === 'email') setEmailHint(null);
   };
 
-  const updateCourier = (field: Field, patch: Partial<CourierFieldValues>) => {
-    const next = { ...courier, ...patch };
-    setCourier(next);
-    changed(field, { courier: next });
-  };
   const updateRestaurant = (field: Field, patch: Partial<RestaurantFieldValues>) => {
     const next = { ...restaurant, ...patch };
     setRestaurant(next);
     changed(field, { restaurant: next });
   };
 
-  /** « Retour » from a courier's or a restaurant's second step (SPEC-029-04 R4). */
+  /** « Retour » from a restaurant's second step (SPEC-029-04 R4). */
   function back() {
     // The account's messages stay; the activity's go with its screen.
     setChecks(
@@ -341,7 +309,7 @@ export function RegisterPanel({
     try {
       // SPEC-022-01-SC03: a customer's request is FEAT-020's, no type added.
       const { registrationId } = await api.auth.register(
-        registrationRequest(type, values, courier, restaurant),
+        siteRegistrationRequest(type, values, restaurant),
       );
       setRegistration({ id: registrationId, email: values.email.trim().toLowerCase() });
     } catch (err) {
@@ -372,9 +340,9 @@ export function RegisterPanel({
       methods,
       whatsappStepDone: true,
     });
-    if (next === 'what_next' && (type === 'courier' || type === 'restaurant')) {
+    if (next === 'what_next' && type === 'restaurant') {
       onSignedUp(result);
-      setDone({ type, name: restaurant.restaurantName.trim() });
+      setDone({ name: restaurant.restaurantName.trim() });
     } else {
       // SPEC-029-04 R8: « Compte créé » for a moment, then the page asked for.
       setCreated(result);
@@ -384,7 +352,7 @@ export function RegisterPanel({
   if (done) {
     return (
       <StepIn key="done">
-        <SignupDone type={done.type} restaurantName={done.name} />
+        <SignupDone restaurantName={done.name} />
       </StepIn>
     );
   }
@@ -540,7 +508,7 @@ export function RegisterPanel({
         </button>
       )}
       <Input
-        label={type === 'customer' ? 'E-mail' : 'E-mail (votre identifiant)'}
+        label={stepped ? 'E-mail (votre identifiant)' : 'E-mail'}
         type="email"
         autoComplete="email"
         autoCapitalize="none"
@@ -615,8 +583,7 @@ export function RegisterPanel({
   const showSummary = summaryOn && fields.length >= SUMMARY_MIN_FIELDS && problems.length > 0;
   // FEAT-045 (SPEC-045-01 R2): two steps — no choice of account before them any more.
   const stepNumber = part === 'account' ? 1 : 2;
-  const title =
-    part === 'account' ? 'Vous' : type === 'courier' ? 'Votre activité' : 'Votre restaurant';
+  const title = part === 'account' ? 'Vous' : 'Votre restaurant';
 
   return (
     <StepIn key={`${type}-${part}`}>
@@ -643,9 +610,7 @@ export function RegisterPanel({
                   Retour
                 </button>
               )}
-              <p className={styles['stepCount']}>
-                Étape {stepNumber} sur 2 · {TITLES[type]}
-              </p>
+              <p className={styles['stepCount']}>Étape {stepNumber} sur 2 · Restaurant</p>
             </div>
             <div
               className={`${styles['progress']} ${styles[`progress${stepNumber}`]}`}
@@ -677,47 +642,6 @@ export function RegisterPanel({
         )}
 
         {(!stepped || part === 'account') && accountFields}
-
-        {type === 'courier' && part === 'details' && (
-          <>
-            <fieldset className={styles['choiceGroup']}>
-              <legend>Véhicule</legend>
-              {VEHICLE_CHOICES.map((choice, i) => (
-                <Radio
-                  key={choice.id}
-                  name="vehicle"
-                  label={choice.label}
-                  checked={courier.vehicle === choice.id}
-                  {...(i === 0 ? { 'data-field': 'vehicle' } : {})}
-                  {...(message('vehicle') ? { 'aria-invalid': true } : {})}
-                  onChange={() => updateCourier('vehicle', { vehicle: choice.id })}
-                />
-              ))}
-            </fieldset>
-            {fieldError('vehicle')}
-            <NeighbourhoodField
-              {...neighbourhoodProps(
-                courier,
-                (field, patch) => updateCourier(field, patch),
-                'Quartier où vous travaillez',
-              )}
-            />
-            <Input
-              label="Date de naissance"
-              type="date"
-              helpText="Il faut avoir au moins 18 ans."
-              value={courier.birthDate}
-              onChange={(e) => updateCourier('birthDate', { birthDate: e.target.value })}
-              onBlur={() => left('birthDate')}
-              data-field="birthDate"
-              {...errorProp('birthDate')}
-              required
-            />
-            {terms(courier.acceptTerms, (acceptTerms) =>
-              updateCourier('acceptTerms', { acceptTerms }),
-            )}
-          </>
-        )}
 
         {type === 'restaurant' && part === 'details' && (
           <>

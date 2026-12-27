@@ -407,6 +407,13 @@ _(updated 2026-12-26, sync S-123)_ Now `c1f47e2`: `main` merged in twice (`70148
 (`c1f47e2`, the version and its journal line); the runner and its test unchanged since `c1d8309`. Every check passes,
 pnpm audit included (the documentation job skipped by scope). Our branch `feat/site-finitions` (0.52.0) leaves
 `run.mjs` alone; whichever merges second takes the next version.
+_(updated 2026-12-26, sync S-125)_ Our PR #82 merged first (`9473ae1`, 0.52.1), `run.mjs` untouched: #78 now conflicts
+with `main` only on `package.json` and `docs/ROADMAP.md` (`git merge-tree`), the version and its journal line.
+_(updated 2026-12-27, sync S-126)_ **Merged** on 2026-12-26 as `d88b5e2` (0.52.2), after `d8c5d7e` (`main` 0.52.1
+merged in, the version and its journal line; the runner and its test unchanged since `c1d8309`); `d88b5e2`'s tree
+is `d8c5d7e`'s. PR #78's checks on `d8c5d7e` passed (CI, Windows, Security); `main`'s CI on `d88b5e2` then failed
+once, on a browser test of the site ([`TEST-18`](FINDINGS.md#test-18)); Security passed. Its new `run.test.mjs`
+fails on macOS and nothing runs it ([`TEST-19`](FINDINGS.md#test-19)). The branch is still on GitHub.
 
 _(added 2026-12-25, sync S-122)_ **`security/plist-expo-audit`, new (the owner, 2026-12-23), PR #79** — BRANCH, read:
 `8c18756` from `769d4e6` (3 files, « 0.51.2 »). `pnpm.overrides` pins `plist` 5.0.1 (`GHSA-rwwr-mcmf-whxp`, high, Expo's

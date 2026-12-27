@@ -13,7 +13,9 @@ import { api } from './api';
 import { useAuth } from './auth-context';
 import { useForegroundLocationReporting } from './location';
 import { useCourierRealtime } from './realtime';
-import { inProgress, reportsPosition } from './home';
+import { inProgress, reportsPosition, stateAfterFailedRead } from './home';
+import { screenLock } from './keep-awake';
+import { useScreenKeptOn } from './screen-keeper';
 
 export type LiveState = 'loading' | 'ready' | 'error';
 
@@ -53,6 +55,9 @@ async function applicationOrNone(): Promise<CourierApplication | null> {
  * FEAT-033 (SPEC-033-02 R1, FEAT-033-Q25): mounted by `app/(app)/_layout.tsx`, above every screen
  * of the app, so the offer covers them all (the papers too); the tabs read again each time they
  * come back in front (`app/(app)/(tabs)/_layout.tsx`).
+ *
+ * FEAT-046: the same status keeps the screen on (SPEC-046-04 R1), and a read that got no answer
+ * at all once the data were read keeps them on screen (SPEC-046-05 R1).
  */
 export function CourierLiveProvider({ children }: { children: ReactNode }) {
   const { signOut } = useAuth();
@@ -65,7 +70,10 @@ export function CourierLiveProvider({ children }: { children: ReactNode }) {
   // Dispatch only offers a course to a courier whose position is fresh: report it while online,
   // and while the server holds the courier `busy` — during a delivery, and while an offer waits
   // (FEAT-033-Q29). The delivery screen relies on this too.
-  useForegroundLocationReporting(reportsPosition(profile?.status));
+  const working = reportsPosition(profile?.status);
+  useForegroundLocationReporting(working);
+  // FEAT-046 (SPEC-046-04 R1–R3): the same decision keeps the screen on, on the last status read.
+  useScreenKeptOn(working, screenLock);
   /** The last read asked: an older answer arriving after a newer one is dropped (FEAT-033 review). */
   const lastRead = useRef(0);
 
@@ -91,7 +99,8 @@ export function CourierLiveProvider({ children }: { children: ReactNode }) {
         return;
       }
       if (read !== lastRead.current) return;
-      setState('error');
+      // SPEC-046-05 R1, R2: no answer at all after a first read keeps the data; else the error.
+      setState((current) => stateAfterFailedRead(current, err));
     }
     // `signOut` keeps its identity (a `useCallback` without dependencies in `auth-context`).
   }, [signOut]);

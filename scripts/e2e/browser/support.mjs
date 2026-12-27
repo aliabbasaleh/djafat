@@ -2,7 +2,10 @@
 // (mock codes read in Redis, as the API scripts in scripts/e2e do), a TOTP code for the admin's
 // step-up, and a small Redis reader with no dependency. Dev/CI only: it reads mock codes.
 import { createHmac } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import https from 'node:https';
 import net from 'node:net';
+import { fileURLToPath } from 'node:url';
 
 /**
  * FEAT-040 (F-78): the addresses the browsers use — Caddy, the production server, in Docker, in
@@ -14,6 +17,38 @@ export const BACKEND = { api: 3321, web: 3320, admin: 3322, restaurant: 3323 };
 /** The tests' own calls (sign-ins, set-up) go straight to the API, without the test certificate. */
 export const API = `http://127.0.0.1:${BACKEND.api}/v1`;
 export const ORIGIN = (port) => `https://localhost:${port}`;
+
+/** FEAT-046: Caddy's test root certificate, where `run.mjs` copies it once Caddy has made it. */
+export const CADDY_CA = fileURLToPath(
+  new URL('../../../.cache/e2e/caddy-root.crt', import.meta.url),
+);
+
+/**
+ * FEAT-046 (SPEC-046-06): a GET through Caddy accepting only `acceptEncoding`, its certificate
+ * checked, and the body as sent — still compressed, its bytes counted as they travel.
+ */
+export function rawGet(url, acceptEncoding) {
+  return new Promise((resolve, reject) => {
+    const req = https.get(
+      url,
+      { ca: readFileSync(CADDY_CA), headers: { 'accept-encoding': acceptEncoding } },
+      (res) => {
+        const chunks = [];
+        res.on('data', (chunk) => chunks.push(chunk));
+        res.on('error', reject);
+        res.on('end', () =>
+          resolve({
+            status: res.statusCode ?? 0,
+            encoding: res.headers['content-encoding'] ?? null,
+            body: Buffer.concat(chunks),
+          }),
+        );
+      },
+    );
+    req.on('error', reject);
+    req.setTimeout(30_000, () => req.destroy(new Error(`no answer from ${url}`)));
+  });
+}
 
 /** Seeded test accounts (`apps/api/prisma/seed.ts`). */
 export const PHONES = {
@@ -123,4 +158,116 @@ export async function signedInContext(browser, app, session, options = {}) {
     [p, session.access, session.refresh, JSON.stringify(session.user)],
   );
   return context;
+}
+
+/**
+ * FEAT-046: the last code the mock e-mail provider "sent" to `email` (the sign-up's, a new
+ * device's, an address's to confirm), read in Redis as `signIn` reads the SMS ones.
+ */
+export async function emailCode(email) {
+  const raw = await redisGet(`otp:mock:email:${email}`);
+  if (!raw) throw new Error(`no mock e-mail code for ${email} — is EMAIL_PROVIDER=mock?`);
+  return raw.startsWith('{') ? JSON.parse(raw).code : raw;
+}
+
+let identities = 0;
+/**
+ * FEAT-046: a phone number and an address no account has, new at each run and at each call — a
+ * Chad mobile number (`+235 66 9…`, away from the seed's `+235 66 00 00 0x`) and a reserved
+ * domain (RFC 2606: nothing is ever sent there, even by mistake).
+ */
+export function newIdentity(tag) {
+  identities += 1;
+  const digits = String((Date.now() + identities * 7919) % 100_000).padStart(5, '0');
+  return {
+    phone: `+235669${digits}`,
+    typedPhone: `66 9${digits.slice(0, 1)} ${digits.slice(1, 3)} ${digits.slice(3)}`,
+    email: `livreur.${tag}.${Date.now().toString(36)}${identities}@example.com`,
+  };
+}
+
+/** FEAT-046: an account made through the routes — the sign-up, then its e-mail code. */
+export async function registerAccount(fields) {
+  const { registrationId } = await call(null, 'POST', '/auth/register', fields);
+  return call(null, 'POST', '/auth/register/verify', {
+    registrationId,
+    code: await emailCode(fields.email),
+  });
+}
+
+/** SPEC-046-07: the seven widths of R-25, each with a height of its kind of screen. */
+export const SEVEN_WIDTHS = [
+  { width: 320, height: 640 },
+  { width: 360, height: 780 },
+  { width: 390, height: 844 },
+  { width: 768, height: 1024 },
+  { width: 1024, height: 768 },
+  { width: 1366, height: 900 },
+  { width: 1920, height: 1080 },
+];
+
+/**
+ * FEAT-046 (SPEC-046-07 R1): what sticks out of the screen on show — every text, button, link
+ * and field stays inside the window (a pixel of slack), no text is wider than its own box, and
+ * the page does not scroll sideways. Left out: images (a photo its pane crops on purpose),
+ * whatever is hidden (`aria-hidden`, the screens behind the one on show), and a text cut on
+ * purpose with « … » (`text-overflow: ellipsis`, `-webkit-line-clamp`; FEAT-046-Q22). One line per
+ * offender; empty when the screen fits.
+ */
+export function overflowing(page) {
+  return page.evaluate(() => {
+    const width = document.documentElement.clientWidth;
+    const found = [];
+    if (document.documentElement.scrollWidth > width + 1) {
+      found.push(
+        `la page défile de côté : ${document.documentElement.scrollWidth} px pour ${width} px`,
+      );
+    }
+    const name = (el) =>
+      (el.getAttribute('aria-label') || el.textContent || el.tagName)
+        .trim()
+        .replace(/\s+/g, ' ')
+        .slice(0, 60);
+    const cutOnPurpose = (el) => {
+      for (let node = el; node && node !== document.body; node = node.parentElement) {
+        const style = getComputedStyle(node);
+        if (style.textOverflow === 'ellipsis') return true;
+        const clamp = style.webkitLineClamp || style.getPropertyValue('-webkit-line-clamp');
+        if (clamp && clamp !== 'none') return true;
+      }
+      return false;
+    };
+    const CONTROLS =
+      'button, a, input, textarea, select, [role="button"], [role="link"], [role="switch"], [role="checkbox"], [role="radio"], [role="tab"]';
+    for (const el of document.body.querySelectorAll('*')) {
+      if (el.closest('[aria-hidden="true"], svg, img, [role="img"]')) continue;
+      const ownText = [...el.childNodes].some(
+        (n) => n.nodeType === Node.TEXT_NODE && n.textContent.trim() !== '',
+      );
+      if (!ownText && !el.matches(CONTROLS)) continue;
+      if (!el.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true })) continue;
+      const rect = el.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) continue;
+      if (rect.left < -1 || rect.right > width + 1) {
+        found.push(
+          `« ${name(el)} » sort de la fenêtre : ${Math.round(rect.left)} à ${Math.round(rect.right)} px pour ${width} px`,
+        );
+        continue;
+      }
+      const inline = getComputedStyle(el).display === 'inline';
+      const field = el.matches('input, textarea, select');
+      if (
+        ownText &&
+        !inline &&
+        !field &&
+        el.scrollWidth > el.clientWidth + 1 &&
+        !cutOnPurpose(el)
+      ) {
+        found.push(
+          `« ${name(el)} » plus large que sa boîte : ${el.scrollWidth} px dans ${el.clientWidth} px`,
+        );
+      }
+    }
+    return found;
+  });
 }

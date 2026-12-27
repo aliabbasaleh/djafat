@@ -1,5 +1,5 @@
 import * as SecureStoreNative from 'expo-secure-store';
-import type { TeamSessionKeeper } from '@djafat/sdk';
+import type { SignedIn, TeamSessionKeeper } from '@djafat/sdk';
 import { Platform } from 'react-native';
 import { pickSessionStore } from './session-store';
 
@@ -102,10 +102,19 @@ export async function saveDeviceToken(token: string): Promise<void> {
   }
 }
 
-/** FEAT-021 (SPEC-021-02 R3): what the login screen does with a session — the `courier` role only. */
+/**
+ * FEAT-021 (SPEC-021-02 R3): what the login screen does with a session — the `courier` role only.
+ *
+ * FEAT-046 (SPEC-046-02 R1): an account without the role is not refused any more. `onDenied`
+ * receives its session, to hold in memory for « Devenir livreur avec ce compte »; nothing of it
+ * is stored — neither the session nor the device token, written only once it is a courier.
+ * Without `onDenied` (the sign-up, whose account is a courier), the refusal stands as before.
+ */
 export function courierSessionKeeper(
   signIn: (session: StoredSession) => Promise<void>,
+  options: { readonly onDenied?: (signedIn: SignedIn) => void } = {},
 ): TeamSessionKeeper {
+  const { onDenied } = options;
   return {
     hasAccess: (user) => hasCourierAccess(user),
     deniedMessage: 'Ce compte n’est pas enregistré comme livreur DJAFAT.',
@@ -116,5 +125,6 @@ export function courierSessionKeeper(
         user: { id: user.id, phone: user.phone, fullName: user.fullName, roles: user.roles },
       }),
     saveDeviceToken,
+    ...(onDenied ? { holdDenied: (signedIn: SignedIn) => onDenied(signedIn) } : {}),
   };
 }
