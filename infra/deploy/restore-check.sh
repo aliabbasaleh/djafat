@@ -72,7 +72,14 @@ cleanup() {
   fi
   rmdir "$LOCKDIR" 2>/dev/null || true
 }
-trap cleanup EXIT INT TERM HUP
+trap cleanup EXIT
+# A signal must END the run. A trap that only ran `cleanup` would let the shell resume
+# where it was interrupted once the handler returns (POSIX sh, dash included): the run
+# went on with its lock released and its scratch database gone, and could still reach
+# `write_result OK`. `exit` here runs the EXIT trap above, with the signal's usual code.
+trap 'exit 129' HUP
+trap 'exit 130' INT
+trap 'exit 143' TERM
 
 if ! mkdir "$LOCKDIR" 2>/dev/null; then
   echo "restore-check.sh est déjà en cours (verrou $LOCKDIR présent) — ce passage s'arrête, l'autre continue." >&2
@@ -103,25 +110,31 @@ fi
 [ -n "$DUMP" ] && [ -f "$DUMP" ] || fail "no backup file found"
 echo "restoring $DUMP into the scratch database $SCRATCH"
 
-# Every `sql`/`psql` call is itself guarded: an unexpected failure (Postgres down,
-# a column renamed, a query typo) must reach `fail`, never `set -u`'s undefined-variable
-# behaviour or a silent empty result treated as zero/false.
-sql() {
-  out=$($COMPOSE exec -T postgres psql -U djafat -d "$1" -tAc "$2" 2>&1) || {
-    fail "query failed against $1: $2 -- $out"
-  }
-  printf '%s' "$out"
+# Every query goes through `sql_into`: an unexpected failure (Postgres down, a column
+# renamed, a query typo) must reach `fail`, never a silent empty result treated as
+# zero/false. It stores the answer in the variable named by $1 instead of printing it,
+# so it is never called inside `$(...)`: there `fail` would only end the subshell — the
+# FAIL it wrote would be overwritten by the run's final OK. stderr is kept apart from
+# the answer (a `docker compose` warning must not end up inside a count).
+sql_into() { # VAR DB QUERY
+  _sql_err=$(mktemp) || fail "mktemp failed"
+  _sql_out=$($COMPOSE exec -T postgres psql -U djafat -d "$2" -tAc "$3" 2>"$_sql_err")
+  _sql_rc=$?
+  _sql_msg=$(cat "$_sql_err")
+  rm -f "$_sql_err"
+  [ "$_sql_rc" -eq 0 ] || fail "query failed against $2: $3 -- $_sql_msg"
+  eval "$1=\$_sql_out"
 }
 
 $COMPOSE exec -T postgres createdb -U djafat "$SCRATCH" 2>&1 || fail "createdb failed for $SCRATCH"
 $COMPOSE exec -T postgres pg_restore -U djafat -d "$SCRATCH" --exit-on-error < "$DUMP" 2>&1 \
   || fail "pg_restore failed on $DUMP"
 
-migrations=$(sql "$SCRATCH" "select count(*) from _prisma_migrations where finished_at is not null")
-live_migrations=$(sql "$LIVE_DB" "select count(*) from _prisma_migrations where finished_at is not null")
-users=$(sql "$SCRATCH" "select count(*) from users")
-unbalanced=$(sql "$SCRATCH" "select count(*) from (select 1 from ledger_entries group by entry_group, currency having sum(case when direction = 'debit' then amount_minor else -amount_minor end) <> 0) u")
-postgis=$(sql "$SCRATCH" "select postgis_lib_version()")
+sql_into migrations "$SCRATCH" "select count(*) from _prisma_migrations where finished_at is not null"
+sql_into live_migrations "$LIVE_DB" "select count(*) from _prisma_migrations where finished_at is not null"
+sql_into users "$SCRATCH" "select count(*) from users"
+sql_into unbalanced "$SCRATCH" "select count(*) from (select 1 from ledger_entries group by entry_group, currency having sum(case when direction = 'debit' then amount_minor else -amount_minor end) <> 0) u"
+sql_into postgis "$SCRATCH" "select postgis_lib_version()"
 
 echo "migrations: $migrations (live: $live_migrations) · users: $users · unbalanced ledger groups: $unbalanced · PostGIS $postgis"
 case "$migrations" in '' | *[!0-9]*) fail "migrations count unreadable: '$migrations'" ;; esac
@@ -139,24 +152,28 @@ STAMP="${STAMP#djafat-}"
 FILES="backups/uploads-$STAMP.tar.gz"
 KEYS=""
 
-if [ "$(sql "$SCRATCH" "select to_regclass('public.courier_applications') is not null")" = "t" ]; then
-  KEYS="$KEYS
-$(sql "$SCRATCH" "select k from (
+sql_into has_applications "$SCRATCH" "select to_regclass('public.courier_applications') is not null"
+if [ "$has_applications" = "t" ]; then
+  sql_into application_keys "$SCRATCH" "select k from (
       select unnest(array[face_photo_key, id_card_photo_key, driving_licence_photo_key,
         vehicle_registration_photo_key, insurance_photo_key, plate_photo_key]) as k from courier_applications
       union all
       select unnest(array[registry_photo_key, owner_id_photo_key]) from restaurant_applications
-    ) refs where k is not null")"
+    ) refs where k is not null"
+  KEYS="$KEYS
+$application_keys"
 fi
 
 # FEAT-030.B (SPEC-030-02): the company's own RCCM/NIF documents, once that migration has
 # landed — checked by column existence, not by assuming the migration is on every backup
 # this script ever runs against (a backup taken before it merged has no such columns yet).
-if [ "$(sql "$SCRATCH" "select count(*) from information_schema.columns where table_name = 'company_profile' and column_name in ('rccm_document_key', 'nif_document_key')")" = "2" ]; then
-  KEYS="$KEYS
-$(sql "$SCRATCH" "select k from (
+sql_into company_document_columns "$SCRATCH" "select count(*) from information_schema.columns where table_name = 'company_profile' and column_name in ('rccm_document_key', 'nif_document_key')"
+if [ "$company_document_columns" = "2" ]; then
+  sql_into company_keys "$SCRATCH" "select k from (
       select unnest(array[rccm_document_key, nif_document_key]) as k from company_profile
-    ) refs where k is not null")"
+    ) refs where k is not null"
+  KEYS="$KEYS
+$company_keys"
 fi
 
 KEYS=$(printf '%s\n' "$KEYS" | sed '/^$/d')

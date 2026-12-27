@@ -182,31 +182,31 @@ teardown
 #     `pg_database` après coup) ;
 #   - `backups/.restore-check` contient `FAIL ...` (jamais l'ancien `OK` laissé par le test) ;
 #   - `LIVE_DB` inchangée (3 000 000 lignes avant/après, à l'identique).
-# Observation annexe (pas une violation des quatre garanties ci-dessus) : le trap ne force
-# pas `exit` après avoir nettoyé, donc le script continue d'exécuter ses requêtes SQL
-# suivantes contre la base scratch déjà supprimée avant d'atteindre son propre `fail()`
-# non encapsulé qui termine réellement le script — le résultat final reste correct, mais
-# le message de `.restore-check` est celui de la DERNIÈRE requête ratée, pas de la
-# première (perte de précision diagnostique, pas de risque financier ni de sécurité).
+# Observation annexe, corrigée le 27 déc. 2026 : le trap ne forçait pas `exit` après avoir
+# nettoyé, et le script reprenait là où le signal l'avait interrompu. Pendant `pg_restore`
+# il finissait par échouer (sa base scratch avait disparu) ; plus tard, il pouvait écrire
+# `OK` et sortir en 0 (scénario 10). Les signaux sortent maintenant du script (129/130/143).
 #
-# Faute de pouvoir cibler ce PID de façon fiable depuis CET hôte de test (Windows/MSYS),
-# ce scénario reste annoncé NON TESTÉ ici plutôt que forcé en PASS ou en FAIL — la preuve
-# réelle ci-dessus, obtenue sur un vrai noyau Linux plutôt que sur le serveur de production
-# (jamais touché), en tient lieu.
+# Sous Linux, ce scénario est un vrai test : PASS ou FAIL. Il reste NON TESTÉ sous
+# Windows/MSYS seulement, pour la raison ci-dessus.
 setup
 stamp=$(make_good_dump)
 printf 'OK %s a-stale-previous-pass.dump\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > "$WORK/backups/.restore-check"
-( cd "$WORK" && sh ./restore-check.sh >/tmp/int-out.$$ 2>&1 ) &
+# `exec`: `$!` must be restore-check.sh itself, not a subshell waiting for it — a
+# signal sent to that subshell never reached the script. Then wait for the script to
+# really end: the stale OK above is already in the file, so polling for a non-empty
+# result proved nothing (27 déc. 2026, both found by running this under dash).
+( cd "$WORK" && exec sh ./restore-check.sh >/tmp/int-out.$$ 2>&1 ) &
 job_pid=$!
 sleep 1
 kill -TERM "$job_pid" 2>/dev/null
-# generous: a real docker exec round trip for pg_restore, not an in-process callback
-i=0
-while [ $i -lt 25 ] && [ ! -s "$WORK/backups/.restore-check" ]; do sleep 1; i=$((i + 1)); done
+wait "$job_pid"
 scratch_left=$($COMPOSE exec -T postgres psql -U djafat -d postgres -tAc "select count(*) from pg_database where datname like 'djafat_restore_check_%'" 2>/dev/null | tr -d ' \r\n')
 lock_left=$([ -d "$WORK/backups/.restore-check.lock" ] && echo 1 || echo 0)
 if grep -q '^FAIL ' "$WORK/backups/.restore-check" && ! grep -q 'a-stale-previous-pass' "$WORK/backups/.restore-check" && [ "${scratch_left:-0}" = "0" ] && [ "$lock_left" = "0" ]; then
   assert_pass "interruption (SIGTERM) -> FAIL enregistré (jamais l'ancien OK), scratch et verrou nettoyés"
+elif ! case "$(uname -s)" in MINGW* | MSYS* | CYGWIN*) true ;; *) false ;; esac; then
+  assert_fail "interruption (SIGTERM) sous Linux : scratch_left=$scratch_left lock_left=$lock_left, résultat=$(cat "$WORK/backups/.restore-check" 2>/dev/null || echo '(aucun)') --- $(cat /tmp/int-out.$$ 2>/dev/null)"
 else
   assert_skip "interruption (SIGTERM) -> non vérifiable sous Windows/MSYS (limitation de la plateforme de test, voir commentaire ci-dessus) ; à revérifier sur le serveur Ubuntu réel. État observé : scratch_left=$scratch_left lock_left=$lock_left, résultat=$(cat "$WORK/backups/.restore-check" 2>/dev/null || echo '(aucun)')"
 fi
@@ -257,6 +257,65 @@ if [ "$code" -ne 0 ] && printf '%s' "$out" | grep -q "the database refers to pho
   assert_pass "clé RCCM référencée, archive absente -> FAIL détecté (colonnes vérifiées dynamiquement)"
 else
   assert_fail "clé RCCM référencée (code=$code) --- $out"
+fi
+teardown
+
+# ── 9. a check query fails AFTER the counts passed (here: the photo keys, because
+#       `restaurant_applications` is missing from this dump) — the run must end FAIL.
+#       Before the fix, `fail` ran inside `$(...)`: it wrote FAIL, ended only the
+#       subshell, the photo check was skipped as "no photo referenced", and the run
+#       finished with OK and exit 0 (reproduced with dash, 27 déc. 2026). ──
+setup
+$COMPOSE exec -T postgres psql -U djafat -d postgres -c "drop database if exists djafat_nophotos_for_test;" >/dev/null 2>&1
+$COMPOSE exec -T postgres psql -U djafat -d postgres -c "create database djafat_nophotos_for_test template djafat;" >/dev/null 2>&1
+$COMPOSE exec -T postgres psql -U djafat -d djafat_nophotos_for_test -c "drop table restaurant_applications cascade;" >/dev/null 2>&1
+stamp=$(date -u +%Y-%m-%dT%H%M%S)
+$COMPOSE exec -T postgres pg_dump -U djafat -d djafat_nophotos_for_test -Fc > "$WORK/backups/djafat-$stamp.dump"
+$COMPOSE exec -T postgres psql -U djafat -d postgres -c "drop database djafat_nophotos_for_test;" >/dev/null 2>&1
+out=$(run_restore_check 2>&1)
+code=$?
+if [ "$code" -ne 0 ] && grep -q '^FAIL .*query failed' "$WORK/backups/.restore-check" && ! printf '%s' "$out" | grep -q "restore check OK"; then
+  assert_pass "requête de contrôle des photos en échec -> FAIL enregistré, jamais « OK »"
+else
+  assert_fail "requête de contrôle en échec (code=$code résultat=$(cat "$WORK/backups/.restore-check" 2>/dev/null)) --- $out"
+fi
+teardown
+
+# ── 10. SIGTERM AFTER the restore, while the photos archive is read — the run must
+#        stop there with FAIL. Before the fix the trap only cleaned up: the shell
+#        then resumed, the archive check passed and the run wrote OK, exit 0. `tar`
+#        is slowed down by a wrapper first in PATH so the signal lands inside that
+#        step. Needs a real Linux shell for `$!` (see scenario 6). ──
+setup
+stamp=$(make_good_dump)
+mkdir -p "$WORK/emptydir" "$WORK/bin"
+real_tar=$(command -v tar)
+( cd "$WORK/emptydir" && "$real_tar" -czf "$WORK/backups/uploads-$stamp.tar.gz" . )
+cat > "$WORK/bin/tar" <<EOF
+#!/bin/sh
+: > "$WORK/tar-started"
+sleep 4
+exec "$real_tar" "\$@"
+EOF
+chmod +x "$WORK/bin/tar"
+( cd "$WORK" && PATH="$WORK/bin:$PATH" exec sh ./restore-check.sh >"$WORK/out.txt" 2>&1 ) &
+job_pid=$!
+i=0
+# up to 5 min: each `docker compose exec` is a full round trip, a run takes ~90 s here
+while [ $i -lt 600 ] && [ ! -f "$WORK/tar-started" ]; do sleep 0.5; i=$((i + 1)); done
+if [ ! -f "$WORK/tar-started" ]; then
+  wait "$job_pid"
+  assert_fail "SIGTERM pendant la lecture de l'archive : l'étape n'a jamais été atteinte --- $(cat "$WORK/out.txt")"
+else
+  kill -TERM "$job_pid"
+  wait "$job_pid"
+  code=$?
+  lock_left=$([ -d "$WORK/backups/.restore-check.lock" ] && echo 1 || echo 0)
+  if [ "$code" -eq 143 ] && grep -q '^FAIL ' "$WORK/backups/.restore-check" && ! grep -q "restore check OK" "$WORK/out.txt" && [ "$lock_left" = "0" ]; then
+    assert_pass "SIGTERM après la restauration -> arrêt immédiat (143), FAIL enregistré, verrou libéré"
+  else
+    assert_fail "SIGTERM après la restauration (code=$code lock_left=$lock_left résultat=$(cat "$WORK/backups/.restore-check" 2>/dev/null)) --- $(cat "$WORK/out.txt")"
+  fi
 fi
 teardown
 
