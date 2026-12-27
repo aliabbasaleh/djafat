@@ -1,7 +1,7 @@
 import type { Job } from 'bullmq';
 import type { PoolClient } from 'pg';
 import { logger } from '../logger';
-import { withTransaction, pool } from '../db';
+import { withClient, withTransaction } from '../db';
 
 /**
  * Dispatch retry + offer expiry (Bloc 6, docs/25 §11, §15, §42). The worker
@@ -64,8 +64,9 @@ async function expireStaleOffers(): Promise<number> {
 
 /** Step 2: `searching_courier` deliveries with no active offer — attempt one more wave, widening the radius by `dispatch_attempts`. */
 async function retrySearching(): Promise<number> {
-  const client = await pool.connect();
-  try {
+  // `withClient`, not a bare `pool.connect()`: a connection lost while this
+  // tick holds it must fail the tick, not kill the worker (see db.ts).
+  return withClient(async (client) => {
     const initialRadius = await getIntSetting(client, 'dispatch_initial_radius_m', 3000);
     const maxRadius = await getIntSetting(client, 'dispatch_max_radius_m', 8000);
     const step = await getIntSetting(client, 'dispatch_radius_expansion_step_m', 2000);
@@ -172,9 +173,7 @@ async function retrySearching(): Promise<number> {
       });
     }
     return offered;
-  } finally {
-    client.release();
-  }
+  });
 }
 
 export async function dispatchRetryProcessor(): Promise<{
