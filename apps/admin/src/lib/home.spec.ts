@@ -3,7 +3,11 @@ import type { AdminOrderSummary } from '@djafat/sdk';
 import { formatMoney } from './format';
 import {
   TODAY_MAX_PAGES,
+  averageBasket,
+  basketTile,
+  couriersTile,
   ndjamenaMidnight,
+  readCouriersAtWork,
   readMoreToday,
   readToday,
   stuckLine,
@@ -11,6 +15,7 @@ import {
   todayTiles,
   todoLines,
   type HomeCounts,
+  type TodayFigures,
 } from './home';
 
 // FEAT-034 — docs/features/FEAT-034-console-admin (SPEC-034-01: the Accueil).
@@ -180,5 +185,90 @@ describe('SPEC-034-01 — l’Accueil', () => {
     expect(stuckLine(1)).toBe('1 événement bloqué');
     expect(stuckLine(0)).toBeNull();
     expect(stuckLine(null)).toBeNull();
+  });
+});
+
+// FEAT-047 — docs/features/FEAT-047-admin-fin-du-plan (SPEC-047-04: « Panier moyen », « Livreurs en ligne »).
+describe('SPEC-047-04 — the average basket and the couriers at work', () => {
+  const day = (delivered: number, minor: string, capped = false): TodayFigures => ({
+    placed: delivered,
+    delivered,
+    notThrough: 0,
+    deliveredAmount: xaf(minor),
+    capped,
+  });
+
+  it('SPEC-047-04-SC01 — 4 000 + 4 800 FCFA : « Panier moyen 4 400 FCFA » ; au franc le plus proche, la moitié vers le haut', () => {
+    expect(averageBasket(day(2, '8800'))).toEqual(xaf('4400'));
+    expect(basketTile(day(2, '8800'))).toEqual({
+      label: 'Panier moyen',
+      value: formatMoney(xaf('4400')),
+    });
+    expect(basketTile(day(2, '8800')).value).toMatch(/^4\s400\sFCFA$/u);
+    expect(averageBasket(day(3, '10001'))).toEqual(xaf('3334'));
+    expect(averageBasket(day(2, '6669'))).toEqual(xaf('3335'));
+  });
+
+  it('SPEC-047-04-SC02 — aucune livrée : « — » ; la journée au plafond : « environ »', () => {
+    expect(averageBasket(day(0, '0'))).toBeNull();
+    expect(basketTile(day(0, '0'))).toEqual({ label: 'Panier moyen', value: '—' });
+    expect(basketTile(day(250, '250000', true)).value).toBe(`environ ${formatMoney(xaf('1000'))}`);
+  });
+
+  it('SPEC-047-04-SC03 — 3 en ligne et 2 en course : « 5 », « dont 2 en course » ; puis 4 et 0 ; une lecture en échec : « — »', () => {
+    expect(couriersTile({ online: 3, busy: 2 })).toEqual({
+      label: 'Livreurs en ligne',
+      value: '5',
+      note: 'dont 2 en course',
+    });
+    expect(couriersTile({ online: 4, busy: 0 })).toEqual({
+      label: 'Livreurs en ligne',
+      value: '4',
+    });
+    expect(couriersTile('error')).toEqual({ label: 'Livreurs en ligne', value: '—' });
+    expect(couriersTile('loading')).toEqual({ label: 'Livreurs en ligne', value: '…' });
+  });
+
+  it('SPEC-047-04 « Erreurs et cas limites » — un total qui n’est pas un entier : « — »', () => {
+    expect(couriersTile({ online: Number.NaN, busy: 1 })).toEqual({
+      label: 'Livreurs en ligne',
+      value: '—',
+    });
+    expect(couriersTile({ online: 2, busy: -1 })).toEqual({
+      label: 'Livreurs en ligne',
+      value: '—',
+    });
+  });
+
+  it('SPEC-047-04 R4 — les quatre chiffres du jour ne changent pas', () => {
+    expect(todayTiles(day(2, '8800')).map((t) => t.label)).toEqual([
+      'Commandes passées',
+      'Livrées',
+      'Annulées ou refusées',
+      'Montant livré',
+    ]);
+  });
+
+  it('SPEC-047-04 R2 — deux totaux, `online` et `busy`, lus ensemble avec `limit=1` ; un échec : « error »', async () => {
+    const asked: Array<{ status: string; limit: number }> = [];
+    let pending = 0;
+    let together = 0;
+    const reading = await readCouriersAtWork(async (params) => {
+      asked.push(params);
+      pending += 1;
+      together = Math.max(together, pending);
+      await Promise.resolve();
+      pending -= 1;
+      return { total: params.status === 'online' ? 3 : 2 };
+    });
+    expect(asked).toEqual([
+      { status: 'online', limit: 1 },
+      { status: 'busy', limit: 1 },
+    ]);
+    expect(together).toBe(2);
+    expect(reading).toEqual({ online: 3, busy: 2 });
+    await expect(readCouriersAtWork(() => Promise.reject(new Error('down')))).resolves.toBe(
+      'error',
+    );
   });
 });

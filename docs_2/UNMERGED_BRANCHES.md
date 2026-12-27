@@ -413,14 +413,14 @@ _(updated 2026-12-27, sync S-126)_ **Merged** on 2026-12-26 as `d88b5e2` (0.52.2
 merged in, the version and its journal line; the runner and its test unchanged since `c1d8309`); `d88b5e2`'s tree
 is `d8c5d7e`'s. PR #78's checks on `d8c5d7e` passed (CI, Windows, Security); `main`'s CI on `d88b5e2` then failed
 once, on a browser test of the site ([`TEST-18`](FINDINGS.md#test-18)); Security passed. Its new `run.test.mjs`
-fails on macOS and nothing runs it ([`TEST-19`](FINDINGS.md#test-19)). The branch is still on GitHub.
+fails on macOS and nothing runs it ([`TEST-19`](FINDINGS.md#test-19)). The branch is still on GitHub. _(updated 2026-12-27, sync S-128)_ The branch was deleted on GitHub (seen at the fetch of 2026-12-27, its tip in `main`).
 
 _(added 2026-12-25, sync S-122)_ **`security/plist-expo-audit`, new (the owner, 2026-12-23), PR #79** — BRANCH, read:
 `8c18756` from `769d4e6` (3 files, « 0.51.2 »). `pnpm.overrides` pins `plist` 5.0.1 (`GHSA-rwwr-mcmf-whxp`, high, Expo's
 build tooling only). Its pnpm audit still fails on the seven advisories PR #80 accepts; the rest green. Contained in
 PR #80.
 _(updated 2026-12-26, sync S-123)_ **Merged** with PR #80 on 2026-12-26 (`8c18756` is in `50e7a1b`); the branch is
-still on GitHub.
+still on GitHub. _(updated 2026-12-27, sync S-128)_ The branch was deleted on GitHub (seen at the fetch of 2026-12-27, its tip in `main`).
 
 _(added 2026-12-25, sync S-122)_ **`security/audit-baseline-cron-domutils`, new (the owner, 2026-12-23), PR #80** —
 BRANCH, read: `8c18756`, `bc09edc`, `335e07a`, `dc15e47` from `769d4e6` (7 files, « 0.51.3 »). Seven advisories accepted
@@ -430,7 +430,7 @@ examined, what was not verified) and sets `engines.node` to `^20.19.0 || >=22.12
 (README, `docs/36-pilot-e2e-scenario.md`, `docs/TRAVAILLER-EN-LOCAL.md`). Every check passes, pnpm audit included;
 mergeable. Until it merges, pnpm audit fails on every pull request (`DEP-01`).
 _(updated 2026-12-26, sync S-123)_ **Merged** on 2026-12-26 as `50e7a1b` (0.51.3); `main`'s CI and Security runs on it
-passed. The branch is still on GitHub.
+passed. The branch is still on GitHub. _(updated 2026-12-27, sync S-128)_ The branch was deleted on GitHub (seen at the fetch of 2026-12-27, its tip in `main`).
 
 _(added 2026-12-25, sync S-122)_ **`docs/plan-commercial-p0-revision`, new (the owner, 2026-12-23), PR #81** — BRANCH,
 read: `68e20dc`, `549bac7` from `769d4e6` (`docs/PLAN-DE-SUIVI.md` only, +400 lines, no version). The CTO review of
@@ -443,7 +443,7 @@ and an alert subset of F-45 (« no courier found », « delivery failed »), P0 
 checks pass; pnpm audit fails (`DEP-01`).
 _(updated 2026-12-26, sync S-123)_ `main` merged in (`a926c73`), then `58165f4` (« 0.51.4 »: the plan records #80's
 merge — an exception, not a fix, its review of 2027-01-05 to hold — and the journal line); **merged** on 2026-12-26 as
-`97ac125`, `main`'s CI and Security runs passed. The branch is still on GitHub.
+`97ac125`, `main`'s CI and Security runs passed. The branch is still on GitHub. _(updated 2026-12-27, sync S-128)_ The branch was deleted on GitHub (seen at the fetch of 2026-12-27, its tip in `main`).
 
 ## 3. `claude/compassionate-franklin-k23vcj` (41 commits) — merged into `main` on 2026-11-13 (`46d8cae`, sync S-007); branch deleted on 2026-11-28 (sync S-056)
 

@@ -8,6 +8,17 @@ Format: date · what changed · affected areas · verification · newly discover
 
 ---
 
+## 2026-12-27 — Sync S-128: PR #83 merged (0.53.1 on `main`); `TEST-10` resolved
+
+The courier app finished with the plan is on `main` (`7b0484a`, its tree the one whose checks all passed); `main`'s
+CI and Security passed after the merge, the browser journey included. `TEST-10` resolved: three Windows runs in a row
+with F-70's change passed (the slowest sign-in test 1.63, 1.53 and 1.48 s against 5 s). `FE-18` and `COUR-01` stay
+open, their courier parts on `main`. The owner's four merged branches (PR #78 to #81) were deleted on GitHub,
+their tips in `main`. Counts 52 → 51 open, 53 → 54 resolved. Learned: a run that stops at its first
+failing package says nothing about the packages after it.
+
+---
+
 ## 2026-12-27 — Sync S-127: our 0.53.1, the two failures of PR #83's first CI fixed (FEAT-046)
 
 PR #83's first CI, on `bb10629` (0.53.0), found two new failures of our branch, fixed on it with the tests unchanged:

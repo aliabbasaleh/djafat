@@ -154,7 +154,9 @@ export function setDeviceToken(token: string): void {
  */
 export const adminSessionKeeper: TeamSessionKeeper = {
   hasAccess: (user) => hasAdminAccess(user),
-  deniedMessage: 'Ce compte n’a pas accès à l’administration DJAFAT.',
+  // FEAT-047 (SPEC-047-02 R1): the refusal says how to get the access (a role given by an admin).
+  deniedMessage:
+    'Ce compte n’a pas accès à l’administration DJAFAT. Pour l’obtenir, un administrateur doit lui donner un rôle.',
   clearSession,
   saveSession: ({ access, refresh, user }) =>
     setSession({

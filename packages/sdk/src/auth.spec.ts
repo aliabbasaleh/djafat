@@ -127,3 +127,60 @@ describe('SPEC-004-01 — api.auth.signOut revokes then always clears', () => {
     expect(cleared).toBe(true);
   });
 });
+
+// FEAT-047 — docs/features/FEAT-047-admin-fin-du-plan (SPEC-047-01 R7, SPEC-047-03 R4 and R8).
+describe('SPEC-047-01, SPEC-047-03 — closing one session, every session, the second factor', () => {
+  // SPEC-047-01-SC07
+  it('SPEC-047-01-SC07 — closeSession: POST /auth/logout with the NEW session token, never the stored one', async () => {
+    const { api, calls } = fakeApi({ '/auth/logout': [204] });
+    const result = await api.auth.closeSession('acc-signup');
+    expect(calls).toEqual([{ path: '/auth/logout', auth: 'Bearer acc-signup', body: undefined }]);
+    expect(result).toEqual({ revoked: true });
+  });
+
+  it('SPEC-047-01-SC07 — closeSession without network: never throws, reason "network", nothing else sent', async () => {
+    const { api, calls } = fakeApi({ '/auth/logout': ['network'] });
+    await expect(api.auth.closeSession('acc-signup')).resolves.toEqual({
+      revoked: false,
+      reason: 'network',
+    });
+    expect(calls.map((c) => c.path)).toEqual(['/auth/logout']);
+  });
+
+  it('SPEC-047-01-SC07 — closeSession refused: "already-invalid", the stored session never renewed', async () => {
+    const { api, calls } = fakeApi({ '/auth/logout': [401] });
+    await expect(api.auth.closeSession('acc-signup')).resolves.toEqual({
+      revoked: false,
+      reason: 'already-invalid',
+    });
+    expect(calls.map((c) => c.path)).toEqual(['/auth/logout']);
+  });
+
+  it('SPEC-047-01-SC07 — closeSession, a server error: reason "server"', async () => {
+    const { api } = fakeApi({ '/auth/logout': [500] });
+    await expect(api.auth.closeSession('acc-signup')).resolves.toEqual({
+      revoked: false,
+      reason: 'server',
+    });
+  });
+
+  // SPEC-047-03-SC02
+  it('SPEC-047-03-SC02 — logoutAll: POST /auth/logout-all with the current session', async () => {
+    const { api, calls } = fakeApi({ '/auth/logout-all': [204] });
+    await expect(api.auth.logoutAll()).resolves.toBeUndefined();
+    expect(calls).toEqual([{ path: '/auth/logout-all', auth: 'Bearer acc-1', body: undefined }]);
+  });
+
+  // SPEC-047-03-SC03
+  it('SPEC-047-03-SC03 — logoutAll without network: the caller learns that nothing changed', async () => {
+    const { api } = fakeApi({ '/auth/logout-all': ['network'] });
+    await expect(api.auth.logoutAll()).rejects.toMatchObject({ code: 'NETWORK' });
+  });
+
+  // SPEC-047-03-SC04
+  it('SPEC-047-03-SC04 — mfaDisable: POST /auth/mfa/disable with the current session', async () => {
+    const { api, calls } = fakeApi({ '/auth/mfa/disable': [204] });
+    await expect(api.auth.mfaDisable()).resolves.toBeUndefined();
+    expect(calls).toEqual([{ path: '/auth/mfa/disable', auth: 'Bearer acc-1', body: undefined }]);
+  });
+});

@@ -132,8 +132,8 @@ describe('SPEC-021-03 — admin console login by e-mail and password', () => {
     expect(getDeviceToken()).toBeNull();
   });
 
-  // SPEC-021-03-SC04
-  it('SPEC-021-03-SC04 — a customer account is refused and nothing is kept', async () => {
+  // SPEC-021-03-SC04, SPEC-047-02-SC01
+  it('SPEC-021-03-SC04, SPEC-047-02-SC01 — a customer account is refused, told how to get access, and nothing is kept', async () => {
     const step = await teamPasswordLogin(
       {
         passwordLogin: () =>
@@ -144,9 +144,10 @@ describe('SPEC-021-03 — admin console login by e-mail and password', () => {
     );
 
     expect(step).toEqual({ kind: 'denied' });
-    // The console's refusal message (SPEC-021-02-SC02; the screen uses the typographic apostrophe).
+    // The console's refusal message (SPEC-021-03 v2, SPEC-047-02 R1; the screen uses the typographic
+    // apostrophe): it now says how to get the access.
     expect(adminSessionKeeper.deniedMessage.replace(/’/g, "'")).toBe(
-      "Ce compte n'a pas accès à l'administration DJAFAT.",
+      "Ce compte n'a pas accès à l'administration DJAFAT. Pour l'obtenir, un administrateur doit lui donner un rôle.",
     );
     expect(getAccessToken()).toBeNull();
     expect(getStoredUser()).toBeNull();

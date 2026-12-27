@@ -18,6 +18,8 @@ _(updated 2026-12-27, sync S-126)_ **FEAT-046, on our branch `feat/livreur-finit
 
 _(updated 2026-12-27, sync S-127)_ **0.53.1 on the same branch (`9601d7b`), the fixes for PR #83's first CI — CODE, and RUN locally:** the phone field (`components/PhoneInput.tsx`: the sign-in, the sign-up, the courier's file and Mobile Money) may now shrink below its font's default width (`minWidth: 0`), so it stays inside a 320 px window with Linux's wider fonts; `scripts/precompress.mjs` loses its `#!` line, which kept Vitest from loading it on Windows.
 
+_(updated 2026-12-27, sync S-128)_ **FEAT-046 is on `main` since PR #83 (`7b0484a`, 0.53.1)**, the two notes above included; not deployed by us.
+
 ## 1. Structure
 
 ```text

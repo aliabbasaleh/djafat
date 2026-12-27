@@ -1,7 +1,8 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { Suspense, useCallback, useEffect, useState } from 'react';
+import type { Route } from 'next';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { ApiClientError, type AdminRestaurantSummary, type OwnerBalance } from '@djafat/sdk';
 import { Heading, Icon, Stack, EmptyState, ErrorState, Skeleton, Badge, cx } from '@djafat/ui';
 import { Button, Input } from '@/components/ui-client';
@@ -10,13 +11,27 @@ import { api } from '@/lib/api';
 import { clearSession } from '@/lib/auth-storage';
 import { formatMoney } from '@/lib/format';
 import { RESTAURANT_STATUS, wordsOf } from '@/lib/labels';
+import { restaurantHref } from '@/lib/search';
 import styles from '@/components/ListPage.module.css';
 
 type LoadState = 'loading' | 'ready' | 'error';
 const LIMIT = 20;
 
+const LIST_PATH = '/admin/restaurants';
+
+/** FEAT-047 (SPEC-047-05 R7): the address's `recherche` is read during rendering — hence Suspense. */
 export default function AdminRestaurantsPage() {
+  return (
+    <Suspense fallback={null}>
+      <RestaurantsList />
+    </Suspense>
+  );
+}
+
+function RestaurantsList() {
   const router = useRouter();
+  /** The name asked by the address (« Rechercher » of the console, or this page's own field). */
+  const asked = useSearchParams().get('recherche')?.trim() ?? '';
   const [state, setState] = useState<LoadState>('loading');
   const [items, setItems] = useState<AdminRestaurantSummary[]>([]);
   const [total, setTotal] = useState(0);
@@ -49,9 +64,21 @@ export default function AdminRestaurantsPage() {
     [router],
   );
 
+  // R7: at opening and at every change of the address, the field takes the name and the list is its own.
   useEffect(() => {
-    void load(1, '');
-  }, [load]);
+    setSearch(asked);
+    void load(1, asked);
+  }, [load, asked]);
+
+  /** This page's search goes through the address too, so the console's search can change it again. */
+  function submit() {
+    const wanted = search.trim();
+    if (wanted === asked) {
+      void load(1, wanted);
+      return;
+    }
+    router.replace((wanted ? restaurantHref(wanted) : LIST_PATH) as Route);
+  }
 
   async function loadBalance(id: string) {
     if (balances[id]) return;
@@ -73,7 +100,7 @@ export default function AdminRestaurantsPage() {
         className={cx(styles['searchRow'])}
         onSubmit={(e) => {
           e.preventDefault();
-          void load(1, search);
+          submit();
         }}
       >
         <Input
