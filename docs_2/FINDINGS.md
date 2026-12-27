@@ -9,7 +9,22 @@ these IDs instead of repeating the detail.
   their production builds, HTTP scenarios with `curl`, the three web apps in headless Chrome, and
   the hosted CI logs. Environment details: [`TESTING_AND_QUALITY_ASSURANCE.md`](TESTING_AND_QUALITY_ASSURANCE.md) §1.
 - **Vocabulary:** classification and evidence levels are defined in [`README.md`](README.md).
-- **Counts:** 3 Critical · 9 High · 23 Medium · 16 Low = 51 open findings, plus 45 resolved
+- **Counts:** 3 Critical · 9 High · 25 Medium · 17 Low = 54 open findings, plus 54 resolved
+  _(updated 2026-12-27, sync S-133: new `WRK-03`, Medium, on `main` — the worker's courier search never sends `delivery.searching_no_courier`; new `DLV-05`, Low, a race of `POST /deliveries`; counts 52 → 54 open)_
+  _(updated 2026-12-27, sync S-130: new `WRK-02`, Medium, on `main` — the worker stops when its PostgreSQL connection dies during a job; a fix is on `origin/fix/worker-pg-resilience` (`0ba4036`), read, not run; counts 51 → 52 open)_
+  _(updated 2026-12-27, sync S-128: PR #83 merged on `main` (`7b0484a`, 0.53.1, FEAT-046) — `TEST-10` resolved (three Windows runs in a row with F-70's change); the courier parts of `FE-18` and `COUR-01` on `main`, both open; counts 52 → 51 open, 53 → 54 resolved)_
+  _(updated 2026-12-27, sync S-127: our 0.53.1 on `feat/livreur-finitions` (FEAT-046) — the two failures of PR #83's first CI, new failures of the branch, fixed on it; notes on `FE-18` (the courier's sizes in 0.53.1), `TEST-10` (that Windows run does not count) and `TEST-18` (passed in it); counts unchanged)_
+  _(updated 2026-12-27, sync S-126: PR #78 merged on `main` (`d88b5e2`, 0.52.2); `main`'s CI then failed once on a browser test of the site — new `TEST-18`, Low, on `main` since FEAT-041; new `TEST-19`, Low, on `main` since 0.52.2: the browser runner's own test fails on macOS; on our branch `feat/livreur-finitions` (FEAT-046, 0.53.0), notes on `FE-18` (F-81) and `COUR-01` (R-20) — counts 50 → 52 open)_
+  _(updated 2026-12-26, sync S-125: PR #82 merged as `9473ae1` (FEAT-045, 0.52.1) — `FE-06`, `FE-07` and `FE-15` resolved on `main`; three statuses left stale fixed on the CI runs since their fixes: `TEST-13` (Medium, four night runs), `TEST-16` (Medium) and `TEST-17` (Low; 12 runs in a row) resolved; counts 56 → 50 open, 47 → 53 resolved, recounted from the entries)_
+  _(updated 2026-12-26, sync S-123: PR #80 merged on `main` (`50e7a1b`, 0.51.3) — `DEP-01`'s seven advisories accepted until 2027-01-05, an exception, not a fix; on our branch `feat/site-finitions` (FEAT-045, 0.52.0), `FE-07` fixed and verified, `FE-15`'s Verify step run, `FE-06` reviewed — all open until it merges; counts unchanged)_
+  _(updated 2026-12-20, sync S-121: PR #77 merged as `769d4e6` (0.51.1) — the fixes for `TEST-15` to `TEST-17` are on `main`, green on two CI runs; still open until more runs; counts unchanged)_
+  _(updated 2026-12-20, sync S-120: `TEST-15`, `TEST-16` and `TEST-17` fixed on our branch `fix/tests-ci-instables` (0.51.1), open until merged; counts unchanged)_
+  _(updated 2026-12-20, sync S-119: PR #76 merged as `bd98e83` (FEAT-044, 0.51.0) — new `TEST-15`, Low, on `main` since FEAT-042: a unit test of the « Commande en cours » bar failed once in PR #76's CI and passed on a fresh run; new `TEST-16`, Medium, and `TEST-17`, Low: two browser tests of FEAT-043 and FEAT-042 failed in `main`'s CI on `bd98e83` (the same tree passed on PR #76 and locally); counts 53 → 56 open)_
+  _(updated 2026-12-20, sync S-115: PR #74 merged as `cd00c9e` (FEAT-042, 0.49.0) — new `SEC-11`, High, found and fixed by FEAT-042's review, resolved on `main`; open counts unchanged, resolved 46 → 47)_
+  _(updated 2026-12-19, sync S-114: PR #73 merged as `a54395c` — `TEST-14` resolved on `main`; counts 54 → 53 open)_
+  _(updated 2026-12-19, sync S-113: `TEST-14` fixed on our branch `fix/verify-full-e2e-db` (0.48.1), open until merged; counts unchanged)_
+  _(updated 2026-12-19, sync S-111: new `TEST-14`, Low, on `main` — local tooling only; `ORD-03` partly addressed in the site on our branch `feat/page-restaurant` (FEAT-041, 0.48.0); `FE-18` note)_
+  _(updated 2026-12-13, sync S-104: new `TEST-13` (Medium, on `main` since 0.44.1, fixed on our branch `feat/premier-chargement`) and `API-05` (Low, on `main`); `FE-18` partly addressed on that branch)_
   _(updated 2026-12-13, sync S-101: new `FE-18`, Medium, on `main` — first load too heavy for slow 3G, measured by FEAT-037; `TEST-12` fixed on the owner's branch; `TEST-02` and `QA-01` partly addressed on our local branch `feat/parcours-navigateur`)_
   _(updated 2026-12-13, sync S-095: PR #62 merged as `b87251f` — `FE-16` and `FE-17` resolved on `main`)_
   _(updated 2026-12-13, sync S-094: `FE-02` resolved on `main` — the browser part of its Verify run; `FE-16` and `FE-17` fixed on `fix/plan-f70-f74-f52` (0.42.1), open until merged; new `TEST-12`, on the owner's branch `feat/b10-cod-amount-to-collect` only, not counted)_
@@ -104,12 +119,15 @@ verified.
 | [DLV-03](#dlv-03)     | Pickup is not atomic; a retry can leave a delivery without a code                           | Needs Improvement   | Medium   | CODE     |
 | [OPS-03](#ops-03)     | Readiness probe answers HTTP 200 when not ready                                             | Broken              | Medium   | LIVE     |
 | [WRK-01](#wrk-01)     | Missing background jobs, no cleanup, no worker health signal                                | Not Implemented     | Medium   | CODE     |
+| [WRK-02](#wrk-02)     | The worker stops when its PostgreSQL connection dies during a job                           | Broken              | Medium   | CODE     |
+| [WRK-03](#wrk-03)     | The team is almost never told that no courier was found                                     | Broken              | Medium   | CODE     |
 | [TEST-03](#test-03)   | Worker integration tests fail on a seeded database and are not in CI                        | Broken              | Medium   | RUN      |
 | [ARCH-02](#arch-02)   | Dispatch logic exists twice (API and worker)                                                | Needs Improvement   | Medium   | CODE     |
 | [AUTH-02](#auth-02)   | No profile update, phone change or account deletion                                         | Not Implemented     | Medium   | CODE     |
 | [AUTH-03](#auth-03)   | A malformed phone with a valid password crashed the registration (500)                      | Broken              | Medium   | RUN      |
 | [SEC-09](#sec-09)     | A restaurant owner could get another restaurant's logo or cover deleted                     | Broken              | High     | CODE     |
 | [SEC-10](#sec-10)     | A restaurant's staff member, owner of another, could reach the first one's papers           | Broken              | High     | CODE     |
+| [SEC-11](#sec-11)     | The customer's delivery map wrote a restaurant's name as HTML                               | Broken              | High     | RUN      |
 | [NOTIF-01](#notif-01) | Notifications are stored but never shown or pushed                                          | Partially Completed | Medium   | LIVE     |
 | [STOR-01](#stor-01)   | No file upload: object storage is a stub                                                    | Not Implemented     | Medium   | CODE     |
 | [OBS-01](#obs-01)     | No error tracking, metrics or tracing; request IDs are not propagated                       | Not Implemented     | Medium   | LIVE     |
@@ -144,6 +162,7 @@ verified.
 | [TEST-06](#test-06)   | A delivery-code unit test fails about once in a thousand runs                               | Needs Improvement   | Low      | RUN      |
 | [TEST-07](#test-07)   | `verify --full` fails the web builds when `.env` is exported                                | Broken              | Low      | RUN      |
 | [DLV-04](#dlv-04)     | The delivery code's hash has no key: a database copy gives back every live code             | Needs Improvement   | Low      | RUN      |
+| [DLV-05](#dlv-05)     | `POST /deliveries` answers 500 when the ready order creates its delivery at once            | Broken              | Low      | RUN      |
 | [FE-13](#fe-13)       | On phones, a restaurant's small logo is stretched into a tall strip                         | Broken              | Low      | LIVE     |
 | [API-03](#api-03)     | The restaurant search finds whole words only: « pou » finds nothing                         | Needs Improvement   | Low      | LIVE     |
 | [DOC-04](#doc-04)     | FEAT-022's spec still describes four restaurant steps; the owner's branch makes five        | Needs Improvement   | Low      | BRANCH   |
@@ -156,6 +175,12 @@ verified.
 | [FE-16](#fe-16)       | At 360 px the courier app's « Gains aujourd'hui » tile cuts the amount (« 3 000 FC… »)      | Broken              | Low      | RUN      |
 | [FE-17](#fe-17)       | A kit `Input` with an error still points its description at the hidden help text            | Needs Improvement   | Low      | RUN      |
 | [FE-18](#fe-18)       | Every page's first load is too heavy for slow 3G: main content after 11–15 s                | Needs Improvement   | Medium   | RUN      |
+| [TEST-13](#test-13)   | The browser journey fails between 22:00 and 06:00 N'Djamena: no cash for a new customer     | Broken              | Medium   | RUN      |
+| [TEST-16](#test-16)   | In CI, the home page's long-order browser test loses its re-fetched API answer              | Needs Improvement   | Medium   | RUN      |
+| [API-05](#api-05)     | The API never lets browsers keep a CORS permission: an extra round trip before most calls   | Needs Improvement   | Low      | RUN      |
+| [TEST-14](#test-14)   | `verify --full` gives two test suites one database: the admin journey fails                 | Broken              | Low      | RUN      |
+| [TEST-15](#test-15)   | The order bar's unit test can read the page spacing before the bar has set it               | Needs Improvement   | Low      | RUN      |
+| [TEST-17](#test-17)   | In CI, the offline browser test can miss « Vous êtes hors connexion »                       | Needs Improvement   | Low      | RUN      |
 
 ---
 
@@ -467,6 +492,23 @@ verified.
   `react-native-svg` 15.11.2 in the courier app, which draws no SVG from CSS). Accepted by the user with their reason in
   the baseline (`db52a98`, on `feat/console-restaurant`, like 0.31.0 and 0.31.1); `check:audit` passes (63 advisories,
   all baselined). Goes away with the Expo upgrade.
+- _(updated 2026-12-18, sync S-105)_ **New advisory against an unchanged lock file, RUN:** `GHSA-rfgr-cjwv-66j6`
+  (`semver`, moderate, ReDoS in range parsing; fixed in 6.3.2 and 7.8.6) — `check:audit` went from 0 to 2 errors on
+  `main`'s lock file. Fixed on our branch `feat/premier-chargement` (`cb813b2`): `pnpm.overrides` pins 6.3.2 and 7.8.6
+  (6.3.1, 7.6.3, 7.8.1 and 7.8.5 were locked); `check:audit` 0 errors, `verify:fast` green. Open on `main` until merged.
+- _(updated 2026-12-25, sync S-122)_ **Seven new advisories against an unchanged lock file, RUN (GitHub):** published
+  after `main`'s weekly run of 2026-12-21 (its pnpm audit passed): `GHSA-r9w7-75q6-r884` (`cron-parser` via BullMQ,
+  moderate) and six `domutils` advisories through `react-native-svg` in the courier app, the path of the `css-what`
+  ones above (`GHSA-42h4-gpjh-8xhf`, `-5pwf-qwq7-cwxj`, `-67qx-9g9r-35qr`, `-f3vc-4w2g-4762`, `-pvqx-4ghw-x6gp`,
+  `-qx47-vpjg-465w`; two high, four moderate). `check:audit` has 7 errors on `main`'s lock file (run `51663814239`,
+  PR #81, plan only), so on every pull request. The owner's PR #80 (BRANCH, not merged; it contains #79, which pins
+  `plist` 5.0.1 for `GHSA-rwwr-mcmf-whxp`) accepts the seven in the baseline with a reason and a review by 2027-01-05
+  — an exception, not a fix — and requires Node `^20.19.0 || >=22.12.0`; all its checks pass. Open on `main`.
+- _(updated 2026-12-26, sync S-123)_ **PR #80 merged on `main` (`50e7a1b`, 0.51.3, 2026-12-26), RUN (GitHub and
+  local):** the seven advisories are accepted in the baseline with their reason until the review of 2027-01-05 — an
+  exception, not a fix — and `plist` 5.0.1 came with it (PR #79, shown merged through #80). `main`'s CI and Security
+  runs on `50e7a1b` and `97ac125` passed; locally, `pnpm check:audit` on our branch up to date with `main`
+  (2026-12-26, 16:22 UTC): 69 advisories, all in the baseline, no error, no warning. Open.
 
 ### MOB-01
 
@@ -542,6 +584,9 @@ regenerator-runtime/runtime` from `react-native`. Because `turbo run build` incl
   hand-completed refund and a relayed event delivered twice; ledger balanced, payables at zero where
   expected. A delivery that fails after pickup still has no order-side reaction (unchanged).
 - **Sync S-034 (2026-11-18), merges:** Merged at the user's request with the refund split of `docs/37` (before cooking: accrual reversed; after: DJAFAT absorbs); DJAFAT can still change it.
+- _(updated 2026-12-25, sync S-122)_ **Plan, BRANCH (the owner's PR #81, not merged):** the failure after pickup noted
+  above is now plan B-88, a launch blocker (P0): a delivery failed or cancelled after pickup leaves the order stuck and
+  a prepaid order unrefunded; its support screen is plan F-84. Code unchanged on `main`.
 
 ### PAY-05
 
@@ -622,6 +667,10 @@ regenerator-runtime/runtime` from `react-native`. Because `turbo run build` incl
   Not reproduced live (timing-dependent); established by reading every emitter and listener.
 - **Sync S-021 re-check (2026-11-18), CODE:** unchanged: 17 in-process `emit` calls and 16
   `@OnEvent` listeners in `apps/api`, no outbox relay for these reactions.
+- _(updated 2026-12-25, sync S-122)_ **Plan, BRANCH (PR #81, not merged):** the CTO review of 2026-12-23 makes this
+  finding plan B-91 (P1, P0 as soon as a prepaid payment method opens — rule 8: « an event emitted in memory is not
+  durable processing »). The owner's PR #61 adds one more in-memory reaction (`payment.door_claimed`), to be made
+  durable before it merges. Code unchanged on `main`.
 
 ### ORD-01
 
@@ -770,6 +819,9 @@ properties of undefined (reading 'get')` in `new RedisService(undefined)` — Vi
   and an admin's cancel with reason and six-digit code. Passed 5 runs in a row on fresh databases. A CI job runs it on
   every pull request that touches code — not yet run on GitHub. Not covered yet: mobile money, phone orders, the mobile
   app. The fix is complete once the CI job has passed on `main`.
+- _(updated 2026-12-13, sync S-103)_ **On `main`:** PR #66 merged as `b1f49ea` (0.44.1); the CI job « parcours dans un
+  navigateur (e2e) » passed on its first hosted run (`49154819301`). The UI is now checked end to end for the order
+  journey and an admin cancel; other journeys and the mobile app still are not.
 
 ### CI-01
 
@@ -1062,6 +1114,14 @@ linux/arm64`). The stack started only with MinIO skipped and PostgreSQL forced t
 - **Verify:** device test with the screen locked: an offer arrives and can be accepted.
 - **Sync S-021 re-check (2026-11-18), CODE:** unchanged: `apps/courier/lib/location.ts` is still
   foreground only (it says so itself).
+- _(updated 2026-12-27, sync S-126)_ **On our branch `feat/livreur-finitions` (`d8ac35a`, FEAT-046, plan R-20),
+  CODE, and RUN in the browser only:** while the courier works — online, or busy with an offer or a delivery — the app
+  keeps the screen on (`apps/courier/lib/screen-keeper.ts`, through `expo-keep-awake` on a phone and the browser's
+  wake lock on the web), and lets it go at « Hors ligne » or sign-out, so a phone left on the « En ligne » screen
+  should no longer lock itself — not tried on a phone (the new build, plan F-50). Background location and real push
+  are still missing. Still open.
+- _(updated 2026-12-27, sync S-128)_ The screen kept on while working is on `main` since PR #83 (`7b0484a`, 0.53.1);
+  not tried on a phone (plan F-50). Background location and real push still missing; open.
 
 ### OPS-05
 
@@ -1123,6 +1183,9 @@ linux/arm64`). The stack started only with MinIO skipped and PostgreSQL forced t
 - **Depends on:** a DJAFAT decision (cost); console access.
 - **Verify:** the console shows a Pay As You Go account (or the demo runs elsewhere), and an off-server
   backup copy exists and passes `restore-check.sh`.
+- _(updated 2026-12-25, sync S-122)_ **Plan, BRANCH (PR #81, not merged):** the backups off the server and the keys of
+  `.env.prod` (A-01, B-02, new B-89) and the move from demo to production (B-90) are launch blockers (P0) in the CTO
+  review of 2026-12-23. The server not checked by us.
 
 ### FE-12
 
@@ -1185,6 +1248,7 @@ linux/arm64`). The stack started only with MinIO skipped and PostgreSQL forced t
 - **Why it matters:** any script injection yields a 30-day refresh token, including for administrators.
 - **Fix:** httpOnly cookies behind a same-site backend-for-frontend, or at least a strict CSP and short-lived refresh for staff roles.
 - **Verify:** tokens not readable from page scripts.
+- _(updated 2026-12-20, sync S-115: [`SEC-11`](#sec-11) was such an injection path, on the customer's order page — fixed; this finding stays open, the Next apps still send no CSP)_
 
 ### SEC-06
 
@@ -1222,6 +1286,10 @@ linux/arm64`). The stack started only with MinIO skipped and PostgreSQL forced t
 - **Observed:** an 800 XAF order was accepted for a restaurant whose minimum is 1 000 XAF.
 - **Fix:** refuse at order creation with a dedicated error code; show it in the cart.
 - **Verify:** below-minimum order → 409.
+- _(updated 2026-12-19, sync S-111)_ **Partly addressed in the site on our branch `feat/page-restaurant` (`28dd068`, FEAT-041, 0.48.0), RUN in
+  a browser:** the cart page, the cart column and the mini-cart say « Plus que X pour le minimum » and grey
+  « Commander » (« Il manque X ») under the minimum. The API still accepts such an order (unchanged): still open; the
+  server part is plan B-61.
 
 ### ORD-04
 
@@ -1248,6 +1316,9 @@ linux/arm64`). The stack started only with MinIO skipped and PostgreSQL forced t
 - **Where:** `deliveries.service.ts` (`MAX_PROOF_ATTEMPTS = 5`, 4-hour TTL; message says "contact support").
 - **Fix:** staff action to re-issue a code or force-complete, audited and step-up protected.
 - **Verify:** locked delivery can be completed by support.
+- _(updated 2026-12-25, sync S-122)_ **Plan, BRANCH (PR #81, not merged):** B-60 raised from P1 to P0 by the CTO review
+  of 2026-12-23; the support screen becomes plan F-84 (from the admin order panel: reissue the code or finish the
+  delivery), which waits B-60 — until then a procedure (A-19). Code unchanged on `main`.
 
 ### DLV-03
 
@@ -1274,6 +1345,36 @@ linux/arm64`). The stack started only with MinIO skipped and PostgreSQL forced t
 - **Missing:** confirmation timeout (`ORD-02`), payment reconciliation, payouts, repair of stuck states (`ARCH-01`), and retention for `otp_codes`, `sessions`, `idempotency_keys`, `outbox`, `webhook_events`, `notifications`, `audit_logs`. The worker exposes no heartbeat; `ledger-assert` only logs.
 - **Fix:** add the jobs with the features they belong to; a heartbeat and an alert on ledger violations.
 - **Verify:** tables stop growing without bound; a stopped worker raises an alert.
+
+### WRK-02
+
+**The worker stops when its PostgreSQL connection dies during a job** · Broken · Medium · CODE · Status: Open on `main` — fix present on `origin/fix/worker-pg-resilience` (`0ba4036`), unverified by us _(added 2026-12-27, sync S-130; updated 2026-12-27, sync S-131: pull request #86, its checks passed on GitHub)_
+
+- **Where:** `apps/worker/src/db.ts` (`withTransaction`), `apps/worker/src/processors/dispatch.processor.ts` (`retrySearching`).
+- **Observed (read, not run):** `pg-pool` listens for `error` on a client only while it is idle. A connection lost while
+  a job holds it (PostgreSQL restarted, PgBouncer, the machine asleep) emits an `error` nobody listens to, and Node ends
+  the process with every queue in it. The pool's own listener, already on `main`, covers idle clients only.
+- **Why it matters:** order expiry, courier search and the outbox stop until the container restarts
+  (`restart: unless-stopped` in production, so a short stop there; a manual one elsewhere), and nothing says so (`WRK-01`).
+- **Fix:** on the branch, `withClient()` listens for as long as it holds a client and destroys a broken one; a 10 s
+  connection time limit and TCP keepalive; `error` listeners on every BullMQ worker and queue.
+- **Verify:** the branch's `db.spec.ts` and `processors.int.spec.ts` pass, and fail without the listener; the worker
+  survives `pg_terminate_backend` during a job.
+
+### WRK-03
+
+**The team is almost never told that no courier was found** · Broken · Medium · CODE · Status: Open on `main` _(added 2026-12-27, sync S-133)_
+
+- **Where:** `apps/worker/src/processors/dispatch.processor.ts` (`retrySearching`); `deliveries.service.ts`
+  (`runDispatchWave`).
+- **Observed (read, not run):** only the API writes `delivery.searching_no_courier`, and it searches when the order becomes
+  ready and after a refusal. With the default settings (3 waves, 8 km) the first search never reaches the limit; the next
+  ones are the worker's, which widens the radius without ever writing the event. It is sent only when a courier refuses
+  after enough worker searches, or when the restaurant has no position.
+- **Why it matters:** an order nobody takes stays « Prête » in silence. Same cause as [`ARCH-02`](#arch-02).
+- **Fix:** the worker writes the event once, when the last wave finds nobody. Meanwhile the admin console finds such orders
+  by itself (FEAT-049).
+- **Verify:** with no courier online, a ready order produces exactly one event after `dispatch_max_waves` searches.
 
 ### TEST-03
 
@@ -1337,6 +1438,21 @@ linux/arm64`). The stack started only with MinIO skipped and PostgreSQL forced t
   restaurant and an owner's second `POST /restaurants` (`957be96`); unit and integration tests.
 - **Verify:** after the merge, a staff account's `POST /me/roles/restaurant` answers 409.
 
+### SEC-11
+
+**The customer's delivery map wrote a restaurant's name as HTML** · Broken · High · RUN · Status: Resolved on `main` — PR #74 merged as `cd00c9e` (0.49.0, sync S-115; tree identical to the tested `fdd2b88`, all PR checks green)
+
+- **Where:** `apps/web/src/components/LiveMap.tsx`, from `a218796` (2026-11-09) to `a54395c`:
+  `.bindTooltip(tracking.restaurant.name)`. Leaflet writes a string tooltip as HTML.
+- **Observed (RUN, 2026-12-20):** the test `LiveMap.spec.tsx` « revue FEAT-042 n° 2 », run against `a54395c`'s `LiveMap.tsx`,
+  fails: the tooltip receives the raw string `Chez <img src=x onerror="alert(1)">…`. A restaurant's owner sets that
+  name (`PATCH /restaurants/:id`, any 2–120 characters, `restaurant-management.schema.ts`).
+- **Why it matters:** a script in a restaurant's name would run on each customer's order page, where the site keeps
+  the customer's tokens in `localStorage` and sends no CSP ([`SEC-05`](#sec-05)). Found by FEAT-042's independent review.
+- **Fix (`fdd2b88`):** the tooltips are elements whose text is set with `textContent`; the pins are the kit's icons
+  turned into SVG from constants (`lib/icon-svg.ts`), never from data.
+- **Verify:** the same test passes on `main` (RUN, 2026-12-20: 2/2, and in PR #74's CI).
+
 ### AUTH-02
 
 **No profile update, phone change or account deletion** · Not Implemented · Medium · CODE
@@ -1399,6 +1515,8 @@ linux/arm64`). The stack started only with MinIO skipped and PostgreSQL forced t
 - **Risk:** pending balances go negative in between and stay so if the second step fails. Unreachable today (`PAY-02`).
 - **Fix:** settle cash in one transaction, accrual first; allow one open payment per order.
 - **Verify:** integration test of a cash delivery; balances never negative.
+- _(updated 2026-12-25, sync S-122)_ **Plan, BRANCH (PR #81, not merged):** the CTO review of 2026-12-23 finds this
+  reachable and raises B-65 (cash settlement) from P1 to P0. Code unchanged on `main`.
 
 ### API-01
 
@@ -1686,8 +1804,230 @@ is missing … but required in type 'ManagementOptionGroup'`. Not run by us: the
   AVIF) and F-76 (courier app split per screen), each change measured before and after with
   `scripts/e2e/browser/measure.mjs`.
 - **Verify:** the same measurement, cache emptied, under 10 s for the main content of each page on the slow-3G profile.
+- _(updated 2026-12-13, sync S-104)_ **Partly addressed on our local branch `feat/premier-chargement` (`96826fb`,
+  FEAT-038, 0.45.0), RUN:** site and restaurant console — font subset (59 → 37 KiB, same outlines), SDK and domain
+  package (and the kit, for the site) bundled from their ES sources (site −15 to −58 KiB per page, console −17 KiB), no
+  advance download when the phone reports a slow connection, AVIF photos, console menu thumbnails resized
+  (733 → 258 KiB). With the browser's own network slowed (`measure.mjs --real`), `main` → branch: home 5.3 → 4.2 s,
+  restaurant 11.5 → 6.3 s, dish 10.9 → 7.3 s, cart 13.8 → 12.8 s, order 13.7 → 12.5 s, account 12.2 → 11.1 s, board
+  11.0 → 10.8 s. Still over 10 s: cart, order, account, console (content built in the browser after API calls, cart and
+  addresses read twice — plan F-77; console renders nothing before its code — F-79; [`API-05`](#api-05)); the test bench
+  serves HTTP/1.1 where production serves HTTP/2 (F-78). The admin console and the courier app (F-76) are not done.
+- _(updated 2026-12-18, sync S-107)_ **Further on our local branch `feat/vitesse-suite` (`4edc4df`, FEAT-039, 0.46.0),
+  RUN:** the site's cart page reads the cart and the addresses once each (3 API calls instead of 5): main content
+  12.8 → 11.2 s with the browser's network slowed; the restaurant console sends a neutral loading screen, first paint
+  9.1–9.3 → 3.8 s (its content arrives as before, 10.8 s). The courier app split per screen was measured and not kept:
+  no faster (shared libraries are 97 % of its weight). Still over 10 s: the cart, an order, the account, the console's
+  content, the courier app.
+- _(updated 2026-12-19, sync S-109)_ **New reference, our local branch `feat/banc-http2` (`d61f94f`, FEAT-040, 0.47.0),
+  RUN:** the bench now serves through Caddy (production's image and configuration) in HTTPS and HTTP/2. Same sources,
+  old bench → new, browser's network slowed, two passes each: home 4.2 → 4.1–4.2 s, restaurant 6.3 → 7.1–7.2 s (the
+  cover photo now shares the slow line with the dish thumbnails), dish 8.2 → 6.4 s, cart 11.3 → 10.9 s, order 12.8 →
+  12.2–12.6 s, account 11.1 → 10.9–11.0 s, board 10.8 → 10.1–10.7 s, console menu 12.7 → 12.5 s, courier 13.5–14.9 →
+  13.7–13.8 s. Lighthouse's simulated profile shows 2–10 s less on the new bench; the slowed browser stays the
+  reference. The courier web app built with Expo's tree-shaking: 397 → 382 KiB sent, first screen 12.0 → 11.6 s. Leads
+  found: Caddy compresses on the fly at a fast `zstd` level — the courier file precompressed with Brotli would be
+  293 KiB (plan F-81, touches production's `Caddyfile`); an Expo upgrade (F-80). Still over 10 s: the cart, an order,
+  the account, the console's content, the courier app. The demo's dish photos come from the internet (`pd.w.org`); on a
+  slow connection Next's optimiser gives up after 7 s (three answered 500 in one simulated pass) — a bench limit, not a
+  product defect.
+- _(updated 2026-12-19, sync S-111)_ **Our branch `feat/page-restaurant` (`28dd068`, FEAT-041, 0.48.0), RUN, simulated profile only:** code
+  sent +23 KiB on a restaurant's page (menu, cart column, dish panel), +10–11 KiB on the home page, a dish and the
+  cart; accessibility 100 and layout shift at most 0.076 (as on `main`). Lighthouse's simulated LCP swings between runs
+  of one build (restaurant 6.6 or 11.8 s): content streamed after a `loading.tsx` is revealed by React at once if it
+  arrives before the browser's first frame, otherwise ~300 ms later, and the simulation then counts every request
+  started meanwhile — the same race shows in 7 of 8 earlier simulated home measures. Compare code bytes, observed
+  timings or the `--real` profile, not one simulated LCP. `--real` not re-run for FEAT-041. Figures: FEAT-041
+  `progress.md`.
+- _(updated 2026-12-26, sync S-123)_ **Re-measured on our branch `feat/site-finitions` (FEAT-045, 0.52.0,
+  SPEC-045-06), RUN:** the final build against `main`, six passes per measure, accessibility 100 — within 26 ms of
+  `main` everywhere: the home page 4,027.5 ms and a restaurant 5,773 ms with the browser's network slowed (`--real`),
+  1,505.5 ms and 2,042 ms on Lighthouse's slow 4G; the LCP elements unchanged. `experimental.inlineCss` was tried and
+  dropped (slower on a restaurant's page). Under 2.5 s on slow 4G (the target of `docs/03`), not on slow 3G: which
+  profile counts is the user's call (FEAT-045-Q12); plan R-18 left unticked. Open.
+- _(updated 2026-12-27, sync S-126)_ **Courier app, on our branch `feat/livreur-finitions` (`d8ac35a`, FEAT-046,
+  plan F-81), RUN locally:** the web build writes Brotli (level 11) and zstd copies of its files, and the bench's Caddy
+  sends them as they are (`precompressed br zstd`): the one script, 1,268,872 bytes (+3 %, the sign-up screens),
+  arrives in 309,673 bytes, against 372,031 compressed on the fly for `main`'s build. Production's Caddy needs the
+  same line (plan B-96, the owner's); until then it compresses on the fly, as before. Not re-measured on the slow-3G
+  profile; open.
+- _(updated 2026-12-27, sync S-127)_ **In 0.53.1 (`9601d7b`), RUN locally:** the script 1,268,883 bytes, 309,737 in
+  Brotli and 325,548 in zstd; the 309,673 above was measured on 0.53.0. Open.
+- _(updated 2026-12-27, sync S-128)_ The courier part is on `main` since PR #83 (`7b0484a`, 0.53.1); production sends
+  the files compressed on the fly until its Caddy gets `precompressed br zstd` (plan B-96). Open.
+
+### TEST-13
+
+**The browser journey fails between 22:00 and 06:00 N'Djamena: no cash for a new customer** · Broken · Medium · RUN · Status: Resolved on `main` — fix on `main` since PR #68 (`e9c1321`, 0.45.0); the browser job passed on four CI runs started at night since, one of them on `main` _(updated 2026-12-26, sync S-125)_; was fixed on our local branch `feat/premier-chargement` (`96826fb`) _(added 2026-12-13, sync S-104)_
+
+- **Where:** `scripts/e2e/browser/` (FEAT-037, on `main` since 0.44.1) with the seeded customer of a fresh database and
+  the cash rule `scoreCustomerTrust` (`packages/core/src/trust/cod-trust.ts`, FEAT-015).
+- **Observed (RUN, 2026-12-13 at 22:10 N'Djamena):** the order placed on the site lands on « Payez votre commande »,
+  « Aucun moyen de paiement n'est disponible pour cette commande » — `GET /v1/payments/methods-for-order/:id` answers
+  200 without cash. A brand-new verified account with no delivered order scores 40 − 15 (night) = 25 < 30: tier T0, no
+  cash. In the day it scores 40 (T1). The CI job « parcours dans un navigateur » fails on any run started between 21:00
+  and 05:00 UTC, on every branch based on `main`.
+- **Fix:** the launcher ages the seeded customer's account by 30 days in the test database before the journey
+  (`prisma db execute`; no route can), SPEC-037-01 v2 R7: 35 points at night, 50 in the day.
+- **Verify:** `pnpm test:e2e` on a fresh database at night (done at 22:12, and with CI's variables only: 2 of 2), then
+  the CI job green on a run started at night once merged.
+- _(updated 2026-12-18, sync S-105)_ **Seen in CI (RUN, GitHub):** the job failed at that step on the owner's PR #61
+  (run started 2026-12-14 22:08 UTC) and PR #65 (22:37 UTC), both based on `main`: `page.waitForURL` timed out after
+  « Commander » (line 86).
+- _(updated 2026-12-18, sync S-106)_ **On `main`:** PR #68 merged as `e9c1321` (0.45.0). Its browser job passed (a
+  daytime run); the night case is verified locally, not yet in CI.
+- _(updated 2026-12-26, sync S-125)_ **Verified in CI (RUN, GitHub):** four runs started at night since the merge,
+  each on a commit that contains the fix, the browser job passing on its first attempt — `50581306154` (push to
+  `main`, `cd00c9e`, the job at 04:33 UTC, 05:33 in N'Djamena), `50928504298` (PR #78, 00:47), `51209277390` (PR #79,
+  01:33) and `51222015909` (PR #80, 02:49). Resolved.
 
 ## Low
+
+### API-05
+
+**The API never lets browsers keep a CORS permission: an extra round trip before most calls** · Needs Improvement · Low · RUN · Status: Open on `main` _(added 2026-12-13, sync S-104)_
+
+- **Where:** the API's CORS setup (`apps/api`), answering `OPTIONS` preflights without `Access-Control-Max-Age`.
+- **Observed (RUN, 2026-12-13, test stack):** `OPTIONS /v1/carts` with `Origin` and `authorization` → 204 with
+  allow-origin, methods and headers, no max-age. Browsers keep such an answer 5 s by default, so the web apps (another
+  origin than the API) ask again before most calls: one extra round trip each, about 0.4 s on slow 3G.
+- **Fix:** `maxAge` in the CORS options (for example 7200 s, Chrome's ceiling); plan B-83.
+- **Verify:** the header on a preflight; a second call to the same route within that time sends no `OPTIONS`.
+
+### TEST-14
+
+**`verify --full` runs the integration tests and the browser suite on one database: the admin journey fails** · Broken · Low · RUN · Status: Resolved on `main` — PR #73 merged as `a54395c` (0.48.1, sync S-114); fixed on `fix/verify-full-e2e-db` (`2e7c81e`): `e2e` gets its own fresh database and Redis index, and `verify --full` passes both steps (RUN) _(added 2026-12-19, sync S-111; updated 2026-12-19, sync S-113, S-114)_
+
+- **Where:** `scripts/pipeline/verify.mjs` (`--full` runs `test:int`, then `e2e`, on the same `DATABASE_URL`);
+  `apps/api/test/identity.int.spec.ts` (enrols the seeded admin in two-step login and leaves it on);
+  `scripts/e2e/browser/order-journey.spec.mjs` SPEC-037-01-SC02 (enrols the same admin).
+- **Observed (RUN, 2026-12-19, FEAT-041):** with PostgreSQL, Redis and Docker up, `verify --full` passes `test:int`,
+  then `e2e` fails: `POST /auth/mfa/setup` → 409 « MFA is already enabled for this account » (two runs, same result).
+  The browser suite alone on a fresh database, same build: 9 of 9. Earlier, the orders the integration tests leave on
+  the restaurant board made SC01's locator ambiguous (fixed in FEAT-041: it targets the order's card). FEAT-037 to
+  FEAT-040 have no `--full` report with both steps, so this is the first time they ran together. CI runs them as
+  separate jobs on fresh databases: not affected.
+- **Why it matters:** the local full check reports a new failure on every branch, which would hide a real browser
+  regression.
+- **Fix:** a fresh database for `e2e` in `verify --full`, as in CI (or turn the seeded admin's two-step login off
+  before the journey).
+- **Verify:** `verify --full` with PostgreSQL, Redis and Docker up: `test:int` and `e2e` both pass.
+- **Fixed on the branch (RUN, 2026-12-19, sync S-113):** `scripts/pipeline/lib/e2e-isolation.mjs` gives `e2e` a
+  database next to `DATABASE_URL`, `<name>_verify_e2e` (dropped, created, migrated, seeded), and a Redis index of its
+  own (15, or 14 when `REDIS_URL` is already on 15), emptied; `test:int` keeps the given ones. 13 tests
+  (`scripts/pipeline/test/e2e-isolation.test.mjs`). `verify --full` on an isolated test database: every step passes,
+  `test:int` (74 s) then `e2e` (133 s) on `djafat_e2e_verify_e2e` and index 15. Not run on Windows.
+
+### TEST-15
+
+**The « Commande en cours » bar's unit test can read the page spacing before the bar has set it** · Needs Improvement · Low · RUN · Status: Open, on `main` since FEAT-042 (`fdd2b88`, 0.49.0); fix on `main` — PR #77 merged as `769d4e6` (0.51.1), green on PR #77 and on `main` after the merge, two CI runs; resolved after more green runs _(updated 2026-12-20, sync S-121)_; was on our branch `fix/tests-ci-instables` (`ca39cc9`): the test waits for the spacing (`waitFor`, same expected value); 24 of 24 runs pass, four in parallel (RUN) — open until merged and its Verify step run in CI _(updated 2026-12-20, sync S-120)_ _(added 2026-12-20, sync S-119)_
+
+- **Where:** `apps/web/src/components/site/OrderBar.spec.tsx:73` (SPEC-042-02-SC01), `expect(space()).not.toBe('0px')`
+  right after `await screen.findByRole('link', …)`. The bar sets `--djafat-order-bar-space` in a `useEffect`
+  (`apps/web/src/components/site/OrderBar.tsx:107-110`), which runs after the link is already in the page.
+- **Observed (RUN, 2026-12-20):** PR #76's Linux job « lint · typecheck · test · build » (run `50650831925`, job
+  `156291926920`) failed on this assertion alone — « expected '0px' not to be '0px' », 1 of 473 site tests. The same
+  commit passed when that job was run again. Locally the spec passed 32 times out of 32 (four loops in parallel), and
+  the whole site suite passed in that branch's `verify --full`. FEAT-044 does not touch the bar, its spec or the parts
+  of the shared fake API it uses.
+- **Why it matters:** a red run without any defect, on Linux or Windows, can block a merge. Until it is fixed, the
+  remedy is a fresh run, never a change to the expected value.
+- **Fix:** let the test wait for the effect — `await waitFor(() => expect(space()).not.toBe('0px'))` — with the same
+  expected value. The bar itself is correct: the spacing follows the bar once it is drawn.
+- **Verify:** the spec passes repeatedly under load (for example 500 runs, several in parallel), and CI stays green on
+  it.
+
+### TEST-16
+
+**In CI, the home page's long-order browser test loses the API answer it fetches again (« socket hang up »)** · Needs Improvement · Medium · RUN · Status: Resolved on `main` — PR #77's fix (`769d4e6`, 0.51.1): the browser job passed on its first attempt on all 12 CI runs that contain it, 20 to 26 Dec. (4 on `main`, 8 on pull requests) _(updated 2026-12-26, sync S-125)_; was open, on `main` since FEAT-043 (`91d781a`, 0.50.0); fix on `main` — PR #77 merged as `769d4e6` (0.51.1), green on PR #77 and on `main` after the merge, two CI runs; resolved after more green runs _(updated 2026-12-20, sync S-121)_; was on our branch `fix/tests-ci-instables` (`ca39cc9`): the answer is built in the test, no `route.fetch`; the browser suite passes locally (RUN) — open until merged and its Verify step run in CI _(updated 2026-12-20, sync S-120)_ _(added 2026-12-20, sync S-119)_
+
+- **Where:** `scripts/e2e/browser/home-and-list.spec.mjs:199-204` (SPEC-043-03-SC08): `page.route` catches
+  `/orders/mine?…status=delivered`, calls `route.fetch()` to get the real answer, then fulfils it with one delivered
+  order.
+- **Observed (RUN, 2026-12-20):** `main`'s CI on `bd98e83`, job « parcours dans un navigateur (e2e) », failed on this
+  test in both attempts (run `50652635873`, 16:53 and 17:04 UTC): `route.fetch: socket hang up`, then the card
+  « Votre dernière commande » never appears. The API log in the job's report has no request for
+  `status=delivered` at that moment: the connection was dropped before the API, between Playwright and the local Caddy.
+  The same tree passed this job on PR #76 (16:32 UTC), and on PR #75 and `6504ef8`; the whole browser suite passed
+  locally on `bd98e83` at 18:08 N'Djamena (20 of 20, own database). Same runner image and Chrome
+  (159.0.8154.58) in the passing and failing runs. No site code is involved: the failure is in the test's own fetch.
+- **Why it matters:** `main` shows a red check after a merge whose tree passed every check; a real browser regression
+  would look the same.
+- **Fix:** do not fetch the answer again — fulfil with a body built in the test (`{ items: [order], page: 1, limit: 1,
+total: 1 }`); the customer has no delivered order, so nothing real is lost. Keep the assertions.
+- **Verify:** the browser job passes on several CI runs in a row (pull request and `main`).
+- _(updated 2026-12-26, sync S-125)_ **Verified in CI (RUN, GitHub):** since PR #77's fix (`ca39cc9`), the browser job
+  passed on its first attempt on every CI run whose commit contains it — 12 runs from 20 to 26 Dec.: on `main`
+  `769d4e6`, `50e7a1b`, `97ac125` and `9473ae1`; on pull requests #77, #78 (`c1f47e2`), #79, #80 (three runs) and #82
+  (two runs). None failed. Resolved.
+
+### TEST-17
+
+**In CI, the offline browser test can miss « Vous êtes hors connexion »** · Needs Improvement · Low · RUN · Status: Resolved on `main` — PR #77's fix (`769d4e6`, 0.51.1): the browser job passed on its first attempt on all 12 CI runs that contain it, 20 to 26 Dec. (4 on `main`, 8 on pull requests) _(updated 2026-12-26, sync S-125)_; was open, on `main` since FEAT-042 (`fdd2b88`, 0.49.0); fix on `main` — PR #77 merged as `769d4e6` (0.51.1), green on PR #77 and on `main` after the merge, two CI runs; resolved after more green runs _(updated 2026-12-20, sync S-121)_; was on our branch `fix/tests-ci-instables` (`ca39cc9`): the test waits for `networkidle` before going offline; the browser suite passes locally (RUN) — open until merged and its Verify step run in CI _(updated 2026-12-20, sync S-120)_ _(added 2026-12-20, sync S-119)_
+
+- **Where:** `scripts/e2e/browser/order-tracking.spec.mjs:182-183` (SPEC-042-03-SC08): `ctx.setOffline(true)` then
+  `expect(status).toHaveText(OFFLINE)` within 15 s.
+- **Observed (RUN, 2026-12-20):** the second attempt of `main`'s CI on `bd98e83` (job `156301072623`): after going
+  offline, the status showed « De nouveau en ligne » (7 polls), then nothing (12 polls), never the offline text. It
+  passed in the first attempt, on PR #76, and locally (20 of 20 at 18:08 N'Djamena).
+- **Cause (RUN, the job's trace)** _(updated 2026-12-20, sync S-120)_: at 1366 px the page sent four API requests on
+  load; two of them (`/users/me/addresses`, `/notifications/unread-count`) answered about 8 ms after `setOffline(true)`.
+  An answer means the network is back (SPEC-042-03 R3), so the banner went to « De nouveau en ligne » — the site
+  followed its rule; the test switched off while the page was still loading.
+- **Why it matters:** an intermittent red check; the offline banner itself is not shown to be broken (it appeared in
+  every other run).
+- **Fix:** find why the page reports « De nouveau en ligne » right after Chrome's offline switch (an `online` event or a
+  successful request racing the switch), then make the test wait for the page to be idle before going offline.
+- **Verify:** the browser job passes on several CI runs in a row.
+- _(updated 2026-12-26, sync S-125)_ **Verified in CI (RUN, GitHub):** since PR #77's fix (`ca39cc9`), the browser job
+  passed on its first attempt on every CI run whose commit contains it — 12 runs from 20 to 26 Dec.: on `main`
+  `769d4e6`, `50e7a1b`, `97ac125` and `9473ae1`; on pull requests #77, #78 (`c1f47e2`), #79, #80 (three runs) and #82
+  (two runs). None failed. Resolved.
+
+### TEST-18
+
+**In CI, the restaurant page's tab test can miss « Plats » after scrolling back up** · Needs Improvement · Low · RUN · Status: Open on `main` since FEAT-041 (PR #72, `6881e0b`, 0.48.0) _(added 2026-12-27, sync S-126)_
+
+- **Where:** `scripts/e2e/browser/restaurant-page.spec.mjs:129-160` (SPEC-041-01-SC01, SC02): a tap on « Boissons »,
+  checks that the row sticks under the site's bar and that the section's title shows under it, then
+  `page.mouse.wheel(0, -3000)` and « Plats » expected with `aria-current="true"` within 15 s. The page:
+  `apps/web/src/components/menu/RestaurantMenu.tsx:80-150` — a touched tab stays marked until the person's own wheel,
+  touch, pointer or key; each scroll then measures the section being read, once per frame.
+- **Observed (RUN, GitHub, 2026-12-26):** `main`'s CI on `d88b5e2` (run `52020499696`), browser journey: 30 of 31
+  passed; this test failed — « Plats » without `aria-current` on all 19 polls. The same tree (`39e9037`) passed about
+  20 minutes earlier in PR #78's CI (run `52018385967`), and the test passed in our branch's `verify --full` on
+  `bb7123e` (2026-12-27). Among the CI runs listed as failed since FEAT-041 merged (19 Dec.), the only other one
+  (`50652635873`, 20 Dec.) failed on other tests ([`TEST-16`](#test-16), [`TEST-17`](#test-17)); a run that passed on
+  a second attempt would not show there.
+- **Likely cause (CODE, read, not reproduced):** the checks before the wheel can already hold while the smooth scroll
+  started by the tap is in its last pixels; a wheel at that moment may not stop that scroll in Chrome, which then ends
+  on « Boissons », so the section measured after the wheel is « Boissons » again.
+- **Why it matters:** a red check on `main` without a defect shown in the page, which can block a merge. Until it is
+  fixed, the remedy is a fresh run of the job, never a change to the expected value.
+- **Fix:** let the test wait until the page has stopped scrolling (the same position over two frames, or `scrollend`)
+  before the wheel, with the same expected values.
+- **Verify:** the test passes repeatedly under load locally, and the browser job stays green on several CI runs in a
+  row.
+- _(updated 2026-12-27, sync S-127)_ **Passed** in PR #83's browser job on `bb10629` (run `52054373733`), and in
+  `verify --full` on our branch's `729ce82` and `9601d7b`. Not fixed; open.
+- _(updated 2026-12-27, sync S-128)_ **Passed** again in PR #83's browser job on `7ace2ed` (run `52058077904`) and in
+  `main`'s CI on `7b0484a` (run `52059061694`). Not fixed; open.
+
+### TEST-19
+
+**The browser runner's own test fails on macOS: it compares a temporary folder with its resolved path** · Needs Improvement · Low · RUN · Status: Open on `main` since PR #78 (`d88b5e2`, 0.52.2) _(added 2026-12-27, sync S-126)_
+
+- **Where:** `scripts/e2e/browser/run.test.mjs:57-76` (« passes arguments, environment and cwd through correctly,
+  with shell: false »): `assert.equal(path.resolve(out.cwd), path.resolve(cwd))` with `cwd = os.tmpdir()`.
+- **Observed (RUN, 2026-12-27, macOS, Node 22.23.4):** `node --test scripts/e2e/browser/run.test.mjs` on our branch
+  (`bb7123e`) and on `main`'s own files (`d88b5e2`, copied apart): 3 pass, 1 skipped (Windows only), this one fails —
+  actual `/private/var/folders/…/T`, expected `/var/folders/…/T`. On macOS `/var` is a link to `/private/var`: the
+  child's `process.cwd()` gives the resolved path, and `path.resolve` does not resolve links.
+- **Why it matters:** a false failure for anyone who runs the test on a Mac. Neither `verify` (its tooling step runs
+  `scripts/pipeline/test/*.test.mjs` only) nor any CI workflow runs this file, so nothing goes red today — and nothing
+  runs the Windows fix's tests automatically either.
+- **Fix:** compare `fs.realpathSync` of both paths; decide whether `verify` or CI should run the file.
+- **Verify:** the test passes on macOS, Linux and Windows.
 
 ### FE-16
 
@@ -1721,7 +2061,7 @@ is missing … but required in type 'ManagementOptionGroup'`. Not run by us: the
 
 ### FE-06
 
-**Interface polish gaps** · Needs Improvement · Low · LIVE — no favicon in the three apps (404); on a 390 px screen the header wraps "Déconnexion — Client Test"; the admin order list shows raw status identifiers; the courier list shows only a UUID; login errors are generic whatever the cause. _Sync S-020 note (2026-11-18), CODE: the favicon part is fixed on `main` (`b141593`, pull request #12): the three web apps use the « D » icon through Next.js's `app/icon.png`; each is the 2048 px, 521 KB original, heavy for a favicon (a 512 px version would do). Not checked in a browser._ _Sync S-024 note (2026-11-18): the three favicons are 512 px, 44 KB instead of 521 KB, on `fix/favicon-512` (version 0.21.7); same image, resized._ _Sync S-032 note (2026-11-18): the favicon item is on `main` (pull request #12 added the icons, #16 resized them to 512 px, merged as `034123a`); the other items stay open._ _Sync S-064 note (2026-12-04), RUN: on `feat/refonte-ui-identite` the three web apps take `djafat/icon.png` for their tab (48 px, 936 bytes) and home-screen icon (256 px), and the old `icon.png` files are gone; the admin order list still shows raw statuses (« delivered »)._
+**Interface polish gaps** · Needs Improvement · Low · LIVE · Status: Resolved on `main` — PR #82 merged as `9473ae1` (FEAT-045, 0.52.1; tree identical to `26d1937`, whose checks passed; `main`'s CI and Security green) _(updated 2026-12-26, sync S-125)_ — no favicon in the three apps (404); on a 390 px screen the header wraps "Déconnexion — Client Test"; the admin order list shows raw status identifiers; the courier list shows only a UUID; login errors are generic whatever the cause. _Sync S-020 note (2026-11-18), CODE: the favicon part is fixed on `main` (`b141593`, pull request #12): the three web apps use the « D » icon through Next.js's `app/icon.png`; each is the 2048 px, 521 KB original, heavy for a favicon (a 512 px version would do). Not checked in a browser._ _Sync S-024 note (2026-11-18): the three favicons are 512 px, 44 KB instead of 521 KB, on `fix/favicon-512` (version 0.21.7); same image, resized._ _Sync S-032 note (2026-11-18): the favicon item is on `main` (pull request #12 added the icons, #16 resized them to 512 px, merged as `034123a`); the other items stay open._ _Sync S-064 note (2026-12-04), RUN: on `feat/refonte-ui-identite` the three web apps take `djafat/icon.png` for their tab (48 px, 936 bytes) and home-screen icon (256 px), and the old `icon.png` files are gone; the admin order list still shows raw statuses (« delivered »)._ _Sync S-123 note (2026-12-26), RUN and CODE, our branch `feat/site-finitions` (FEAT-045, 0.52.0, plan F-73): every item reviewed — the site's icon served and its header on one line (production build, seen at 390 and 1366 px); the admin console's statuses in words, the courier named, clear sign-in errors (CODE). Two fallbacks remain, noted: no `/favicon.ico` file at the root, and « Livreur » followed by 8 characters when a courier has no name. To be marked Resolved when the branch merges._ _Sync S-125 note (2026-12-26): merged — Resolved; the two fallbacks stay noted here, without a finding of their own._
 
 ### DB-01
 
@@ -1737,7 +2077,7 @@ is missing … but required in type 'ManagementOptionGroup'`. Not run by us: the
 
 ### OPS-04
 
-**Install is refused on the current Node release** · Needs Improvement · Low · RUN — `engines.node` is `>=20 <25` with `engine-strict=true`; `pnpm install` stops on Node 26. Correct behaviour, undocumented: the README should name Node 22 and how to get it.
+**Install is refused on the current Node release** · Needs Improvement · Low · RUN — `engines.node` is `>=20 <25` with `engine-strict=true`; `pnpm install` stops on Node 26. Correct behaviour, undocumented: the README should name Node 22 and how to get it. _Sync S-123 note (2026-12-26), CODE: on `main` since PR #80 (0.51.3, `50e7a1b`), `engines.node` is `^20.19.0 || >=22.12.0 <25` (`plist` 5 is ESM-only) and the README's prerequisites name that range. Node 26 is still refused; within 20 to 24, only 20.19 and later in 20, and 22.12 to 24, are accepted. Not run._
 
 ### RT-01
 
@@ -1763,7 +2103,7 @@ hook in a fresh worktree, with no extra `PATH` (9 ESLint batches of `lint-staged
 
 ### FE-07
 
-**Typed routes are configured but never checked** · Broken · Low · RUN — `apps/web` enables `typedRoutes`, but its `tsconfig.json` lists `.next` under `exclude`, and an exclusion overrides the `.next/types/**/*.ts` include. So the generated link types are loaded neither by `tsc` nor by `next build`. On `next` 15.5.29, a page linking to a route that does not exist built without error. With the generated types loaded, `tsc` reports that link, and one existing one: a plain `string` passed as `href` in `src/app/restaurants/[slug]/products/[productId]/page.tsx` (line 29). The same `tsconfig.json` is on `main` (CODE). Fix: remove `.next` from `exclude` (the `include` list only pulls in `.next/types`) and type that link; optionally run `next typegen` before `tsc` so the typecheck step catches it before the build (T-408). Found in sync S-004.
+**Typed routes are configured but never checked** · Broken · Low · RUN · Status: Resolved on `main` — PR #82 merged as `9473ae1` (FEAT-045, 0.52.1, plan F-73; tree identical to `26d1937`, whose checks passed; `main`'s CI green) _(updated 2026-12-26, sync S-125)_ — `apps/web` enables `typedRoutes`, but its `tsconfig.json` lists `.next` under `exclude`, and an exclusion overrides the `.next/types/**/*.ts` include. So the generated link types are loaded neither by `tsc` nor by `next build`. On `next` 15.5.29, a page linking to a route that does not exist built without error. With the generated types loaded, `tsc` reports that link, and one existing one: a plain `string` passed as `href` in `src/app/restaurants/[slug]/products/[productId]/page.tsx` (line 29). The same `tsconfig.json` is on `main` (CODE). Fix: remove `.next` from `exclude` (the `include` list only pulls in `.next/types`) and type that link; optionally run `next typegen` before `tsc` so the typecheck step catches it before the build (T-408). Found in sync S-004. _Sync S-123 note (2026-12-26), RUN, our branch `feat/site-finitions` (FEAT-045, 0.52.0, plan F-73): fix present — `.next` is no longer excluded in `apps/web/tsconfig.json`, and the site's `typecheck` runs `next typegen` before `tsc`. A link to `/nope`, tried for a moment, made both `tsc` and `next build` fail; both pass without it. The three links built from strings are typed (`as Route`), the product page's among them; `apps/web/src/lib/typed-routes.spec.ts` guards the setting (an expected type error on `/nope`). Open until the branch merges (T-408)._ _Sync S-125 note (2026-12-26): merged — Resolved; T-408 done._
 
 ### FE-09
 
@@ -1872,6 +2212,17 @@ hook in a fresh worktree, with no extra `PATH` (9 ESLint batches of `lint-staged
 
 Last updated: 2026-11-17 (sync S-014)
 
+### DLV-05
+
+**`POST /deliveries` answers 500 when the ready order creates its delivery at once** · Broken · Low · RUN · Status: Open on `main` _(added 2026-12-27, sync S-133)_
+
+- **Where:** `deliveries.service.ts` (`createIfMissing`): it reads, then creates, and does not catch the duplicate.
+- **Observed (our bench, `main`'s API code, 2026-12-27):** « Prête », then `POST /v1/deliveries` in the same instant: 500,
+  `Unique constraint failed on the fields: (order_id)`. The delivery exists; asked again, the route gives it back.
+- **Why it matters:** no screen calls the route today; the one planned (`F-37`) would show an error for nothing.
+- **Fix:** read the delivery again when the creation finds a duplicate.
+- **Verify:** the two calls at once give the same delivery.
+
 ### FE-13
 
 **On phones, a restaurant's small logo is stretched into a tall strip** · Broken · Low · LIVE · Status: Resolved on `main` — PR #45 merged as `ac94f9d` (the same code as the checked `f9e79a6`, 0.33.0; `main`'s checks green); the server not checked _(added 2026-12-04, sync S-065; updated 2026-12-06, syncs S-070 and S-071)_
@@ -1945,7 +2296,7 @@ Last updated: 2026-11-17 (sync S-014)
 
 ### FE-15
 
-**A network error shows the browser's English « Failed to fetch »** · Needs Improvement · Low · RUN · Status: Open — fix on `main` since PR #55 (`45303e8`, 0.40.0), partly verified _(added 2026-12-12, sync S-077; updated 2026-12-13, syncs S-084 and S-085)_
+**A network error shows the browser's English « Failed to fetch »** · Needs Improvement · Low · RUN · Status: Resolved on `main` — its Verify, the API cut in each web application, runs in `main`'s browser job since PR #82 (`9473ae1`, 0.52.1): 8 of 8 passed after the merge _(updated 2026-12-26, sync S-125)_; fix on `main` since PR #55 (`45303e8`, 0.40.0) _(added 2026-12-12, sync S-077; updated 2026-12-13, syncs S-084 and S-085)_
 
 - **Fix on `feat/console-admin` (FEAT-034, SPEC-034-06):** `packages/sdk/src/http.ts` turns a failed `fetch` into
   `code: 'NETWORK'` with « Connexion au serveur impossible : vérifiez votre connexion, puis réessayez. », the browser's
@@ -1963,6 +2314,19 @@ Last updated: 2026-11-17 (sync S-014)
 - **Fix:** turn network failures into one French message in a single place (the SDK's error or `errorText`), keeping the
   server's own messages.
 - **Verify:** with the API stopped, an action in each application shows the French message.
+- _(updated 2026-12-26, sync S-123)_ **Verify run on our branch `feat/site-finitions` (FEAT-045, 0.52.0, plan F-04),
+  RUN:** `scripts/e2e/browser/network-cut.spec.mjs` cuts the API inside the browser in the four web applications
+  (site, admin console, restaurant console, courier app). Sign-in by code says « Connexion au serveur impossible.
+  Vérifiez votre connexion Internet, puis réessayez. », and one action in each — the cart's total, the admin's orders,
+  a dish's availability, the courier's « En ligne » — shows its French sentence; never « Failed to fetch » nor any
+  other browser text. Passed on the bench (18 of 18 with the site's other browser tests) and in `verify --full`'s
+  browser step on `ec76a2e` (2026-12-26). After the refusal, the courier app re-reads its state and its home shows
+  « Connexion au serveur impossible. » — to review with that portal (FEAT-045-Q21). The test arrives with the branch:
+  Resolved when it merges.
+- _(updated 2026-12-26, sync S-125)_ **Merged (RUN, GitHub):** PR #82 as `9473ae1` (0.52.1). After the merge, `main`'s
+  browser job ran the eight tests of `network-cut.spec.mjs` — sign-in by code in the four applications, the cart's
+  total, the admin's orders, a dish's availability, the courier's « En ligne » — and all passed (run `51980862760`, 31
+  of 31). Resolved. The courier app's home after the refusal is reviewed with that portal (FEAT-045-Q21).
 
 ### DOC-05
 
@@ -1982,9 +2346,13 @@ Last updated: 2026-11-17 (sync S-014)
   live behaviour (FEAT-032 review, finding 5, deferred).
 - **Verify:** `pnpm check:specs` passes; no test cites a removed behaviour.
 
+- _(updated 2026-12-19, sync S-111)_ The owner's plan update (PR #71, `fa778c0`, merged as `bdcdeb7`) adds **F-82**: tell a network cut from an
+  API down, a status banner, a persisted queue of retries reusing the same `Idempotency-Key`, never replaying a payment
+  blindly. Plan only, no code; this finding stays as it is.
+
 ### TEST-10
 
-**Two site sign-in tests run at the 5 s limit on Windows and fail at random** · Needs Improvement · Low · RUN · Status: Open — fix on `main` since PR #55 (`45303e8`, 0.40.0); 1 of the 3 Windows runs passed (slowest test 2.07 s) _(added 2026-12-12, sync S-078; updated 2026-12-13, syncs S-084 and S-085)_
+**Two site sign-in tests run at the 5 s limit on Windows and fail at random** · Needs Improvement · Low · RUN · Status: Resolved on `main` — F-70's change on `main` since PR #82 (`9473ae1`, 0.52.1); three Windows runs in a row with it passed, the slowest sign-in test at 1.63 s, 1.53 s and 1.48 s _(updated 2026-12-27, sync S-128)_; fix on `main` since PR #55 (`45303e8`, 0.40.0) _(added 2026-12-12, sync S-078; updated 2026-12-13, syncs S-084 and S-085)_
 
 - **Fix on `feat/console-admin` (FEAT-034, SPEC-034-06):** both files type with `userEvent.setup({ delay: null })`,
   their checks and vitest's 5 s limit unchanged (a 15 s limit tried first was removed at review). Locally the 11 tests
@@ -2012,3 +2380,25 @@ Last updated: 2026-11-17 (sync S-014)
   11.3 s. Two more runs to see.
 - **Sync S-098 note (2026-12-13):** second Windows run with the extended fix (PR #64, run `49139707600`): passed —
   `Errors.spec.tsx` 6.9 s, `Helpers.spec.tsx` 6.4 s, `Steps.spec.tsx` 9.7 s. One more run to see.
+- **Sync S-123 note (2026-12-26):** FEAT-045 (our branch `feat/site-finitions`, 0.52.0, plan F-70) read the 26 passing
+  Windows runs since the fix (13 to 24 Dec., no failure): the slowest sign-in test of each run took 1,494 to 4,163 ms,
+  almost always SPEC-029-03-SC01 (4,163 ms on 18 Dec., run `50303183062`; at most 2.5 s since 20 Dec.). On that
+  branch, SC01 and SC02 in `Helpers.spec.tsx` fill the account with one change per field (`setAccount`), their checks
+  unchanged; `Steps.spec.tsx` and `Errors.spec.tsx` still type key by key. Locally SC01 211 → 150 ms. The branch's
+  pull request gives the next Windows run; F-70 is ticked after it, not before. Open.
+- **Sync S-124 note (2026-12-26):** first Windows run with F-70's change, PR #82 (`0e45cf2`, run `51977673478`):
+  passed — SPEC-029-03-SC01 535 ms, the slowest sign-in test SPEC-029-04-SC01 at 1,625 ms; `Helpers.spec.tsx` 7 tests
+  in 1,471 ms, `Errors.spec.tsx` 7 in 1,576 ms, `Steps.spec.tsx` 10 in 6,358 ms. F-70 ticked on our branch (0.52.1,
+  `8de0191`). That push gives the second run with the change; one more after it makes three in a row. Open.
+- **Sync S-125 note (2026-12-26):** second Windows run with F-70's change, PR #82 (`26d1937`, run `51979740191`):
+  passed — SPEC-029-03-SC01 828 ms, the slowest sign-in test SPEC-029-04-SC01 at 1,530 ms; `Helpers.spec.tsx` 7 tests
+  in 3,299 ms, `Errors.spec.tsx` 7 in 3,235 ms, `Steps.spec.tsx` 10 in 6,553 ms. PR #82 merged as `9473ae1` (0.52.1).
+  The Windows workflow runs on pull requests only, not on `main`: the third run comes with our next pull request.
+  Open.
+- **Sync S-127 note (2026-12-27):** PR #83's first Windows run (`bb10629`, run `52054373640`) does not count: its
+  « Unit tests » step stopped on the courier app's failure (20 of 24 tasks), before the site's tests ran. The third
+  run comes with that pull request's next push. Open.
+- **Sync S-128 note (2026-12-27):** third Windows run with F-70's change, PR #83 (`7ace2ed`, run `52058077892`):
+  passed — SPEC-029-03-SC01 432 ms, the slowest sign-in test SPEC-029-04-SC01 at 1,478 ms; `Helpers.spec.tsx` 7 tests
+  in 1,540 ms, `Errors.spec.tsx` 7 in 1,630 ms, `Steps.spec.tsx` 11 in 6,359 ms. Three runs in a row, the slowest test
+  well under the limit: the **Verify** step holds. Resolved on `main` (PR #83 merged as `7b0484a`).

@@ -1,4 +1,4 @@
-import { Container, EmptyState } from '@djafat/ui';
+import { Container, EmptyState, Icon } from '@djafat/ui';
 import { Button } from '@/components/ui-client';
 
 /**
@@ -10,7 +10,7 @@ export default function NotFound() {
   return (
     <Container as="main">
       <EmptyState
-        icon="🍽️"
+        icon={<Icon name="utensils" size={24} />}
         title="Page introuvable"
         message="Ce restaurant ou ce plat n’existe pas, ou n’est plus disponible."
         action={<Button href="/">Retour à l’accueil</Button>}

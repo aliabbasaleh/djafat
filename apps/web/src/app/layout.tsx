@@ -1,12 +1,13 @@
 import type { Metadata, Viewport } from 'next';
 import { toCssRootBlock } from '@djafat/tokens';
 import { brandIcons } from '@djafat/ui';
-import { MobileNav } from '@/components/ui-client';
+import { MobileNav, ToastProvider } from '@/components/ui-client';
 import { CartBar } from '@/components/site/CartBar';
 import { SiteFooter } from '@/components/site/SiteFooter';
 import { SiteHeader } from '@/components/site/SiteHeader';
 import { SITE_TABS } from '@/components/site/site-tabs';
 import { icon, logo } from '@/components/brand';
+import { prePaintScript } from '@/lib/pre-paint';
 import { brandFont } from './fonts';
 import './globals.css';
 
@@ -35,22 +36,30 @@ export const viewport: Viewport = {
  * « Aller au contenu » lands on the page; « Voir le panier » (SPEC-027-04 R6)
  * comes after the footer, so the room it keeps is the end of the document.
  * FEAT-031 (SPEC-031-03): the footer is five links, nothing else.
+ * FEAT-041: the kit's messages around the site (`useToast`), for « Ajouté au panier ».
+ * FEAT-043 (SPEC-043-01 v2 point 6): a signed-in visit is marked on `<html>` before the first paint
+ * (`lib/pre-paint.ts`), so the home page keeps the greeting's line; the mark is set by that script,
+ * not by React, hence `suppressHydrationWarning` on `<html>` (that element only).
  */
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="fr" className={brandFont.variable}>
+    <html lang="fr" className={brandFont.variable} suppressHydrationWarning>
       <head>
         <style dangerouslySetInnerHTML={{ __html: toCssRootBlock() }} />
+        <script dangerouslySetInnerHTML={{ __html: prePaintScript() }} />
       </head>
       <body>
-        <SiteHeader logoSrc={logo} />
-        <div id="contenu" tabIndex={-1}>
-          {children}
-        </div>
-        {/* FEAT-031 (SPEC-031-03): five links, nothing else. */}
-        <SiteFooter />
-        <CartBar />
-        <MobileNav items={SITE_TABS} />
+        {/* FEAT-041 (SPEC-041-02 point 4): « Ajouté au panier · Annuler », one at a time. */}
+        <ToastProvider placement="end">
+          <SiteHeader logoSrc={logo} />
+          <div id="contenu" tabIndex={-1}>
+            {children}
+          </div>
+          {/* FEAT-031 (SPEC-031-03): five links, nothing else. */}
+          <SiteFooter />
+          <CartBar />
+          <MobileNav items={SITE_TABS} />
+        </ToastProvider>
       </body>
     </html>
   );

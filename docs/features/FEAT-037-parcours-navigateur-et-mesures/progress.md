@@ -61,3 +61,11 @@ Le travail `e2e` a échoué : l'API refusait de démarrer (« Invalid environmen
 `PAYMENT_WEBHOOK_BASE_URL` exigés). En local, le `.env` de test les donnait. `run.mjs` met des valeurs de remplissage
 quand ils manquent (le stockage sur disque ne s'en sert pas) et l'adresse de rappel des paiements de l'API du test.
 Vérifié en local avec les seules variables du travail de la CI (`env -i`, base neuve) : 2 sur 2. Version 0.44.1.
+
+## Trouvé de nuit (FEAT-038, 0.45.0)
+
+À 22 h 10 (N'Djamena), le parcours a échoué sur une base neuve : « Aucun moyen de paiement n'est disponible pour cette
+commande ». La règle des espèces (FEAT-015) retire 15 points à un compte sans livraison entre 22 h et 6 h ; le client
+neuf du jeu d'essai tombait à 25, sous les 30 qu'il faut. Le lanceur vieillit maintenant ce compte de 30 jours dans la
+base de test (SPEC-037-01 R7, v2). Vérifié à 22 h 12 sur une base neuve, puis avec les seules variables de la CI : 2 sur
+2 chaque fois.

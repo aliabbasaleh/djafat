@@ -9,7 +9,20 @@
 
 const ACCESS_KEY = 'djafat.auth.access';
 const REFRESH_KEY = 'djafat.auth.refresh';
-const USER_KEY = 'djafat.auth.user';
+/** Exported for `lib/pre-paint.ts`, which reads it before the first paint (FEAT-043, SPEC-043-01 point 6). */
+export const USER_KEY = 'djafat.auth.user';
+
+/**
+ * FEAT-043 (SPEC-043-01 point 6): the mark on `<html>` of a signed-in visit. `lib/pre-paint.ts` sets it
+ * when the page loads; signing in or out here keeps it in step on the open page — otherwise a
+ * sign-out, then the home page reached without reloading, would show the greeting's empty place.
+ */
+export const SESSION_MARK = 'data-session';
+
+function markSession(signedIn: boolean): void {
+  if (signedIn) document.documentElement.setAttribute(SESSION_MARK, '');
+  else document.documentElement.removeAttribute(SESSION_MARK);
+}
 
 export interface StoredUser {
   readonly id: string;
@@ -57,6 +70,7 @@ export function setSession(session: { access: string; refresh: string; user: Sto
     window.localStorage.setItem(ACCESS_KEY, session.access);
     window.localStorage.setItem(REFRESH_KEY, session.refresh);
     window.localStorage.setItem(USER_KEY, JSON.stringify(session.user));
+    markSession(true);
     window.dispatchEvent(new Event('djafat:auth-changed'));
   } catch {
     // Best-effort — a private-browsing tab with storage blocked simply can't stay logged in.
@@ -84,6 +98,7 @@ export function clearSession(): void {
     window.localStorage.removeItem(ACCESS_KEY);
     window.localStorage.removeItem(REFRESH_KEY);
     window.localStorage.removeItem(USER_KEY);
+    markSession(false);
     window.dispatchEvent(new Event('djafat:auth-changed'));
   } catch {
     // Ignore.

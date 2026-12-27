@@ -28,7 +28,7 @@ src/app/
     ├── wallet/            balance: pending and available
     ├── profile/           restaurant details, open/close now
     └── support/           placeholder text
-src/components/   OrderBoard · OrderCard · ProductFormModal · CategoryFormModal · DataTable
+src/components/   OrderBoard · OrderCard · ProductFormModal · CategoryFormModal (DataTable: `packages/ui` since 0.55.0, sync S-132)
 src/lib/          api · auth-storage · realtime · sound · order-status · format
 ```
 

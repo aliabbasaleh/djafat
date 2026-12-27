@@ -4,11 +4,11 @@ import { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { ApiClientError, type AdminUserSummary } from '@djafat/sdk';
 import { Badge, Heading, Icon, Stack, EmptyState, ErrorState, Skeleton, cx } from '@djafat/ui';
-import { Button, Input } from '@/components/ui-client';
-import { DataTable, Pagination } from '@/components/DataTable';
+import { Button, Input, DataTable, Pagination } from '@/components/ui-client';
 import { api } from '@/lib/api';
 import { clearSession } from '@/lib/auth-storage';
 import { ACCOUNT_STATUS, ACCOUNT_TONE, wordsOf } from '@/lib/labels';
+import { searchTerm } from '@/lib/search';
 import styles from '@/components/ListPage.module.css';
 
 type LoadState = 'loading' | 'ready' | 'error';
@@ -25,9 +25,11 @@ export default function AdminUsersPage() {
   const load = useCallback(
     async (p: number, q: string) => {
       setState('loading');
+      // FEAT-047 (SPEC-047-02 R3): « 66 00 00 01 » is sent as its digits; a name as it is typed.
+      const term = searchTerm(q);
       try {
         const result = await api.admin.users.search({
-          ...(q ? { search: q } : {}),
+          ...(term ? { search: term } : {}),
           page: p,
           limit: LIMIT,
         });

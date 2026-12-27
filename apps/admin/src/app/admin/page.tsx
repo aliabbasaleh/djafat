@@ -19,12 +19,17 @@ import {
 import { PHONES_TAB_HREF, silentCount, silentLine } from '@/lib/sms-gateways';
 import {
   TODAY_PAGE_SIZE,
+  basketTile,
+  couriersTile,
+  readCouriersAtWork,
   readToday,
   stuckLine,
   todayTiles,
   todoLines,
   type Count,
+  type CouriersAtWork,
   type HomeCounts,
+  type TodayFigures,
   type TodayTile,
 } from '@/lib/home';
 import styles from './page.module.css';
@@ -45,7 +50,15 @@ type OrderCounts = Pick<HomeCounts, 'newOrders' | 'delivering'>;
 type Today =
   | { readonly kind: 'loading' }
   | { readonly kind: 'error' }
-  | { readonly kind: 'ready'; readonly tiles: readonly TodayTile[] };
+  | { readonly kind: 'ready'; readonly figures: TodayFigures };
+
+/** FEAT-047 (SPEC-047-04 R3): the six figures, in this order — the four of FEAT-034 unchanged (R4). */
+function dayTiles(figures: TodayFigures, couriers: CouriersAtWork): readonly TodayTile[] {
+  return [...todayTiles(figures), basketTile(figures), couriersTile(couriers)];
+}
+
+/** The skeleton has as many tiles as the day (R3). */
+const TILE_SLOTS = [0, 1, 2, 3, 4, 5] as const;
 
 async function totalOf(status: string): Promise<number> {
   return (await api.admin.orders.list({ status, limit: 1 })).total;
@@ -88,6 +101,8 @@ export default function AdminDashboardPage() {
     };
   }, []);
   const [today, setToday] = useState<Today>({ kind: 'loading' });
+  // FEAT-047 (SPEC-047-04 R2): « … » until read, « — » when unreadable, never stopping the others.
+  const [couriers, setCouriers] = useState<CouriersAtWork>('loading');
 
   useEffect(() => {
     setUser(getStoredUser());
@@ -111,7 +126,7 @@ export default function AdminDashboardPage() {
         Date.now(),
         () => mounted.current,
       );
-      if (figures && mounted.current) setToday({ kind: 'ready', tiles: todayTiles(figures) });
+      if (figures && mounted.current) setToday({ kind: 'ready', figures });
     } catch (err) {
       if (err instanceof ApiClientError && err.status === 401) {
         clearSession();
@@ -131,6 +146,12 @@ export default function AdminDashboardPage() {
     }
   }, []);
 
+  // SPEC-047-04 R2: the couriers online and those on a delivery, both totals read together.
+  const readCouriers = useCallback(async () => {
+    const reading = await readCouriersAtWork((params) => api.admin.couriers.list(params));
+    if (mounted.current) setCouriers(reading);
+  }, []);
+
   const readPhones = useCallback(async () => {
     try {
       setSilent(silentCount(await api.admin.smsGateways.list()));
@@ -143,10 +164,11 @@ export default function AdminDashboardPage() {
     if (seesOrders) {
       void readOrderCounts().then(setOrderCounts);
       void readDay();
+      void readCouriers();
     }
     if (fullAdmin) void readStuck();
     if (seesPhones) void readPhones();
-  }, [seesOrders, fullAdmin, seesPhones, readDay, readStuck, readPhones]);
+  }, [seesOrders, fullAdmin, seesPhones, readDay, readCouriers, readStuck, readPhones]);
 
   // R5: on opening and when the browser tab comes back. No timer.
   useEffect(() => {
@@ -241,7 +263,7 @@ export default function AdminDashboardPage() {
           </Heading>
           {today.kind === 'loading' ? (
             <div className={cx(styles['tiles'])}>
-              {[0, 1, 2, 3].map((i) => (
+              {TILE_SLOTS.map((i) => (
                 <Skeleton key={i} height={84} />
               ))}
             </div>
@@ -258,10 +280,11 @@ export default function AdminDashboardPage() {
           ) : null}
           {today.kind === 'ready' ? (
             <dl className={cx(styles['tiles'])}>
-              {today.tiles.map((tile) => (
+              {dayTiles(today.figures, couriers).map((tile) => (
                 <div key={tile.label} className={cx(styles['tile'])}>
                   <dt className={cx(styles['tileLabel'])}>{tile.label}</dt>
                   <dd className={cx(styles['tileValue'])}>{tile.value}</dd>
+                  {tile.note ? <dd className={cx(styles['tileNote'])}>{tile.note}</dd> : null}
                 </div>
               ))}
             </dl>

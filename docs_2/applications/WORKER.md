@@ -54,6 +54,9 @@ All under [`WRK-01`](../FINDINGS.md#wrk-01) unless another finding is named.
 | Database transaction held while publishing to Redis | Up to 50 network calls inside one transaction                                                                                 | Low                                                                  |
 | Integration tests                                   | Insert ledger accounts the seed already created; not part of CI                                                               | [`TEST-03`](../FINDINGS.md#test-03)                                  |
 
+_(updated 2026-12-27, sync S-130)_ The worker also stops when its PostgreSQL connection dies during a job
+([`WRK-02`](../FINDINGS.md#wrk-02)); a fix is on `origin/fix/worker-pg-resilience`, not on `main`.
+
 ## 4. Outstanding tasks
 
 T-206 (confirmation time-out) · T-301 (reconcilers) · T-401 (single dispatch) · T-402 (missing

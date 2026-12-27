@@ -5,12 +5,12 @@ what CI does, and how far it is from being deployable. No secret value appears h
 
 ## 1. Prerequisites
 
-| Tool                                | Version                   | Note                                                                                                                                                                               |
-| ----------------------------------- | ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Node.js                             | **22** (`.nvmrc`)         | `engines` allows `>=20 <25` and `.npmrc` sets `engine-strict=true`: Node 25 or later makes `pnpm install` stop with `ERR_PNPM_UNSUPPORTED_ENGINE` ([`OPS-04`](FINDINGS.md#ops-04)) |
-| pnpm                                | 9.15.4 (`packageManager`) |                                                                                                                                                                                    |
-| Docker with Compose v2              | recent                    | Needed for PostgreSQL/PostGIS, PgBouncer and Redis                                                                                                                                 |
-| A real Chrome, or an Android device | —                         | The only way to see whether the apps work; unit tests do not show it                                                                                                               |
+| Tool                                | Version                   | Note                                                                                                                                                                                                                                                                       |
+| ----------------------------------- | ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Node.js                             | **22** (`.nvmrc`)         | `engines` allows `^20.19.0 \|\| >=22.12.0 <25` _(updated 2026-12-26, sync S-123: `>=20 <25` before PR #80, 0.51.3)_ and `.npmrc` sets `engine-strict=true`: Node 25 or later makes `pnpm install` stop with `ERR_PNPM_UNSUPPORTED_ENGINE` ([`OPS-04`](FINDINGS.md#ops-04)) |
+| pnpm                                | 9.15.4 (`packageManager`) |                                                                                                                                                                                                                                                                            |
+| Docker with Compose v2              | recent                    | Needed for PostgreSQL/PostGIS, PgBouncer and Redis                                                                                                                                                                                                                         |
+| A real Chrome, or an Android device | —                         | The only way to see whether the apps work; unit tests do not show it                                                                                                                                                                                                       |
 
 ## 2. Running locally
 

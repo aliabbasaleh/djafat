@@ -1,11 +1,11 @@
 // @vitest-environment jsdom
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiClientError } from '@djafat/sdk';
 import { fakeApi, resetBrowser, resetFakeApi } from '@/test/fake-api';
 import { RegisterPanel } from './RegisterPanel';
-import { SIGNED_IN, field, fillAccount } from './signup-test-kit';
+import { SIGNED_IN, field, fillAccount, setAccount } from './signup-test-kit';
 
 /**
  * Audit TEST-10 (FEAT-034, SPEC-034-06 R3): these tests type whole forms through `userEvent`; with
@@ -15,13 +15,12 @@ import { SIGNED_IN, field, fillAccount } from './signup-test-kit';
  */
 vi.mock('@/lib/api', async () => ({ api: (await import('@/test/fake-api')).fakeApi }));
 
-function renderSignup(initialType: string | null, onSignedIn = vi.fn()) {
+function renderSignup(onSignedIn = vi.fn()) {
   render(
     <RegisterPanel
       onSignedIn={onSignedIn}
       onSignedUp={vi.fn()}
       onGoToLogin={vi.fn()}
-      initialType={initialType}
       methods={null}
     />,
   );
@@ -31,85 +30,70 @@ function renderSignup(initialType: string | null, onSignedIn = vi.fn()) {
 beforeEach(() => {
   resetFakeApi();
   resetBrowser();
-  fakeApi.auth.neighbourhoods.mockResolvedValue({
-    neighbourhoods: [{ id: 'n-moursal', name: 'Moursal' }],
-  });
 });
 
-describe('SPEC-029-04 — l’inscription en étapes', () => {
-  it('SPEC-029-04-SC01 — trois cartes avec une icône dessinée, sans compteur', () => {
-    renderSignup(null);
+// FEAT-048 (SPEC-048-03): the restaurant's two steps left the site for its console, with their tests
+// (scripts/e2e/browser/restaurant-signup.spec.mjs, apps/restaurant/src/lib/signup.spec.ts).
+describe('SPEC-029-04 — l’inscription d’un client', () => {
+  // FEAT-045 (SPEC-045-01 v2, Q25): the site no longer asks which account — the three cards went.
+  it('SPEC-029-04-SC01, SPEC-045-01-SC03 — « Créer un compte » : le formulaire du client tout de suite ; ni cartes, ni « Changer de type », ni compteur', async () => {
+    const user = userEvent.setup({ delay: null });
+    renderSignup();
+    expect(screen.queryByText('Quel compte voulez-vous créer ?')).toBeNull();
     for (const name of ['Client', 'Livreur', 'Restaurant']) {
-      const card = screen.getByRole('button', { name: new RegExp(name) });
-      expect(card.querySelector('svg')).not.toBeNull();
+      expect(screen.queryByRole('button', { name: new RegExp(name) })).toBeNull();
     }
+    expect(screen.queryByRole('button', { name: /Changer de type/ })).toBeNull();
     expect(screen.queryByText(/Étape/)).toBeNull();
-  });
 
-  it('SPEC-029-04-SC02 — livreur : « Étape 2 sur 3 », « Continuer » vérifie l’étape 2 seulement, puis « Étape 3 sur 3 »', async () => {
-    const user = userEvent.setup({ delay: null });
-    renderSignup('livreur');
-    expect(screen.getByText('Étape 2 sur 3 · Livreur')).toBeInTheDocument();
-    expect(screen.getByRole('progressbar', { name: 'Étape 2 sur 3' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Vous' })).toBeInTheDocument();
-    expect(screen.queryByRole('group', { name: 'Véhicule' })).toBeNull();
-
+    // The customer's request of FEAT-020: no account type in it (SPEC-022-01-SC03).
     await fillAccount(user);
-    await user.click(screen.getByRole('button', { name: 'Continuer' }));
-    expect(await screen.findByText('Étape 3 sur 3 · Livreur')).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Votre activité' })).toBeInTheDocument();
-    expect(screen.getByRole('group', { name: 'Véhicule' })).toBeInTheDocument();
-    expect(screen.getByLabelText('Date de naissance')).toBeInTheDocument();
-    expect(fakeApi.auth.register).not.toHaveBeenCalled();
+    await user.click(screen.getByRole('button', { name: 'Créer mon compte' }));
+    await waitFor(() =>
+      expect(fakeApi.auth.register).toHaveBeenCalledWith({
+        fullName: 'Abakar Mahamat',
+        phone: '66 12 34 56',
+        email: 'abakar@gmail.com',
+        password: 'Moursal-2026!',
+      }),
+    );
   });
 
-  it('SPEC-029-04-SC03 — « Retour » garde ce qui a été saisi, mots de passe compris', async () => {
-    const user = userEvent.setup({ delay: null });
-    renderSignup('livreur');
-    await fillAccount(user);
-    await user.click(screen.getByRole('button', { name: 'Continuer' }));
-    await screen.findByText('Étape 3 sur 3 · Livreur');
-    await user.click(screen.getByRole('button', { name: 'Retour' }));
-    expect(await screen.findByText('Étape 2 sur 3 · Livreur')).toBeInTheDocument();
-    expect(field.name()).toHaveValue('Abakar Mahamat');
-    expect(field.phone()).toHaveValue('66 12 34 56');
-    expect(field.email()).toHaveValue('abakar@gmail.com');
-    expect(field.password()).toHaveValue('Moursal-2026!');
-    expect(field.confirm()).toHaveValue('Moursal-2026!');
-  });
-
-  it('SPEC-029-04-SC04 — numéro déjà utilisé : retour à l’étape 2, le message sous le numéro', async () => {
+  // Review FEAT-045 S6: with the focus on the refused number, leaving it must not drop the server's
+  // message — nor « Se connecter » under it, the way SPEC-022-08 R4 offers. SPEC-029-04-SC04.
+  it('SPEC-045-01 (UI et accessibilité), SPEC-029-02 R7 — le numéro refusé, quitté sans le changer : le message et « Se connecter » restent', async () => {
     const user = userEvent.setup({ delay: null });
     fakeApi.auth.register.mockRejectedValue(
       new ApiClientError({ status: 409, code: 'PHONE_ALREADY_USED', message: 'taken' }),
     );
-    renderSignup('restaurant');
-    await fillAccount(user);
-    await user.click(screen.getByRole('button', { name: 'Continuer' }));
-    expect(await screen.findByRole('heading', { name: 'Votre restaurant' })).toBeInTheDocument();
-    await user.type(screen.getByRole('textbox', { name: 'Nom du restaurant' }), 'Chez Hawa');
-    const quartier = screen.getByRole('combobox', { name: "Quartier (N'Djamena)" });
-    await waitFor(() =>
-      expect(within(quartier).getByRole('option', { name: 'Moursal' })).toBeInTheDocument(),
+    const onGoToLogin = vi.fn();
+    render(
+      <RegisterPanel
+        onSignedIn={vi.fn()}
+        onSignedUp={vi.fn()}
+        onGoToLogin={onGoToLogin}
+        methods={null}
+      />,
     );
-    await user.selectOptions(quartier, 'n-moursal');
-    await user.click(
-      screen.getByRole('checkbox', { name: "J'accepte les conditions d'utilisation" }),
-    );
+    setAccount();
     await user.click(screen.getByRole('button', { name: 'Créer mon compte' }));
-
-    expect(await screen.findByText('Étape 2 sur 3 · Restaurant')).toBeInTheDocument();
+    await waitFor(() => expect(field.phone()).toHaveFocus());
+    await user.tab();
+    const signIn = screen.getByRole('button', { name: 'Se connecter' });
+    expect(signIn).toHaveFocus();
     expect(
       screen.getByText(
         "Ce numéro a déjà un compte. Connectez-vous avec ce numéro ou avec l'e-mail de ce compte.",
       ),
     ).toBeInTheDocument();
-    expect(field.phone()).toHaveAttribute('aria-invalid', 'true');
+    await user.keyboard('{Enter}');
+    expect(onGoToLogin).toHaveBeenCalledTimes(1);
   });
 
-  it('SPEC-029-04-SC05 — client : un seul formulaire, sans compteur', () => {
-    renderSignup('client');
-    expect(screen.getByRole('heading', { name: 'Client' })).toBeInTheDocument();
+  it('SPEC-029-04-SC05 — client : un seul formulaire, sans compteur ni titre de type', () => {
+    renderSignup();
+    // FEAT-045 (SPEC-029-04 v3): the tab « Créer un compte » titles it, as in FEAT-020.
+    expect(screen.queryByRole('heading')).toBeNull();
     expect(field.name()).toBeInTheDocument();
     expect(field.confirm()).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Créer mon compte' })).toBeInTheDocument();
@@ -119,7 +103,7 @@ describe('SPEC-029-04 — l’inscription en étapes', () => {
   it('SPEC-029-04-SC06 — client : « Compte créé » avec la coche, puis la page demandée', async () => {
     const user = userEvent.setup({ delay: null });
     fakeApi.auth.verifyRegistration.mockResolvedValue(SIGNED_IN);
-    const onSignedIn = renderSignup('client');
+    const onSignedIn = renderSignup();
     await fillAccount(user);
     await user.click(screen.getByRole('button', { name: 'Créer mon compte' }));
     const code = await screen.findByRole('textbox', { name: 'Code à 6 chiffres' });

@@ -173,6 +173,8 @@ export function readMoreToday(
 export interface TodayTile {
   readonly label: string;
   readonly value: string;
+  /** FEAT-047 (SPEC-047-04 R2): a line under the value (« dont 2 en course »). */
+  readonly note?: string;
 }
 
 /** R3: the four tiles; « 500 et plus » and « au moins » when the reading stopped at the cap. */
@@ -194,6 +196,63 @@ export function todayTiles(figures: TodayFigures): readonly TodayTile[] {
         : formatMoney(figures.deliveredAmount),
     },
   ];
+}
+
+/**
+ * FEAT-047 (SPEC-047-04 R1): the delivered amount divided by the delivered orders, to the nearest
+ * franc (a half up), in whole numbers; null without a delivered order.
+ */
+export function averageBasket(figures: TodayFigures): MoneyJson | null {
+  if (figures.delivered === 0) return null;
+  const count = BigInt(figures.delivered);
+  const average = (2n * BigInt(figures.deliveredAmount.minor) + count) / (2n * count);
+  return { minor: average.toString(), currency: figures.deliveredAmount.currency };
+}
+
+/** SPEC-047-04 R1: « Panier moyen » — « — » without a delivered order, « environ » at the cap. */
+export function basketTile(figures: TodayFigures): TodayTile {
+  const average = averageBasket(figures);
+  if (!average) return { label: 'Panier moyen', value: '—' };
+  const money = formatMoney(average);
+  return { label: 'Panier moyen', value: figures.capped ? `environ ${money}` : money };
+}
+
+/** SPEC-047-04 R2: the couriers online and those on a delivery, or where their reading stands. */
+export type CouriersAtWork =
+  | { readonly online: number; readonly busy: number }
+  | 'loading'
+  | 'error';
+
+/** SPEC-047-04 R2: « Livreurs en ligne » — online and busy, « dont N en course » when N > 0. */
+export function couriersTile(reading: CouriersAtWork): TodayTile {
+  const label = 'Livreurs en ligne';
+  if (reading === 'loading') return { label, value: '…' };
+  const whole = (n: number) => Number.isInteger(n) && n >= 0;
+  if (reading === 'error' || !whole(reading.online) || !whole(reading.busy)) {
+    return { label, value: '—' };
+  }
+  const value = String(reading.online + reading.busy);
+  return reading.busy > 0
+    ? { label, value, note: `dont ${reading.busy} en course` }
+    : { label, value };
+}
+
+/**
+ * SPEC-047-04 R2: the two totals, read together, one courier each (only `total` is used); any
+ * failure gives « error » (the other figures do not wait for it).
+ */
+export async function readCouriersAtWork(
+  list: (params: { status: string; limit: number }) => Promise<{ readonly total: number }>,
+): Promise<CouriersAtWork> {
+  try {
+    const [online, busy] = await Promise.all([
+      list({ status: 'online', limit: 1 }),
+      list({ status: 'busy', limit: 1 }),
+    ]);
+    return { online: online.total, busy: busy.total };
+  } catch {
+    return 'error';
+  }
 }
 
 /**

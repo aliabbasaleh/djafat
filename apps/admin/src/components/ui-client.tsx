@@ -24,4 +24,6 @@ export {
   AdaptiveDialog,
   ErrorSummary,
   Radio,
+  DataTable,
+  Pagination,
 } from '@djafat/ui';

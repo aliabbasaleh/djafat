@@ -1,0 +1,106 @@
+/* FEAT-048 (SPEC-048-01, SPEC-048-02): signing up a restaurant, in the sign-in's white card. */
+
+/* « Étape 1 sur 2 » and its bar, as the site wrote them (SPEC-029-04 R2). */
+.stepHeader {
+  display: grid;
+  gap: calc(var(--djafat-space-2) * 1px);
+}
+.stepRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--djafat-space-2) * 1px);
+  min-height: calc(var(--djafat-touch-target-min) * 1px);
+}
+.stepCount {
+  margin: 0;
+  margin-inline-start: auto;
+  color: var(--djafat-color-text-secondary);
+  font-size: calc(var(--djafat-type-size-label) * 1px);
+  font-weight: 700;
+}
+.progress {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--djafat-color-bg-surface-alt);
+  overflow: hidden;
+}
+.progress span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--djafat-color-brand-primary);
+}
+.progress1 span {
+  width: 50%;
+}
+.progress2 span {
+  width: 100%;
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--djafat-space-1) * 1px);
+  min-height: calc(var(--djafat-touch-target-min) * 1px);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--djafat-color-text-brand);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.terms {
+  display: grid;
+  justify-items: start;
+}
+.fieldError {
+  display: flex;
+  align-items: flex-start;
+  gap: calc(var(--djafat-space-1) * 1px);
+  margin: 0;
+  color: var(--djafat-color-state-danger);
+  font-size: calc(var(--djafat-type-size-label) * 1px);
+  font-weight: 600;
+}
+.fieldError svg {
+  flex: none;
+  margin-top: 1px;
+}
+
+/* In lines of even length, so that « e-mail » is not cut at its hyphen (390 px). */
+.hint {
+  margin: 0;
+  color: var(--djafat-color-text-secondary);
+  font-size: calc(var(--djafat-type-size-caption) * 1px);
+  text-wrap: balance;
+}
+
+/* « Déjà un compte ? Se connecter », « Pas encore de compte ? Inscrire mon restaurant ». */
+.switch {
+  margin: 0;
+  text-align: center;
+  color: var(--djafat-color-text-secondary);
+}
+.switch a {
+  display: inline-flex;
+  align-items: center;
+  min-height: calc(var(--djafat-touch-target-min) * 1px);
+  font-weight: 700;
+}
+
+/* The account named on « Inscrire mon restaurant avec ce compte ». */
+.account {
+  margin: 0;
+  color: var(--djafat-color-text-primary);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+/* A step's title takes the focus when it appears; the ring shows only for the keyboard. */
+.focusTarget:focus:not(:focus-visible) {
+  outline: none;
+}

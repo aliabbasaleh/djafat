@@ -14,8 +14,7 @@ import {
   VisuallyHidden,
   cx,
 } from '@djafat/ui';
-import { Button, Select, Alert } from '@/components/ui-client';
-import { DataTable, Pagination } from '@/components/DataTable';
+import { Button, Select, Alert, DataTable, Pagination } from '@/components/ui-client';
 import { api } from '@/lib/api';
 import { clearSession } from '@/lib/auth-storage';
 import { cashCell } from '@/lib/cash';

@@ -20,9 +20,19 @@
   align-items: center;
   gap: 14px;
 }
+/* FEAT-042 (SPEC-042-01 R1): a drawn icon in a round badge, the size the emoji had. */
 .icon {
-  font-size: 44px;
-  line-height: 1;
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: color-mix(in srgb, currentColor 14%, transparent);
+}
+.icon svg {
+  width: 30px;
+  height: 30px;
 }
 .title {
   margin: 0;

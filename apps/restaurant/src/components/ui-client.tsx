@@ -23,4 +23,6 @@ export {
   Tabs,
   CodeInput,
   PasswordInput,
+  DataTable,
+  Pagination,
 } from '@djafat/ui';

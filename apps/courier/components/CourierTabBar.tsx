@@ -56,6 +56,9 @@ export function CourierTabBar({ state, navigation }: TabBarProps) {
               key={tab.name}
               accessibilityRole="tab"
               accessibilityState={{ selected: focused }}
+              // FEAT-046: react-native-web ignores `accessibilityState`: `aria-selected` is what
+              // tells a browser's screen reader which tab is open (found by SPEC-046-05-SC04).
+              aria-selected={focused}
               accessibilityLabel={tab.label}
               onPress={() => open(tab.name)}
               style={styles.tab}

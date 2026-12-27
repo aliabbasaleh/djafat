@@ -1,0 +1,23 @@
+/* FEAT-039 (F-79): the console's loading screen — the logo on the bar's white, grey blocks below. */
+.loading {
+  min-height: 100vh;
+  min-height: 100svh;
+  background: var(--djafat-color-bg-canvas);
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  height: 56px;
+  padding-inline: calc(var(--djafat-space-4) * 1px);
+  background: var(--djafat-color-bg-surface);
+  border-bottom: 1px solid var(--djafat-color-border-default);
+}
+
+.body {
+  display: grid;
+  gap: calc(var(--djafat-space-4) * 1px);
+  max-width: 960px;
+  margin-inline: auto;
+  padding: calc(var(--djafat-space-6) * 1px) calc(var(--djafat-space-4) * 1px);
+}

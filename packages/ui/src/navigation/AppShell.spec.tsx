@@ -323,3 +323,56 @@ describe('AppShell — l’état en interrupteur (FEAT-032, SPEC-032-04 R1)', ()
     expect(onToggle).toHaveBeenCalledTimes(1);
   });
 });
+
+// FEAT-047 — docs/features/FEAT-047-admin-fin-du-plan (SPEC-047-05 R1, SPEC-047-06 R3 and R6).
+describe('AppShell — la recherche et la bannière de la console admin (FEAT-047)', () => {
+  function admin(props: Partial<AppShellProps> = {}) {
+    pathname = '/admin';
+    return shell({
+      appName: 'Admin',
+      homeHref: '/admin',
+      groups: ADMIN,
+      tabs: undefined,
+      mid: 'sidebar',
+      context: undefined,
+      account: { name: 'Admin Test', onSignOut: vi.fn() },
+      ...props,
+    });
+  }
+
+  it('SPEC-047-05-SC06 — « Rechercher » dans la barre du haut et sous le logo, avec son raccourci, quand la console le donne', async () => {
+    const onOpen = vi.fn();
+    admin({ search: { onOpen, shortcut: { label: 'Ctrl K', keys: 'Control+K' } } });
+    const inTop = within(screen.getByRole('banner')).getByRole('button', { name: 'Rechercher' });
+    const aside = side().closest('aside')!;
+    const inSide = within(aside).getByRole('button', { name: 'Rechercher' });
+    expect(inTop).toHaveAttribute('aria-keyshortcuts', 'Control+K');
+    expect(inSide).toHaveAttribute('aria-keyshortcuts', 'Control+K');
+    expect(inTop).toHaveAttribute('aria-haspopup', 'dialog');
+    expect(within(inSide).getByText('Ctrl K').tagName).toBe('KBD');
+    await userEvent.click(inTop);
+    await userEvent.click(inSide);
+    expect(onOpen).toHaveBeenCalledTimes(2);
+  });
+
+  it('SPEC-047-05-SC06 — sans `search`, aucun bouton « Rechercher » (la console des restaurants)', () => {
+    shell();
+    expect(screen.queryByRole('button', { name: 'Rechercher' })).toBeNull();
+  });
+
+  it('SPEC-047-06-SC04 — la bannière est le premier élément du contenu, avant la page', () => {
+    admin({ banner: <p role="status">Vous êtes hors connexion. Vérifiez votre réseau.</p> });
+    const main = screen.getByRole('main');
+    expect(main.firstElementChild).toHaveTextContent(
+      'Vous êtes hors connexion. Vérifiez votre réseau.',
+    );
+    expect(main.lastElementChild).toHaveTextContent('Contenu de la page');
+  });
+
+  it('SPEC-047-06-SC04 — sans bannière, le contenu est la page seule, comme aujourd’hui', () => {
+    shell();
+    const main = screen.getByRole('main');
+    expect(main.children).toHaveLength(1);
+    expect(main.firstElementChild).toHaveTextContent('Contenu de la page');
+  });
+});
