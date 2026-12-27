@@ -1,4 +1,3 @@
-#!/usr/bin/env node
 // FEAT-046 (F-81, SPEC-046-06): beside each text file of the web build of at least 1 024 bytes, its
 // Brotli copy (`<file>.br`, quality 11, text mode) and its zstd copy (`<file>.zst`, level 19), each
 // kept only when smaller than the file. Caddy's `file_server { precompressed br zstd }` sends them as

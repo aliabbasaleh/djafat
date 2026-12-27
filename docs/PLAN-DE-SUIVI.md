@@ -1,7 +1,7 @@
 # Plan de suivi DJAFAT — frontend, backend et le reste
 
 > **Mis à jour le 27 déc. 2026** (revue CTO du parcours commercial du 23 déc. : § 1 bis ; le site client, FEAT-045 ;
-> l'application livreur, FEAT-046), sur `main` en 0.52.2, la branche `feat/livreur-finitions` en 0.53.0 ; dernières
+> l'application livreur, FEAT-046), sur `main` en 0.52.2, la branche `feat/livreur-finitions` en 0.53.1 ; dernières
 > cases cochées : F-04, F-06, F-73, F-85 (0.52.0 ; F-05 retiré), F-70 (0.52.1), F-86 et F-81 pour le front (0.53.0).
 > Établi à partir du code lui-même (les 183 routes de l'API, le SDK, les écrans des cinq
 > applications), de [`ROADMAP.md`](ROADMAP.md), des dossiers [`features/`](features/) et de l'audit
