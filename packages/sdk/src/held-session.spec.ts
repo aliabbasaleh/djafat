@@ -1,9 +1,11 @@
 import { describe, expect, it, vi } from 'vitest';
-import { createApiClient, type SignedIn } from '@djafat/sdk';
-import { holdSession, type HeldClientFactory } from './held-session';
+import type { SignedIn } from './auth.js';
+import { holdSession, type HeldClientFactory } from './held-session.js';
+import { createApiClient } from './index.js';
 
 // FEAT-046 — docs/features/FEAT-046-livreur-fin-du-plan (SPEC-046-02: the session of an account
-// that is not a courier yet, held in memory while it becomes one).
+// that is not a courier yet, held in memory while it becomes one). FEAT-048 (SPEC-048-02 R8): in
+// the SDK, shared with the restaurant console; the cases are those of the courier app, unchanged.
 
 const SIGNED_IN: SignedIn = {
   access: 'acc-1',

@@ -116,9 +116,10 @@
 
 ## 4. Commun
 
-- [ ] **R-24** Un seul tableau (`DataTable`) dans `packages/ui`, au lieu des deux copies de l'admin et du
-      restaurant.
-- [ ] **R-25** Une vérification automatique « aucune page plus large que l'écran », aux 7 tailles d'essai,
+- [x] **R-24** Un seul tableau (`DataTable`) dans `packages/ui`, au lieu des deux copies de l'admin et du
+      restaurant. **Fait (FEAT-048, 0.55.0)** : celui de l'admin, avec ses cartes sous 600 px, dans
+      `packages/ui/src/data` ; les deux copies supprimées ; l'historique du restaurant s'en sert aussi.
+- [x] **R-25** Une vérification automatique « aucune page plus large que l'écran », aux 7 tailles d'essai,
       dans `pnpm test:e2e` (faite à la main jusqu'ici). **Le site fait (FEAT-045, 0.52.0)** :
       `scripts/e2e/browser/site-pages.spec.mjs` ouvre aux 7 tailles les pages des visiteurs (compte, panier vide, les
       cinq pages d'information, la page introuvable) et celles d'un client (compte, profil, adresses et leur
@@ -135,8 +136,12 @@
       recherche, la confirmation des sessions et la bannière ; `admin-signup.spec.mjs` l'étape du code et « Compte
       créé » ; `order-journey.spec.mjs` la liste des commandes, le panneau d'une commande et la fenêtre du code. Une
       boîte qui défile de côté (un tableau) compte comme une boîte, si elle tient dans la fenêtre. Rien ne dépassait ;
-      les captures ont montré deux coupures de ligne sur l'inscription, corrigées. Reste la console des restaurants,
-      avec son portail.
+      les captures ont montré deux coupures de ligne sur l'inscription, corrigées. **La console des restaurants faite
+      (FEAT-048, 0.55.0)** : `restaurant-pages.spec.mjs` mesure la connexion, l'inscription, chaque page de la console
+      et la bannière aux 7 tailles ; `restaurant-signup.spec.mjs` l'étape du code, « Compte restaurant créé »,
+      « Inscrire mon restaurant avec ce compte » et le dossier. Mesurée aussi avec une police plus large, trois éléments
+      sortaient de leur boîte (« Compléter » à 320 px, « Indisponible » et « Accepter » à 1024 px), corrigés. Les quatre
+      portails sont mesurés.
 
 ## Ordre proposé
 
@@ -151,6 +156,9 @@
    F-86 et F-81 (le front) du plan de suivi et la bannière hors connexion ; le vrai téléphone avec F-50.
 7. ~~**FEAT-047**~~ (fait, 0.54.0) — la console admin : R-21, R-23, R-25 pour ses pages, avec F-88 et F-36 du plan de
    suivi et la bannière hors connexion ; R-22 attend B-98.
-8. La console des restaurants : R-24, R-25 pour ses pages, avec F-87.
+8. ~~**FEAT-048**~~ (fait, 0.55.0) — la console des restaurants : R-24, R-25 pour ses pages, avec F-87 du plan de suivi
+   et la bannière hors connexion.
+
+Il reste R-18 (le profil à choisir, FEAT-045-Q12) et R-22 (attend B-98).
 
 Chaque feature : questions d'abord, puis le `feature.md` à confirmer, puis la construction.

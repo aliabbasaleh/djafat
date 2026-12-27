@@ -2,13 +2,7 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import {
-  ApiClientError,
-  emailSuggestionText,
-  personNameError,
-  validateRestaurantFields,
-  type MeProfile,
-} from '@djafat/sdk';
+import { ApiClientError, emailSuggestionText, personNameError, type MeProfile } from '@djafat/sdk';
 import { fakeApi, resetBrowser, resetFakeApi, signIn } from '@/test/fake-api';
 import { screenWidth } from '@/test/screen-width';
 import ProfilePage from './page';
@@ -26,11 +20,7 @@ vi.mock('next/navigation', () => ({
   useRouter: () => nav.router,
   useSearchParams: () => new URLSearchParams(),
 }));
-vi.mock('@/lib/api', async () => ({
-  api: (await import('@/test/fake-api')).fakeApi,
-  // « Travailler avec DJAFAT » links to the consoles (`SignupDone`, `WorkSection`).
-  appUrl: () => null,
-}));
+vi.mock('@/lib/api', async () => ({ api: (await import('@/test/fake-api')).fakeApi }));
 
 const CLIENT = {
   id: 'u-client',
@@ -91,9 +81,8 @@ afterEach(() => {
 });
 
 /**
- * FEAT-045 (SPEC-045-01 R3): the address the restaurant console's sign-up link leads a signed-in
- * account to (`/compte?inscription=restaurant`, then `/profil?devenir=restaurant`). FEAT-046
- * (SPEC-046-03 R2): `livreur`, the courier app's old link, opens « Mon profil » as for anyone.
+ * FEAT-046, FEAT-048 (SPEC-046-03 R2, SPEC-048-03 R2): the addresses the two other portals once led a
+ * signed-in account to — « Mon profil » as for anyone.
  */
 function arriveFrom(devenir: 'livreur' | 'restaurant'): void {
   window.history.replaceState(null, '', `/profil?devenir=${devenir}`);
@@ -328,7 +317,7 @@ describe('SPEC-044-05 — le mot de passe', () => {
   });
 });
 
-describe('SPEC-044-05 — « Inscrire mon restaurant »', () => {
+describe('SPEC-044-05 — sans formulaire de livreur', () => {
   // SPEC-044-05 v4 (FEAT-046): « Devenir livreur » left « Mon profil » — its rule lives in the
   // courier app's « Devenir livreur avec ce compte » (SPEC-046-02 R3).
   it('SPEC-044-05-SC13, SPEC-046-03-SC03 — l’ancien lien du livreur : pas de « Devenir livreur », rien n’est demandé ni envoyé', async () => {
@@ -342,29 +331,6 @@ describe('SPEC-044-05 — « Inscrire mon restaurant »', () => {
     await waitFor(() => expect(fakeApi.auth.me).toHaveBeenCalled());
     expect(fakeApi.auth.neighbourhoods).not.toHaveBeenCalled();
     expect(fakeApi.auth.becomeCourier).not.toHaveBeenCalled();
-  });
-
-  it('SPEC-044-05-SC14 — « Inscrire mon restaurant » : le nom vidé, dit en quittant ; l’envoi vérifie tout', async () => {
-    arriveFrom('restaurant');
-    const user = await openProfile();
-    const name = await screen.findByLabelText('Nom du restaurant');
-    const form = name.closest('form') as HTMLElement;
-    await user.type(name, 'Chez');
-    await user.clear(name);
-    const nameMessage =
-      validateRestaurantFields({
-        restaurantName: '',
-        neighbourhood: '',
-        neighbourhoodOther: '',
-        acceptTerms: false,
-      }).restaurantName ?? '';
-    expect(nameMessage).not.toBe('');
-    expect(name).not.toHaveAccessibleDescription(quote(nameMessage));
-    await user.tab();
-    expect(name).toHaveAccessibleDescription(quote(nameMessage));
-    await user.click(within(form).getByRole('button', { name: 'Inscrire mon restaurant' }));
-    expect(fakeApi.auth.registerRestaurant).not.toHaveBeenCalled();
-    await waitFor(() => expect(name).toHaveFocus());
   });
 });
 
@@ -393,16 +359,25 @@ describe('SPEC-045-01 — « Mon profil » sans les autres portails', () => {
     expect(screen.queryByText(/Pour devenir livreur/)).toBeNull();
   });
 
-  it('SPEC-045-01-SC06 — arrivé par le lien de la console restaurant : « Inscrire mon restaurant » ouvert, rien du livreur', async () => {
-    arriveFrom('restaurant');
-    await openProfile();
-    expect(
-      await screen.findByRole('heading', { name: 'Inscrire mon restaurant' }),
-    ).toBeInTheDocument();
-    expect(screen.getByLabelText('Nom du restaurant')).toBeInTheDocument();
-    expect(screen.queryByText(/Devenir livreur|Travailler avec DJAFAT/)).toBeNull();
-    expect(screen.getByRole('region', { name: 'Restaurant' })).toBeInTheDocument();
-    expect(screen.queryByRole('region', { name: 'Livreur' })).toBeNull();
+  // SPEC-045-01 v5 (FEAT-048): nor does the restaurant console's.
+  it('SPEC-048-03-SC03 — arrivés par l’ancien lien de la console, un client, un responsable, un membre d’une équipe : « Mon profil » sans carte « Restaurant »', async () => {
+    for (const roles of [
+      ['customer'],
+      ['customer', 'restaurant_owner'],
+      ['customer', 'restaurant_staff'],
+    ]) {
+      arriveFrom('restaurant');
+      await openProfile(profile({ roles }));
+      expect(screen.queryByRole('region', { name: 'Restaurant' })).toBeNull();
+      expect(screen.queryByLabelText('Nom du restaurant')).toBeNull();
+      expect(
+        screen.queryByText(/Inscrire mon restaurant|Mon restaurant|console restaurant/),
+      ).toBeNull();
+      expect(screen.queryByText(/équipe d'un restaurant/)).toBeNull();
+      cleanup();
+    }
+    expect(fakeApi.auth.neighbourhoods).not.toHaveBeenCalled();
+    expect(fakeApi.auth.registerRestaurant).not.toHaveBeenCalled();
   });
 
   it('SPEC-045-01-SC06, SPEC-046-03-SC03 — un livreur arrivé par ce lien : ni carte, ni « Mon dossier de livreur », ni phrase de son application', async () => {
@@ -414,28 +389,6 @@ describe('SPEC-045-01 — « Mon profil » sans les autres portails', () => {
     expect(screen.queryByLabelText('Date de naissance')).toBeNull();
   });
 
-  it('SPEC-045-01-SC06 — de l’équipe d’un restaurant, arrivé par le lien de la console : la phrase de SPEC-022-08 R5, sans formulaire ni e-mail demandé', async () => {
-    arriveFrom('restaurant');
-    await openProfile(profile({ roles: ['customer', 'restaurant_staff'] }));
-    expect(
-      await screen.findByText(
-        "Ce compte fait partie de l'équipe d'un restaurant : inscrivez le vôtre avec un autre compte.",
-      ),
-    ).toBeInTheDocument();
-    expect(screen.queryByLabelText('Nom du restaurant')).toBeNull();
-    expect(screen.queryByText(/confirmez d’abord votre adresse e-mail/)).toBeNull();
-  });
-
-  it('SPEC-045-01-SC06 — déjà responsable d’un restaurant, arrivé par ce lien : le chemin de la console, sans e-mail demandé', async () => {
-    arriveFrom('restaurant');
-    await openProfile(profile({ roles: ['customer', 'restaurant_owner'] }));
-    expect(
-      await screen.findByText('Vous avez un restaurant : ouvrez la console restaurant.'),
-    ).toBeInTheDocument();
-    expect(screen.queryByLabelText('Nom du restaurant')).toBeNull();
-    expect(screen.queryByText(/confirmez d’abord votre adresse e-mail/)).toBeNull();
-  });
-
   it('SPEC-045-01-SC06, SPEC-046-03 R2 — l’ancien lien du livreur : les mêmes boutons que « Mon profil » sans lien', async () => {
     const buttons = () => screen.getAllByRole('button').map((b) => b.textContent?.trim());
     await openProfile();
@@ -445,18 +398,6 @@ describe('SPEC-045-01 — « Mon profil » sans les autres portails', () => {
     await openProfile();
     expect(buttons()).toEqual(without);
     expect(without).not.toContain('Annuler');
-  });
-
-  it('SPEC-045-01-SC06 — « Annuler », puis « Inscrire mon restaurant » : le formulaire revient, son titre prend le focus', async () => {
-    arriveFrom('restaurant');
-    const user = await openProfile();
-    await screen.findByRole('heading', { name: 'Inscrire mon restaurant' });
-    await user.click(screen.getByRole('button', { name: 'Annuler' }));
-    expect(screen.queryByLabelText('Nom du restaurant')).toBeNull();
-    await user.click(screen.getByRole('button', { name: 'Inscrire mon restaurant' }));
-    const title = await screen.findByRole('heading', { name: 'Inscrire mon restaurant' });
-    await waitFor(() => expect(title).toHaveFocus());
-    expect(screen.getByLabelText('Nom du restaurant')).toBeInTheDocument();
   });
 
   it('SPEC-045-01 (cas limites) — `/profil?devenir=` d’une autre valeur (admin, client, vide) : pas de carte', async () => {
@@ -472,7 +413,6 @@ describe('SPEC-045-01 — « Mon profil » sans les autres portails', () => {
   });
 
   // Review FEAT-045 S1: back to this very page after signing in, `?devenir=` included.
-  // SPEC-045-01 v4 (FEAT-046): the restaurant console's link, the one left.
   it('SPEC-045-01-SC08 — sans session sur /profil?devenir=restaurant : la connexion demandée garde l’adresse', async () => {
     resetBrowser();
     arriveFrom('restaurant');

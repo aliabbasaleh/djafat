@@ -46,13 +46,16 @@
   font-weight: 600;
 }
 
-/* FEAT-022 (SPEC-022-01 R6): « Pas encore de compte ? Inscrire mon restaurant ». */
+/* FEAT-048 (SPEC-048-01 R1): « Pas encore de compte ? Inscrire mon restaurant ». */
 .signup {
   margin: 0;
   text-align: center;
   color: var(--djafat-color-text-secondary);
 }
 .signup a {
+  display: inline-flex;
+  align-items: center;
+  min-height: calc(var(--djafat-touch-target-min) * 1px);
   color: var(--djafat-color-text-brand);
   font-weight: 700;
 }

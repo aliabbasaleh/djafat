@@ -413,66 +413,13 @@ function firstDetail(err: ApiClientError): string | null {
   return typeof message === 'string' ? message : null;
 }
 
-/* ── FEAT-022 — « Quel compte voulez-vous créer ? » (SPEC-022-01, 02, 03) ── */
+/*
+ * ── FEAT-022 — the sign-up forms (SPEC-022-02, 03) ──
+ * FEAT-048 (SPEC-048-07 R3): no « Quel compte voulez-vous créer ? » any more — each app signs up
+ * its own accounts.
+ */
 
 export type AccountType = 'customer' | 'courier' | 'restaurant';
-
-export interface AccountTypeChoice {
-  readonly id: AccountType;
-  readonly icon: string;
-  readonly title: string;
-  readonly description: string;
-}
-
-/** SPEC-022-01 R1: the three choices, in this order (FEAT-022-VIS01). */
-export const ACCOUNT_TYPES: readonly AccountTypeChoice[] = [
-  { id: 'customer', icon: '🍽', title: 'Client', description: 'Commander des repas' },
-  { id: 'courier', icon: '🛵', title: 'Livreur', description: 'Livrer des commandes, gagner' },
-  { id: 'restaurant', icon: '🏪', title: 'Restaurant', description: 'Vendre vos plats sur DJAFAT' },
-];
-
-const FROM_QUERY: Readonly<Record<string, AccountType>> = {
-  client: 'customer',
-  livreur: 'courier',
-  restaurant: 'restaurant',
-};
-
-/**
- * SPEC-022-01 R4: `?inscription=livreur` opens the courier form. An unknown value gives null: the
- * site then opens the customer's form (FEAT-045, SPEC-045-01 R2), the Expo app the choice.
- */
-export function accountTypeFromQuery(value: unknown): AccountType | null {
-  return typeof value === 'string' && Object.prototype.hasOwnProperty.call(FROM_QUERY, value)
-    ? (FROM_QUERY[value] ?? null)
-    : null;
-}
-
-/**
- * SPEC-022-01 R1, SC02: where « Créer un compte » stands — the choice or a
- * type's form — and the account fields typed so far. Changing the type never
- * touches them (name, phone, e-mail, passwords).
- */
-export interface SignupFlow<Account> {
-  readonly step: 'choice' | AccountType;
-  readonly account: Account;
-}
-
-/** Opens on the form the link asked for (`?inscription=`), otherwise on the choice. */
-export function startSignup<Account>(query: unknown, account: Account): SignupFlow<Account> {
-  return { step: accountTypeFromQuery(query) ?? 'choice', account };
-}
-
-export function chooseAccountType<Account>(
-  flow: SignupFlow<Account>,
-  type: AccountType,
-): SignupFlow<Account> {
-  return { ...flow, step: type };
-}
-
-/** « ← Changer de type »: back to the choice, nothing typed is lost. */
-export function backToAccountTypes<Account>(flow: SignupFlow<Account>): SignupFlow<Account> {
-  return { ...flow, step: 'choice' };
-}
 
 /** SPEC-022-02 R1: the four vehicles, in this order (FEAT-022-VIS02). */
 export const VEHICLE_CHOICES: ReadonlyArray<{
@@ -604,6 +551,19 @@ export function restaurantSignupFields(values: RestaurantFieldValues): Restauran
 }
 
 /**
+ * A customer's `POST /auth/register`: FEAT-020's four fields, no type (SPEC-022-01-SC03) — what the
+ * site and the customer app send (FEAT-048, SPEC-048-03, SPEC-048-07).
+ */
+export function customerRegistration(account: RegisterFormValues): RegistrationRequest {
+  return {
+    fullName: account.fullName,
+    phone: account.phone,
+    email: account.email,
+    password: account.password,
+  };
+}
+
+/**
  * `POST /auth/register` for the type chosen: a customer's is FEAT-020's request,
  * no type added (SPEC-022-01-SC03); a courier's and a restaurant's add their
  * fields (checked first with `validateCourierFields` / `validateRestaurantFields`).
@@ -614,12 +574,7 @@ export function registrationRequest(
   courier: CourierFieldValues,
   restaurant: RestaurantFieldValues,
 ): RegistrationRequest {
-  const fields = {
-    fullName: account.fullName,
-    phone: account.phone,
-    email: account.email,
-    password: account.password,
-  };
+  const fields = customerRegistration(account);
   if (type === 'courier')
     return { ...fields, accountType: 'courier', ...courierSignupFields(courier) };
   if (type === 'restaurant') {
@@ -671,24 +626,6 @@ export function signupFieldErrors(
   return Object.keys(fields).length > 0
     ? { fields, general: null, code: mapped.code }
     : { fields, general: mapped.general, code: mapped.code };
-}
-
-/** SPEC-022-02 R6, SPEC-022-03 R4: the « what next » screen after the right code (FEAT-022-VIS02, VIS03). */
-export function signupDoneText(
-  type: 'courier' | 'restaurant',
-  restaurantName = '',
-): { readonly title: string; readonly text: string; readonly action: string } {
-  return type === 'courier'
-    ? {
-        title: '✅ Compte livreur créé',
-        text: "Pour recevoir des courses, complétez votre profil dans l'application livreur : photo, pièce d'identité, permis, papiers du véhicule, Mobile Money. DJAFAT vérifie, puis vous valide.",
-        action: "Ouvrir l'application livreur",
-      }
-    : {
-        title: '✅ Compte restaurant créé',
-        text: `« ${restaurantName} » n'est pas encore visible des clients. Complétez-le sur la console restaurant : emplacement, horaires et menu, photos, papiers et Mobile Money. DJAFAT vérifie, puis le met en ligne.`,
-        action: 'Ouvrir la console restaurant',
-      };
 }
 
 /* ── FEAT-029 — the helpers of the sign-in and sign-up forms (SPEC-029-01 to 04) ── */

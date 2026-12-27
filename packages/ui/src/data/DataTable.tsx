@@ -1,8 +1,10 @@
 'use client';
 
 import type { ReactNode } from 'react';
-import { Text, cx, useMediaQuery } from '@djafat/ui';
-import { Button } from './ui-client';
+import { Button } from '../buttons/Button.js';
+import { Text } from '../typography/Typography.js';
+import { cx } from '../utils/cx.js';
+import { useMediaQuery } from '../utils/useMediaQuery.js';
 import styles from './DataTable.module.css';
 
 export interface Column<T> {
@@ -11,7 +13,7 @@ export interface Column<T> {
   readonly render: (row: T) => ReactNode;
 }
 
-interface DataTableProps<T> {
+export interface DataTableProps<T> {
   readonly columns: readonly Column<T>[];
   readonly rows: readonly T[];
   readonly keyFor: (row: T) => string;
@@ -21,12 +23,9 @@ interface DataTableProps<T> {
 export const CARDS_QUERY = '(max-width: 599px)';
 
 /**
- * The one table every admin list page shares (Bloc 9, docs/30 §admin-web).
- * Plain semantic `<table>` — no component for this exists in `@djafat/ui`
- * yet, and one table used four times does not justify inventing a new
- * design-system primitive (`NE PAS créer un deuxième design system`, same
- * reasoning the mandate applies elsewhere). Wide content scrolls inside its
- * own container — the page body never scrolls sideways.
+ * FEAT-048 (SPEC-048-05, R-24): the one table of the consoles' list pages — the admin's of Bloc 9,
+ * the restaurant's history too, once two copies. A plain semantic `<table>`; wide content scrolls
+ * inside its own container, the page body never scrolls sideways.
  *
  * FEAT-034 (SPEC-034-05 R4): on a phone (under 600 px) the same rows become a list of cards — the
  * first column as the card's title, each other column with its header as a label, the actions
@@ -89,7 +88,7 @@ export function DataTable<T>({ columns, rows, keyFor }: DataTableProps<T>) {
   );
 }
 
-interface PaginationProps {
+export interface PaginationProps {
   readonly page: number;
   readonly limit: number;
   readonly total: number;
@@ -97,6 +96,7 @@ interface PaginationProps {
   readonly busy?: boolean;
 }
 
+/** « Précédent », « Page 1 / 3 — 45 résultats », « Suivant » under a list. */
 export function Pagination({ page, limit, total, onPageChange, busy }: PaginationProps) {
   const totalPages = Math.max(1, Math.ceil(total / limit));
   return (

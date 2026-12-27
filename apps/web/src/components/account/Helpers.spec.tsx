@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fakeApi, resetBrowser, resetFakeApi } from '@/test/fake-api';
@@ -21,7 +21,6 @@ function renderCustomerSignup() {
       onSignedIn={vi.fn()}
       onSignedUp={vi.fn()}
       onGoToLogin={vi.fn()}
-      initialType="client"
       methods={null}
     />,
   );
@@ -86,44 +85,6 @@ describe('SPEC-029-03 — les aides à la saisie', () => {
     const user = userEvent.setup({ delay: null });
     await reachTheCode(user);
     await user.click(screen.getByRole('button', { name: 'Modifier l’adresse e-mail' }));
-    await waitFor(() => expect(field.email()).toHaveFocus());
-    expect(field.email()).toHaveValue('abakar@gmail.com');
-  });
-
-  // SPEC-029-03 v3 (FEAT-046): the courier's form left the site; the restaurant's two steps
-  // from the console's link go back to « Vous » the same way.
-  it('SPEC-029-03-SC03 — inscription d’un restaurant : « Modifier l’adresse e-mail » revient à l’étape 1 (« Vous »), l’adresse écrite, le focus dessus', async () => {
-    const user = userEvent.setup({ delay: null });
-    fakeApi.auth.neighbourhoods.mockResolvedValue({
-      neighbourhoods: [{ id: 'n-moursal', name: 'Moursal' }],
-    });
-    render(
-      <RegisterPanel
-        onSignedIn={vi.fn()}
-        onSignedUp={vi.fn()}
-        onGoToLogin={vi.fn()}
-        initialType="restaurant"
-        methods={null}
-      />,
-    );
-    setAccount();
-    await user.click(screen.getByRole('button', { name: 'Continuer' }));
-    fireEvent.change(await screen.findByRole('textbox', { name: 'Nom du restaurant' }), {
-      target: { value: 'Chez Hawa' },
-    });
-    const quartier = screen.getByRole('combobox', { name: "Quartier (N'Djamena)" });
-    await waitFor(() =>
-      expect(within(quartier).getByRole('option', { name: 'Moursal' })).toBeInTheDocument(),
-    );
-    await user.selectOptions(quartier, 'n-moursal');
-    await user.click(
-      screen.getByRole('checkbox', { name: "J'accepte les conditions d'utilisation" }),
-    );
-    await user.click(screen.getByRole('button', { name: 'Créer mon compte' }));
-    await screen.findByRole('textbox', { name: 'Code à 6 chiffres' });
-
-    await user.click(screen.getByRole('button', { name: 'Modifier l’adresse e-mail' }));
-    expect(await screen.findByText('Étape 1 sur 2 · Restaurant')).toBeInTheDocument();
     await waitFor(() => expect(field.email()).toHaveFocus());
     expect(field.email()).toHaveValue('abakar@gmail.com');
   });

@@ -555,6 +555,15 @@ The code was fetched through the API (`GET /v1/deliveries/:id/code`) to finish t
 tried: payment methods other than cash, the WhatsApp and e-mail logins, native mobile builds, a
 server deployment (`OPS-05`).
 
+### `origin/fix/worker-pg-resilience` _(added 2026-12-27, sync S-130)_
+
+One commit by `kcerha` (`0ba4036`, 2026-12-27, 8 files, +667 / −51), no pull request and no CI run. The worker survives a
+PostgreSQL connection lost during a job ([`WRK-02`](FINDINGS.md#wrk-02)). It starts from `7b0484a` (0.53.1) and calls
+itself 0.53.2, while `main` is at 0.54.1: a trial merge conflicts in `package.json` and `docs/ROADMAP.md` only (the
+version). Evidence BRANCH: read, not run. _(updated 2026-12-27, sync S-131: `82693a7` takes `main` in and calls itself
+0.54.2, no conflict left, the worker's code unchanged; pull request #86, its CI, Windows and Security checks passed on
+GitHub; not run by us.)_
+
 ## 4. Options
 
 | Option                                                                                                                     | For                                                               | Against                                                                                             |

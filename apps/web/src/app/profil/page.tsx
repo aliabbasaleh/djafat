@@ -40,7 +40,6 @@ import { signOut } from '@/lib/session';
 import type { AuthMethods } from '@/components/account/LoginPanel';
 import { PasswordSection } from '@/components/account/PasswordSection';
 import { PhoneSection } from '@/components/account/PhoneSection';
-import { WorkSection } from '@/components/account/WorkSection';
 import { focusField, focusFirstInvalid } from '@/components/account/focus';
 import styles from './page.module.css';
 
@@ -59,7 +58,7 @@ const emailRule = (field: EmailField, v: EmailValues): string | null =>
 
 /**
  * SPEC-045-01-SC08 (review FEAT-045 S1): the sign-in brings the account back to this very page,
- * `?devenir=` included — `/compte?redirect=%2Fprofil%3Fdevenir%3Dlivreur`.
+ * what follows the `?` included.
  */
 const signInHere = (): Route => compteHref(`/profil${window.location.search}`) as Route;
 
@@ -91,11 +90,6 @@ export default function ProfilePage() {
   const [codeSent, setCodeSent] = useState(false);
   const [busy, setBusy] = useState(false);
   const [methods, setMethods] = useState<AuthMethods | undefined>(undefined);
-  /**
-   * FEAT-022 (SPEC-022-08): `/profil?devenir=restaurant` opens that form. FEAT-046 (SPEC-046-03
-   * R2): `devenir=livreur` opens nothing — an account becomes courier in the courier app.
-   */
-  const [restaurantAsked, setRestaurantAsked] = useState(false);
   const [message, setMessage] = useState<{
     tone: 'success' | 'danger' | 'info';
     text: string;
@@ -113,10 +107,6 @@ export default function ProfilePage() {
       }
     }
   }, [router]);
-
-  useEffect(() => {
-    setRestaurantAsked(new URLSearchParams(window.location.search).get('devenir') === 'restaurant');
-  }, []);
 
   useEffect(() => {
     api.auth
@@ -430,22 +420,6 @@ export default function ProfilePage() {
             </Stack>
           </form>
         </section>
-
-        {/*
-          FEAT-045 (SPEC-045-01 R3): the site speaks to customers only — this form shows only to an
-          account arriving from the restaurant console's sign-up link (`/compte?inscription=restaurant`
-          then `/profil?devenir=restaurant`). FEAT-046 (SPEC-046-03 R2): the courier's went to the
-          courier app.
-        */}
-        {restaurantAsked && (
-          <WorkSection
-            me={me}
-            onUpdated={setMe}
-            cardClassName={styles['card'] ?? ''}
-            labelClassName={styles['label'] ?? ''}
-            mutedClassName={styles['muted'] ?? ''}
-          />
-        )}
 
         <PasswordSection
           me={me}

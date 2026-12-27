@@ -4,8 +4,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import { useRouter } from 'next/navigation';
 import { ApiClientError, type StuckEvent } from '@djafat/sdk';
 import { EmptyState, ErrorState, Heading, Icon, Skeleton, Stack, Text, cx } from '@djafat/ui';
-import { Button } from '@/components/ui-client';
-import { DataTable, Pagination } from '@/components/DataTable';
+import { Button, DataTable, Pagination } from '@/components/ui-client';
 import { api } from '@/lib/api';
 import { clearSession } from '@/lib/auth-storage';
 import { eventLine, eventsHeading, type EventLine } from '@/lib/events';

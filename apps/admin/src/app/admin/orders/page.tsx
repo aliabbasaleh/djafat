@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { ApiClientError, type AdminOrderSummary } from '@djafat/sdk';
 import {
+  CARDS_QUERY,
   Badge,
   EmptyState,
   ErrorState,
@@ -14,8 +15,7 @@ import {
   cx,
   useMediaQuery,
 } from '@djafat/ui';
-import { Alert, Button, Select, Tabs } from '@/components/ui-client';
-import { CARDS_QUERY, DataTable } from '@/components/DataTable';
+import { Alert, Button, Select, Tabs, DataTable } from '@/components/ui-client';
 import { OrderPanel } from '@/components/OrderPanel';
 import { api } from '@/lib/api';
 import { clearSession, getStoredUser, isFullAdmin } from '@/lib/auth-storage';

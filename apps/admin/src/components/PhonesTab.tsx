@@ -15,9 +15,8 @@ import {
   cx,
 } from '@djafat/ui';
 import { AddPhoneDialog } from '@/components/AddPhoneDialog';
-import { DataTable } from '@/components/DataTable';
 import { ReceiptForm } from '@/components/ReceiptForm';
-import { Alert, Button } from '@/components/ui-client';
+import { Alert, Button, DataTable } from '@/components/ui-client';
 import { api } from '@/lib/api';
 import { clearSession } from '@/lib/auth-storage';
 import type { ReceiptFormValues } from '@/lib/receipts';

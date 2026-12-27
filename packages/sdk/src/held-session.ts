@@ -1,9 +1,13 @@
-import type { ApiClient, SessionRenewal, SignedIn } from '@djafat/sdk';
+import type { SignedIn } from './auth.js';
+import type { ApiClient } from './client.js';
+import type { SessionRenewal } from './http.js';
 
 /**
  * FEAT-046 (SPEC-046-02 R1, R4, R5; FEAT-046-Q08): the session of an account that signed in
- * without the courier role, held in memory while it becomes a courier — never in the phone's or
- * the browser's storage, and never used by the courier's screens.
+ * without the app's role, held in memory while it takes that role — never in the phone's or
+ * the browser's storage, and never used by the app's own screens. FEAT-048 (SPEC-048-02 R8):
+ * shared by the courier app (« Devenir livreur ») and the restaurant console (« Inscrire mon
+ * restaurant »).
  *
  * - Its client renews its own session (15-minute access tokens) and tells `onExpired` once when
  *   the API refuses (SPEC-046-02 « Erreurs »: the session expired or was closed elsewhere).
@@ -13,7 +17,7 @@ import type { ApiClient, SessionRenewal, SignedIn } from '@djafat/sdk';
  * - `close()` is « Annuler »: the session is closed on the server, then forgotten.
  */
 export interface HeldSession {
-  /** Calls made with the held session (`GET /me`, `POST /me/roles/courier`…). */
+  /** Calls made with the held session (`GET /me`, `POST /me/roles/*`…). */
   readonly api: ApiClient;
   /** What the sign-in returned: the account as it was, and the device token, kept in memory. */
   readonly signedIn: SignedIn;

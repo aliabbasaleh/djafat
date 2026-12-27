@@ -93,6 +93,33 @@ export async function redisGet(key, url = process.env.REDIS_URL ?? 'redis://loca
   });
 }
 
+/** SET a Redis key for `seconds`, in the same database as `redisGet`. */
+async function redisSet(key, value, seconds) {
+  const u = new URL(process.env.REDIS_URL ?? 'redis://localhost:6379');
+  const cmd = (...args) =>
+    `*${args.length}\r\n${args.map((a) => `$${Buffer.byteLength(a)}\r\n${a}\r\n`).join('')}`;
+  const commands = [
+    ...(u.password ? [cmd('AUTH', decodeURIComponent(u.password))] : []),
+    cmd('SELECT', (u.pathname || '/0').slice(1) || '0'),
+    cmd('SET', key, value, 'EX', String(seconds)),
+  ];
+  return new Promise((resolve, reject) => {
+    const socket = net.createConnection({ host: u.hostname, port: Number(u.port || 6379) });
+    let buf = '';
+    socket.on('error', reject);
+    socket.on('data', (chunk) => {
+      buf += chunk.toString('utf8');
+      const replies = buf.split('\r\n').slice(0, -1);
+      const refused = replies.find((line) => line.startsWith('-'));
+      if (!refused && replies.length < commands.length) return;
+      socket.end();
+      if (refused) reject(new Error(`Redis SET ${key}: ${refused}`));
+      else resolve();
+    });
+    socket.on('connect', () => socket.write(commands.join('')));
+  });
+}
+
 export async function call(token, method, path, body, idempotencyKey) {
   const headers = {};
   if (token) headers.authorization = `Bearer ${token}`;
@@ -117,6 +144,24 @@ export async function signIn(phone) {
   if (!raw) throw new Error(`no mock code for ${phone} — is SMS_PROVIDER=mock?`);
   const code = raw.startsWith('{') ? JSON.parse(raw).code : raw;
   return call(null, 'POST', '/auth/otp/verify', { phone, code, purpose: 'login' });
+}
+
+/**
+ * FEAT-048: the demo owner's session, shared by the files that only need one (`restaurant-pages`,
+ * `site-pages`). With the two order files, which open their own, a code each would make four in a
+ * whole run: one more than a number may ask for in 10 minutes (`otp_rate_limit_per_phone`, left as
+ * in production). Kept in the bench's throwaway Redis under this run's process: Playwright starts a
+ * new worker after a failed test, and a session kept in the worker would be asked again (seen on
+ * PR #87: one failure refused the next file's code, 429). It expires after 10 minutes, before its
+ * 15-minute access token ends.
+ */
+export async function ownerSignIn() {
+  const key = `e2e:owner-session:${process.ppid}`;
+  const kept = await redisGet(key);
+  if (kept) return JSON.parse(kept);
+  const session = await signIn(PHONES.owner);
+  await redisSet(key, JSON.stringify(session), 10 * 60);
+  return session;
 }
 
 /** RFC 6238 TOTP (SHA-1, 6 digits, 30 s), from a base32 secret, as an authenticator app does. */
