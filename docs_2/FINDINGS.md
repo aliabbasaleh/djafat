@@ -9,7 +9,8 @@ these IDs instead of repeating the detail.
   their production builds, HTTP scenarios with `curl`, the three web apps in headless Chrome, and
   the hosted CI logs. Environment details: [`TESTING_AND_QUALITY_ASSURANCE.md`](TESTING_AND_QUALITY_ASSURANCE.md) §1.
 - **Vocabulary:** classification and evidence levels are defined in [`README.md`](README.md).
-- **Counts:** 3 Critical · 9 High · 23 Medium · 17 Low = 52 open findings, plus 53 resolved
+- **Counts:** 3 Critical · 9 High · 23 Medium · 16 Low = 51 open findings, plus 54 resolved
+  _(updated 2026-12-27, sync S-128: PR #83 merged on `main` (`7b0484a`, 0.53.1, FEAT-046) — `TEST-10` resolved (three Windows runs in a row with F-70's change); the courier parts of `FE-18` and `COUR-01` on `main`, both open; counts 52 → 51 open, 53 → 54 resolved)_
   _(updated 2026-12-27, sync S-127: our 0.53.1 on `feat/livreur-finitions` (FEAT-046) — the two failures of PR #83's first CI, new failures of the branch, fixed on it; notes on `FE-18` (the courier's sizes in 0.53.1), `TEST-10` (that Windows run does not count) and `TEST-18` (passed in it); counts unchanged)_
   _(updated 2026-12-27, sync S-126: PR #78 merged on `main` (`d88b5e2`, 0.52.2); `main`'s CI then failed once on a browser test of the site — new `TEST-18`, Low, on `main` since FEAT-041; new `TEST-19`, Low, on `main` since 0.52.2: the browser runner's own test fails on macOS; on our branch `feat/livreur-finitions` (FEAT-046, 0.53.0), notes on `FE-18` (F-81) and `COUR-01` (R-20) — counts 50 → 52 open)_
   _(updated 2026-12-26, sync S-125: PR #82 merged as `9473ae1` (FEAT-045, 0.52.1) — `FE-06`, `FE-07` and `FE-15` resolved on `main`; three statuses left stale fixed on the CI runs since their fixes: `TEST-13` (Medium, four night runs), `TEST-16` (Medium) and `TEST-17` (Low; 12 runs in a row) resolved; counts 56 → 50 open, 47 → 53 resolved, recounted from the entries)_
@@ -1114,6 +1115,8 @@ linux/arm64`). The stack started only with MinIO skipped and PostgreSQL forced t
   wake lock on the web), and lets it go at « Hors ligne » or sign-out, so a phone left on the « En ligne » screen
   should no longer lock itself — not tried on a phone (the new build, plan F-50). Background location and real push
   are still missing. Still open.
+- _(updated 2026-12-27, sync S-128)_ The screen kept on while working is on `main` since PR #83 (`7b0484a`, 0.53.1);
+  not tried on a phone (plan F-50). Background location and real push still missing; open.
 
 ### OPS-05
 
@@ -1815,6 +1818,8 @@ is missing … but required in type 'ManagementOptionGroup'`. Not run by us: the
   profile; open.
 - _(updated 2026-12-27, sync S-127)_ **In 0.53.1 (`9601d7b`), RUN locally:** the script 1,268,883 bytes, 309,737 in
   Brotli and 325,548 in zstd; the 309,673 above was measured on 0.53.0. Open.
+- _(updated 2026-12-27, sync S-128)_ The courier part is on `main` since PR #83 (`7b0484a`, 0.53.1); production sends
+  the files compressed on the fly until its Caddy gets `precompressed br zstd` (plan B-96). Open.
 
 ### TEST-13
 
@@ -1970,6 +1975,8 @@ total: 1 }`); the customer has no delivered order, so nothing real is lost. Keep
   row.
 - _(updated 2026-12-27, sync S-127)_ **Passed** in PR #83's browser job on `bb10629` (run `52054373733`), and in
   `verify --full` on our branch's `729ce82` and `9601d7b`. Not fixed; open.
+- _(updated 2026-12-27, sync S-128)_ **Passed** again in PR #83's browser job on `7ace2ed` (run `52058077904`) and in
+  `main`'s CI on `7b0484a` (run `52059061694`). Not fixed; open.
 
 ### TEST-19
 
@@ -2299,7 +2306,7 @@ Last updated: 2026-11-17 (sync S-014)
 
 ### TEST-10
 
-**Two site sign-in tests run at the 5 s limit on Windows and fail at random** · Needs Improvement · Low · RUN · Status: Open — F-70's change on `main` since PR #82 (`9473ae1`, 0.52.1): 2 of the 3 Windows runs passed, the slowest sign-in test at 1.63 s and 1.53 s _(updated 2026-12-26, sync S-125)_; fix on `main` since PR #55 (`45303e8`, 0.40.0) _(added 2026-12-12, sync S-078; updated 2026-12-13, syncs S-084 and S-085)_
+**Two site sign-in tests run at the 5 s limit on Windows and fail at random** · Needs Improvement · Low · RUN · Status: Resolved on `main` — F-70's change on `main` since PR #82 (`9473ae1`, 0.52.1); three Windows runs in a row with it passed, the slowest sign-in test at 1.63 s, 1.53 s and 1.48 s _(updated 2026-12-27, sync S-128)_; fix on `main` since PR #55 (`45303e8`, 0.40.0) _(added 2026-12-12, sync S-078; updated 2026-12-13, syncs S-084 and S-085)_
 
 - **Fix on `feat/console-admin` (FEAT-034, SPEC-034-06):** both files type with `userEvent.setup({ delay: null })`,
   their checks and vitest's 5 s limit unchanged (a 15 s limit tried first was removed at review). Locally the 11 tests
@@ -2345,3 +2352,7 @@ Last updated: 2026-11-17 (sync S-014)
 - **Sync S-127 note (2026-12-27):** PR #83's first Windows run (`bb10629`, run `52054373640`) does not count: its
   « Unit tests » step stopped on the courier app's failure (20 of 24 tasks), before the site's tests ran. The third
   run comes with that pull request's next push. Open.
+- **Sync S-128 note (2026-12-27):** third Windows run with F-70's change, PR #83 (`7ace2ed`, run `52058077892`):
+  passed — SPEC-029-03-SC01 432 ms, the slowest sign-in test SPEC-029-04-SC01 at 1,478 ms; `Helpers.spec.tsx` 7 tests
+  in 1,540 ms, `Errors.spec.tsx` 7 in 1,630 ms, `Steps.spec.tsx` 11 in 6,359 ms. Three runs in a row, the slowest test
+  well under the limit: the **Verify** step holds. Resolved on `main` (PR #83 merged as `7b0484a`).
