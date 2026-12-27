@@ -8,6 +8,13 @@ Format: date · what changed · affected areas · verification · newly discover
 
 ---
 
+## 2026-12-27 — Sync S-136: PR #90 merged (0.56.4 on `main`), `FE-19` resolved
+
+After a long sleep, the site and the two consoles renew the session and go back live by themselves. Counts 55 → 54 open,
+54 → 55 resolved.
+
+---
+
 ## 2026-12-27 — Sync S-135: two of the owner's branches up to date with `main`
 
 PR #86 (worker, 0.56.1) and PR #65 (monitoring and restore check, 0.56.2) take `main` in, no conflict left. PR #65 also
