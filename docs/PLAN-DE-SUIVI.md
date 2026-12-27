@@ -1,8 +1,9 @@
 # Plan de suivi DJAFAT — frontend, backend et le reste
 
 > **Mis à jour le 27 déc. 2026** (revue CTO du parcours commercial du 23 déc. : § 1 bis ; le site client, FEAT-045 ;
-> l'application livreur, FEAT-046), sur `main` en 0.52.2, la branche `feat/livreur-finitions` en 0.53.1 ; dernières
-> cases cochées : F-04, F-06, F-73, F-85 (0.52.0 ; F-05 retiré), F-70 (0.52.1), F-86 et F-81 pour le front (0.53.0).
+> l'application livreur, FEAT-046 ; la console admin, FEAT-047 ; la console restaurant, FEAT-048), sur `main` en
+> 0.54.1, la branche `feat/resto-finitions` en 0.55.0 ; dernières cases cochées : F-04, F-06, F-73, F-85 (0.52.0 ;
+> F-05 retiré), F-70 (0.52.1), F-86 et F-81 pour le front (0.53.0), F-88 et F-36 (0.54.0), F-87 (0.55.0).
 > Établi à partir du code lui-même (les 183 routes de l'API, le SDK, les écrans des cinq
 > applications), de [`ROADMAP.md`](ROADMAP.md), des dossiers [`features/`](features/) et de l'audit
 > [`docs_2/`](../docs_2/FINDINGS.md).
@@ -210,8 +211,9 @@ nouvel écran ajoute sa fonction au SDK (`packages/sdk`) : jamais d'appel direct
       voulez-vous créer ? ». Les liens « Pas encore de compte ? » de l'application livreur et de la console restaurant
       ouvrent encore leur formulaire sur le site, en deux étapes, jusqu'à ce que ces portails aient le leur : chaque
       portail sa connexion et son inscription, à son adresse (demande de l'utilisateur du 26 déc., FEAT-045-Q36 ;
-      F-86, F-87, F-88). L'application client Expo garde le choix du type (après le pilote). La même règle pour les
-      portails livreur et restaurant, avec leur PR.
+      F-86, F-87, F-88). La même règle pour les portails livreur (0.53.0), admin (0.54.0) et restaurant (0.55.0), avec
+      leur PR ; depuis la 0.55.0, le site n'a plus aucun formulaire de livreur ni de restaurant, et l'application
+      client Expo ne crée plus que des comptes de client (FEAT-046-Q30).
 - À brancher quand le backend est prêt :
   - [ ] **F-07** (P1) Le nom du restaurant dans « Mes commandes », sans relire la liste publique.
         Attend B-41.
@@ -241,13 +243,18 @@ nouvel écran ajoute sa fonction au SDK (`packages/sdk`) : jamais d'appel direct
 - [ ] **F-23** (P1) Les versements et les ventes par jour dans le Relevé. Attend B-33.
 - [ ] **F-24** (P2) Le retard compté depuis l'acceptation, et non depuis l'arrivée. Attend B-32.
 - [ ] **F-25** (P2) Une pause qui se lève toute seule après une durée choisie. Attend B-34.
-- [ ] **F-87** (P1) S'inscrire dans la console restaurant, à son adresse (`resto.djafat.com`), et non plus sur le site
+- [x] **F-87** (P1) S'inscrire dans la console restaurant, à son adresse (`resto.djafat.com`), et non plus sur le site
       (demande de l'utilisateur du 26 déc., FEAT-045-Q36) : « Pas encore de compte ? Inscrire mon restaurant » ouvre
       le formulaire en deux étapes de la console (« Vous », puis le nom du restaurant et son quartier ;
       `POST /auth/register`, puis le code), suivi du dossier en 5 étapes déjà là ; un compte qui existe déjà,
       connecté, inscrit son restaurant là aussi (`POST /me/roles/restaurant`) au lieu de « Ce compte n'est rattaché à
       aucun restaurant DJAFAT. ». Le formulaire du restaurant sur le site (`/compte?inscription=restaurant`,
-      `/profil?devenir=restaurant`) part avec cette PR. Rien de nouveau côté serveur.
+      `/profil?devenir=restaurant`) part avec cette PR. Rien de nouveau côté serveur. **Fait (0.55.0, 27 déc.,
+      FEAT-048)** : « Inscrire mon restaurant » ouvre l'inscription de la console (« Vous », « Votre restaurant », le
+      code par e-mail), puis « Compte restaurant créé » et « Compléter mon dossier » ; un compte sans restaurant voit
+      « Inscrire mon restaurant avec ce compte » au lieu du refus (son adresse et son code d'abord s'il n'en a pas de
+      confirmée), rien n'étant gardé dans le navigateur avant la fin ; les anciens liens du site ouvrent l'inscription
+      du client et « Mon profil » habituel.
 
 ### 2.3 Console admin (`apps/admin`)
 
@@ -467,7 +474,9 @@ Nouveaux écrans, routes déjà là :
       indisponible malgré Internet actif, double clic, nouvelle tentative d'une commande déjà traitée,
       opération financière incertaine, action obsolète pendant la coupure, fermeture/réouverture avec
       actions en attente — sans doublon, état final cohérent en base. Ne sera pas considérée terminée
-      simplement parce que la bannière réseau fonctionne.
+      simplement parce que la bannière réseau fonctionne. **La bannière est dans les quatre portails** : le site
+      (0.49.0), l'application livreur (0.53.0), la console admin (0.54.0), la console restaurant (0.55.0, FEAT-048 :
+      « Hors connexion : les nouvelles commandes n'arrivent pas. Vérifiez votre réseau. »). Tout le reste est à faire.
       **Partage proposé (19 déc., `mainoufils`, à confirmer ensemble) :** la bannière du site (coupure
       détectée, dite, retour de la connexion ; R-11 de `REFONTE-CE-QUI-RESTE.md`) dans FEAT-042, par
       `mainoufils` — **faite (0.49.0)** : `apps/web/src/lib/connectivity.ts`, une demande du site sans réponse ou
@@ -485,7 +494,7 @@ Nouveaux écrans, routes déjà là :
 - **L'argent juste (espèces et mobile money) :** F-53, F-47, F-59, F-23, F-34, F-35, F-46 (faits : F-30,
   F-31, F-51).
 - **Le support pendant le pilote :** F-38, F-39, F-40, F-41, F-84, F-32.
-- **Chaque portail chez lui (connexion et inscription à son adresse) :** F-86, F-87, F-88 (faits : F-86, F-88).
+- **Chaque portail chez lui (connexion et inscription à son adresse) :** F-86, F-87, F-88 (tous faits).
 - **La qualité :** F-02, F-04, F-70, F-71, F-72, F-75, F-76, F-77, F-78, F-79, F-80, F-81 (faits : F-02, F-04, F-70,
   F-71, F-72, F-75, F-76, F-77, F-78, F-79, F-81 pour le front).
 

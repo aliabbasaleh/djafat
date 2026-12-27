@@ -15,3 +15,35 @@ describe('SPEC-029-01 — la connexion de la console restaurant', () => {
     expect(findEmoji(login)).toEqual([]);
   });
 });
+
+/** FEAT-048: the console's sign-up and « … avec ce compte », and the pieces they are made of. */
+const SIGNUP_SOURCES = [
+  ['app', 'signup', 'page.tsx'],
+  ['components', 'AccountFields.tsx'],
+  ['components', 'BecomeRestaurant.tsx'],
+  ['components', 'EmailCodeStep.tsx'],
+  ['components', 'OfflineBanner.tsx'],
+  ['components', 'RestaurantCreated.tsx'],
+  ['components', 'RestaurantDetailsFields.tsx'],
+  ['lib', 'signup.ts'],
+].map((path) => ({
+  name: path.join('/'),
+  text: readFileSync(join(process.cwd(), 'src', ...path), 'utf8'),
+}));
+
+describe('SPEC-048-01 — l’inscription dans la console', () => {
+  it('SPEC-048-01-SC08 — la connexion et l’inscription restent dans la console, sauf les conditions et l’aide', () => {
+    expect(login).toMatch(/<Link href=\{SIGNUP_PATH\}>/);
+    for (const { name, text } of [{ name: 'login', text: login }, ...SIGNUP_SOURCES]) {
+      expect(text, name).not.toMatch(/inscription=|signupUrl|RESTAURANT_SIGNUP_URL|\/compte\b/);
+      expect(text, name).not.toMatch(/https?:\/\//);
+    }
+    const leaving = SIGNUP_SOURCES.filter(({ text }) => /target="_blank"/.test(text));
+    expect(leaving.map(({ name }) => name)).toEqual(['components/RestaurantDetailsFields.tsx']);
+    expect(leaving[0]?.text).toMatch(/TERMS_URL/);
+  });
+
+  it('SPEC-048-01 (UI), SPEC-042-04-SC03 — aucun émoji dans l’inscription, « Compte restaurant créé » compris', () => {
+    expect(SIGNUP_SOURCES.filter(({ text }) => findEmoji(text).length > 0)).toEqual([]);
+  });
+});

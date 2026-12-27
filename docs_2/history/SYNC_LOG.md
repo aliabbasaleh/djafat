@@ -10,6 +10,42 @@ One entry per review of new commits against this documentation, newest first. Th
 
 ---
 
+## S-131 — 2026-12-27 — the worker fix has a pull request (#86), its checks pass
+
+**Trigger:** the reminder, during the restaurant console's work (`feat/resto-finitions`). **Range:**
+`origin/fix/worker-pg-resilience` `0ba4036..82693a7`, one commit by `kcerha`: the merge of `main` (0.54.1) into the
+branch. `main` and the other branches unchanged.
+
+- **Changed (BRANCH):** the conflicts in `package.json` and `docs/ROADMAP.md` resolved as 0.54.2; `apps/worker` is
+  byte for byte that of `0ba4036` (no difference between the two). Against `main`: 8 files, +667 / −51.
+- **Changed, RUN (GitHub):** PR #86, opened by the owner; on `82693a7`, CI `52101606369` (lint·typecheck·test·build,
+  integration, browser journey), Windows `52101606348` and Security `52101606406` passed. What S-130 noted (« no pull
+  request, no CI run », the version behind) no longer holds.
+- **Added, Removed, Fixed:** nothing. [`WRK-02`](../FINDINGS.md#wrk-02) stays open on `main` until #86 is merged: the
+  branch's own tests passed on GitHub; the finding's Verify step was not re-run by us.
+- **For our branch:** 0.54.2 is taken; the restaurant console goes out as 0.55.0.
+- **Counts:** unchanged, 52 open, 54 resolved.
+
+## S-130 — 2026-12-27 — `main` at 0.54.1 (S-129's record); a worker fix on a new branch
+
+**Trigger:** the reminder, before the restaurant console's work (`feat/resto-finitions`). **Range:** `main`
+`b3cf7c4..8359f7b` — `bcaed06` (ours: S-129 and the version, no code) and the merge of PR #85; new branch
+`origin/fix/worker-pg-resilience`, one commit, `0ba4036`, by `kcerha`. The other branches and PR #53, #58, #61, #65,
+#67 unchanged.
+
+- **Added (BRANCH):** on the new branch, `withClient()`, `isTransientDbError()` and `createPool()` in
+  `apps/worker/src/db.ts`, 19 unit tests against a fake PostgreSQL server and 4 integration tests.
+- **Changed (BRANCH):** the pool waits 10 s at most for a connection, with TCP keepalive; a lost database is logged as a
+  warning, any other failure stays an error; BullMQ's `error` events are listened to; the shutdown also closes the
+  `order-confirmation-timeout` queue. No business rule, route, migration, dependency or setting changes.
+- **Removed:** nothing. The unit test of the dispatch processor mocks `withClient` instead of `pool.connect`, its checks
+  unchanged.
+- **Fixed:** nothing on `main`. New finding [`WRK-02`](../FINDINGS.md#wrk-02), Medium, on `main` (CODE): fix present on
+  the branch, unverified.
+- **Unverified:** the branch's tests were not run by us, and GitHub has no CI run or pull request for it. To tell its
+  author: its version 0.53.2 is behind `main` (0.54.1), so `package.json` and `docs/ROADMAP.md` conflict.
+- **Counts:** 51 → 52 open, 54 resolved.
+
 ## S-129 — 2026-12-27 — PR #84 merged (0.54.0 on `main`): the admin console finished with the plan
 
 **Trigger:** the merge of PR #84 on all-green checks (the user's « merge it once the Linux and Windows checks are

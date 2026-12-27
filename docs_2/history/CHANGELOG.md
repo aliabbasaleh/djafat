@@ -8,6 +8,21 @@ Format: date · what changed · affected areas · verification · newly discover
 
 ---
 
+## 2026-12-27 — Sync S-131: the worker fix has a pull request (#86), its checks pass
+
+`fix/worker-pg-resilience` took `main` in (`82693a7`, version 0.54.2), its worker code unchanged. PR #86: CI, Windows and
+Security passed on GitHub. `WRK-02` stays open on `main` until the merge; not re-run by us. Counts unchanged.
+
+---
+
+## 2026-12-27 — Sync S-130: `main` at 0.54.1; a worker fix on a new branch
+
+`main` moved to `8359f7b` (0.54.1, S-129's record, documentation only). New branch `fix/worker-pg-resilience` by `kcerha`:
+the worker no longer stops when PostgreSQL drops its connection during a job. The defect is on `main`: new `WRK-02`
+(Medium). Read, not run; no pull request, no CI; its version (0.53.2) is behind `main`. Counts 51 → 52 open, 54 resolved.
+
+---
+
 ## 2026-12-27 — Sync S-129: PR #84 merged (0.54.0 on `main`), the admin console finished with the plan
 
 The admin console finished with the plan is on `main` (`b3cf7c4`, its tree `b0f1aa1`'s, whose 8 checks passed);

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent, { type UserEvent } from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiClientError, WHATSAPP_TEXT, type WhatsappCode } from '@djafat/sdk';
@@ -141,14 +141,14 @@ describe('SPEC-027-01 R6 — la page Compte', () => {
     expect(screen.queryByRole('button', { name: 'Déconnexion' })).toBeNull();
   });
 
-  // SPEC-027-01 v3 (FEAT-046): the restaurant console's link, the only one that opens a form.
-  it('SPEC-027-01 R6, SPEC-046-03-SC04 — avec inscription=restaurant dans l’adresse, /compte fait ce qu’il fait aujourd’hui (SPEC-022-08)', async () => {
+  // SPEC-027-01 v4 (FEAT-048): the restaurant console has its own sign-up.
+  it('SPEC-048-03-SC02 — connectée, /compte?inscription=restaurant : la page Compte, pas « Mon profil »', async () => {
     signIn();
     nav.search = 'inscription=restaurant';
     render(<ComptePage />);
-    await waitFor(() =>
-      expect(nav.router.replace).toHaveBeenCalledWith('/profil?devenir=restaurant'),
-    );
+    expect(await screen.findByRole('heading', { level: 1, name: 'Compte' })).toBeInTheDocument();
+    expect(nav.router.replace).not.toHaveBeenCalled();
+    expect(nav.router.push).not.toHaveBeenCalled();
   });
 
   it('SPEC-046-03-SC02 — connectée, /compte?inscription=livreur : la page Compte, pas « Mon profil »', async () => {
@@ -177,8 +177,9 @@ describe('SPEC-027-01 R6 — la page Compte', () => {
   });
 });
 
-// FEAT-046 (SPEC-046-03): the courier signs up in the courier app; its old link here is a customer's.
-describe('SPEC-046-03 — le site sans formulaire de livreur', () => {
+// FEAT-046, FEAT-048 (SPEC-046-03, SPEC-048-03): the courier signs up in the courier app, a restaurant
+// in its console; their old links here are a customer's.
+describe('SPEC-046-03, SPEC-048-03 — le site sans formulaire de livreur ni de restaurant', () => {
   it('SPEC-046-03-SC01 — un visiteur sur /compte?inscription=livreur : « Créer un compte » montre le formulaire du client', () => {
     nav.search = 'inscription=livreur';
     render(<ComptePage />);
@@ -193,17 +194,24 @@ describe('SPEC-046-03 — le site sans formulaire de livreur', () => {
     expect(screen.queryByLabelText(/Date de naissance/)).toBeNull();
   });
 
-  it('SPEC-046-03-SC04 — un visiteur sur /compte?inscription=restaurant : « Étape 1 sur 2 · Restaurant », comme avant', () => {
+  it('SPEC-048-03-SC01, SPEC-045-01-SC04, SPEC-046-03-SC04 — un visiteur sur /compte?inscription=restaurant : « Créer un compte » montre le formulaire du client', () => {
     nav.search = 'inscription=restaurant';
     render(<ComptePage />);
-    expect(screen.getByText('Étape 1 sur 2 · Restaurant')).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Vous' })).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: 'Créer un compte' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+    expect(screen.getByRole('textbox', { name: 'E-mail' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Créer mon compte' })).toBeInTheDocument();
+    expect(screen.queryByText(/Restaurant|Étape 1 sur 2/)).toBeNull();
+    expect(screen.queryByLabelText(/Quartier|Nom du restaurant/)).toBeNull();
+    expect(screen.queryByRole('checkbox')).toBeNull();
   });
 });
 
-// FEAT-045 (SPEC-045-01 v3, review FEAT-045 S1, S2): a visitor who came by the courier app's or the
-// restaurant console's link keeps it — signing in, or creating the account after WhatsApp.
-describe('SPEC-045-01 — le lien d’un autre portail, pour un visiteur', () => {
+// SPEC-045-01 v5 (FEAT-048): the old links of the two other portals change nothing for a visitor who
+// signs in, or creates the account after WhatsApp.
+describe('SPEC-045-01, SPEC-048-03 — l’ancien lien d’un autre portail, pour un visiteur', () => {
   // SPEC-045-01 v4 (FEAT-046): the courier app's old link is a customer's « Créer un compte ».
   it('SPEC-045-01-SC08, SPEC-046-03 R2 — l’ancien lien de l’application livreur, connecté par « Se connecter » : l’accueil, comme /compte, pas « Mon profil »', async () => {
     const user = userEvent.setup({ delay: null });
@@ -216,33 +224,19 @@ describe('SPEC-045-01 — le lien d’un autre portail, pour un visiteur', () =>
     expect(isAuthenticated()).toBe(true);
   });
 
-  it('SPEC-045-01-SC08 — lien de la console restaurant, « Se connecter » sous le numéro déjà utilisé : « Mon profil », la carte « Restaurant »', async () => {
+  it('SPEC-048-03-SC02 — l’ancien lien de la console restaurant, « Se connecter » sous le numéro déjà utilisé : l’accueil, pas « Mon profil »', async () => {
     const user = userEvent.setup({ delay: null });
-    fakeApi.auth.neighbourhoods.mockResolvedValue({
-      neighbourhoods: [{ id: 'n-moursal', name: 'Moursal' }],
-    });
     fakeApi.auth.register.mockRejectedValue(
       new ApiClientError({ status: 409, code: 'PHONE_ALREADY_USED', message: 'taken' }),
     );
     nav.search = 'inscription=restaurant';
     render(<ComptePage />);
     setAccount();
-    await user.click(screen.getByRole('button', { name: 'Continuer' }));
-    fireEvent.change(await screen.findByRole('textbox', { name: 'Nom du restaurant' }), {
-      target: { value: 'Chez Hawa' },
-    });
-    const quartier = screen.getByRole('combobox', { name: "Quartier (N'Djamena)" });
-    await waitFor(() =>
-      expect(within(quartier).getByRole('option', { name: 'Moursal' })).toBeInTheDocument(),
-    );
-    await user.selectOptions(quartier, 'n-moursal');
-    await user.click(
-      screen.getByRole('checkbox', { name: "J'accepte les conditions d'utilisation" }),
-    );
     await user.click(screen.getByRole('button', { name: 'Créer mon compte' }));
     await user.click(await screen.findByRole('button', { name: 'Se connecter' }));
     await signInWithPassword(user);
-    await waitFor(() => expect(nav.router.push).toHaveBeenCalledWith('/profil?devenir=restaurant'));
+    await waitFor(() => expect(nav.router.push).toHaveBeenCalledWith('/'));
+    expect(nav.router.push).toHaveBeenCalledTimes(1);
   });
 
   it('SPEC-045-01-SC08 — sans le lien d’un autre portail, la connexion suit `redirect`, comme avant', async () => {
@@ -270,16 +264,13 @@ describe('SPEC-045-01 — le lien d’un autre portail, pour un visiteur', () =>
     expect(screen.queryByText(/Étape|Livreur/)).toBeNull();
   });
 
-  it('SPEC-045-01-SC09 — lien de la console restaurant, « Créer un compte » après WhatsApp : « Étape 1 sur 2 · Restaurant », le numéro rempli', async () => {
+  it('SPEC-048-03 R3 — l’ancien lien de la console restaurant, « Créer un compte » après WhatsApp : le formulaire du client, le numéro rempli', async () => {
     const user = userEvent.setup({ delay: null });
-    fakeApi.auth.neighbourhoods.mockResolvedValue({
-      neighbourhoods: [{ id: 'n-moursal', name: 'Moursal' }],
-    });
     nav.search = 'inscription=restaurant';
     await createAccountAfterWhatsapp(user, '+23566123456');
-    expect(await screen.findByText('Étape 1 sur 2 · Restaurant')).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Vous' })).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: 'Créer mon compte' })).toBeInTheDocument();
     expect(field.phone()).toHaveValue('66 12 34 56');
+    expect(screen.queryByText(/Étape|Restaurant/)).toBeNull();
   });
 
   it('SPEC-023-05-SC03, SPEC-045-01-SC09 — sans ce lien, « Créer un compte » après WhatsApp ouvre le formulaire du client, le numéro rempli', async () => {

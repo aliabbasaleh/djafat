@@ -1,9 +1,12 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { ApiClientError } from '@djafat/sdk';
 import {
   accountErrorMessage,
   afterLoginRoute,
   channelButtons,
+  customerRegistration,
   fieldErrorsFromApi,
   validateRegisterForm,
 } from './account';
@@ -67,5 +70,30 @@ describe('SPEC-020-08 — the app’s account screen', () => {
     expect(afterLoginRoute('/(app)/cart')).toBe('/(app)/cart');
     expect(afterLoginRoute('https://evil.example')).toBe('/(app)/restaurants');
     expect(afterLoginRoute(undefined)).toBe('/(app)/restaurants');
+  });
+});
+
+// FEAT-048 — docs/features/FEAT-048-resto-fin-du-plan (SPEC-048-07).
+describe('SPEC-048-07 — the customer’s form at once', () => {
+  it('SPEC-048-07-SC01 — no choice of a type, no courier’s nor restaurant’s field in the app’s sign-up', () => {
+    const sources = [
+      ['lib', 'account.ts'],
+      ['components', 'account', 'RegisterForm.tsx'],
+      ['app', '(auth)', 'login.tsx'],
+    ].map((path) => readFileSync(join(__dirname, '..', ...path), 'utf8'));
+    for (const text of sources) {
+      expect(text).not.toMatch(
+        /ACCOUNT_TYPES|validateCourierFields|validateRestaurantFields|Changer de type|ChoiceGroup/,
+      );
+    }
+  });
+
+  it('SPEC-048-07-SC02 — the request has the customer’s four fields, no `accountType`', () => {
+    expect(customerRegistration(FORM)).toEqual({
+      fullName: 'Awa Hassan',
+      phone: '66 12 34 56',
+      email: 'awa@example.td',
+      password: 'kissar-boulou-27',
+    });
   });
 });
