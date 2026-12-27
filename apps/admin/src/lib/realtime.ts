@@ -1,3 +1,4 @@
+import { liveReconnect } from '@djafat/sdk';
 import { io } from 'socket.io-client';
 import { api, apiBaseUrl } from './api';
 import { getAccessToken } from './auth-storage';
@@ -23,40 +24,21 @@ export function listenToRoom(
     reconnectionDelayMax: 10_000,
   });
   socket.on('connect', () => socket.emit('subscribe', { room }));
-  // socket.io does not come back by itself when the server closes a socket whose token expired
-  // (15 min), nor when it refuses one at the door (the computer slept past the expiry): renew the
-  // session, then reconnect — at most once a minute, so a refusal for another reason cannot loop.
-  let listening = true;
-  let lastRenewal = 0;
-  let timer: ReturnType<typeof setTimeout> | null = null;
-  const renewThenConnect = () => {
-    if (timer || !listening) return;
-    timer = setTimeout(
-      () => {
-        timer = null;
-        lastRenewal = Date.now();
-        void api
-          .renewSession(connectedWith)
-          .catch(() => null)
-          .then((renewed) => {
-            if (!listening) return;
-            if (renewed) socket.connect();
-            else if (getAccessToken()) renewThenConnect(); // no network yet: again in a minute
-          });
-      },
-      Math.max(0, lastRenewal + 60_000 - Date.now()),
-    );
-  };
+  // The server closed the socket, or refused it at the door: the session is renewed first.
+  const back = liveReconnect({
+    renew: () => api.renewSession(connectedWith),
+    signedIn: () => getAccessToken() !== null,
+    connect: () => socket.connect(),
+  });
   socket.on('disconnect', (reason) => {
-    if (reason === 'io server disconnect') renewThenConnect();
+    if (reason === 'io server disconnect') back.refused();
   });
   socket.on('connect_error', () => {
-    if (!socket.active) renewThenConnect();
+    if (!socket.active) back.refused();
   });
   socket.onAny((event: string, payload: unknown) => onEvent(event, payload));
   return () => {
-    listening = false;
-    if (timer) clearTimeout(timer);
+    back.stop();
     socket.off();
     socket.offAny();
     socket.disconnect();

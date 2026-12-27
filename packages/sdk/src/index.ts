@@ -10,6 +10,7 @@ export * from './become-role.js';
 export * from './whatsapp-login.js';
 export * from './app-links.js';
 export * from './connectivity.js';
+export * from './live-reconnect.js';
 export * from './catalog.js';
 export * from './payments.js';
 export * from './payouts.js';
