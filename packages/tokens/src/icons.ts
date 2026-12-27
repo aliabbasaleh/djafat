@@ -573,6 +573,7 @@ export const ICON_NODES = {
     ['rect', { x: '9', y: '2', width: '6', height: '13', rx: '3' }],
   ],
   square: [['rect', { width: '18', height: '18', x: '3', y: '3', rx: '2' }]],
+  check: [['path', { d: 'M20 6 9 17l-5-5' }]],
 } as const satisfies Record<string, IconNode>;
 
 export type IconName = keyof typeof ICON_NODES;
@@ -652,4 +653,5 @@ export const LUCIDE_NAMES: Readonly<Record<IconName, string>> = {
   'wifi-off': 'WifiOff',
   mic: 'Mic',
   square: 'Square',
+  check: 'Check',
 };

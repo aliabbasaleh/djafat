@@ -18,6 +18,7 @@ export * from './form-checks.js';
 export * from './team-login.js';
 export * from './whatsapp-login.js';
 export * from './app-links.js';
+export * from './connectivity.js';
 export * from './catalog.js';
 export * from './payments.js';
 export * from './payouts.js';

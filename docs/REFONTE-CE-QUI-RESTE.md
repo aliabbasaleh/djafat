@@ -17,7 +17,7 @@
 | 2 Parcours de commande     | Commande (FEAT-028), restaurant, plat et panier (FEAT-041), suivi (FEAT-042), accueil et liste (FEAT-043), adresses et profil (FEAT-044) faits ; reste R-18 |
 | 3 Connexion et inscription | Fait                                                                                                                                                        |
 | 4 Console restaurant       | Fait                                                                                                                                                        |
-| 5 Application livreur      | Fait, sauf R-20                                                                                                                                             |
+| 5 Application livreur      | Fait (R-20 : FEAT-046, 0.53.0)                                                                                                                              |
 | 6 Console admin            | Fait, sauf R-21 à R-23                                                                                                                                      |
 | 7 Application client Expo  | Après le pilote (F-60 du plan de suivi)                                                                                                                     |
 
@@ -93,9 +93,13 @@
 
 ## 2. Application livreur
 
-- [ ] **R-20** Garder l'écran allumé tant que le livreur est « En ligne » (aujourd'hui l'Accueil le lui demande
+- [x] **R-20** Garder l'écran allumé tant que le livreur est « En ligne » (aujourd'hui l'Accueil le lui demande
       seulement) : `expo-keep-awake`, et le « Wake Lock » du navigateur pour la version web. Module natif : à
-      faire avant la nouvelle construction de F-50.
+      faire avant la nouvelle construction de F-50. **Fait (0.53.0, 27 déc., FEAT-046)** : de « En ligne » à « Hors
+      ligne », offre et course comprises, l'écran reste allumé ; il est rendu hors ligne ou à la déconnexion, et
+      redemandé quand l'onglet revient ; la phrase de l'accueil le dit (« L'écran reste allumé tant que vous êtes en
+      ligne : l'application sonne quand une course arrive. »). Vérifié dans Chrome sur le banc ; un vrai téléphone
+      Android avec F-50 (SPEC-046-04-SC07).
 
 ## 3. Console admin
 
@@ -115,7 +119,13 @@
       cinq pages d'information, la page introuvable) et celles d'un client (compte, profil, adresses et leur
       formulaire, commandes, une commande annulée, panier). En la faisant tourner, un défaut vu et corrigé : sur la
       connexion, « WhatsApp » sortait de son bouton sous 370 px environ. Restent les écrans des deux consoles et de
-      l'application livreur, avec leurs portails (FEAT-045-Q07, Q22).
+      l'application livreur, avec leurs portails (FEAT-045-Q07, Q22). **L'application livreur faite (FEAT-046,
+      0.53.0)** : `courier-app.spec.mjs` et `courier-signup.spec.mjs` mesurent aux 7 tailles, élément par élément, la
+      connexion, les deux étapes de l'inscription, l'accueil, les courses, les gains, le profil et les papiers, puis,
+      la fenêtre redimensionnée sur place, l'étape du code, « Compte livreur créé », « Devenir livreur avec ce compte »
+      et l'accueil avec la bannière ; rien ne dépasse. En l'écrivant, un défaut vu et corrigé : passer 905 px
+      refaisait l'écran de connexion, et « Devenir livreur avec ce compte » perdait ce qui était tapé. Restent les
+      écrans des deux consoles, avec leurs portails.
 
 ## Ordre proposé
 
@@ -126,7 +136,8 @@
 4. ~~**FEAT-044**~~ (fait, 0.51.0) — formulaires des adresses et du profil : R-17.
 5. ~~**FEAT-045**~~ (fait, 0.52.0) — la fin du plan pour le site : R-25 pour ses pages, R-18 mesurée de nouveau (pas
    cochée : le profil à choisir, FEAT-045-Q12), avec F-04, F-06, F-73 et F-85 du plan de suivi.
-6. R-20 avec la nouvelle construction de l'application livreur (F-50).
-7. R-21 à R-24, petits, ensemble ; R-25 pour les deux consoles et l'application livreur, avec leurs portails.
+6. ~~**FEAT-046**~~ (fait, 0.53.0) — la fin du plan pour l'application livreur : R-20, R-25 pour ses écrans, avec
+   F-86 et F-81 (le front) du plan de suivi et la bannière hors connexion ; le vrai téléphone avec F-50.
+7. R-21 à R-24, petits, ensemble ; R-25 pour les deux consoles, avec leurs portails.
 
 Chaque feature : questions d'abord, puis le `feature.md` à confirmer, puis la construction.

@@ -1,7 +1,8 @@
 # Plan de suivi DJAFAT — frontend, backend et le reste
 
-> **Mis à jour le 26 déc. 2026** (revue CTO du parcours commercial du 23 déc. : § 1 bis ; le site client, FEAT-045),
-> sur `main` en 0.52.1 ; dernières cases cochées : F-04, F-06, F-73, F-85 (0.52.0 ; F-05 retiré), F-70 (0.52.1).
+> **Mis à jour le 27 déc. 2026** (revue CTO du parcours commercial du 23 déc. : § 1 bis ; le site client, FEAT-045 ;
+> l'application livreur, FEAT-046), sur `main` en 0.52.1, la branche `feat/livreur-finitions` en 0.53.0 ; dernières
+> cases cochées : F-04, F-06, F-73, F-85 (0.52.0 ; F-05 retiré), F-70 (0.52.1), F-86 et F-81 pour le front (0.53.0).
 > Établi à partir du code lui-même (les 183 routes de l'API, le SDK, les écrans des cinq
 > applications), de [`ROADMAP.md`](ROADMAP.md), des dossiers [`features/`](features/) et de l'audit
 > [`docs_2/`](../docs_2/FINDINGS.md).
@@ -45,7 +46,7 @@ A-03 (règles du contrat API).
 | Site client             | Prêt pour le pilote : recherche, restaurants, plats, panier sans compte, commande en une page (espèces ou mobile money), « Mes commandes » avec suivi et code, compte, adresses, toutes les connexions         | Essai sur de vrais téléphones, textes légaux définitifs                                              |
 | Console restaurant      | Prête : inscription en 5 étapes, tableau des commandes (sonnerie, refus, pause), menu avec photos et options, horaires, historique, relevé, papiers                                                            | Essai dans un vrai restaurant ; options, versements, notifications (backend)                         |
 | Console admin           | Prête pour le quotidien : accueil, commandes, demandes, livreurs, utilisateurs, remboursements, versements, finance (lecture), quartiers, commande par téléphone, événements bloqués, « Paramètres » en partie | Les écrans de l'argent (reçus mobile money, espèces des livreurs, téléphones SMS) ; infos du support |
-| Application livreur     | Prête : dossier, « En ligne », offre qui sonne, livraison pas à pas avec carte et code, gains, retraits                                                                                                        | Nouvelle construction et essai sur de vrais téléphones, espèces, montant à encaisser (backend)       |
+| Application livreur     | Prête : inscription dans l'application, dossier, « En ligne » écran allumé, offre qui sonne, bannière sans réseau, livraison pas à pas avec carte et code, gains, retraits                                     | Nouvelle construction et essai sur de vrais téléphones, espèces, montant à encaisser (backend)       |
 | Application client Expo | 6 écrans de base                                                                                                                                                                                               | Phase 7, après le pilote                                                                             |
 | Serveur                 | En ligne sur djafat.com ; mis à jour le 12 déc. au soir (routes de la 0.38.0 présentes, page « Événements bloqués » de la 0.40.0 absente) ; état non revérifié depuis                                          | Déployer `main` (A-02), copie externe (A-01, B-89), surveillance (B-02), production réelle (B-90)    |
 
@@ -333,13 +334,18 @@ Nouveaux écrans, routes déjà là :
 - [ ] **F-57** (P2) Changer de fournisseur de fonds de carte si besoin. Attend A-13.
 - [ ] **F-59** (P1) Donner au livreur le numéro marchand DJAFAT où envoyer ses espèces. Attend B-15.
 - [ ] **F-58** (P3) Les offres quand l'application est fermée, la position en arrière-plan. Attend B-14.
-- [ ] **F-86** (P1) S'inscrire dans l'application livreur, à son adresse (`livreur.djafat.com`), et non plus sur le
+- [x] **F-86** (P1) S'inscrire dans l'application livreur, à son adresse (`livreur.djafat.com`), et non plus sur le
       site (demande de l'utilisateur du 26 déc., FEAT-045-Q36) : « Pas encore de compte ? Devenir livreur » ouvre le
       formulaire en deux étapes de l'application (« Vous », puis le véhicule, le quartier, la date de naissance et les
       conditions ; `POST /auth/register`, puis le code), suivi du dossier déjà là ; un compte qui existe déjà,
       connecté, devient livreur là aussi (`POST /me/roles/courier`) au lieu de « Ce compte n'est pas enregistré comme
       livreur DJAFAT. ». Le formulaire du livreur sur le site (`/compte?inscription=livreur`,
-      `/profil?devenir=livreur`) part avec cette PR. Rien de nouveau côté serveur.
+      `/profil?devenir=livreur`) part avec cette PR. Rien de nouveau côté serveur. **Fait (0.53.0, 27 déc., FEAT-046)** :
+      « Devenir livreur » ouvre l'inscription de l'application (« Vous », « Votre activité », le code par e-mail),
+      puis « Compte livreur créé » et « Compléter mon dossier » ; un compte sans le rôle voit « Devenir livreur avec ce
+      compte » au lieu du refus (son adresse et son code d'abord s'il n'en a pas de confirmée), rien n'étant gardé sur
+      l'appareil avant la fin ; le formulaire du livreur a quitté le site, dont les anciens liens ouvrent l'inscription
+      du client. Sur un ordinateur, la connexion et l'inscription ont la photo à côté, sur toute la fenêtre.
 
 ### 2.5 Application client Expo (`apps/mobile`) — après le pilote
 
@@ -415,11 +421,15 @@ Nouveaux écrans, routes déjà là :
       (`npx expo install --fix`). Revoir `metro.config.js` (pnpm ; les options de tree-shaking de FEAT-040, peut-être
       stables), Babel, les constructions du téléphone (EAS) et les tests ; mesurer l'application livreur web avant et
       après sur le banc. Origine : F-76 (FEAT-040), l'essentiel du poids est dans ces bibliothèques.
-- [ ] **F-81** (P2) Envoyer l'application livreur déjà compressée : Caddy compresse à la volée en `zstd` rapide (382
+- [x] **F-81** (P2) Envoyer l'application livreur déjà compressée : Caddy compresse à la volée en `zstd` rapide (382
       Kio) ; compressé à l'avance au plus fort, le même fichier ferait 293 Kio en Brotli (−23 %). Produire les `.br` et
       `.zst` à la construction (`build:web`) et servir avec `file_server { precompressed br zstd gzip }` — la ligne du
       `Caddyfile` de la production est à voir avec `aliabbasaleh` (le serveur) ; le banc la recopie. Vu le 19 déc.
-      (FEAT-040).
+      (FEAT-040). **Fait pour le front (0.53.0, 27 déc., FEAT-046)** : `build:web` écrit les copies `.br` (Brotli 11) et
+      `.zst` (zstd 19) des fichiers de texte, gardées si plus petites, et le banc les sert. Sur la construction de
+      `main` (1 229 257 octets), le fichier principal fait 301 139 octets en Brotli au lieu de 372 031 compressé à la
+      volée (−19 %) ; avec les écrans de cette version (1 268 872 octets), le banc l'envoie en 309 673 octets. La
+      ligne de la production : B-96.
 - [x] **F-79** (P2) La console restaurant n'affiche rien avant son code (premier affichage à 9 s en 3G lente) :
       envoyer le cadre de la page (menu, titre, squelette) depuis le serveur et ne garder que les données côté
       navigateur. **Fait (0.46.0, 18 déc., FEAT-039)** : un écran d'attente neutre (logo, blocs gris, ni menu ni donnée)
@@ -454,7 +464,10 @@ Nouveaux écrans, routes déjà là :
       détectée, dite, retour de la connexion ; R-11 de `REFONTE-CE-QUI-RESTE.md`) dans FEAT-042, par
       `mainoufils` — **faite (0.49.0)** : `apps/web/src/lib/connectivity.ts`, une demande du site sans réponse ou
       l'événement `offline` du navigateur, vérification `GET /health` toutes les 15 s, rien n'est rejoué ; la file des nouveaux essais, les états « en attente / confirmée / à vérifier » et le
-      côté serveur, par le propriétaire.
+      côté serveur, par le propriétaire. **L'application livreur (0.53.0, 27 déc., FEAT-046)** : la même bannière, le
+      module passé dans le SDK (`packages/sdk/src/connectivity.ts`, le site s'en sert aussi) ; sans réseau, l'accueil
+      garde son écran et l'interrupteur, et dit sous lui qu'un « En ligne » n'est pas parti ; rien n'est rejoué
+      (FEAT-045-Q21). La file des nouveaux essais reste à faire.
 
 ### 2.7 Le frontend par objectif
 
@@ -462,9 +475,9 @@ Nouveaux écrans, routes déjà là :
 - **L'argent juste (espèces et mobile money) :** F-53, F-47, F-59, F-23, F-34, F-35, F-46 (faits : F-30,
   F-31, F-51).
 - **Le support pendant le pilote :** F-38, F-39, F-40, F-41, F-84, F-32.
-- **Chaque portail chez lui (connexion et inscription à son adresse) :** F-86, F-87, F-88.
+- **Chaque portail chez lui (connexion et inscription à son adresse) :** F-86, F-87, F-88 (fait : F-86).
 - **La qualité :** F-02, F-04, F-70, F-71, F-72, F-75, F-76, F-77, F-78, F-79, F-80, F-81 (faits : F-02, F-04, F-70,
-  F-71, F-72, F-75, F-76, F-77, F-78, F-79).
+  F-71, F-72, F-75, F-76, F-77, F-78, F-79, F-81 pour le front).
 
 ## 3. Backend — à faire par `aliabbasaleh`
 
@@ -818,6 +831,20 @@ Détails, preuves et correction attendue : [`docs_2/FINDINGS.md`](../docs_2/FIND
       qu'aucune connexion ne passe par la boîte de test ; (6) chronométrer la reconstruction complète, base restaurée
       avec les clés de B-89. **Fini quand** : le même chemin passe sur un hôte vierge, puis sur le serveur de
       production, sans étape à la main non écrite. Avec A-02, B-02 et B-70.
+- [ ] **B-96** (P2) Servir l'application livreur compressée à l'avance en production (F-81) : dans son bloc de
+      `infra/deploy/Caddyfile`, `file_server` devient `file_server { precompressed br zstd }` (`encode zstd gzip`
+      reste pour le reste). `build:web` écrit déjà les copies `.br` et `.zst` à côté de chaque fichier (0.53.0,
+      FEAT-046), et le banc sert ainsi depuis : le fichier principal arrive en Brotli, 309 673 octets. Sans cette
+      ligne, rien ne casse : Caddy compresse à la volée, comme aujourd'hui. → F-81
+- [ ] **B-97** (P3) Les numéros tirés au hasard par les essais d'intégration ne doivent pas tomber sur les numéros
+      fixes. `account-onboarding.int.spec.ts`, `customer-account.int.spec.ts` et `whatsapp-login.int.spec.ts` tirent
+      « 66 xx xx xx » sur tout l'intervalle (`randomInt(0, 1_000_000)`), où sont aussi les numéros fixes des autres
+      fichiers (66 00 00 01 à 08, la démo ; 66 00 00 90 à 99). Vu le 26 déc. (le `verify --full` de FEAT-046) :
+      `fresh()` d'`account-onboarding` a tiré 66 00 00 96, le numéro fixe d'`admin-rbac.int.spec.ts`, et l'a créé
+      avec un e-mail, son téléphone non confirmé ; la connexion par code d'`admin-rbac` a alors reçu 409
+      `PHONE_NOT_CONFIRMED`. Repassés seuls, les essais d'intégration passent tous (16 fichiers, 163 essais). À
+      faire : tirer hors des numéros fixes (par exemple à partir de 66 10 00 00), ou les exclure. Ni ces fichiers ni
+      le serveur ne changent dans FEAT-046.
 
 ## 4. Le reste — ni frontend ni backend
 

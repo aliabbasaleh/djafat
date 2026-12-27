@@ -1,6 +1,6 @@
 ---
 feature: FEAT-042
-specs: [SPEC-042-01@2, SPEC-042-02@3, SPEC-042-03@2, SPEC-042-04@1]
+specs: [SPEC-042-01@2, SPEC-042-02@3, SPEC-042-03@3, SPEC-042-04@2]
 ---
 
 # FEAT-042 — Brief d'exécution

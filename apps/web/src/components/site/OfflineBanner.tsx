@@ -1,14 +1,14 @@
 'use client';
 
 import { useEffect, useSyncExternalStore } from 'react';
-import { Icon } from '@djafat/ui';
-import { api } from '@/lib/api';
 import {
   connectivityState,
   startConnectivity,
   subscribeConnectivity,
   type Connectivity,
-} from '@/lib/connectivity';
+} from '@djafat/sdk';
+import { Icon } from '@djafat/ui';
+import { api } from '@/lib/api';
 import styles from './OfflineBanner.module.css';
 
 const onServer = (): Connectivity => 'online';

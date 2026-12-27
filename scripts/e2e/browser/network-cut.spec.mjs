@@ -2,10 +2,11 @@
 // build. Once a screen is loaded, every browser request to the API fails like a refused connection (the
 // site's own server rendering is not concerned); each screen says so in French — never « Failed to
 // fetch » nor « Request failed with ». The sign-in screens spend no code (the request never leaves);
-// the signed-in actions use accounts no other journey takes (SPEC-045-05 R6), except the courier (a
-// third code in a full suite: the limit reached, not passed).
+// the signed-in actions use accounts no other journey takes (SPEC-045-05 R6). FEAT-046: the
+// courier's (SPEC-045-05-SC07, v2) is in `courier-app.spec.mjs`, with the demo courier's one
+// sign-in of that file.
 import { expect, test } from '@playwright/test';
-import { ORIGIN, PHONES, PORTS, call, signIn, signedInContext } from './support.mjs';
+import { ORIGIN, PORTS, call, signIn, signedInContext } from './support.mjs';
 
 const SIGN_IN_TEXT =
   'Connexion au serveur impossible. Vérifiez votre connexion Internet, puis réessayez.';
@@ -123,28 +124,6 @@ test('SPEC-045-05-SC06 (FEAT-045-AC10) — la console restaurant, un plat chang�
   await page.locator('label').filter({ has: toggle }).click();
   await expect(page.getByText(`Frites : ${NETWORK_TEXT}`)).toBeVisible();
   await expect(toggle).toBeChecked({ checked: before });
-  await expect(page.locator('body')).not.toContainText(RAW);
-  await ctx.close();
-});
-
-test('SPEC-045-05-SC07 (FEAT-045-AC10) — l’application livreur, « En ligne » sans serveur : son écran « Connexion au serveur impossible. »', async ({
-  browser,
-}) => {
-  const courier = await signIn(PHONES.courier);
-  const ctx = await signedInContext(browser, 'courier', courier, {
-    viewport: { width: 390, height: 844 },
-  });
-  const page = await ctx.newPage();
-  await page.goto('/home');
-  // Found by its name (review FEAT-045, note 13): « En ligne » or « Hors ligne », as it stands.
-  const online = page.getByRole('switch', { name: /^(En ligne|Hors ligne)$/ });
-  await expect(online).toBeVisible({ timeout: 30_000 });
-  await cutServer(page);
-  await online.click();
-  // The refusal, then the state read again — impossible too: the home screen's own error state
-  // (FEAT-045-Q21; keeping the switch with its note is on the courier portal's list).
-  await expect(page.getByText('Connexion au serveur impossible.', { exact: true })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Réessayer' })).toBeVisible();
   await expect(page.locator('body')).not.toContainText(RAW);
   await ctx.close();
 });

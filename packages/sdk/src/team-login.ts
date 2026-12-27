@@ -54,11 +54,20 @@ export interface TeamSessionKeeper {
    * account lacked its role (the two consoles); called before refusing.
    */
   clearSession?(): void | Promise<void>;
+  /**
+   * FEAT-046 (SPEC-046-02 R1, FEAT-046-Q08): set by the courier app only. It
+   * receives the refused session — to hold in memory, never to store — before
+   * the refusal, and offers « Devenir livreur avec ce compte » instead of it.
+   * The consoles leave it out: an account without their role is refused, and
+   * nothing is kept (SPEC-021-02 R3).
+   */
+  holdDenied?(signedIn: SignedIn): void | Promise<void>;
 }
 
 /**
- * R3 — kept only if the account has the app's role; otherwise nothing at all.
- * Every way in goes through here: password, e-mail code, reset, phone code.
+ * R3 — kept only if the account has the app's role; otherwise nothing at all
+ * (only `holdDenied` sees the refused session). Every way in goes through
+ * here: password, e-mail code, reset, phone code.
  */
 export async function acceptTeamSignIn(
   signedIn: SignedIn,
@@ -66,6 +75,7 @@ export async function acceptTeamSignIn(
 ): Promise<'signed_in' | 'denied'> {
   if (!keeper.hasAccess(signedIn.user)) {
     await keeper.clearSession?.();
+    await keeper.holdDenied?.(signedIn);
     return 'denied';
   }
   await keeper.saveSession(signedIn);

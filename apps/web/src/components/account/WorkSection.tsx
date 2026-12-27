@@ -2,30 +2,25 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { PageLink as Link } from '@djafat/ui';
-import { ndjamenaDate } from '@djafat/core';
 import type { MeProfile } from '@djafat/sdk';
 import { Stack, Text, cx } from '@djafat/ui';
-import { Alert, Button, Checkbox, ErrorSummary, Icon, Input, Radio } from '@/components/ui-client';
+import { Alert, Button, Checkbox, ErrorSummary, Icon, Input } from '@/components/ui-client';
 import { api, appUrl } from '@/lib/api';
 import {
   OTHER_NEIGHBOURHOOD,
   SIGNUP_STEP_FIELDS,
   SUMMARY_MIN_FIELDS,
-  VEHICLE_CHOICES,
   checkOnBlur,
   checkOnChange,
   checkOnSubmit,
-  courierSignupFields,
   messageOf,
   problemsTitle,
   restaurantSignupFields,
   signupDoneText,
   signupDoneTitle,
   signupFieldErrors,
-  validateCourierFields,
   validateRestaurantFields,
   withServerErrors,
-  type CourierFieldValues,
   type FieldChecks,
   type RestaurantFieldValues,
 } from '@/lib/account';
@@ -33,22 +28,8 @@ import { NeighbourhoodField, type NeighbourhoodOption } from './NeighbourhoodFie
 import { focusField, focusFirstInvalid } from './focus';
 import styles from './account.module.css';
 
-type Kind = 'courier' | 'restaurant';
-type Field =
-  | 'vehicle'
-  | 'neighbourhood'
-  | 'neighbourhoodOther'
-  | 'birthDate'
-  | 'acceptTerms'
-  | 'restaurantName';
+type Field = 'neighbourhood' | 'neighbourhoodOther' | 'acceptTerms' | 'restaurantName';
 
-const EMPTY_COURIER: CourierFieldValues = {
-  vehicle: null,
-  neighbourhood: '',
-  neighbourhoodOther: '',
-  birthDate: '',
-  acceptTerms: false,
-};
 const EMPTY_RESTAURANT: RestaurantFieldValues = {
   restaurantName: '',
   neighbourhood: '',
@@ -56,57 +37,45 @@ const EMPTY_RESTAURANT: RestaurantFieldValues = {
   acceptTerms: false,
 };
 
-interface WorkValues {
-  readonly kind: Kind;
-  readonly courier: CourierFieldValues;
-  readonly restaurant: RestaurantFieldValues;
-}
-
 /** Each field's rule, with the sign-up's words (FEAT-044, SPEC-044-05 R7). */
-function rule(field: Field, v: WorkValues): string | null {
-  const errors: Partial<Record<Field, string>> =
-    v.kind === 'courier'
-      ? validateCourierFields(v.courier, ndjamenaDate(new Date()))
-      : validateRestaurantFields(v.restaurant);
+function rule(field: Field, restaurant: RestaurantFieldValues): string | null {
+  const errors: Partial<Record<Field, string>> = validateRestaurantFields(restaurant);
   return errors[field] ?? null;
 }
 
 /** The form's fields in screen order, as at sign-up (`SIGNUP_STEP_FIELDS`). */
-function fieldsOf(v: WorkValues): readonly Field[] {
-  const neighbourhood = v.kind === 'courier' ? v.courier.neighbourhood : v.restaurant.neighbourhood;
-  return SIGNUP_STEP_FIELDS[v.kind].filter(
-    (f) => f !== 'neighbourhoodOther' || neighbourhood === OTHER_NEIGHBOURHOOD,
+function fieldsOf(restaurant: RestaurantFieldValues): readonly Field[] {
+  return SIGNUP_STEP_FIELDS.restaurant.filter(
+    (f) => f !== 'neighbourhoodOther' || restaurant.neighbourhood === OTHER_NEIGHBOURHOOD,
   );
 }
 
 /**
- * In « Mon profil » (FEAT-022, SPEC-022-08): « Devenir livreur » or « Inscrire
- * mon restaurant » adds the role to THIS account — same e-mail, same phone —
- * with the type's fields. A role already held shows the way to its app instead
- * (R3); a restaurant owner has one restaurant (R5).
+ * In « Mon profil » (FEAT-022, SPEC-022-08): « Inscrire mon restaurant » adds
+ * the role to THIS account — same e-mail, same phone — with the restaurant's
+ * fields. An owner sees the way to the console instead (R3); a restaurant owner
+ * has one restaurant (R5).
  *
- * FEAT-045 (SPEC-045-01 R3): only for the account that came to sign up, from the
- * courier app's or the restaurant console's link (`/profil?devenir=livreur`):
- * `kind`'s form, open on arrival — never the other kind, never « Travailler avec
- * DJAFAT » on the profile of a customer.
+ * FEAT-045 (SPEC-045-01 R3): only for the account that came to sign up from the
+ * restaurant console's link (`/profil?devenir=restaurant`), the form open on
+ * arrival — never « Travailler avec DJAFAT » on the profile of a customer.
+ * FEAT-046 (SPEC-046-03 R2, R4): no courier's card any more — an account becomes
+ * courier in the courier app (SPEC-046-02); F-87 moves this one to the console.
  */
 export function WorkSection({
   me,
-  kind,
   onUpdated,
   cardClassName,
   labelClassName,
   mutedClassName,
 }: {
   readonly me: MeProfile;
-  readonly kind: Kind;
   readonly onUpdated: (profile: MeProfile) => void;
   readonly cardClassName: string;
   readonly labelClassName: string;
   readonly mutedClassName: string;
 }) {
-  const [open, setOpen] = useState<Kind | null>(kind);
-  const [courier, setCourier] = useState<CourierFieldValues>(EMPTY_COURIER);
+  const [open, setOpen] = useState(true);
   const [restaurant, setRestaurant] = useState<RestaurantFieldValues>(EMPTY_RESTAURANT);
   const [neighbourhoods, setNeighbourhoods] = useState<NeighbourhoodOption[] | null>(null);
   // FEAT-044 (SPEC-044-05 R7): the sign-in's rule — nothing while typing, the message when left.
@@ -114,16 +83,16 @@ export function WorkSection({
   const [summaryOn, setSummaryOn] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const [done, setDone] = useState<{ kind: Kind; name: string } | null>(null);
+  /** The restaurant's name once registered (SPEC-022-08 R4). */
+  const [done, setDone] = useState<string | null>(null);
   const title = useRef<HTMLHeadingElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
-  const isCourier = me.roles.includes('courier');
   const isOwner = me.roles.includes('restaurant_owner');
   // SPEC-022-08 R5 (v4): one account, one restaurant — staff register theirs with another account.
   const isStaff = me.roles.includes('restaurant_staff');
   // Review FEAT-045 2.2: the e-mail is asked for where the form is offered only — a role already
   // held shows the way to its app instead (SPEC-022-08 R3, R5).
-  const offered = kind === 'courier' ? !isCourier : !isOwner && !isStaff;
+  const offered = !isOwner && !isStaff;
 
   useEffect(() => {
     if (!open || neighbourhoods !== null) return;
@@ -141,35 +110,26 @@ export function WorkSection({
     if (open) title.current?.focus();
   }, [open]);
 
-  const values: WorkValues = { kind: open ?? 'courier', courier, restaurant };
   const message = (field: Field) => messageOf(checks, field);
   const errorProp = (field: Field) => (message(field) ? { error: message(field) } : {});
-  const left = (field: Field) => setChecks((c) => checkOnBlur(c, field, values, rule));
+  const left = (field: Field) => setChecks((c) => checkOnBlur(c, field, restaurant, rule));
 
-  function openForm(kind: Kind | null) {
-    setOpen(kind);
+  function openForm(next: boolean) {
+    setOpen(next);
     setChecks({});
     setSummaryOn(false);
     setError(null);
   }
 
-  const updateCourier = (field: Field, patch: Partial<CourierFieldValues>) => {
-    const next = { ...courier, ...patch };
-    setCourier(next);
-    setChecks((c) => checkOnChange(c, field, { kind: 'courier', courier: next, restaurant }, rule));
-  };
   const updateRestaurant = (field: Field, patch: Partial<RestaurantFieldValues>) => {
     const next = { ...restaurant, ...patch };
     setRestaurant(next);
-    setChecks((c) =>
-      checkOnChange(c, field, { kind: 'restaurant', courier, restaurant: next }, rule),
-    );
+    setChecks((c) => checkOnChange(c, field, next, rule));
   };
 
-  async function submit(kind: Kind) {
+  async function submit() {
     setError(null);
-    const current: WorkValues = { kind, courier, restaurant };
-    const result = checkOnSubmit(checks, fieldsOf(current), current, rule);
+    const result = checkOnSubmit(checks, fieldsOf(restaurant), restaurant, rule);
     setChecks(result.checks);
     if (result.problems.length > 0) {
       setSummaryOn(true);
@@ -179,13 +139,10 @@ export function WorkSection({
     setSummaryOn(false);
     setBusy(true);
     try {
-      const profile =
-        kind === 'courier'
-          ? await api.auth.becomeCourier(courierSignupFields(courier))
-          : await api.auth.registerRestaurant(restaurantSignupFields(restaurant));
+      const profile = await api.auth.registerRestaurant(restaurantSignupFields(restaurant));
       onUpdated(profile);
-      setDone({ kind, name: restaurant.restaurantName.trim() });
-      openForm(null);
+      setDone(restaurant.restaurantName.trim());
+      openForm(false);
     } catch (err) {
       const mapped = signupFieldErrors(err, "L'envoi n'a pas abouti. Réessayez.");
       setChecks((c) => withServerErrors(c, mapped.fields));
@@ -245,7 +202,7 @@ export function WorkSection({
   );
 
   // SPEC-044-05 R7 (SPEC-029-02 R5): the box « N points à corriger » on a form of more than 3 fields.
-  const shown = open ? fieldsOf(values) : [];
+  const shown = open ? fieldsOf(restaurant) : [];
   const problems = shown.filter((f) => message(f));
   const summary =
     summaryOn && shown.length >= SUMMARY_MIN_FIELDS && problems.length > 0 ? (
@@ -259,101 +216,28 @@ export function WorkSection({
       />
     ) : null;
 
-  const courierLink = appUrl('courier');
   const consoleLink = appUrl('restaurant');
 
   return (
     <section className={cx(cardClassName)} aria-labelledby="work-title">
       <Stack gap="sm">
         <p id="work-title" className={cx(labelClassName)}>
-          {kind === 'courier' ? 'Livreur' : 'Restaurant'}
+          Restaurant
         </p>
-        {done && (
+        {done !== null && (
           // The success box draws its own check: the title goes without the SDK's emoji.
           <Alert tone="success">
-            {signupDoneTitle(done.kind, done.name)} — {signupDoneText(done.kind, done.name).text}
+            {signupDoneTitle(done)} — {signupDoneText('restaurant', done).text}
           </Alert>
         )}
         {error && <Alert tone="danger">{error}</Alert>}
         {!me.emailVerified && offered && (
           <p className={cx(mutedClassName)}>
-            {kind === 'courier' ? 'Pour devenir livreur' : 'Pour inscrire votre restaurant'},
-            confirmez d’abord votre adresse e-mail (plus haut).
+            Pour inscrire votre restaurant, confirmez d’abord votre adresse e-mail (plus haut).
           </p>
         )}
 
-        {kind !== 'courier' ? null : isCourier ? (
-          courierLink ? (
-            <a className={styles['linkButton']} href={courierLink}>
-              Mon dossier de livreur
-            </a>
-          ) : (
-            <Text>Vous êtes livreur : ouvrez l’application DJAFAT Livreur.</Text>
-          )
-        ) : open === 'courier' ? (
-          <form
-            ref={formRef}
-            className={styles['panel']}
-            noValidate
-            onSubmit={(e) => {
-              e.preventDefault();
-              void submit('courier');
-            }}
-          >
-            <h2 ref={title} tabIndex={-1} className={styles['stepTitle']}>
-              Devenir livreur
-            </h2>
-            {summary}
-            <fieldset className={styles['choiceGroup']}>
-              <legend>Véhicule</legend>
-              {VEHICLE_CHOICES.map((choice, i) => (
-                <Radio
-                  key={choice.id}
-                  name="profile-vehicle"
-                  label={choice.label}
-                  checked={courier.vehicle === choice.id}
-                  {...(i === 0 ? { 'data-field': 'vehicle' } : {})}
-                  {...(message('vehicle') ? { 'aria-invalid': true } : {})}
-                  onChange={() => updateCourier('vehicle', { vehicle: choice.id })}
-                />
-              ))}
-            </fieldset>
-            {fieldError('vehicle')}
-            {neighbourhood(
-              courier,
-              (field, patch) => updateCourier(field, patch),
-              'Quartier où vous travaillez',
-            )}
-            <Input
-              label="Date de naissance"
-              type="date"
-              helpText="Il faut avoir au moins 18 ans."
-              value={courier.birthDate}
-              onChange={(e) => updateCourier('birthDate', { birthDate: e.target.value })}
-              onBlur={() => left('birthDate')}
-              data-field="birthDate"
-              {...errorProp('birthDate')}
-              required
-            />
-            {terms(courier.acceptTerms, (acceptTerms) =>
-              updateCourier('acceptTerms', { acceptTerms }),
-            )}
-            <Button type="submit" loading={busy} fullWidth>
-              Devenir livreur
-            </Button>
-            <Button type="button" variant="ghost" fullWidth onClick={() => openForm(null)}>
-              Annuler
-            </Button>
-          </form>
-        ) : (
-          open === null && (
-            <Button type="button" variant="secondary" onClick={() => openForm('courier')}>
-              Devenir livreur
-            </Button>
-          )
-        )}
-
-        {kind !== 'restaurant' ? null : isOwner ? (
+        {isOwner ? (
           consoleLink ? (
             <a className={styles['linkButton']} href={consoleLink}>
               Mon restaurant
@@ -366,14 +250,14 @@ export function WorkSection({
             Ce compte fait partie de l&apos;équipe d&apos;un restaurant : inscrivez le vôtre avec un
             autre compte.
           </Text>
-        ) : open === 'restaurant' ? (
+        ) : open ? (
           <form
             ref={formRef}
             className={styles['panel']}
             noValidate
             onSubmit={(e) => {
               e.preventDefault();
-              void submit('restaurant');
+              void submit();
             }}
           >
             <h2 ref={title} tabIndex={-1} className={styles['stepTitle']}>
@@ -404,16 +288,14 @@ export function WorkSection({
             <Button type="submit" loading={busy} fullWidth>
               Inscrire mon restaurant
             </Button>
-            <Button type="button" variant="ghost" fullWidth onClick={() => openForm(null)}>
+            <Button type="button" variant="ghost" fullWidth onClick={() => openForm(false)}>
               Annuler
             </Button>
           </form>
         ) : (
-          open === null && (
-            <Button type="button" variant="secondary" onClick={() => openForm('restaurant')}>
-              Inscrire mon restaurant
-            </Button>
-          )
+          <Button type="button" variant="secondary" onClick={() => openForm(true)}>
+            Inscrire mon restaurant
+          </Button>
         )}
       </Stack>
     </section>

@@ -133,7 +133,10 @@ function caddyfile(upstream) {
     proxy(PORTS.api, BACKEND.api),
     proxy(PORTS.admin, BACKEND.admin),
     proxy(PORTS.restaurant, BACKEND.restaurant),
-    `https://localhost:${PORTS.courier} {\n\tencode zstd gzip\n\troot * /srv/courier\n\ttry_files {path} {path}.html /index.html\n\tfile_server\n}\n`,
+    // FEAT-046 (F-81, SPEC-046-06 R3): the courier app's Brotli and zstd copies, made at its build,
+    // sent as they are; the rest still compressed on the fly. Production does the same once B-96
+    // changes its Caddyfile.
+    `https://localhost:${PORTS.courier} {\n\tencode zstd gzip\n\troot * /srv/courier\n\ttry_files {path} {path}.html /index.html\n\tfile_server {\n\t\tprecompressed br zstd\n\t}\n}\n`,
   ].join('\n');
 }
 

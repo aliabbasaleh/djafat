@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { connectivityState, resetConnectivity } from './connectivity';
+// FEAT-046 (SPEC-046-05-SC05): the module now lives in the SDK, shared with the courier app.
+import { connectivityState, resetConnectivity } from '@djafat/sdk';
 import { api } from './api';
 
 /**
