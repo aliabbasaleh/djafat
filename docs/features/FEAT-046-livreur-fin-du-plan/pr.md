@@ -1,11 +1,11 @@
 # feat(mobile): version 0.53.0, l'application livreur finie avec le plan de suivi (FEAT-046)
 
 <!--
-Contenu de PR préparé par /feature-pr, en local : rien n'est envoyé sans l'accord de l'utilisateur. Dans le même
+Contenu de PR préparé par /feature-pr ; envoyé avec l'accord de l'utilisateur du 27 déc. Dans le même
 commit que le code : la version 0.53.0 (`package.json`) et sa ligne du journal de `docs/ROADMAP.md` ; F-86 et F-81
 (pour le front) cochés dans `docs/PLAN-DE-SUIVI.md`, B-96 et B-97 pour le propriétaire ; R-20 cochée dans
-`docs/REFONTE-CE-QUI-RESTE.md`. La synchronisation de `docs_2/` S-125 est déjà sur la branche (`6324c7d`) ; la
-suivante suit dans son propre commit.
+`docs/REFONTE-CE-QUI-RESTE.md`. Les synchronisations de `docs_2/` S-125 (`6324c7d`) et S-126
+sont sur la branche, chacune dans son propre commit.
 -->
 
 ## Objectif
@@ -115,34 +115,40 @@ SPEC-046-04-SC07 à la main (l'écran allumé sur un vrai téléphone Android, a
 
 ## Vérifications exécutées
 
-Sur `6324c7d` et le travail de la feature, non commité ; le commit de la feature portera exactement cet arbre (son
-empreinte vérifiée avant l'envoi).
+Sur `bb7123e`, tout commité : le commit de la feature (`d8ac35a`, 0.53.0) et `main` fusionné (`d88b5e2`, la PR #78
+du propriétaire, 0.52.2).
 
-`node scripts/pipeline/verify.mjs --full` — 2026-12-27, de 02:10 à 02:17 UTC (`verification.md`, `review.md`
+`node scripts/pipeline/verify.mjs --full` — 2026-12-27, de 03:46 à 03:53 UTC (`verification.md`, `review.md`
 section 1) :
 
 | Classement        | Vérifications                                                                                                                                                                                           |
 | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| pass (13)         | `format`, `specs`, `hygiene`, `arch`, `pipeline-tooling`, `prisma`, `typecheck` (24/24), `lint` (24/24), `test` (24/24), `build` (16/16), `audit`, `test:int` (74 s), `e2e` (276 s, sur sa propre base) |
+| pass (13)         | `format`, `specs`, `hygiene`, `arch`, `pipeline-tooling`, `prisma`, `typecheck` (24/24), `lint` (24/24), `test` (24/24), `build` (16/16), `audit`, `test:int` (72 s), `e2e` (308 s, sur sa propre base) |
 | nouvel échec      | aucun                                                                                                                                                                                                   |
 | échec préexistant | aucun                                                                                                                                                                                                   |
 | sauté             | aucun                                                                                                                                                                                                   |
 | indisponible      | aucun                                                                                                                                                                                                   |
 
-Le passage d'avant (26 déc., avant les corrections de la revue) avait `test:int` en nouvel échec : un fichier
-d'intégration que la branche ne touche pas a tiré au hasard le numéro fixe d'un autre (B-97, `review.md`).
+Les passages d'avant ne valent plus : le 27 déc., de 02:10 à 02:17 UTC, sur le travail non commité, 13 sur 13 ; le
+26 déc., avant les corrections de la revue, `test:int` en nouvel échec : un fichier d'intégration que la branche ne
+touche pas a tiré au hasard le numéro fixe d'un autre (B-97, `review.md`).
 
 En plus :
 
-- `pnpm verify:fast` juste avant : les 7 vérifications passent.
+- `pnpm verify:fast` sur `bb7123e` : `specs`, `hygiene` et `arch` passent ; `format`, `lint`, `typecheck` et
+  `test:unit` sautés, rien n'ayant changé depuis le commit (`verify --full` les fait tous).
 - Les tests unitaires des paquets touchés : l'application livreur 154 (27 fichiers), le SDK 167 (21), le site 634
-  (70), `tokens` 27 (4), `ui` 175 (39).
+  (70), `tokens` 27 (4), `ui` 175 (39). La fusion de `main` n'y touche pas.
 - Le banc de développement (la construction de production derrière Caddy, base neuve, fournisseurs simulés) :
   `courier-app`, `courier-signup`, `network-cut`, `served-like-production`, 23 sur 23 ; les vérifications ajoutées
   après la revue vues en échec sur `main` et sur une construction sans les corrections (`review.md`).
-
-Avant l'envoi, le jour même : `gitleaks` 8.24.3 sur les commits de la branche, comme la tâche de la CI, et
-`pnpm check:audit`.
+- `node --test scripts/e2e/browser/run.test.mjs`, le test du lanceur venu de la PR #78, que ni `verify` ni la CI ne
+  lancent : 3 passent, 1 sauté (Windows seulement), 1 échoue sous macOS, de même avec les fichiers de `main` (voir
+  « Échecs préexistants »).
+- `pnpm check:audit` : l'étape `audit` de ce passage, le même script, sans alerte hors de la liste acceptée.
+- `gitleaks` 8.24.3, comme la tâche de la CI (`--no-merges --first-parent`, du premier commit de la branche à sa
+  tête) : aucune fuite sur `6324c7d` et `d8ac35a` ; repassé sur tous les commits avant l'envoi, le résultat à la fin
+  de cette description.
 
 ## Captures
 
@@ -153,7 +159,16 @@ avec ce compte », l'ancien lien du site, l'accueil en ligne, puis sans réseau 
 
 ## Échecs préexistants
 
-Aucun : `scripts/pipeline/baselines/known-failures.json` est vide.
+Aucun dans `scripts/pipeline/baselines/known-failures.json` (vide). Hors de cette branche, sur `main` :
+
+- La CI de `d88b5e2` (run `52020499696`) a échoué sur `scripts/e2e/browser/restaurant-page.spec.mjs:129`
+  (SPEC-041-01-SC01, SC02 : « Plats » sans `aria-current` après la molette), un test du site que la branche ne touche
+  pas ; le même arbre passait 20 minutes plus tôt dans la CI de la PR #78, et ce test passe ici dans `verify --full`.
+  Un test instable (`docs_2`, `TEST-18`) : si la CI de cette PR le rencontre, seul ce travail est relancé, sans
+  changer le test.
+- `scripts/e2e/browser/run.test.mjs` échoue sous macOS sur sa comparaison des dossiers : l'enfant renvoie
+  `/private/var/folders/…`, le test attend `/var/folders/…` (`os.tmpdir()`, un lien sous macOS) ; sous Linux et
+  Windows les deux chemins sont les mêmes. Pour le propriétaire (`docs_2`, `TEST-19`).
 
 ## Risques, exceptions, migrations, limites
 
@@ -166,8 +181,8 @@ Aucun : `scripts/pipeline/baselines/known-failures.json` est vide.
   numéros fixes ; vu une fois le 26 déc. (`admin-rbac`, 409 `PHONE_NOT_CONFIRMED`), repassé seul sans échec.
 - La session gardée de « Devenir livreur » ne vit qu'en mémoire : l'application fermée au milieu ne garde rien, et la
   session vit sur le serveur jusqu'à sa fin (Q31).
-- La PR #78 du propriétaire (`fix/e2e-windows-node-spawn`) touche aussi `scripts/e2e/browser/run.mjs` : la fusion de
-  ce fichier se fait seule ; seuls `package.json` (la version) et `docs/ROADMAP.md` (le journal) se contredisent, comme
-  entre #78 et `main` aujourd'hui.
+- La PR #78 du propriétaire est dans `main` (0.52.2) et dans cette branche (`bb7123e`) : `scripts/e2e/browser/run.mjs`
+  fusionné seul (ses changements et le bloc du livreur) ; la version (0.53.0) et le journal (0.53.0 puis 0.52.2)
+  résolus à la main.
 - Q30 (le choix du type de compte dans l'application Expo du client) reste ouverte, hors de cette feature.
 - Migrations : aucune ; aucune route nouvelle.

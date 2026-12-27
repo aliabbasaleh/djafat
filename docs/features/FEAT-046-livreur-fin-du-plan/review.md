@@ -7,14 +7,14 @@ Produit par /feature-review (relecteur neuf, en lecture seule). Deux parties sé
 
 ## 1. Résultats déterministes
 
-**verify:full** sur `6324c7d` + modifications non commitées — 2026-12-27T02:17:25.754Z
+**verify:full** sur `bb7123e` — 2026-12-27T03:53:24.268Z
 
 | Vérification       | Résultat | Détail                          |
 | ------------------ | -------- | ------------------------------- |
 | `format`           | ✅ pass  | 10s                             |
 | `specs`            | ✅ pass  | 0s                              |
 | `hygiene`          | ✅ pass  | 0s                              |
-| `arch`             | ✅ pass  | 2s                              |
+| `arch`             | ✅ pass  | 1s                              |
 | `pipeline-tooling` | ✅ pass  | 2s                              |
 | `prisma`           | ✅ pass  | 1s                              |
 | `typecheck`        | ✅ pass  | 24/24 tasks ok                  |
@@ -22,19 +22,34 @@ Produit par /feature-review (relecteur neuf, en lecture seule). Deux parties sé
 | `test`             | ✅ pass  | 24/24 tasks ok                  |
 | `build`            | ✅ pass  | 16/16 tasks ok                  |
 | `audit`            | ✅ pass  | no advisory beyond the baseline |
-| `test:int`         | ✅ pass  | 74s                             |
-| `e2e`              | ✅ pass  | 276s                            |
+| `test:int`         | ✅ pass  | 72s                             |
+| `e2e`              | ✅ pass  | 308s                            |
 
 **Verdict** : all checks pass
 
 Classement : les 13 vérifications passent ; aucun nouvel échec, aucun échec préexistant
-(`scripts/pipeline/baselines/known-failures.json` est vide), rien de sauté ni d'indisponible. Le passage, de 02:10 à
-02:17 UTC le 27 déc., porte sur `6324c7d` (la synchronisation S-125, sur `main` 0.52.1, `9473ae1`) et tout le travail
-de la feature, non commité, après les corrections de la revue ; le banc de développement arrêté, le parcours du
-navigateur sur sa propre base (`djafat_e2e_verify_e2e`, Redis 15), l'intégration sur la base `djafat_e2e` recréée
-(Redis 13, des secrets jetables, sans `.env`). `pnpm verify:fast`, juste avant : les 7 vérifications passent.
+(`scripts/pipeline/baselines/known-failures.json` est vide), rien de sauté ni d'indisponible. Le passage, de 03:46 à
+03:53 UTC le 27 déc., porte sur `bb7123e`, tout commité : le commit de la feature (`d8ac35a`, 0.53.0) et `main`
+fusionné (`d88b5e2`, la PR #78 du propriétaire, 0.52.2) — deux conflits, la version et le journal, résolus à la main
+(0.53.0 ; les lignes 0.53.0 puis 0.52.2) ; `scripts/e2e/browser/run.mjs` fusionné seul, les changements de `main` et
+le bloc du livreur de cette branche. Le banc de développement arrêté, le parcours du navigateur sur sa propre base
+(`djafat_e2e_verify_e2e`, Redis 15), l'intégration sur la base `djafat_e2e` recréée (Redis 13, des secrets jetables,
+sans `.env`). `pnpm verify:fast` juste avant, sur le même commit : `specs`, `hygiene` et `arch` passent ; `format`,
+`lint`, `typecheck` et `test:unit` sautés, rien n'ayant changé depuis le commit (ce passage les fait tous).
 
-Le passage d'avant ne vaut plus : le 26 déc. (rapport de 21:26 UTC), avant les corrections de la revue, 12 sur 13 —
+Sur `main`, la CI de `d88b5e2` (run `52020499696`) a échoué sur un test du site que la branche ne touche pas :
+`scripts/e2e/browser/restaurant-page.spec.mjs:129` (SPEC-041-01-SC01, SC02), « Plats » sans `aria-current` après la
+molette ; le même arbre passait 20 minutes plus tôt dans la CI de la PR #78, et ce test passe dans l'`e2e` de ce
+passage. Un test instable, consigné dans l'audit (`docs_2`, `TEST-18`), sans changement du test ici.
+
+Le test du lanceur que la PR #78 ajoute (`scripts/e2e/browser/run.test.mjs`), que ni `verify` ni la CI ne lancent,
+passé à la main sur `bb7123e` : 3 passent, 1 sauté (Windows seulement), 1 échoue sous macOS — de même avec les
+fichiers de `main` (`d88b5e2`) copiés à part : l'enfant renvoie son dossier `/private/var/folders/…`, le test attend
+`/var/folders/…` (`os.tmpdir()`, un lien sous macOS). Sans rapport avec la branche ; pour le propriétaire (`TEST-19`).
+
+Les passages d'avant ne valent plus. Le 27 déc., de 02:10 à 02:17 UTC, sur `6324c7d` et le travail non commité (le
+même, sauf les dates de la 0.53.0, passées au 27 déc. avant le commit) : 13 sur 13. Le 26 déc. (rapport de 21:26
+UTC), avant les corrections de la revue, 12 sur 13 —
 `test:int` en nouvel échec : dans `apps/api/test/admin-rbac.int.spec.ts:161`, la connexion par code de
 `+23566000096` recevait 409. La cause, lue dans la base : `fresh()` d'`account-onboarding.int.spec.ts`, qui tire
 « 66 xx xx xx » au hasard, avait tiré ce numéro fixe pendant le même passage et créé un compte avec un e-mail, son
@@ -42,10 +57,15 @@ téléphone non confirmé (`PHONE_NOT_CONFIRMED`). Ni ces deux fichiers ni le se
 repassés seuls, les essais d'intégration passaient (16 fichiers, 163 essais). Ni entrée dans les échecs connus, ni
 changement du test du propriétaire : B-97 (P3) au plan.
 
-Les tests unitaires des paquets touchés, relancés après ce passage : l'application livreur 27 fichiers / 154 tests,
-le SDK 21 / 167, le site 70 / 634, `tokens` 4 / 27, `ui` 39 / 175, tous verts.
+Les tests unitaires des paquets touchés, relancés après le passage de 02:17 (la fusion de `main` n'y touche pas ;
+`test` les a repassés sur `bb7123e`) : l'application livreur 27 fichiers / 154 tests, le SDK 21 / 167, le site
+70 / 634, `tokens` 4 / 27, `ui` 39 / 175, tous verts.
 
-À faire avant l'envoi, le jour même : `pnpm check:audit` et `gitleaks` 8.24.3 sur les commits de la branche.
+Avant l'envoi, le 27 déc. : `pnpm check:audit` — l'étape `audit` de ce passage, le même script, sans alerte hors de la
+liste acceptée (seul, plus tôt le même jour : 69 alertes, toutes dans la liste) ; `gitleaks` 8.24.3 comme la tâche de
+la CI (`--no-merges --first-parent`, du premier commit de la branche à sa tête) : aucune fuite sur `6324c7d` et
+`d8ac35a` (03:50 UTC) ; à repasser sur tous les commits juste avant l'envoi, le résultat dans la description de la
+PR.
 
 `node scripts/pipeline/check-specs.mjs --matrix FEAT-046` : 0 erreur ; les 49 scénarios ont chacun leur preuve, 48
 par des tests, SPEC-046-04-SC07 à la main (l'écran allumé sur un vrai téléphone Android, avec F-50). Les 7 specs sont
@@ -104,7 +124,8 @@ la précompression ; 12 captures conformes.
 
 Prêt pour la PR. Aucun constat bloquant ni majeur ; les cinq mineurs et les notes 6 à 10 corrigés ou consignés,
 la note 11 corrigée sauf (b), laissé avec sa raison. Chaque correction de comportement a son test, vu en échec sur le
-code d'avant ; les vérifications de la section 1 passent toutes sur l'arbre d'après les corrections.
+code d'avant ; les vérifications de la section 1 passent toutes sur `bb7123e`, la branche commitée et à jour de
+`main`.
 
 Limites connues : Android et TalkBack ne sont pas essayés (avec F-50 : SPEC-046-04-SC07, le bouton « Retour »,
 l'ordre de lecture, la taille de « Afficher / Masquer ») ; la ligne du `Caddyfile` de la production est au
