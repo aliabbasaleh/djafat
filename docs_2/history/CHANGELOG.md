@@ -8,6 +8,17 @@ Format: date · what changed · affected areas · verification · newly discover
 
 ---
 
+## 2026-12-27 — Sync S-127: our 0.53.1, the two failures of PR #83's first CI fixed (FEAT-046)
+
+PR #83's first CI, on `bb10629` (0.53.0), found two new failures of our branch, fixed on it with the tests unchanged:
+on Windows, Vitest could not load the courier's compression script, whose `#!` line fails under CRLF line endings
+(the line removed, `729ce82`); on Linux's wider fonts, the sign-up's phone field ran past a 320 px window
+(`minWidth: 0`, `9601d7b`), reproduced on macOS by forcing Verdana. `verify --full` 13 of 13 on `9601d7b`; `TEST-18`
+passed in that CI. Counts unchanged (52 open, 53 resolved). Learned: measure layouts with a wider font before a push;
+no `#!` in a file Vitest imports.
+
+---
+
 ## 2026-12-27 — Sync S-126: PR #78 merged (0.52.2 on `main`); our branch `feat/livreur-finitions` (FEAT-046, 0.53.0)
 
 The owner's Windows fix to the browser runner is on `main` (`d88b5e2`, 0.52.2). `main`'s CI then failed once on a

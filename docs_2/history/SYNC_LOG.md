@@ -10,6 +10,54 @@ One entry per review of new commits against this documentation, newest first. Th
 
 ---
 
+## S-127 — 2026-12-27 — our 0.53.1: the two failures of PR #83's first CI fixed (FEAT-046)
+
+**Trigger:** before our branch's second push to PR #83, in the sequence the user approved on 2026-12-27 (commit,
+merge `main`, checks, the review and PR documents, this sync, the secret scan, push, pull request, merge when green).
+**Range:** `HEAD` `9075a42..f7d2a4f` — `bb10629` (S-126, docs_2 only), `729ce82` (0.53.1: the courier's compression
+script without its `#!` line; the version and its journal line), `9601d7b` (the phone field's `minWidth: 0`; the
+journal line names both fixes) and `f7d2a4f` (the feature's review, PR, progress and verification documents; the
+plan's sizes); not pushed yet. `origin/main` still `d88b5e2`; the owner's branches and PR #53, #58, #61, #65, #67
+unchanged (fetched 2026-12-27, 04:34 UTC).
+
+- **Changed, RUN (GitHub):** PR #83 opened on `bb10629` (0.53.0). Passed: scope (CI and Windows), gitleaks, pnpm
+  audit, integration, lint·typecheck·test·build; « docs » skipped by design. Two new failures of our branch, never on
+  `main`:
+  - Windows, « local setup on Windows » (run `52054373640`), its « Unit tests » step:
+    `apps/courier/scripts/precompress.spec.mjs` did not load (« SyntaxError: Invalid or unexpected token »), the
+    courier's 26 other test files passed; turbo stopped there (20 of 24 tasks), before the site's tests.
+  - Linux, the browser journey (run `52054373733`): 43 passed, 1 failed, 1 not run — SPEC-046-07-SC01, the sign-up's
+    « Vous » at 320 px: the phone field ran from 77 to 343 px. `restaurant-page.spec.mjs`
+    ([`TEST-18`](../FINDINGS.md#test-18)) passed.
+- **Fixed (ours, CODE and RUN locally; the tests unchanged):**
+  - `729ce82`: `precompress.mjs` loses its first line `#!/usr/bin/env node`, unused (the build imports the script;
+    alone it runs as `node scripts/precompress.mjs <folder>`). With the CRLF line endings of a Windows checkout,
+    Vitest fails on that line: reproduced on macOS with the file in CRLF (the same error); after the fix its 9 tests
+    pass with the file in CRLF and in LF.
+  - `9601d7b`: `apps/courier/components/PhoneInput.tsx` (the sign-in, the sign-up, the courier's file and Mobile
+    Money) — its text box gets `minWidth: 0`. A text box in a row stays about 20 characters of its font wide unless
+    allowed to shrink, and Linux's fonts are wider than macOS's, where the test passed (the box already ran 7 px past
+    the form's edge, not past the window). Reproduced on macOS with Verdana forced: 89 → 350 px. After the fix the box
+    ends at 304 px, the form's edge, with the build's fonts and with Verdana, and the tests' own measure finds nothing
+    past the window at the 7 widths, on the sign-in and on « Vous ».
+- **Changed, RUN (local):** `verify --full` on `9601d7b` (committed), 04:26–04:33 UTC: 13 of 13 pass (browser 286 s,
+  integration 73 s). The courier's web build in 0.53.1: the script 1,268,883 bytes, 309,737 in Brotli, 325,548 in
+  zstd ([`FE-18`](../FINDINGS.md#fe-18) note).
+- **Removed:** nothing.
+- **Learned:** a layout measured with macOS's fonts only can pass locally and fail on Linux; forcing a wider font
+  (Verdana) shows it before a push. A file Vitest imports must not start with `#!` while a Windows checkout writes
+  CRLF.
+- **Counts:** unchanged — 52 open, 53 resolved.
+- **Notes added:** [`FE-18`](../FINDINGS.md#fe-18) (the sizes in 0.53.1), [`TEST-10`](../FINDINGS.md#test-10) (PR
+  #83's first Windows run does not count), [`TEST-18`](../FINDINGS.md#test-18) (passed in PR #83's run);
+  `applications/COURIER.md` (0.53.1); `PROJECT_STATUS.md` (« Last synced »).
+- **Not verified:** PR #83's checks on the new commits (they come with the push), among them the third Windows run
+  [`TEST-10`](../FINDINGS.md#test-10) waits for; nothing tried on a phone (with plan F-50); production's Caddy
+  (B-96).
+- **Marker:** `HEAD` at `f7d2a4f`; the rest unchanged.
+
+---
+
 ## S-126 — 2026-12-27 — PR #78 merged (0.52.2 on `main`); our branch `feat/livreur-finitions` (FEAT-046, 0.53.0)
 
 **Trigger:** before pushing our branch, in the sequence the user approved on 2026-12-27 (commit, merge `main`, checks,

@@ -10,6 +10,7 @@ these IDs instead of repeating the detail.
   the hosted CI logs. Environment details: [`TESTING_AND_QUALITY_ASSURANCE.md`](TESTING_AND_QUALITY_ASSURANCE.md) §1.
 - **Vocabulary:** classification and evidence levels are defined in [`README.md`](README.md).
 - **Counts:** 3 Critical · 9 High · 23 Medium · 17 Low = 52 open findings, plus 53 resolved
+  _(updated 2026-12-27, sync S-127: our 0.53.1 on `feat/livreur-finitions` (FEAT-046) — the two failures of PR #83's first CI, new failures of the branch, fixed on it; notes on `FE-18` (the courier's sizes in 0.53.1), `TEST-10` (that Windows run does not count) and `TEST-18` (passed in it); counts unchanged)_
   _(updated 2026-12-27, sync S-126: PR #78 merged on `main` (`d88b5e2`, 0.52.2); `main`'s CI then failed once on a browser test of the site — new `TEST-18`, Low, on `main` since FEAT-041; new `TEST-19`, Low, on `main` since 0.52.2: the browser runner's own test fails on macOS; on our branch `feat/livreur-finitions` (FEAT-046, 0.53.0), notes on `FE-18` (F-81) and `COUR-01` (R-20) — counts 50 → 52 open)_
   _(updated 2026-12-26, sync S-125: PR #82 merged as `9473ae1` (FEAT-045, 0.52.1) — `FE-06`, `FE-07` and `FE-15` resolved on `main`; three statuses left stale fixed on the CI runs since their fixes: `TEST-13` (Medium, four night runs), `TEST-16` (Medium) and `TEST-17` (Low; 12 runs in a row) resolved; counts 56 → 50 open, 47 → 53 resolved, recounted from the entries)_
   _(updated 2026-12-26, sync S-123: PR #80 merged on `main` (`50e7a1b`, 0.51.3) — `DEP-01`'s seven advisories accepted until 2027-01-05, an exception, not a fix; on our branch `feat/site-finitions` (FEAT-045, 0.52.0), `FE-07` fixed and verified, `FE-15`'s Verify step run, `FE-06` reviewed — all open until it merges; counts unchanged)_
@@ -1812,6 +1813,8 @@ is missing … but required in type 'ManagementOptionGroup'`. Not run by us: the
   arrives in 309,673 bytes, against 372,031 compressed on the fly for `main`'s build. Production's Caddy needs the
   same line (plan B-96, the owner's); until then it compresses on the fly, as before. Not re-measured on the slow-3G
   profile; open.
+- _(updated 2026-12-27, sync S-127)_ **In 0.53.1 (`9601d7b`), RUN locally:** the script 1,268,883 bytes, 309,737 in
+  Brotli and 325,548 in zstd; the 309,673 above was measured on 0.53.0. Open.
 
 ### TEST-13
 
@@ -1965,6 +1968,8 @@ total: 1 }`); the customer has no delivered order, so nothing real is lost. Keep
   before the wheel, with the same expected values.
 - **Verify:** the test passes repeatedly under load locally, and the browser job stays green on several CI runs in a
   row.
+- _(updated 2026-12-27, sync S-127)_ **Passed** in PR #83's browser job on `bb10629` (run `52054373733`), and in
+  `verify --full` on our branch's `729ce82` and `9601d7b`. Not fixed; open.
 
 ### TEST-19
 
@@ -2337,3 +2342,6 @@ Last updated: 2026-11-17 (sync S-014)
   in 3,299 ms, `Errors.spec.tsx` 7 in 3,235 ms, `Steps.spec.tsx` 10 in 6,553 ms. PR #82 merged as `9473ae1` (0.52.1).
   The Windows workflow runs on pull requests only, not on `main`: the third run comes with our next pull request.
   Open.
+- **Sync S-127 note (2026-12-27):** PR #83's first Windows run (`bb10629`, run `52054373640`) does not count: its
+  « Unit tests » step stopped on the courier app's failure (20 of 24 tasks), before the site's tests ran. The third
+  run comes with that pull request's next push. Open.
