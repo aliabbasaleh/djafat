@@ -9,7 +9,8 @@ these IDs instead of repeating the detail.
   their production builds, HTTP scenarios with `curl`, the three web apps in headless Chrome, and
   the hosted CI logs. Environment details: [`TESTING_AND_QUALITY_ASSURANCE.md`](TESTING_AND_QUALITY_ASSURANCE.md) §1.
 - **Vocabulary:** classification and evidence levels are defined in [`README.md`](README.md).
-- **Counts:** 3 Critical · 9 High · 24 Medium · 16 Low = 52 open findings, plus 54 resolved
+- **Counts:** 3 Critical · 9 High · 25 Medium · 17 Low = 54 open findings, plus 54 resolved
+  _(updated 2026-12-27, sync S-133: new `WRK-03`, Medium, on `main` — the worker's courier search never sends `delivery.searching_no_courier`; new `DLV-05`, Low, a race of `POST /deliveries`; counts 52 → 54 open)_
   _(updated 2026-12-27, sync S-130: new `WRK-02`, Medium, on `main` — the worker stops when its PostgreSQL connection dies during a job; a fix is on `origin/fix/worker-pg-resilience` (`0ba4036`), read, not run; counts 51 → 52 open)_
   _(updated 2026-12-27, sync S-128: PR #83 merged on `main` (`7b0484a`, 0.53.1, FEAT-046) — `TEST-10` resolved (three Windows runs in a row with F-70's change); the courier parts of `FE-18` and `COUR-01` on `main`, both open; counts 52 → 51 open, 53 → 54 resolved)_
   _(updated 2026-12-27, sync S-127: our 0.53.1 on `feat/livreur-finitions` (FEAT-046) — the two failures of PR #83's first CI, new failures of the branch, fixed on it; notes on `FE-18` (the courier's sizes in 0.53.1), `TEST-10` (that Windows run does not count) and `TEST-18` (passed in it); counts unchanged)_
@@ -119,6 +120,7 @@ verified.
 | [OPS-03](#ops-03)     | Readiness probe answers HTTP 200 when not ready                                             | Broken              | Medium   | LIVE     |
 | [WRK-01](#wrk-01)     | Missing background jobs, no cleanup, no worker health signal                                | Not Implemented     | Medium   | CODE     |
 | [WRK-02](#wrk-02)     | The worker stops when its PostgreSQL connection dies during a job                           | Broken              | Medium   | CODE     |
+| [WRK-03](#wrk-03)     | The team is almost never told that no courier was found                                     | Broken              | Medium   | CODE     |
 | [TEST-03](#test-03)   | Worker integration tests fail on a seeded database and are not in CI                        | Broken              | Medium   | RUN      |
 | [ARCH-02](#arch-02)   | Dispatch logic exists twice (API and worker)                                                | Needs Improvement   | Medium   | CODE     |
 | [AUTH-02](#auth-02)   | No profile update, phone change or account deletion                                         | Not Implemented     | Medium   | CODE     |
@@ -160,6 +162,7 @@ verified.
 | [TEST-06](#test-06)   | A delivery-code unit test fails about once in a thousand runs                               | Needs Improvement   | Low      | RUN      |
 | [TEST-07](#test-07)   | `verify --full` fails the web builds when `.env` is exported                                | Broken              | Low      | RUN      |
 | [DLV-04](#dlv-04)     | The delivery code's hash has no key: a database copy gives back every live code             | Needs Improvement   | Low      | RUN      |
+| [DLV-05](#dlv-05)     | `POST /deliveries` answers 500 when the ready order creates its delivery at once            | Broken              | Low      | RUN      |
 | [FE-13](#fe-13)       | On phones, a restaurant's small logo is stretched into a tall strip                         | Broken              | Low      | LIVE     |
 | [API-03](#api-03)     | The restaurant search finds whole words only: « pou » finds nothing                         | Needs Improvement   | Low      | LIVE     |
 | [DOC-04](#doc-04)     | FEAT-022's spec still describes four restaurant steps; the owner's branch makes five        | Needs Improvement   | Low      | BRANCH   |
@@ -1358,6 +1361,21 @@ linux/arm64`). The stack started only with MinIO skipped and PostgreSQL forced t
 - **Verify:** the branch's `db.spec.ts` and `processors.int.spec.ts` pass, and fail without the listener; the worker
   survives `pg_terminate_backend` during a job.
 
+### WRK-03
+
+**The team is almost never told that no courier was found** · Broken · Medium · CODE · Status: Open on `main` _(added 2026-12-27, sync S-133)_
+
+- **Where:** `apps/worker/src/processors/dispatch.processor.ts` (`retrySearching`); `deliveries.service.ts`
+  (`runDispatchWave`).
+- **Observed (read, not run):** only the API writes `delivery.searching_no_courier`, and it searches when the order becomes
+  ready and after a refusal. With the default settings (3 waves, 8 km) the first search never reaches the limit; the next
+  ones are the worker's, which widens the radius without ever writing the event. It is sent only when a courier refuses
+  after enough worker searches, or when the restaurant has no position.
+- **Why it matters:** an order nobody takes stays « Prête » in silence. Same cause as [`ARCH-02`](#arch-02).
+- **Fix:** the worker writes the event once, when the last wave finds nobody. Meanwhile the admin console finds such orders
+  by itself (FEAT-049).
+- **Verify:** with no courier online, a ready order produces exactly one event after `dispatch_max_waves` searches.
+
 ### TEST-03
 
 **Worker integration tests fail on a seeded database and are not in CI** · Broken · Medium · RUN
@@ -2193,6 +2211,17 @@ hook in a fresh worktree, with no extra `PATH` (9 ESLint batches of `lint-staged
 ---
 
 Last updated: 2026-11-17 (sync S-014)
+
+### DLV-05
+
+**`POST /deliveries` answers 500 when the ready order creates its delivery at once** · Broken · Low · RUN · Status: Open on `main` _(added 2026-12-27, sync S-133)_
+
+- **Where:** `deliveries.service.ts` (`createIfMissing`): it reads, then creates, and does not catch the duplicate.
+- **Observed (our bench, `main`'s API code, 2026-12-27):** « Prête », then `POST /v1/deliveries` in the same instant: 500,
+  `Unique constraint failed on the fields: (order_id)`. The delivery exists; asked again, the route gives it back.
+- **Why it matters:** no screen calls the route today; the one planned (`F-37`) would show an error for nothing.
+- **Fix:** read the delivery again when the creation finds a duplicate.
+- **Verify:** the two calls at once give the same delivery.
 
 ### FE-13
 

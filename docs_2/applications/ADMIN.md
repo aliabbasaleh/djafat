@@ -26,7 +26,7 @@ src/app/
     ├── restaurants/            list, status, balance on demand
     ├── couriers/               list, suspend / reinstate
     └── finance/                totals and platform accounts
-src/components/   DataTable
+src/components/   (DataTable: `packages/ui` since 0.55.0, sync S-132)
 src/lib/          api · auth-storage · format
 ```
 

@@ -562,7 +562,8 @@ PostgreSQL connection lost during a job ([`WRK-02`](FINDINGS.md#wrk-02)). It sta
 itself 0.53.2, while `main` is at 0.54.1: a trial merge conflicts in `package.json` and `docs/ROADMAP.md` only (the
 version). Evidence BRANCH: read, not run. _(updated 2026-12-27, sync S-131: `82693a7` takes `main` in and calls itself
 0.54.2, no conflict left, the worker's code unchanged; pull request #86, its CI, Windows and Security checks passed on
-GitHub; not run by us.)_
+GitHub; not run by us.)_ _(updated 2026-12-27, sync S-133: `573be85` takes `main` (0.55.2) in and calls itself 0.55.3,
+the worker's code unchanged, no conflict; its checks passed, the browser journey still running when read.)_
 
 ## 4. Options
 

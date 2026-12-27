@@ -1,0 +1,80 @@
+/* FEAT-049 (SPEC-049-03): the bar pushes the page down and stays in view (the frame's `banner`). */
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  box-sizing: border-box;
+  padding: 8px 16px;
+  background: var(--djafat-color-state-danger-bg);
+  color: var(--djafat-color-state-danger);
+  border-bottom: 1px solid currentColor;
+  font-size: calc(var(--djafat-type-size-small) * 1px);
+  line-height: 1.35;
+}
+.bar > svg {
+  flex: none;
+}
+.words {
+  flex: 1 1 200px;
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.count {
+  display: block;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.sound {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: calc(var(--djafat-touch-target-min) * 1px);
+  padding: 0 12px;
+  border: 1px solid var(--djafat-color-border-strong);
+  border-radius: calc(var(--djafat-radius-pill) * 1px);
+  background: var(--djafat-color-bg-surface);
+  color: var(--djafat-color-text-primary);
+  font: inherit;
+  font-size: calc(var(--djafat-type-size-small) * 1px);
+  font-weight: var(--djafat-type-weight-bold);
+  cursor: pointer;
+}
+.sound:focus-visible {
+  outline: 3px solid var(--djafat-color-focus-ring);
+  outline-offset: 2px;
+}
+
+.list {
+  display: grid;
+  gap: calc(var(--djafat-space-3) * 1px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.item {
+  display: grid;
+  gap: calc(var(--djafat-space-2) * 1px);
+  min-width: 0;
+  padding-bottom: calc(var(--djafat-space-3) * 1px);
+  border-bottom: 1px solid var(--djafat-color-border-default);
+}
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+.line {
+  margin: 0;
+  overflow-wrap: anywhere;
+  color: var(--djafat-color-text-secondary);
+}
