@@ -114,7 +114,7 @@
   font-size: calc(var(--djafat-type-size-caption) * 1px);
 }
 
-/* FEAT-022 — the courier's and the restaurant's own fields (sign-up steps, « Mon profil »). */
+/* FEAT-029 — each step's title takes the focus. */
 .stepTitle {
   margin: 0;
   font-size: calc(var(--djafat-type-size-h2) * 1px);
@@ -125,81 +125,7 @@
   outline: 3px solid var(--djafat-color-focus-ring);
   outline-offset: 2px;
 }
-.formHeader {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: calc(var(--djafat-space-2) * 1px);
-}
-.groupTitle {
-  margin: calc(var(--djafat-space-2) * 1px) 0 0;
-  font-size: calc(var(--djafat-type-size-body) * 1px);
-  font-weight: 700;
-  color: var(--djafat-color-text-primary);
-}
-.choiceGroup {
-  display: flex;
-  flex-wrap: wrap;
-  gap: calc(var(--djafat-space-2) * 1px) calc(var(--djafat-space-4) * 1px);
-  margin: 0;
-  padding: 0;
-  border: 0;
-}
-.choiceGroup legend {
-  margin-bottom: calc(var(--djafat-space-1) * 1px);
-  font-weight: 600;
-  font-size: calc(var(--djafat-type-size-label) * 1px);
-}
-.fieldError {
-  display: flex;
-  align-items: flex-start;
-  gap: calc(var(--djafat-space-1) * 1px);
-  margin: 0;
-  color: var(--djafat-color-state-danger);
-  font-size: calc(var(--djafat-type-size-label) * 1px);
-  font-weight: 600;
-}
-.fieldError svg {
-  flex: none;
-  margin-top: 1px;
-}
 
-/* FEAT-029 (SPEC-029-04 R2): « Étape 1 sur 2 · Livreur » and its bar (FEAT-045: two steps). */
-.stepHeader {
-  display: grid;
-  gap: calc(var(--djafat-space-2) * 1px);
-}
-.stepRow {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: calc(var(--djafat-space-2) * 1px);
-}
-.stepCount {
-  margin: 0;
-  /* FEAT-029-VIS07 (review FEAT-045 S4): on the right on both steps, « Retour » before it or not. */
-  margin-inline-start: auto;
-  color: var(--djafat-color-text-secondary);
-  font-size: calc(var(--djafat-type-size-label) * 1px);
-  font-weight: 700;
-}
-.progress {
-  height: 6px;
-  border-radius: 999px;
-  background: var(--djafat-color-bg-surface-alt);
-  overflow: hidden;
-}
-.progress span {
-  display: block;
-  height: 100%;
-  border-radius: 999px;
-  background: var(--djafat-color-brand-primary);
-}
-.backLink {
-  display: inline-flex;
-  align-items: center;
-  gap: calc(var(--djafat-space-1) * 1px);
-}
 .primaryLink {
   display: flex;
   align-items: center;
@@ -277,11 +203,4 @@
   margin: 0;
   color: var(--djafat-color-state-success);
   font-weight: 700;
-}
-/* FEAT-045 (SPEC-045-01 R2): a courier's or a restaurant's sign-up has two steps. */
-.progress1 span {
-  width: 50%;
-}
-.progress2 span {
-  width: 100%;
 }

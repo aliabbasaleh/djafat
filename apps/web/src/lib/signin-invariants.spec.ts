@@ -10,8 +10,6 @@ const SCREENS = [
   'components/account/RegisterPanel.tsx',
   'components/account/CodeStep.tsx',
   'components/account/PasswordField.tsx',
-  'components/account/SignupDone.tsx',
-  'components/account/NeighbourhoodField.tsx',
 ];
 
 describe('SPEC-029-01 — les écrans de connexion et d’inscription du site', () => {
@@ -41,6 +39,26 @@ describe('SPEC-046-03 — le site sans formulaire de livreur', () => {
     const found = files.flatMap((file) => {
       const text = readFileSync(file, 'utf8');
       return ['becomeCourier', 'validateCourierFields', 'VEHICLE_CHOICES', 'Votre activité']
+        .filter((name) => text.includes(name))
+        .map((name) => `${relative(SRC, file)} : ${name}`);
+    });
+    expect(found).toEqual([]);
+  });
+});
+
+describe('SPEC-048-03 — le site sans formulaire de restaurant', () => {
+  it('SPEC-048-03-SC04 — ni l’inscription d’un restaurant, ni ses mots, dans les sources du site', () => {
+    const files = siteSources(SRC);
+    expect(files.length).toBeGreaterThan(50);
+    const found = files.flatMap((file) => {
+      const text = readFileSync(file, 'utf8');
+      return [
+        'registerRestaurant',
+        'validateRestaurantFields',
+        'restaurantSignupFields',
+        'Compte restaurant créé',
+        'Inscrire mon restaurant',
+      ]
         .filter((name) => text.includes(name))
         .map((name) => `${relative(SRC, file)} : ${name}`);
     });

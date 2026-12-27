@@ -119,6 +119,21 @@ export async function signIn(phone) {
   return call(null, 'POST', '/auth/otp/verify', { phone, code, purpose: 'login' });
 }
 
+let ownerSession = null;
+/**
+ * FEAT-048: the demo owner's session, shared by the files that only need one (`restaurant-pages`,
+ * `site-pages`; one worker runs them in turn). With the two order files, which open their own, a
+ * code each would make four in a whole run: one more than a number may ask for in 10 minutes
+ * (`otp_rate_limit_per_phone`, left as in production). Opened again after 10 minutes, before its
+ * 15-minute access token ends.
+ */
+export async function ownerSignIn() {
+  if (!ownerSession || Date.now() - ownerSession.at > 10 * 60_000) {
+    ownerSession = { at: Date.now(), session: await signIn(PHONES.owner) };
+  }
+  return ownerSession.session;
+}
+
 /** RFC 6238 TOTP (SHA-1, 6 digits, 30 s), from a base32 secret, as an authenticator app does. */
 export function totp(secretBase32, timeMs = Date.now()) {
   const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';

@@ -55,11 +55,12 @@ export interface TeamSessionKeeper {
    */
   clearSession?(): void | Promise<void>;
   /**
-   * FEAT-046 (SPEC-046-02 R1, FEAT-046-Q08): set by the courier app only. It
-   * receives the refused session — to hold in memory, never to store — before
-   * the refusal, and offers « Devenir livreur avec ce compte » instead of it.
-   * The consoles leave it out: an account without their role is refused, and
-   * nothing is kept (SPEC-021-02 R3).
+   * FEAT-046 (SPEC-046-02 R1, FEAT-046-Q08): set by the courier app and, since
+   * FEAT-048 (SPEC-048-02 R1), by the restaurant console. It receives the
+   * refused session — to hold in memory, never to store — before the refusal,
+   * and offers « Devenir livreur » or « Inscrire mon restaurant avec ce
+   * compte » instead of it. The admin console leaves it out: an account
+   * without a team role is refused, and nothing is kept (SPEC-021-02 R3).
    */
   holdDenied?(signedIn: SignedIn): void | Promise<void>;
 }

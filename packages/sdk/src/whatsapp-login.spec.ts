@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { WhatsappStatus } from './auth.js';
-import { channelButtons, startSignup } from './account-form.js';
+import { channelButtons } from './account-form.js';
 import { ApiClientError } from './http.js';
 import {
   WHATSAPP_ICON,
@@ -176,9 +176,8 @@ describe('SPEC-023-05 — the WhatsApp view of the site and the customer app', (
       'Créer un compte',
       'Se connecter par e-mail',
     ]);
-    // « Créer un compte »: what the site and the app open (`startSignup('client', …)`).
-    const flow = startSignup('client', { phone: phoneFieldValue('+33612345678') });
-    expect(flow).toEqual({ step: 'customer', account: { phone: '+33 6 12 34 56 78' } });
+    // « Créer un compte »: the number the site and the app put in the customer's form.
+    expect(phoneFieldValue('+33612345678')).toBe('+33 6 12 34 56 78');
     expect(phoneFieldValue('+23566123456')).toBe('66 12 34 56');
   });
 

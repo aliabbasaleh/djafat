@@ -1,11 +1,13 @@
 'use client';
 
-import { useEffect, useRef, useState, type ChangeEvent } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent } from 'react';
 import Image from 'next/image';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
   DIAL_CODE,
   RESEND_COOLDOWN_SECONDS,
+  SESSION_EXPIRED_MESSAGE,
   accountErrorMessage,
   checkOnBlur,
   checkOnChange,
@@ -14,6 +16,7 @@ import {
   emailSuggestionText,
   emailTypoCheck,
   groupPhoneInput,
+  holdSession,
   loginEmailError,
   loginPasswordError,
   messageOf,
@@ -31,6 +34,8 @@ import {
   withServerErrors,
   type ChannelButton,
   type FieldChecks,
+  type HeldSession,
+  type TeamSessionKeeper,
 } from '@djafat/sdk';
 import {
   AuthBrand,
@@ -52,8 +57,10 @@ import {
   PasswordInput,
 } from '@/components/ui-client';
 import { connexionPhoto, logo } from '@/components/brand';
-import { RESTAURANT_SIGNUP_URL, api } from '@/lib/api';
+import { api, createHeldClient } from '@/lib/api';
 import { restaurantSessionKeeper, getDeviceToken } from '@/lib/auth-storage';
+import { HOME_PATH, SIGNUP_PATH, SIGNUP_TEXTS } from '@/lib/signup';
+import { BecomeRestaurant } from '@/components/BecomeRestaurant';
 import { WhatsappLogin } from '@/components/WhatsappLogin';
 import styles from './page.module.css';
 
@@ -77,7 +84,6 @@ interface Values {
   readonly confirm: string;
 }
 
-const HOME = '/restaurant';
 const FALLBACK = 'Connexion impossible pour le moment.';
 
 /** FEAT-029 (SPEC-029-01 R4): the help line's WhatsApp link, DJAFAT's order number. */
@@ -94,8 +100,10 @@ function typedPhone(e: ChangeEvent<HTMLInputElement>): string {
  * password with the FEAT-020 rules — a code by e-mail on a browser this
  * console does not remember, « Mot de passe oublié ? » — and the phone code
  * only when the server offers SMS or WhatsApp (SPEC-021-02 R5). An account
- * holding neither `restaurant_owner` nor `restaurant_staff` is refused HERE
- * and nothing is kept: every `/restaurants/me` or `/orders` call would fail.
+ * holding neither `restaurant_owner` nor `restaurant_staff` is not let in and
+ * nothing is stored: every `/restaurants/me` or `/orders` call would fail.
+ * FEAT-048 (SPEC-048-02 R1): its session is held in memory while it signs up
+ * its restaurant (`BecomeRestaurant`), in place of the refusal.
  *
  * FEAT-029: the photo on the left from 905 px and the help line under the form
  * (SPEC-029-01), messages shown when a field is left (SPEC-029-02), the code in
@@ -122,6 +130,32 @@ export default function LoginPage() {
   /** FEAT-024 (SPEC-024-04): the address already stopped once, and the suggestion shown. */
   const [emailWarned, setEmailWarned] = useState<string | null>(null);
   const [emailHint, setEmailHint] = useState<string | null>(null);
+  /** SPEC-048-02 R1: the account that signed in without a restaurant, held in memory only. */
+  const [held, setHeld] = useState<HeldSession | null>(null);
+
+  /** SPEC-048-02 R5, R7: back to the empty form, with its words when the session was lost. */
+  const leaveHeld = useCallback((message: string | null) => {
+    setHeld(null);
+    setNotice(message);
+    setError(null);
+    setLoading(false);
+    setPassword('');
+    setNewPassword('');
+    setConfirm('');
+    setCode('');
+    setChecks({});
+    setView({ kind: 'password' });
+  }, []);
+
+  /** Every way in goes through it: with a restaurant, the session is stored; without, held. */
+  const keeper = useMemo<TeamSessionKeeper>(
+    () => ({
+      ...restaurantSessionKeeper,
+      holdDenied: (signedIn) =>
+        setHeld(holdSession(signedIn, createHeldClient, () => leaveHeld(SESSION_EXPIRED_MESSAGE))),
+    }),
+    [leaveHeld],
+  );
 
   useEffect(() => {
     let cancelled = false;
@@ -261,9 +295,9 @@ export default function LoginPage() {
     />
   );
 
+  /** Without a restaurant (`denied`), `keeper` holds the session: `BecomeRestaurant` is on show. */
   function finish(outcome: 'signed_in' | 'denied') {
-    if (outcome === 'signed_in') router.push(HOME);
-    else setError(restaurantSessionKeeper.deniedMessage);
+    if (outcome === 'signed_in') router.push(HOME_PATH);
   }
 
   function login() {
@@ -273,7 +307,7 @@ export default function LoginPage() {
       const step = await teamPasswordLogin(
         api.auth,
         { email, password, deviceToken: getDeviceToken() },
-        restaurantSessionKeeper,
+        keeper,
       );
       if (step.kind === 'code') {
         setCooldown(RESEND_COOLDOWN_SECONDS);
@@ -290,7 +324,7 @@ export default function LoginPage() {
         await teamVerifyCode(
           api.auth,
           { challengeId, code: typed, rememberDevice: remember },
-          restaurantSessionKeeper,
+          keeper,
         ),
       );
     });
@@ -323,7 +357,7 @@ export default function LoginPage() {
       const step = await teamResetPassword(
         api.auth,
         { email, code, password: newPassword, confirm },
-        restaurantSessionKeeper,
+        keeper,
       );
       if (step.kind === 'invalid') {
         const refused: Partial<Record<Field, string>> = {};
@@ -352,13 +386,7 @@ export default function LoginPage() {
 
   function verifyPhoneCode(typed = code) {
     void run(async () => {
-      finish(
-        await teamVerifyPhoneCode(
-          api.auth,
-          { channel: 'sms', phone, code: typed },
-          restaurantSessionKeeper,
-        ),
-      );
+      finish(await teamVerifyPhoneCode(api.auth, { channel: 'sms', phone, code: typed }, keeper));
     });
   }
 
@@ -384,304 +412,310 @@ export default function LoginPage() {
       >
         {/* FEAT-025 (SPEC-025-02 R7): the logo and the form on a white card. */}
         <div className={authCardClassName}>
-          <Stack gap="lg">
-            <Stack gap="xs">
-              {/* FEAT-025 (SPEC-025-02 R7): the logo from djafat/ above the console's name. */}
+          {held ? (
+            <Stack gap="lg">
               <AuthBrand logo={logo} appName="Restaurant" />
-              <Text tone="secondary">
-                <span id="login-subtitle">{subtitle}</span>
-              </Text>
+              <BecomeRestaurant held={held} keeper={keeper} onLeave={leaveHeld} />
             </Stack>
+          ) : (
+            <Stack gap="lg">
+              <Stack gap="xs">
+                {/* FEAT-025 (SPEC-025-02 R7): the logo from djafat/ above the console's name. */}
+                <AuthBrand logo={logo} appName="Restaurant" />
+                <Text tone="secondary">
+                  <span id="login-subtitle">{subtitle}</span>
+                </Text>
+              </Stack>
 
-            {notice && !error && <Alert tone="info">{notice}</Alert>}
-            {error && <Alert tone="danger">{error}</Alert>}
+              {notice && !error && <Alert tone="info">{notice}</Alert>}
+              {error && <Alert tone="danger">{error}</Alert>}
 
-            <StepIn key={view.kind}>
-              {view.kind === 'password' && (
-                <Stack gap="md">
-                  <form
-                    ref={form}
-                    noValidate
-                    onSubmit={(e) => {
-                      e.preventDefault();
-                      login();
-                    }}
-                  >
-                    <Stack gap="md">
-                      {emailField}
-                      {emailSuggestion}
-                      <PasswordInput
-                        label="Mot de passe"
-                        autoComplete="current-password"
-                        value={password}
-                        onChange={(e) => {
-                          setPassword(e.target.value);
-                          changed('password', { password: e.target.value });
-                        }}
-                        onBlur={() => left('password')}
-                        {...errorOf('password')}
-                        required
-                      />
-                      <Button type="submit" loading={loading} fullWidth>
-                        Se connecter
-                      </Button>
-                    </Stack>
-                  </form>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    fullWidth
-                    onClick={() => go({ kind: 'forgot' })}
-                  >
-                    Mot de passe oublié ?
-                  </Button>
-                  {phoneButtons.length > 0 && (
-                    <Stack gap="sm">
-                      <p className={cx(styles['divider'])}>ou recevoir un code par téléphone</p>
-                      <div className={cx(styles['channels'])}>
-                        {phoneButtons.map((button) => (
-                          <button
-                            key={button.id}
-                            type="button"
-                            className={cx(styles['channel'])}
-                            disabled={!button.enabled}
-                            onClick={() => choosePhone(button)}
-                          >
-                            <span>{button.label}</span>
-                            {button.note && (
-                              <span className={cx(styles['channelNote'])}>{button.note}</span>
-                            )}
-                          </button>
-                        ))}
-                      </div>
-                    </Stack>
-                  )}
-                  {/* FEAT-022 (SPEC-022-01 R6): the same sign-up everywhere — the site's restaurant form. */}
-                  {RESTAURANT_SIGNUP_URL && (
-                    <p className={cx(styles['signup'])}>
-                      Pas encore de compte ?{' '}
-                      <a href={RESTAURANT_SIGNUP_URL}>Inscrire mon restaurant</a>
-                    </p>
-                  )}
-                </Stack>
-              )}
-
-              {view.kind === 'code' && (
-                <form
-                  ref={form}
-                  noValidate
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    verify(view.challengeId);
-                  }}
-                >
+              <StepIn key={view.kind}>
+                {view.kind === 'password' && (
                   <Stack gap="md">
-                    {codeField((full) => verify(view.challengeId, full))}
-                    <Checkbox
-                      label="Se souvenir de cet appareil (30 jours)"
-                      checked={remember}
-                      onChange={(e) => setRemember(e.target.checked)}
-                    />
-                    <Button type="submit" loading={loading} fullWidth>
-                      Vérifier
-                    </Button>
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      fullWidth
-                      disabled={cooldown > 0 || loading}
-                      onClick={() => resendLoginCode(view.challengeId)}
-                    >
-                      {cooldown > 0 ? `Renvoyer le code (dans ${cooldown} s)` : 'Renvoyer le code'}
-                    </Button>
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      fullWidth
-                      onClick={() => go({ kind: 'password' })}
-                    >
-                      Retour
-                    </Button>
-                  </Stack>
-                </form>
-              )}
-
-              {view.kind === 'forgot' && (
-                <form
-                  ref={form}
-                  noValidate
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    askResetCode();
-                  }}
-                >
-                  <Stack gap="md">
-                    {emailField}
-                    {emailSuggestion}
-                    <Button type="submit" loading={loading} fullWidth>
-                      Recevoir un code
-                    </Button>
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      fullWidth
-                      onClick={() => go({ kind: 'password' })}
-                    >
-                      Retour
-                    </Button>
-                  </Stack>
-                </form>
-              )}
-
-              {view.kind === 'reset' && (
-                <form
-                  ref={form}
-                  noValidate
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    reset();
-                  }}
-                >
-                  <Stack gap="md">
-                    {codeField()}
-                    <PasswordInput
-                      label="Nouveau mot de passe"
-                      autoComplete="new-password"
-                      value={newPassword}
-                      {...errorOf('newPassword')}
-                      checklist={passwordChecklist(newPassword, { email }).map((r) => ({
-                        id: r.id,
-                        label: r.label,
-                        met: r.state === 'met',
-                      }))}
-                      onChange={(e) => {
-                        setNewPassword(e.target.value);
-                        changed('newPassword', { newPassword: e.target.value });
+                    <form
+                      ref={form}
+                      noValidate
+                      onSubmit={(e) => {
+                        e.preventDefault();
+                        login();
                       }}
-                      onBlur={() => left('newPassword')}
-                      required
-                    />
-                    <PasswordInput
-                      label="Confirmer le mot de passe"
-                      autoComplete="new-password"
-                      value={confirm}
-                      {...errorOf('confirm')}
-                      onChange={(e) => {
-                        setConfirm(e.target.value);
-                        changed('confirm', { confirm: e.target.value });
-                      }}
-                      onBlur={() => left('confirm')}
-                      required
-                    />
-                    <Button type="submit" loading={loading} fullWidth>
-                      Changer le mot de passe
-                    </Button>
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      fullWidth
-                      disabled={cooldown > 0 || loading}
-                      onClick={askResetCode}
                     >
-                      {cooldown > 0 ? `Renvoyer le code (dans ${cooldown} s)` : 'Renvoyer le code'}
-                    </Button>
+                      <Stack gap="md">
+                        {emailField}
+                        {emailSuggestion}
+                        <PasswordInput
+                          label="Mot de passe"
+                          autoComplete="current-password"
+                          value={password}
+                          onChange={(e) => {
+                            setPassword(e.target.value);
+                            changed('password', { password: e.target.value });
+                          }}
+                          onBlur={() => left('password')}
+                          {...errorOf('password')}
+                          required
+                        />
+                        <Button type="submit" loading={loading} fullWidth>
+                          Se connecter
+                        </Button>
+                      </Stack>
+                    </form>
                     <Button
                       type="button"
                       variant="ghost"
                       fullWidth
                       onClick={() => go({ kind: 'forgot' })}
                     >
-                      Modifier l’adresse e-mail
+                      Mot de passe oublié ?
                     </Button>
+                    {phoneButtons.length > 0 && (
+                      <Stack gap="sm">
+                        <p className={cx(styles['divider'])}>ou recevoir un code par téléphone</p>
+                        <div className={cx(styles['channels'])}>
+                          {phoneButtons.map((button) => (
+                            <button
+                              key={button.id}
+                              type="button"
+                              className={cx(styles['channel'])}
+                              disabled={!button.enabled}
+                              onClick={() => choosePhone(button)}
+                            >
+                              <span>{button.label}</span>
+                              {button.note && (
+                                <span className={cx(styles['channelNote'])}>{button.note}</span>
+                              )}
+                            </button>
+                          ))}
+                        </div>
+                      </Stack>
+                    )}
+                    {/* FEAT-048 (SPEC-048-01 R1): the console's own sign-up. */}
+                    <p className={cx(styles['signup'])}>
+                      {SIGNUP_TEXTS.noAccount}{' '}
+                      <Link href={SIGNUP_PATH}>{SIGNUP_TEXTS.createRestaurant}</Link>
+                    </p>
                   </Stack>
-                </form>
-              )}
+                )}
 
-              {view.kind === 'phone' && (
-                <form
-                  ref={form}
-                  noValidate
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    requestSmsCode();
-                  }}
-                >
-                  <Stack gap="md">
-                    <Input
-                      label="Numéro de téléphone"
-                      type="tel"
-                      inputMode="tel"
-                      autoComplete="tel"
-                      placeholder="66 12 34 56"
-                      {...(phoneFieldShowsDialCode(phone) ? { leadingText: DIAL_CODE } : {})}
-                      {...errorOf('phone')}
-                      value={phone}
-                      onChange={(e) => {
-                        const next = typedPhone(e);
-                        setPhone(next);
-                        changed('phone', { phone: next });
-                      }}
-                      onBlur={() => left('phone')}
-                      required
-                      autoFocus
-                    />
-                    <Button type="submit" loading={loading} fullWidth>
-                      Envoyer le code
-                    </Button>
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      fullWidth
-                      onClick={() => go({ kind: 'password' })}
-                    >
-                      Retour
-                    </Button>
-                  </Stack>
-                </form>
-              )}
+                {view.kind === 'code' && (
+                  <form
+                    ref={form}
+                    noValidate
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      verify(view.challengeId);
+                    }}
+                  >
+                    <Stack gap="md">
+                      {codeField((full) => verify(view.challengeId, full))}
+                      <Checkbox
+                        label="Se souvenir de cet appareil (30 jours)"
+                        checked={remember}
+                        onChange={(e) => setRemember(e.target.checked)}
+                      />
+                      <Button type="submit" loading={loading} fullWidth>
+                        Vérifier
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        fullWidth
+                        disabled={cooldown > 0 || loading}
+                        onClick={() => resendLoginCode(view.challengeId)}
+                      >
+                        {cooldown > 0
+                          ? `Renvoyer le code (dans ${cooldown} s)`
+                          : 'Renvoyer le code'}
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        fullWidth
+                        onClick={() => go({ kind: 'password' })}
+                      >
+                        Retour
+                      </Button>
+                    </Stack>
+                  </form>
+                )}
 
-              {view.kind === 'phone-code' && (
-                <form
-                  ref={form}
-                  noValidate
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    verifyPhoneCode();
-                  }}
-                >
-                  <Stack gap="md">
-                    {codeField((full) => verifyPhoneCode(full))}
-                    <Button type="submit" loading={loading} fullWidth>
-                      Vérifier
-                    </Button>
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      fullWidth
-                      onClick={() => go({ kind: 'phone' })}
-                    >
-                      Modifier le numéro
-                    </Button>
-                  </Stack>
-                </form>
-              )}
+                {view.kind === 'forgot' && (
+                  <form
+                    ref={form}
+                    noValidate
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      askResetCode();
+                    }}
+                  >
+                    <Stack gap="md">
+                      {emailField}
+                      {emailSuggestion}
+                      <Button type="submit" loading={loading} fullWidth>
+                        Recevoir un code
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        fullWidth
+                        onClick={() => go({ kind: 'password' })}
+                      >
+                        Retour
+                      </Button>
+                    </Stack>
+                  </form>
+                )}
 
-              {view.kind === 'whatsapp' && (
-                <WhatsappLogin
-                  onSignedIn={(answer) =>
-                    void run(async () => {
-                      const outcome = await teamWhatsappSignIn(answer, restaurantSessionKeeper);
-                      // SPEC-023-07 R2: refused — back to the form, where the refusal shows.
-                      if (outcome === 'denied') go({ kind: 'password' });
-                      finish(outcome);
-                    })
-                  }
-                  onEmailLogin={() => go({ kind: 'password' })}
-                  onBack={() => go({ kind: 'password' })}
-                />
-              )}
-            </StepIn>
-          </Stack>
+                {view.kind === 'reset' && (
+                  <form
+                    ref={form}
+                    noValidate
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      reset();
+                    }}
+                  >
+                    <Stack gap="md">
+                      {codeField()}
+                      <PasswordInput
+                        label="Nouveau mot de passe"
+                        autoComplete="new-password"
+                        value={newPassword}
+                        {...errorOf('newPassword')}
+                        checklist={passwordChecklist(newPassword, { email }).map((r) => ({
+                          id: r.id,
+                          label: r.label,
+                          met: r.state === 'met',
+                        }))}
+                        onChange={(e) => {
+                          setNewPassword(e.target.value);
+                          changed('newPassword', { newPassword: e.target.value });
+                        }}
+                        onBlur={() => left('newPassword')}
+                        required
+                      />
+                      <PasswordInput
+                        label="Confirmer le mot de passe"
+                        autoComplete="new-password"
+                        value={confirm}
+                        {...errorOf('confirm')}
+                        onChange={(e) => {
+                          setConfirm(e.target.value);
+                          changed('confirm', { confirm: e.target.value });
+                        }}
+                        onBlur={() => left('confirm')}
+                        required
+                      />
+                      <Button type="submit" loading={loading} fullWidth>
+                        Changer le mot de passe
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        fullWidth
+                        disabled={cooldown > 0 || loading}
+                        onClick={askResetCode}
+                      >
+                        {cooldown > 0
+                          ? `Renvoyer le code (dans ${cooldown} s)`
+                          : 'Renvoyer le code'}
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        fullWidth
+                        onClick={() => go({ kind: 'forgot' })}
+                      >
+                        Modifier l’adresse e-mail
+                      </Button>
+                    </Stack>
+                  </form>
+                )}
+
+                {view.kind === 'phone' && (
+                  <form
+                    ref={form}
+                    noValidate
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      requestSmsCode();
+                    }}
+                  >
+                    <Stack gap="md">
+                      <Input
+                        label="Numéro de téléphone"
+                        type="tel"
+                        inputMode="tel"
+                        autoComplete="tel"
+                        placeholder="66 12 34 56"
+                        {...(phoneFieldShowsDialCode(phone) ? { leadingText: DIAL_CODE } : {})}
+                        {...errorOf('phone')}
+                        value={phone}
+                        onChange={(e) => {
+                          const next = typedPhone(e);
+                          setPhone(next);
+                          changed('phone', { phone: next });
+                        }}
+                        onBlur={() => left('phone')}
+                        required
+                        autoFocus
+                      />
+                      <Button type="submit" loading={loading} fullWidth>
+                        Envoyer le code
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        fullWidth
+                        onClick={() => go({ kind: 'password' })}
+                      >
+                        Retour
+                      </Button>
+                    </Stack>
+                  </form>
+                )}
+
+                {view.kind === 'phone-code' && (
+                  <form
+                    ref={form}
+                    noValidate
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      verifyPhoneCode();
+                    }}
+                  >
+                    <Stack gap="md">
+                      {codeField((full) => verifyPhoneCode(full))}
+                      <Button type="submit" loading={loading} fullWidth>
+                        Vérifier
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        fullWidth
+                        onClick={() => go({ kind: 'phone' })}
+                      >
+                        Modifier le numéro
+                      </Button>
+                    </Stack>
+                  </form>
+                )}
+
+                {view.kind === 'whatsapp' && (
+                  <WhatsappLogin
+                    onSignedIn={(answer) =>
+                      void run(async () => {
+                        finish(await teamWhatsappSignIn(answer, keeper));
+                      })
+                    }
+                    onEmailLogin={() => go({ kind: 'password' })}
+                    onBack={() => go({ kind: 'password' })}
+                  />
+                )}
+              </StepIn>
+            </Stack>
+          )}
           <HelpLine href={HELP_HREF} />
         </div>
       </AuthScreen>

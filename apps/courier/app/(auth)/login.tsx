@@ -18,6 +18,7 @@ import {
   checkOnSubmit,
   emailTypoCheck,
   groupPhoneInput,
+  holdSession,
   loginEmailError,
   loginPasswordError,
   messageOf,
@@ -33,6 +34,7 @@ import {
   withServerErrors,
   type ChannelButton,
   type FieldChecks,
+  type HeldSession,
   type SignedIn,
 } from '@djafat/sdk';
 import { tokens } from '@djafat/tokens';
@@ -51,7 +53,6 @@ import { HELP_HREF, api, createHeldClient } from '../../lib/api';
 import { courierSessionKeeper, loadDeviceToken } from '../../lib/auth-storage';
 import { useAuth } from '../../lib/auth-context';
 import { SESSION_EXPIRED_MESSAGE } from '../../lib/become';
-import { holdSession, type HeldSession } from '../../lib/held-session';
 
 type Step =
   | { readonly kind: 'password' }

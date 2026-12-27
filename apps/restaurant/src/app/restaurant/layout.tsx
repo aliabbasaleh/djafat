@@ -6,6 +6,7 @@ import { ApiClientError, type RestaurantOrderSummary, type RestaurantProfile } f
 import { Container, cx } from '@djafat/ui';
 import { Alert, AppShell } from '@/components/ui-client';
 import { ConsoleLoading } from '@/components/ConsoleLoading';
+import { OfflineBanner } from '@/components/OfflineBanner';
 import { PauseQuestion, PauseReminder } from '@/components/PauseControls';
 import { api } from '@/lib/api';
 import { clearSession, getStoredUser, hasRestaurantAccess, isOwner } from '@/lib/auth-storage';
@@ -295,6 +296,8 @@ export default function RestaurantLayout({ children }: { children: React.ReactNo
           mid="rail"
           context={context}
           account={{ name: userName, role: 'Compte restaurant', onSignOut: logout }}
+          // FEAT-048 (SPEC-048-04): « Hors connexion » at the top of every page, in view.
+          banner={<OfflineBanner />}
         >
           <Container className={cx(styles['main'])}>
             {notice && (
