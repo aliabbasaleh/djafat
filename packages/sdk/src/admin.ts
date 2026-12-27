@@ -73,6 +73,16 @@ export interface AdminOrderSummary {
   readonly createdAt: string;
 }
 
+/** FEAT-049 (SPEC-049-02 R3): what the console reads of a delivery (`GET /deliveries/:id`). */
+export interface AdminDelivery {
+  readonly id: string;
+  readonly orderId: string;
+  readonly status: string;
+  readonly failedAt: string | null;
+  /** The courier's own words (1 to 500 characters). */
+  readonly failedReason: string | null;
+}
+
 export interface OwnerBalance {
   readonly currency: string;
   readonly pending: MoneyJson;
@@ -321,6 +331,11 @@ export function createAdminClient(http: ApiHttp) {
       /** SPEC-035-03: the cash a courier holds, the ceiling, blocked or not (FEAT-010's route). */
       cash: (userId: string) =>
         http.get<CourierCashStatus>(`/deliveries/couriers/${encodeURIComponent(userId)}/cash`),
+    },
+    deliveries: {
+      /** FEAT-049: staff may read any delivery (`deliveries:read`). */
+      get: (deliveryId: string) =>
+        http.get<AdminDelivery>(`/deliveries/${encodeURIComponent(deliveryId)}`),
     },
     orders: {
       list: (

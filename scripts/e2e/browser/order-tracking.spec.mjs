@@ -5,7 +5,7 @@
 // the cart emptied at the end, so the next files find the customer as before.
 import { randomUUID } from 'node:crypto';
 import { expect, test } from '@playwright/test';
-import { PHONES, call, signIn, signedInContext } from './support.mjs';
+import { PHONES, call, courierSignIn, signIn, signedInContext } from './support.mjs';
 
 const RESTAURANT = { lat: 12.136, lng: 15.057 };
 const SIZES = [320, 360, 390, 768, 1024, 1366, 1920];
@@ -42,7 +42,7 @@ test.beforeAll(async () => {
   [customer, owner, courier] = await Promise.all([
     signIn(PHONES.customer),
     signIn(PHONES.owner),
-    signIn(PHONES.courier),
+    courierSignIn(),
   ]);
   await call(owner.access, 'PUT', '/restaurants/me/hours', {
     hours: [0, 1, 2, 3, 4, 5, 6].map((weekday) => ({ weekday, opensMinutes: 0, closesMinutes: 0 })),

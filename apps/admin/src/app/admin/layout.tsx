@@ -6,11 +6,14 @@ import { useRouter, usePathname } from 'next/navigation';
 import { Container, cx, type ShellNavGroup } from '@djafat/ui';
 import { AppShell } from '@/components/ui-client';
 import { AdminCountsProvider } from '@/components/AdminCounts';
+import { DeliveryAlertsBar, DeliveryAlertsList } from '@/components/DeliveryAlerts';
 import { OfflineBanner } from '@/components/OfflineBanner';
 import { SearchDialog } from '@/components/SearchDialog';
 import { StepUpProvider } from '@/components/StepUp';
+import { useDeliveryAlerts } from '@/components/useDeliveryAlerts';
 import { api } from '@/lib/api';
 import { getStoredUser, hasAdminAccess, isFullAdmin } from '@/lib/auth-storage';
+import { seesDeliveryAlerts } from '@/lib/delivery-alerts';
 import { isSearchShortcut, shortcutFor } from '@/lib/search';
 import { signOut } from '@/lib/session';
 import { icon, logo } from '@/components/brand';
@@ -55,6 +58,11 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const [searchOpen, setSearchOpen] = useState(false);
   const [shortcut, setShortcut] = useState<ReturnType<typeof shortcutFor> | null>(null);
   const closeSearch = useCallback(() => setSearchOpen(false), []);
+  // FEAT-049: the delivery alerts, on every page — administrators and support.
+  const [userId, setUserId] = useState<string | null>(null);
+  const alerts = useDeliveryAlerts(checked && seesDeliveryAlerts(account) ? userId : null);
+  const [alertsOpen, setAlertsOpen] = useState(false);
+  const closeAlerts = useCallback(() => setAlertsOpen(false), []);
 
   useEffect(() => {
     const user = getStoredUser();
@@ -65,6 +73,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     const allowed = adminGroups(user);
     setRoles(user?.roles.join(' ') ?? '');
     setUserName(user?.fullName ?? null);
+    setUserId(user?.id ?? null);
     // Support lands on the phone order screen, finance on the finance page:
     // the first page of their job. FEAT-034: nothing of the forbidden page renders (nor reads)
     // while the redirect runs — the Accueil read the orders for support before it.
@@ -109,9 +118,10 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     setShortcut(shortcutFor(navigator.platform || navigator.userAgent));
   }, []);
 
-  // Another page: the search does not stay open over it.
+  // Another page: the search and the alerts' list do not stay open over it.
   useEffect(() => {
     setSearchOpen(false);
+    setAlertsOpen(false);
   }, [pathname]);
 
   // SPEC-047-05 R1: the shortcut from any page, even in a field; on the open search it closes it;
@@ -158,11 +168,20 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           : undefined
       }
       // FEAT-047 (SPEC-047-06): « Vous êtes hors connexion » at the top of every page, in view.
-      banner={<OfflineBanner />}
+      // FEAT-049 (SPEC-049-03 R1): under it, the delivery alerts.
+      banner={
+        <>
+          <OfflineBanner />
+          <DeliveryAlertsBar alerts={alerts} onOpen={() => setAlertsOpen(true)} />
+        </>
+      }
     >
       <Container className={cx(styles['main'])}>
         <StepUpProvider>
           <AdminCountsProvider value={shared}>{children}</AdminCountsProvider>
+          {alertsOpen && (
+            <DeliveryAlertsList alerts={alerts} fullAdmin={canSearch} onClose={closeAlerts} />
+          )}
         </StepUpProvider>
       </Container>
       {canSearch && <SearchDialog open={searchOpen} onClose={closeSearch} />}
