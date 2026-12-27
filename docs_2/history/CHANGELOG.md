@@ -8,6 +8,25 @@ Format: date · what changed · affected areas · verification · newly discover
 
 ---
 
+## 2026-12-27 — Sync S-135: two of the owner's branches up to date with `main`
+
+PR #86 (worker, 0.56.1) and PR #65 (monitoring and restore check, 0.56.2) take `main` in, no conflict left. PR #65 also
+stops `restore-check.sh` from saying `OK` after a failed query or a signal (read, not run). PR #89 (0.56.3, documentation)
+writes the contract of the admin routes B-21, B-22 and B-98; nothing implemented. Counts unchanged: 55 open, 54
+resolved.
+
+---
+
+## 2026-12-27 — Sync S-134: PR #88 merged (0.56.0 on `main`), the delivery alerts of the admin console
+
+The console warns administrators and support of an order without a courier for 5 minutes and of a failed delivery
+(FEAT-049, a part of F-45). The checks of the PR and of `main` passed after the merge. `WRK-03` and `DLV-05` stay open.
+PR #86 now conflicts on the version only. New `FE-19` (Medium, RUN): after a long sleep the live connection of the site
+and of the restaurant console never comes back; fixed on `fix/resto-temps-reel` (0.56.4). Counts 54 → 55 open, 54
+resolved.
+
+---
+
 ## 2026-12-27 — Sync S-133: the worker fix at 0.55.3; new finding on the « no courier » alert
 
 `fix/worker-pg-resilience` took `main` in again (`573be85`, version 0.55.3), its worker code unchanged; its checks passed
