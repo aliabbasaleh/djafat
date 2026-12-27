@@ -70,6 +70,12 @@ Observed with the SDK defect worked around in the browser, except where marked C
   ([`DEP-01`](../FINDINGS.md#dep-01)) _(added 2026-11-11, sync S-003)_. Pull request #3 upgrades
   to 15.5.29 _(updated 2026-11-12, sync S-004)_.
 - Interface review: [`../UI_UX_AUDIT.md`](../UI_UX_AUDIT.md) §4.
+- _(added 2026-12-27, sync S-129)_ **On `main` since PR #84 (`b3cf7c4`, 0.54.0, FEAT-047), RUN:** sign-up in the
+  console (plan F-88; no session kept, a staff role still given by an administrator); « Sécurité » for every staff
+  role, with « Se déconnecter de tous les appareils » and turning two-step sign-in off (F-36); « Panier moyen » and
+  « Livreurs en ligne » on the home page (R-21); Ctrl K search over users and restaurants (R-23); an offline banner;
+  every page measured at 7 widths by the browser suite (R-25). The table above predates it. Waiting on the owner:
+  server sorting (B-98), refunds from the order panel (B-22), orders in the search (B-21).
 
 ## 4. Outstanding tasks
 
