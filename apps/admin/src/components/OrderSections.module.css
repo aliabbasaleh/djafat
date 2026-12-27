@@ -1,0 +1,79 @@
+/* FEAT-050: the address, the payment and the history of the order's panel. */
+.section {
+  display: grid;
+  gap: calc(var(--djafat-space-1) * 1px);
+}
+
+.line,
+.small {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.small,
+.detail {
+  font-size: calc(var(--djafat-type-size-small) * 1px);
+  color: var(--djafat-color-text-secondary);
+}
+
+.phone {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: inherit;
+  text-decoration: underline;
+}
+
+.actions,
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(var(--djafat-space-2) * 1px);
+}
+
+.head {
+  justify-content: space-between;
+}
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: calc(var(--djafat-space-2) * 1px);
+}
+
+.toggle {
+  margin-top: calc(var(--djafat-space-1) * 1px);
+}
+
+.entry {
+  display: grid;
+  gap: calc(var(--djafat-space-1) * 1px);
+}
+
+.amount,
+.time {
+  font-variant-numeric: tabular-nums;
+}
+
+.amount {
+  white-space: nowrap;
+}
+
+.step {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: calc(var(--djafat-space-3) * 1px);
+}
+
+.time {
+  color: var(--djafat-color-text-secondary);
+}
+
+.words {
+  flex: 1 1 160px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
