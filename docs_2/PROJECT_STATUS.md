@@ -3,13 +3,13 @@
 **The single source of truth for where DJAFAT stands.** Update it with every meaningful change
 (rules in [`README.md`](README.md)). Details live in the linked documents; this page points.
 
-|                        |                                                                                                                                                                                                                                                |
-| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Last updated**       | 2026-12-04                                                                                                                                                                                                                                     |
-| **Branch described**   | `main` @ `c054317` (DJAFAT 0.31.0); §1 to §9 still describe the audit of 2026-11-10 _(updated 2026-12-04, sync S-065)_                                                                                                                         |
-| **Evidence collected** | 2026-11-10 for the old `main`; 2026-11-13 end-to-end run of the code now on `main`; hosted CI; read-only checks of the live addresses on 2026-11-28 and 2026-12-04 (LIVE)                                                                      |
-| **Last synced**        | S-131, 2026-12-27 — `main` is `8359f7b` (DJAFAT 0.54.1, documentation only); `WRK-02` (Medium): its fix is PR #86, checks passed on GitHub, not merged; 52 open, 54 resolved; next, the restaurant console (our branch `feat/resto-finitions`) |
-| **Updated by**         | Initial full audit; syncs S-001 to S-065                                                                                                                                                                                                       |
+|                        |                                                                                                                                                                                                                                                                                  |
+| ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Last updated**       | 2026-12-04                                                                                                                                                                                                                                                                       |
+| **Branch described**   | `main` @ `c054317` (DJAFAT 0.31.0); §1 to §9 still describe the audit of 2026-11-10 _(updated 2026-12-04, sync S-065)_                                                                                                                                                           |
+| **Evidence collected** | 2026-11-10 for the old `main`; 2026-11-13 end-to-end run of the code now on `main`; hosted CI; read-only checks of the live addresses on 2026-11-28 and 2026-12-04 (LIVE)                                                                                                        |
+| **Last synced**        | S-133, 2026-12-27 — `main` is `99a5b11` (DJAFAT 0.55.2): PR #87 merged, the restaurant console finished with the plan (FEAT-048); its checks and `main`'s CI and Security passed; `WRK-02`'s fix is PR #86 (0.55.3), not merged; new `WRK-03` and `DLV-05`; 54 open, 54 resolved |
+| **Updated by**         | Initial full audit; syncs S-001 to S-065                                                                                                                                                                                                                                         |
 
 ---
 
@@ -196,7 +196,7 @@ Verified on 2026-11-10 unless noted. "LIVE" = against the running system.
 - [ ] Notifications — stored server-side, not shown or pushed → `NOTIF-01`
 - [ ] Pricing — flat delivery fee; no zones, taxes, promotions → `ORD-05`
 - [ ] Admin console — read-mostly → `ADM-03`
-- [ ] Background jobs — 4 of the jobs the design calls for → `WRK-01`
+- [ ] Background jobs — 4 of the jobs the design calls for → `WRK-01`; the « no courier » alert → `WRK-03`
 - [ ] Translations — French inline; package barely used → `I18N-01`
 
 ## 6. Outstanding tasks
