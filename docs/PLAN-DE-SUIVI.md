@@ -181,6 +181,10 @@ nouvel écran ajoute sa fonction au SDK (`packages/sdk`) : jamais d'appel direct
 - [x] **F-02** (P0) Vérifier dans un navigateur qu'une session dure plus de 15 minutes sans se couper
       (audit `FE-02`, tâche T-207 : la correction est sur `main`, sa vérification dans le navigateur
       n'a pas été faite). **Fait (13 déc.)** : vérifié dans Chrome, jetons de 900 s, quatre applications ouvertes 18 min (tableau du restaurant, console admin, application livreur, page d'une commande du site) : chacune renouvelle sa session vers 14 min sans renvoi à la connexion et rouvre sa connexion en direct ; après le renouvellement, une nouvelle commande arrive sur le tableau, l'annulation d'une commande sur la page du client, la liste des commandes se relit dans l'admin, et une offre plein écran arrive au livreur (vu avec des jetons de 60 s). Audit `FE-02` résolu.
+      **Complété le 27 déc. (0.56.4, audit `FE-19`) :** un cas manquait, le téléphone ou l'ordinateur en veille plus de
+      15 minutes. Le serveur refuse alors la reconnexion en direct, et la page de la commande comme le tableau du
+      restaurant ne la reprenaient jamais. Corrigé pour le site et la console restaurant (la console admin l'avait déjà).
+      L'application livreur et l'application client Expo gardent l'ancien code : lu, pas essayé.
 - [ ] **F-03** (P0) Mettre les textes définitifs dans `/conditions`, `/confidentialite`, `/a-propos` et
       `/contact` (textes provisoires aujourd'hui). Attend A-08.
 - [x] **F-04** (P1) Finir la vérification du message anglais « Failed to fetch » (audit `FE-15` :

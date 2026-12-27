@@ -10,6 +10,45 @@ One entry per review of new commits against this documentation, newest first. Th
 
 ---
 
+## S-135 — 2026-12-27 — two of the owner's branches take `main` (0.56.0); the contract of three admin routes
+
+**Trigger:** the reminder, before the push of `fix/resto-temps-reel`. **Range:** `origin/fix/worker-pg-resilience`
+`573be85..efcd6ed` (one merge) and `origin/fix/b-02-monitoring-restore` `5a993e6..207409a` (three merges and `6a4de4e`), and the new
+`origin/docs/admin-contracts-b21-b22-b98` (`4b681bc`), all by `kcerha`. `main` and the other branches unchanged.
+
+- **Changed (BRANCH):** `fix/worker-pg-resilience` (PR #86) takes `main` in and calls itself 0.56.1, no conflict; its worker
+  code unchanged. Its checks passed on GitHub, the browser journey and Windows included.
+- **Fixed (BRANCH, read, not run):** on `fix/b-02-monitoring-restore` (PR #65, now 0.56.2, no conflict), `6a4de4e`:
+  `restore-check.sh` could write `OK` after a failed query (`fail` ended only a subshell) or after a signal (the trap did
+  not end the run). Queries go through `sql_into`, signals exit 129/130/143; scenarios 9 and 10 added. By his message 10/10
+  under dash with the fix, 7/10 without; these tests are not in CI. PR #65's CI was still running when read.
+- **Added (BRANCH, documentation only):** `docs/admin-contracts-b21-b22-b98` (PR #89, 0.56.3): `docs/40` writes the contract
+  of B-22 (`GET /admin/orders/:id`, `GET /admin/payments?orderId=`), B-21 (orders by code and by day) and B-98 (sorting the
+  four staff lists). Not implemented: after the P0s, by his message.
+- **Not verified:** none of these branches was run by us; nothing ran on the server (`OPS-02` unchanged). `WRK-02` stays open until
+  PR #86 is merged.
+- **Counts:** 55 open, 54 resolved, unchanged.
+
+## S-134 — 2026-12-27 — PR #88 merged: the delivery alerts of the admin console (0.56.0 on `main`)
+
+**Trigger:** the merge, asked by the user (« Yes sure »); our own work. **Range:** `main` `99a5b11..f1ab843` — `36da3b3`
+(S-132 and S-133), `55db218` (FEAT-049, 0.56.0) and the merge, whose tree is `55db218`'s. The branch is deleted; the other
+branches unchanged.
+
+- **Added:** for administrators and support, a bar on every page of the console for an order « Prête » for 5 minutes
+  without a courier and for a failed delivery (kept until « Vu »), a list, a sound that can be muted; `socket.io-client`
+  in `apps/admin`; `admin.deliveries.get` and `Order.customerId` in the SDK (route and field already on the server).
+- **Changed:** the plan: the alert part of F-45 done, B-99 and B-100 added. **Removed:** nothing.
+- **RUN:** `verify --full` 13/13 before the commit; the checks of PR #88 (Linux and Windows) and `main`'s CI `52133503751`
+  and Security `52133503711` passed.
+- **Findings:** `WRK-03` and `DLV-05` stay open: the console works around the first, nothing changes on the server.
+- **Changed (BRANCH):** `fix/worker-pg-resilience` (`573be85`, PR #86, 0.55.3) now conflicts with `main` in `package.json`
+  and `docs/ROADMAP.md` only (the version; a trial merge).
+- **Not verified:** a real phone; the live server (0.56.0 not deployed by us).
+- **Added (finding, RUN on our bench):** [`FE-19`](../FINDINGS.md#fe-19), Medium, on `main` — a live connection refused
+  after a long sleep never comes back (site, restaurant console); fixed on `fix/resto-temps-reel` (0.56.4), not merged.
+- **Counts:** 54 → 55 open, 54 resolved.
+
 ## S-133 — 2026-12-27 — the worker fix takes `main` again (0.55.3); the « no courier » alert is almost never sent
 
 **Trigger:** the reminder, at the start of the admin console's delivery alerts (FEAT-049). **Range:**

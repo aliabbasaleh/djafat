@@ -9,7 +9,8 @@ these IDs instead of repeating the detail.
   their production builds, HTTP scenarios with `curl`, the three web apps in headless Chrome, and
   the hosted CI logs. Environment details: [`TESTING_AND_QUALITY_ASSURANCE.md`](TESTING_AND_QUALITY_ASSURANCE.md) §1.
 - **Vocabulary:** classification and evidence levels are defined in [`README.md`](README.md).
-- **Counts:** 3 Critical · 9 High · 25 Medium · 17 Low = 54 open findings, plus 54 resolved
+- **Counts:** 3 Critical · 9 High · 26 Medium · 17 Low = 55 open findings, plus 54 resolved
+  _(updated 2026-12-27, sync S-134: new `FE-19`, Medium, on `main` — a refused live connection never comes back; fixed on `fix/resto-temps-reel` (0.56.4), open until merged; counts 54 → 55 open)_
   _(updated 2026-12-27, sync S-133: new `WRK-03`, Medium, on `main` — the worker's courier search never sends `delivery.searching_no_courier`; new `DLV-05`, Low, a race of `POST /deliveries`; counts 52 → 54 open)_
   _(updated 2026-12-27, sync S-130: new `WRK-02`, Medium, on `main` — the worker stops when its PostgreSQL connection dies during a job; a fix is on `origin/fix/worker-pg-resilience` (`0ba4036`), read, not run; counts 51 → 52 open)_
   _(updated 2026-12-27, sync S-128: PR #83 merged on `main` (`7b0484a`, 0.53.1, FEAT-046) — `TEST-10` resolved (three Windows runs in a row with F-70's change); the courier parts of `FE-18` and `COUR-01` on `main`, both open; counts 52 → 51 open, 53 → 54 resolved)_
@@ -175,6 +176,7 @@ verified.
 | [FE-16](#fe-16)       | At 360 px the courier app's « Gains aujourd'hui » tile cuts the amount (« 3 000 FC… »)      | Broken              | Low      | RUN      |
 | [FE-17](#fe-17)       | A kit `Input` with an error still points its description at the hidden help text            | Needs Improvement   | Low      | RUN      |
 | [FE-18](#fe-18)       | Every page's first load is too heavy for slow 3G: main content after 11–15 s                | Needs Improvement   | Medium   | RUN      |
+| [FE-19](#fe-19)       | After a long sleep, the live connection is refused once and never comes back                | Broken              | Medium   | RUN      |
 | [TEST-13](#test-13)   | The browser journey fails between 22:00 and 06:00 N'Djamena: no cash for a new customer     | Broken              | Medium   | RUN      |
 | [TEST-16](#test-16)   | In CI, the home page's long-order browser test loses its re-fetched API answer              | Needs Improvement   | Medium   | RUN      |
 | [API-05](#api-05)     | The API never lets browsers keep a CORS permission: an extra round trip before most calls   | Needs Improvement   | Low      | RUN      |
@@ -1855,6 +1857,26 @@ is missing … but required in type 'ManagementOptionGroup'`. Not run by us: the
   Brotli and 325,548 in zstd; the 309,673 above was measured on 0.53.0. Open.
 - _(updated 2026-12-27, sync S-128)_ The courier part is on `main` since PR #83 (`7b0484a`, 0.53.1); production sends
   the files compressed on the fly until its Caddy gets `precompressed br zstd` (plan B-96). Open.
+
+### FE-19
+
+**After a long sleep, the live connection is refused once and never comes back** · Broken · Medium · RUN · Status: Open on `main`; fixed on `fix/resto-temps-reel` (0.56.4), resolved once merged _(added 2026-12-27, sync S-134)_
+
+- **Where:** `lib/realtime.ts` of the site, the restaurant console, the courier app and the customer app. The admin console
+  got the rule with FEAT-049.
+- **Observed (RUN, `main`'s production builds on our bench):** a page open and live, its access token expired, the socket
+  cut. socket.io comes back, the server answers `44/rt {"message":"unauthorized"}`, and socket.io never tries a refused
+  connection again. Restaurant board: « Hors ligne — mise à jour toutes les 20 s » for the 65 s watched, although its
+  session had been renewed by the reading every 20 s. The order's page of the site: « Suivi en direct indisponible —
+  rechargez… »; the restaurant accepted, and 40 s later the page still said « Commande reçue ».
+- **Why it matters:** the normal case of a phone or a computer put to sleep for more than 15 minutes. New orders reach the
+  restaurant up to 20 s late; the customer's page stops until it is reloaded. `FE-02`'s fix covered only a socket the
+  server closes, not one it refuses.
+- **Fix:** `liveReconnect` in `packages/sdk`: renew the session, then reconnect, at most once a minute; used by the site and
+  the two consoles. The courier and customer Expo apps keep the old code: read, not run. They open a new socket when any
+  request renews their token.
+- **Verify:** the « FE-19 » tests of `restaurant-pages.spec.mjs` and `order-tracking.spec.mjs` pass; they fail on `main`'s
+  build (seen).
 
 ### TEST-13
 
