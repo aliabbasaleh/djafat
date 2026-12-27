@@ -8,6 +8,19 @@ Format: date · what changed · affected areas · verification · newly discover
 
 ---
 
+## 2026-12-27 — Sync S-126: PR #78 merged (0.52.2 on `main`); our branch `feat/livreur-finitions` (FEAT-046, 0.53.0)
+
+The owner's Windows fix to the browser runner is on `main` (`d88b5e2`, 0.52.2). `main`'s CI then failed once on a
+browser test of the site whose tree had just passed (new `TEST-18`, Low), and the runner's own new test fails on macOS
+and runs nowhere automatically (new `TEST-19`, Low). Our branch, not pushed yet: the courier app finished with the plan
+— sign-up and « Devenir livreur » in the app (F-86), the screen kept on while working (R-20), the offline banner
+shared through the SDK, the web build precompressed (F-81), its screens measured at 7 widths (R-25); `verify --full`
+13 of 13 on the branch up to date with `main`. Notes on `FE-18` and `COUR-01`, both open. Counts 50 → 52 open, 53
+resolved. Learned: the same tree can pass on the pull request and fail on `main` minutes later; a merge on green
+checks still needs `main`'s run read afterwards.
+
+---
+
 ## 2026-12-26 — Sync S-125: PR #82 merged (0.52.1 on `main`)
 
 The customer site finished with the plan is on `main` (`9473ae1`, its tree identical to the commit whose checks

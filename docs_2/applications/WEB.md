@@ -14,6 +14,8 @@ phone-first. French.
 
 _(updated 2026-12-04, sync S-065)_ **FEAT-025, on `main` and on the server since 0.31.0 (PR #42):** The site takes the new identity: the logo of `djafat/` in the header and the footer, the logo's colours, Plus Jakarta Sans (served by the site), drawn icons instead of emoji, `djafat/icon.png` in the tab; `/galerie` shows every component in development only. Pages, menus, texts and flows are unchanged. The order-tracking banner is readable again (navy on orange, [`FE-11`](../FINDINGS.md#fe-11)).
 
+_(updated 2026-12-27, sync S-126)_ **On our branch `feat/livreur-finitions` (`d8ac35a`, FEAT-046, 0.53.0), CODE and RUN (unit and browser tests), not on `main` until its pull request merges:** the site no longer has a courier sign-up form — couriers sign up in their app (plan F-86); the old addresses (`/compte?inscription=livreur`, `/profil?devenir=livreur`) open the customer sign-up. The connection banner's logic moves into the SDK (`apps/web/src/lib/connectivity.ts` removed, its tests moved with it).
+
 ## 1. Structure
 
 ```text

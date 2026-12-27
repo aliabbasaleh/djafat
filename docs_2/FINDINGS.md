@@ -9,7 +9,8 @@ these IDs instead of repeating the detail.
   their production builds, HTTP scenarios with `curl`, the three web apps in headless Chrome, and
   the hosted CI logs. Environment details: [`TESTING_AND_QUALITY_ASSURANCE.md`](TESTING_AND_QUALITY_ASSURANCE.md) §1.
 - **Vocabulary:** classification and evidence levels are defined in [`README.md`](README.md).
-- **Counts:** 3 Critical · 9 High · 23 Medium · 15 Low = 50 open findings, plus 53 resolved
+- **Counts:** 3 Critical · 9 High · 23 Medium · 17 Low = 52 open findings, plus 53 resolved
+  _(updated 2026-12-27, sync S-126: PR #78 merged on `main` (`d88b5e2`, 0.52.2); `main`'s CI then failed once on a browser test of the site — new `TEST-18`, Low, on `main` since FEAT-041; new `TEST-19`, Low, on `main` since 0.52.2: the browser runner's own test fails on macOS; on our branch `feat/livreur-finitions` (FEAT-046, 0.53.0), notes on `FE-18` (F-81) and `COUR-01` (R-20) — counts 50 → 52 open)_
   _(updated 2026-12-26, sync S-125: PR #82 merged as `9473ae1` (FEAT-045, 0.52.1) — `FE-06`, `FE-07` and `FE-15` resolved on `main`; three statuses left stale fixed on the CI runs since their fixes: `TEST-13` (Medium, four night runs), `TEST-16` (Medium) and `TEST-17` (Low; 12 runs in a row) resolved; counts 56 → 50 open, 47 → 53 resolved, recounted from the entries)_
   _(updated 2026-12-26, sync S-123: PR #80 merged on `main` (`50e7a1b`, 0.51.3) — `DEP-01`'s seven advisories accepted until 2027-01-05, an exception, not a fix; on our branch `feat/site-finitions` (FEAT-045, 0.52.0), `FE-07` fixed and verified, `FE-15`'s Verify step run, `FE-06` reviewed — all open until it merges; counts unchanged)_
   _(updated 2026-12-20, sync S-121: PR #77 merged as `769d4e6` (0.51.1) — the fixes for `TEST-15` to `TEST-17` are on `main`, green on two CI runs; still open until more runs; counts unchanged)_
@@ -1106,6 +1107,12 @@ linux/arm64`). The stack started only with MinIO skipped and PostgreSQL forced t
 - **Verify:** device test with the screen locked: an offer arrives and can be accepted.
 - **Sync S-021 re-check (2026-11-18), CODE:** unchanged: `apps/courier/lib/location.ts` is still
   foreground only (it says so itself).
+- _(updated 2026-12-27, sync S-126)_ **On our branch `feat/livreur-finitions` (`d8ac35a`, FEAT-046, plan R-20),
+  CODE, and RUN in the browser only:** while the courier works — online, or busy with an offer or a delivery — the app
+  keeps the screen on (`apps/courier/lib/screen-keeper.ts`, through `expo-keep-awake` on a phone and the browser's
+  wake lock on the web), and lets it go at « Hors ligne » or sign-out, so a phone left on the « En ligne » screen
+  should no longer lock itself — not tried on a phone (the new build, plan F-50). Background location and real push
+  are still missing. Still open.
 
 ### OPS-05
 
@@ -1799,6 +1806,12 @@ is missing … but required in type 'ManagementOptionGroup'`. Not run by us: the
   1,505.5 ms and 2,042 ms on Lighthouse's slow 4G; the LCP elements unchanged. `experimental.inlineCss` was tried and
   dropped (slower on a restaurant's page). Under 2.5 s on slow 4G (the target of `docs/03`), not on slow 3G: which
   profile counts is the user's call (FEAT-045-Q12); plan R-18 left unticked. Open.
+- _(updated 2026-12-27, sync S-126)_ **Courier app, on our branch `feat/livreur-finitions` (`d8ac35a`, FEAT-046,
+  plan F-81), RUN locally:** the web build writes Brotli (level 11) and zstd copies of its files, and the bench's Caddy
+  sends them as they are (`precompressed br zstd`): the one script, 1,268,872 bytes (+3 %, the sign-up screens),
+  arrives in 309,673 bytes, against 372,031 compressed on the fly for `main`'s build. Production's Caddy needs the
+  same line (plan B-96, the owner's); until then it compresses on the fly, as before. Not re-measured on the slow-3G
+  profile; open.
 
 ### TEST-13
 
@@ -1927,6 +1940,47 @@ total: 1 }`); the customer has no delivered order, so nothing real is lost. Keep
   passed on its first attempt on every CI run whose commit contains it — 12 runs from 20 to 26 Dec.: on `main`
   `769d4e6`, `50e7a1b`, `97ac125` and `9473ae1`; on pull requests #77, #78 (`c1f47e2`), #79, #80 (three runs) and #82
   (two runs). None failed. Resolved.
+
+### TEST-18
+
+**In CI, the restaurant page's tab test can miss « Plats » after scrolling back up** · Needs Improvement · Low · RUN · Status: Open on `main` since FEAT-041 (PR #72, `6881e0b`, 0.48.0) _(added 2026-12-27, sync S-126)_
+
+- **Where:** `scripts/e2e/browser/restaurant-page.spec.mjs:129-160` (SPEC-041-01-SC01, SC02): a tap on « Boissons »,
+  checks that the row sticks under the site's bar and that the section's title shows under it, then
+  `page.mouse.wheel(0, -3000)` and « Plats » expected with `aria-current="true"` within 15 s. The page:
+  `apps/web/src/components/menu/RestaurantMenu.tsx:80-150` — a touched tab stays marked until the person's own wheel,
+  touch, pointer or key; each scroll then measures the section being read, once per frame.
+- **Observed (RUN, GitHub, 2026-12-26):** `main`'s CI on `d88b5e2` (run `52020499696`), browser journey: 30 of 31
+  passed; this test failed — « Plats » without `aria-current` on all 19 polls. The same tree (`39e9037`) passed about
+  20 minutes earlier in PR #78's CI (run `52018385967`), and the test passed in our branch's `verify --full` on
+  `bb7123e` (2026-12-27). Among the CI runs listed as failed since FEAT-041 merged (19 Dec.), the only other one
+  (`50652635873`, 20 Dec.) failed on other tests ([`TEST-16`](#test-16), [`TEST-17`](#test-17)); a run that passed on
+  a second attempt would not show there.
+- **Likely cause (CODE, read, not reproduced):** the checks before the wheel can already hold while the smooth scroll
+  started by the tap is in its last pixels; a wheel at that moment may not stop that scroll in Chrome, which then ends
+  on « Boissons », so the section measured after the wheel is « Boissons » again.
+- **Why it matters:** a red check on `main` without a defect shown in the page, which can block a merge. Until it is
+  fixed, the remedy is a fresh run of the job, never a change to the expected value.
+- **Fix:** let the test wait until the page has stopped scrolling (the same position over two frames, or `scrollend`)
+  before the wheel, with the same expected values.
+- **Verify:** the test passes repeatedly under load locally, and the browser job stays green on several CI runs in a
+  row.
+
+### TEST-19
+
+**The browser runner's own test fails on macOS: it compares a temporary folder with its resolved path** · Needs Improvement · Low · RUN · Status: Open on `main` since PR #78 (`d88b5e2`, 0.52.2) _(added 2026-12-27, sync S-126)_
+
+- **Where:** `scripts/e2e/browser/run.test.mjs:57-76` (« passes arguments, environment and cwd through correctly,
+  with shell: false »): `assert.equal(path.resolve(out.cwd), path.resolve(cwd))` with `cwd = os.tmpdir()`.
+- **Observed (RUN, 2026-12-27, macOS, Node 22.23.4):** `node --test scripts/e2e/browser/run.test.mjs` on our branch
+  (`bb7123e`) and on `main`'s own files (`d88b5e2`, copied apart): 3 pass, 1 skipped (Windows only), this one fails —
+  actual `/private/var/folders/…/T`, expected `/var/folders/…/T`. On macOS `/var` is a link to `/private/var`: the
+  child's `process.cwd()` gives the resolved path, and `path.resolve` does not resolve links.
+- **Why it matters:** a false failure for anyone who runs the test on a Mac. Neither `verify` (its tooling step runs
+  `scripts/pipeline/test/*.test.mjs` only) nor any CI workflow runs this file, so nothing goes red today — and nothing
+  runs the Windows fix's tests automatically either.
+- **Fix:** compare `fs.realpathSync` of both paths; decide whether `verify` or CI should run the file.
+- **Verify:** the test passes on macOS, Linux and Windows.
 
 ### FE-16
 

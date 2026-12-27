@@ -10,6 +10,64 @@ One entry per review of new commits against this documentation, newest first. Th
 
 ---
 
+## S-126 — 2026-12-27 — PR #78 merged (0.52.2 on `main`); our branch `feat/livreur-finitions` (FEAT-046, 0.53.0)
+
+**Trigger:** before pushing our branch, in the sequence the user approved on 2026-12-27 (commit, merge `main`, checks,
+the review and PR documents, this sync, the secret scan, push, pull request, merge when green). **Range:**
+`origin/main` `9473ae1..d88b5e2` — `d8c5d7e` (the owner: `main` 0.52.1 merged into `fix/e2e-windows-node-spawn`,
+« 0.52.2 » and its journal line) and `d88b5e2` (PR #78 merged, the same tree, `39e9037`); `c1d8309`, `701482d`,
+`e271226` and `c1f47e2` were read in S-122 and S-123. `origin/fix/e2e-windows-node-spawn` `c1f47e2..d8c5d7e`. `HEAD`
+`9473ae1..9075a42` — `6324c7d` (S-125, docs_2 only), `d8ac35a` (FEAT-046, 0.53.0, 138 files), `bb7123e` (`main` merged
+in: `package.json` and `docs/ROADMAP.md` resolved by hand, `run.mjs` merged by git), `9075a42` (the feature's review
+and PR documents); none pushed yet. PR #53, #58, #61, #65, #67 and the Copilot branch unchanged (fetched 2026-12-27).
+
+- **Added (`main`, read as a branch in S-122, now merged):** the browser runner starts the API and the worker without a
+  shell, by Node's own path (`scripts/e2e/browser/run.mjs`: `start(…, shell)`; `children`, `start` and `stopAll`
+  exported; runs only as the main module), and `run.test.mjs` (136 lines, 5 tests). Neither `verify`
+  (`pipeline-tooling` runs `scripts/pipeline/test/*.test.mjs`) nor any CI workflow runs that file; run by hand on
+  macOS: 3 pass, 1 skipped (Windows only), 1 fails, with `main`'s own files too — new
+  [`TEST-19`](../FINDINGS.md#test-19), Low.
+- **Added (ours, CODE and RUN on the branch; details in `docs/features/FEAT-046-livreur-fin-du-plan/`):** the courier
+  app finished with the plan —
+  - F-86: sign-up in the courier app (two steps, the code by e-mail, « Compte livreur créé », then the courier's file);
+    « Devenir livreur avec ce compte » for an account without the role, its session held in memory only, through the
+    SDK's new `holdDenied`. The existing `POST /auth/register` and `POST /me/roles/courier`; no new route.
+  - R-20: the screen kept on while the courier works ([`COUR-01`](../FINDINGS.md#cour-01) note). `expo-keep-awake`
+    ~14.1.4 declared by `apps/courier`; already in the tree through Expo, the lock file gains only that reference.
+  - The offline banner in the courier app; its logic moved from the site into the SDK
+    (`packages/sdk/src/connectivity.ts`).
+  - F-81: the courier web build precompressed (Brotli 11, zstd) and served as is by the bench
+    ([`FE-18`](../FINDINGS.md#fe-18) note); the production line goes to the owner (plan B-96).
+  - R-25 for the courier screens: `courier-app.spec.mjs` and `courier-signup.spec.mjs` measure them at 7 widths. For
+    the owner: B-96, and B-97 — three integration files draw « 66 xx xx xx » at random and can hit the fixed numbers.
+- **Removed (our branch):** the site's courier sign-up form (`/compte?inscription=livreur` and
+  `/profil?devenir=livreur` open the customer sign-up); `apps/web/src/lib/connectivity.ts` (moved to the SDK with its
+  tests); `signupUrl`'s courier case.
+- **Changed, RUN (GitHub):** PR #78's checks on `d8c5d7e` passed (CI `52018385967`, Windows `52018385983`, Security
+  `52018386030`). `main`'s CI on `d88b5e2` (`52020499696`) failed: browser journey 30 of 31,
+  `restaurant-page.spec.mjs:129`, the same tree having passed 20 minutes earlier — new
+  [`TEST-18`](../FINDINGS.md#test-18), Low. `main`'s Security run passed (`52020499758`).
+- **Changed, RUN (local, our branch):** `verify --full` on `bb7123e` (committed, up to date with `main`), 03:46–03:53
+  UTC: 13 of 13 pass, `restaurant-page.spec.mjs` included, the browser step on its own database. `pnpm check:audit`
+  (its `audit` step): no advisory beyond the baseline. gitleaks 8.24.3, like the CI job, on `6324c7d` and `d8ac35a`:
+  no leak; the whole range again before pushing.
+- **Fixed:** nothing on `main`. On our branch, in part: [`FE-18`](../FINDINGS.md#fe-18) (the courier app's bytes) and
+  [`COUR-01`](../FINDINGS.md#cour-01) (the screen kept on while working; background location and push still missing);
+  both stay open.
+- **Learned:** the same tree can pass on the pull request and fail on `main` minutes later; a merge on green checks
+  still needs `main`'s run read afterwards.
+- **Counts:** 50 → 52 open (Low 15 → 17), 53 resolved.
+- **Notes added:** [`FE-18`](../FINDINGS.md#fe-18), [`COUR-01`](../FINDINGS.md#cour-01); `applications/COURIER.md`,
+  `applications/WEB.md` and `applications/SHARED_PACKAGES.md` (FEAT-046 on the branch); `UNMERGED_BRANCHES.md` (#78
+  merged); `PROJECT_STATUS.md` (« Last synced »).
+- **Not verified:** nothing tried on a phone (the screen lock, Android's back button, TalkBack: with plan F-50);
+  production's Caddy (B-96); `TEST-18`'s cause, read, not reproduced. Our branch's hosted Linux and Windows runs come
+  with its pull request, the third Windows run [`TEST-10`](../FINDINGS.md#test-10) waits for among them.
+- **Marker:** `HEAD` at `9075a42`; `origin/main` at `d88b5e2`; `origin/fix/e2e-windows-node-spawn` at `d8c5d7e`; the
+  rest unchanged.
+
+---
+
 ## S-125 — 2026-12-26 — PR #82 merged (0.52.1 on `main`)
 
 **Trigger:** the merge of PR #82 on all-green checks (the user's « merge when green »), recorded at the head of our
