@@ -9,8 +9,7 @@ import {
   type ApplicationsQueue,
 } from '@djafat/sdk';
 import { Heading, Icon, Stack, EmptyState, ErrorState, Skeleton, Text, cx } from '@djafat/ui';
-import { Button, Tabs } from '@/components/ui-client';
-import { DataTable } from '@/components/DataTable';
+import { Button, Tabs, DataTable } from '@/components/ui-client';
 import { api } from '@/lib/api';
 import { clearSession } from '@/lib/auth-storage';
 import { sentOn } from '@/lib/applications';

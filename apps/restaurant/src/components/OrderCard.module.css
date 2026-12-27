@@ -95,10 +95,18 @@
   color: var(--djafat-color-text-primary);
 }
 
+/* « Accepter » takes the room left by « Refuser »; when both do not fit on a line (four columns at 1024 px in a
+   wide font, FEAT-048, SPEC-048-06 R5), « Refuser » goes under it. */
 .answer {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  display: flex;
+  flex-wrap: wrap;
   gap: 8px;
+}
+.answer > :first-child {
+  flex: 999 0 auto;
+}
+.answer > :last-child {
+  flex: 1 0 auto;
 }
 .single {
   display: grid;

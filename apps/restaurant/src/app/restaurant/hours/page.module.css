@@ -194,6 +194,25 @@
   background: var(--djafat-color-bg-surface-hover);
 }
 
+/* FEAT-048 (SPEC-048-06 R5): on a phone, « toute la journée » or « (lendemain) » beside the times pushed « Retirer »
+   out of the screen (371 px for 360): the note goes under the times, « Retirer » stays at the end. */
+@media (max-width: 599.98px) {
+  .slot {
+    display: inline-grid;
+    grid-template-columns: auto auto auto auto;
+    row-gap: 0;
+  }
+  .note {
+    grid-column: 1 / span 3;
+    grid-row: 2;
+    padding: 0 2px calc(var(--djafat-space-2) * 1px);
+  }
+  .remove {
+    grid-column: 4;
+    grid-row: 1 / span 2;
+  }
+}
+
 /* ---- From 905 px: one row per day — name, switch, slots side by side, copy at the end ---- */
 @media (min-width: 905px) {
   .day {

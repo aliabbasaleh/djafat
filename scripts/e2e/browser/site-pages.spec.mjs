@@ -3,10 +3,10 @@
 // and an address's instructions really cleared by the server. The customer is this journey's own number
 // (SPEC-045-05 R6); its address, its cancelled order and its cart are made through the existing routes.
 // The owner opens the demo restaurant all day first, as the order journeys do, so that the order can be
-// placed at any hour (its third code in a full suite: the limit reached, not passed).
+// placed at any hour (a session shared with `restaurant-pages`: three codes in a full suite, not four).
 import { randomUUID } from 'node:crypto';
 import { expect, test } from '@playwright/test';
-import { ORIGIN, PHONES, PORTS, call, signIn, signedInContext } from './support.mjs';
+import { ORIGIN, PORTS, call, ownerSignIn, signIn, signedInContext } from './support.mjs';
 
 test.describe.configure({ mode: 'serial' });
 
@@ -58,7 +58,7 @@ async function removeOurs() {
 }
 
 test.beforeAll(async () => {
-  const owner = await signIn(PHONES.owner);
+  const owner = await ownerSignIn();
   await call(owner.access, 'PUT', '/restaurants/me/hours', {
     hours: [0, 1, 2, 3, 4, 5, 6].map((weekday) => ({ weekday, opensMinutes: 0, closesMinutes: 0 })),
   });

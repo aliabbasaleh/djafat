@@ -16,12 +16,24 @@
 
 .step {
   display: grid;
-  grid-template-columns: 32px 1fr auto;
+  grid-template-columns: 32px minmax(0, 1fr) auto;
   align-items: center;
   gap: calc(var(--djafat-space-3) * 1px);
   padding: calc(var(--djafat-space-3) * 1px) calc(var(--djafat-space-4) * 1px);
   border: 1px solid var(--djafat-color-border-default);
   border-radius: 12px;
+}
+
+/* FEAT-048 (SPEC-048-06 R5): on the narrowest phones a wider font left the button no room beside the text
+   (323 px for 320): it goes under it. */
+@media (max-width: 359.98px) {
+  .step {
+    grid-template-columns: 32px minmax(0, 1fr);
+  }
+  .step > :last-child {
+    grid-column: 2;
+    justify-self: start;
+  }
 }
 
 .icon {

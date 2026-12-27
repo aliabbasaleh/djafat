@@ -4,13 +4,11 @@ import {
   accountErrorMessage,
   channelButtons,
   compteHref,
+  customerRegistration,
   fieldErrorsFromApi,
   passwordSectionMode,
   phoneSectionState,
   safeRedirect,
-  signupDoneTitle,
-  siteRegistrationRequest,
-  siteSignupType,
   validateRegisterForm,
 } from './account';
 
@@ -170,47 +168,12 @@ describe('SPEC-020-09 — « Mon profil »', () => {
 
 // FEAT-022 — docs/features/FEAT-022-inscription-par-type-de-compte (SPEC-022-01).
 describe('SPEC-022-01 — the customer keeps FEAT-020’s sign-up', () => {
-  const RESTAURANT = {
-    restaurantName: 'Chez Fatimé',
-    neighbourhood: 'n-1',
-    neighbourhoodOther: '',
-    acceptTerms: true,
-  };
-
   it('SPEC-022-01-SC03 — the customer request is FEAT-020’s: the same four fields, no type added', () => {
-    expect(siteRegistrationRequest('customer', FORM, RESTAURANT)).toEqual({
+    expect(customerRegistration(FORM)).toEqual({
       fullName: 'Awa Hassan',
       phone: '66 12 34 56',
       email: 'awa@example.td',
       password: 'kissar-boulou-27',
     });
-  });
-
-  // SPEC-022-01 v5 (FEAT-046): the courier's request is sent by the courier app now
-  // (apps/courier/lib/signup.spec.ts, SPEC-046-01 R4).
-  it('SPEC-022-01 R3 — a restaurant adds its type and fields', () => {
-    expect(siteRegistrationRequest('restaurant', FORM, RESTAURANT)).toMatchObject({
-      accountType: 'restaurant',
-      restaurantName: 'Chez Fatimé',
-      neighbourhoodId: 'n-1',
-      acceptTerms: true,
-    });
-  });
-});
-
-// FEAT-046 — docs/features/FEAT-046-livreur-fin-du-plan (SPEC-046-03).
-describe('SPEC-046-03 — the site without the courier’s form', () => {
-  it('SPEC-046-03 R1, R3 — `?inscription=restaurant` is the restaurant’s; `livreur`, `client`, unknown or none, the customer’s', () => {
-    expect(siteSignupType('restaurant')).toBe('restaurant');
-    for (const asked of ['livreur', 'client', 'admin', '', null, undefined, ['livreur']]) {
-      expect(siteSignupType(asked)).toBe('customer');
-    }
-  });
-});
-
-describe('signupDoneTitle — the site draws its check (FEAT-042)', () => {
-  it('SPEC-042-04-SC03 — « Compte restaurant créé » : sans émoji', () => {
-    expect(signupDoneTitle('Chez Fatimé')).toBe('Compte restaurant créé');
-    expect(signupDoneTitle('')).not.toMatch(/\p{Extended_Pictographic}/u);
   });
 });

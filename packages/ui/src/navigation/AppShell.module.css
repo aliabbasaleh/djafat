@@ -633,15 +633,16 @@ a.status:focus-visible {
   .side[data-mid='rail'] .kbd {
     display: none;
   }
+  /* FEAT-048 (SPEC-048-06 R5): the whole column for the state, « Indisponible » fits in a wide font too. */
   .side[data-mid='rail'] .place {
     justify-content: center;
-    margin: 0 4px 6px;
+    margin: 0 0 6px;
     padding: 0;
     border: none;
   }
   .side[data-mid='rail'] .status {
     gap: 4px;
-    padding: 3px 6px;
+    padding: 3px 4px;
     overflow: hidden;
     font-size: 11px;
   }

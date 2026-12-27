@@ -20,6 +20,7 @@ import {
   type CourierField,
   type CourierFieldValues,
   type FieldChecks,
+  type HeldSession,
   type TeamSessionKeeper,
 } from '@djafat/sdk';
 import { tokens } from '@djafat/tokens';
@@ -39,7 +40,6 @@ import {
   firstBecomeStep,
   type BecomeStep,
 } from '../lib/become';
-import type { HeldSession } from '../lib/held-session';
 import { EMPTY_COURIER, signupStepFields } from '../lib/signup';
 import { takeFocus } from '../lib/take-focus';
 import { AccountCreated } from './AccountCreated';
