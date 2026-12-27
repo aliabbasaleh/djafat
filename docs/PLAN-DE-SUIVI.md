@@ -591,9 +591,12 @@ dossier de la feature citée.
       route de l'équipe qui relie une commande à sa livraison. Pendant le pilote, le support doit savoir
       qui a la commande. → F-38 (SPEC-034-03 v2)
 - [ ] **B-21** (P1) Chercher une commande par numéro ou par date dans `GET /admin/orders` (aujourd'hui :
-      l'étape et le restaurant seulement). → F-39
+      l'étape et le restaurant seulement). → F-39 **Contrat écrit le 27 déc.** ([`40`](40-contrats-console-equipe.md)
+      §2 : `code`, `from`, `to`, en heure de N'Djamena) ; le frontend peut s'y brancher, le serveur suit après les P0.
 - [ ] **B-22** (P1) L'adresse, le paiement et l'historique des états d'une commande, pour l'équipe.
-      Le numéro du paiement permettrait aussi de rapprocher un reçu à la main. → F-40, F-47
+      Le numéro du paiement permettrait aussi de rapprocher un reçu à la main. → F-40, F-47 **Contrat écrit le
+      27 déc.** ([`40`](40-contrats-console-equipe.md) §1 : `GET /admin/orders/:id` et `GET /admin/payments?orderId=`) ;
+      première des trois à faire après les P0, parce que la procédure A-19 du pilote en a besoin pour rembourser.
 - [ ] **B-23** (P1) Le nom du restaurant dans `GET /admin/orders`, ou une liste des restaurants lisible
       par le support (`GET /admin/restaurants` est réservée aux admins). → F-41
 - [ ] **B-24** (P2) Une route des nombres « à traiter » et une route des chiffres du jour. → F-43
@@ -613,7 +616,8 @@ dossier de la feature citée.
 - [ ] **B-98** (P3) Trier les listes de l'équipe côté serveur : un paramètre de tri (la colonne et le sens) sur les
       listes de l'administration (`GET /admin/users`, `/admin/restaurants`, `/admin/couriers`, `/admin/orders`) ;
       aujourd'hui, toujours les plus récentes d'abord, 20 par page. Trier dans le navigateur ne trierait que la page
-      affichée. → R-22 (FEAT-047)
+      affichée. → R-22 (FEAT-047) **Contrat écrit le 27 déc.** ([`40`](40-contrats-console-equipe.md) §3 : `sort`
+      dans une liste fermée par route, `order`) ; à faire après B-22 et B-21.
 - [ ] **B-99** (P2) Le worker prévient quand personne ne prend une course : écrire `delivery.searching_no_courier` une
       fois, quand la dernière recherche (`dispatch_max_waves`) ne trouve personne. Aujourd'hui, seule l'API l'écrit, à
       la première recherche ou après un refus ; les recherches suivantes sont celles du worker (`retrySearching`,
