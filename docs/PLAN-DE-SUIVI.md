@@ -107,6 +107,7 @@ revue : ils servent à retrouver une preuve, jamais à remplacer un numéro de t
 - **PR #67** (B-20, F-38 ; E5) : documentation seulement, ouverte le 14 déc., **en conflit avec `main`**. Y inscrire
   l'issue d'une livraison échouée après la récupération (B-88) dans le contrat « commande côté livreur ». Elle
   réécrit les lignes B-20 et F-38 de ce fichier : la rebaser sur cette version.
+  **28 déc. : fait** — issue de l'échec écrite (§12.8), §12.5 tranché, PR mise à jour depuis `main`.
 - **PR #65** (B-02) : ouverte le 13 déc., dernière mise à jour le 14 déc., **en conflit avec `main`** ; son dernier
   échec de CI est aussi le parcours dans un navigateur. **27 déc. :** à jour avec `main` (0.56.2), sans conflit ; la
   relecture a trouvé deux cas où `restore-check.sh` écrivait « OK » sans avoir fini (une requête de contrôle en
@@ -318,7 +319,10 @@ Nouveaux écrans, routes déjà là :
 
 À brancher quand le backend est prêt :
 
-- [ ] **F-38** (P0) Le livreur d'une commande dans son panneau. Attend B-20.
+- [ ] **F-38** (P0) Le livreur d'une commande dans son panneau. Attend B-20. Contrat validé
+      ([`30`](30-bloc-9-admin-operations-security.md) §12) : `courierId` sur `GET /admin/orders/:id` (route de
+      l'équipe, B-22), nom et numéro par `GET /admin/users/:id` ; l'issue d'une livraison échouée après la
+      récupération y est décrite (§12.8). Peut démarrer sans attendre l'implémentation.
 - [ ] **F-39** (P1) Chercher une commande par numéro ou par date. Attend B-21.
 - [ ] **F-40** (P1) L'adresse, le paiement et l'historique d'une commande dans son panneau. **L'écran est écrit**
       (FEAT-050, 0.57.0) sur le contrat de la PR #89 ; il paraît de lui-même quand le serveur a les deux routes.
@@ -607,6 +611,10 @@ dossier de la feature citée.
 - [ ] **B-20** (P0) Le livreur d'une commande pour l'équipe : `courierId` dans `GET /orders/:id`, ou une
       route de l'équipe qui relie une commande à sa livraison. Pendant le pilote, le support doit savoir
       qui a la commande. → F-38 (SPEC-034-03 v2)
+      **Contrat validé (PR #67, 28 déc.)** : [`30`](30-bloc-9-admin-operations-security.md) §12. `courierId`
+      réservé à l'équipe, sur `GET /admin/orders/:id` (pas sur `OrderDto`, lu aussi par le client), toujours
+      rempli après la fin de la course ; §12.8 fixe ce que l'équipe lit après un échec d'après la récupération
+      (B-88), sans rien décider de l'argent (A-15 à A-17). À implémenter avec B-22.
 - [ ] **B-21** (P1) Chercher une commande par numéro ou par date dans `GET /admin/orders` (aujourd'hui :
       l'étape et le restaurant seulement). → F-39
 - [ ] **B-22** (P1) L'adresse, le paiement et l'historique des états d'une commande, pour l'équipe.

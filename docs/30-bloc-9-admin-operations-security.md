@@ -207,3 +207,115 @@ build` (11 routes générées) + lecture de code sont les seules garanties, déc
   gestion du menu.
 - **Nouvelle (non numérotée)** : `MFA_REQUIRED_ROLES` jamais appliqué — observé, pas dans
   le périmètre de ce bloc.
+
+## 12. B-20 — le livreur d'une commande, pour l'équipe (contrat validé, pas encore implémenté)
+
+> **Statut (27–28 déc. 2026)** : contrat proposé le 14 déc. ; le point ouvert du §12.5 est **tranché**
+> (champ réservé à l'équipe, sur la route de l'équipe) et l'issue d'une livraison échouée après la
+> récupération est écrite (§12.8), comme le demande `docs/PLAN-DE-SUIVI.md` (étape 2 du plan). Répond à
+> **B-20** (P0) et nourrit **F-38** (`SPEC-034-03` v2, le panneau d'une commande dans la console). Le frontend
+> l'a relu et accepté (« oui pour `courierId` dans `GET /admin/orders/:id` »).
+
+### 12.1 Le besoin
+
+Pendant le pilote, le support doit savoir **qui porte une commande** sans accès à la base.
+Aujourd'hui : `OrderDto` (`GET /orders/:id`, servi à la fois au client et à l'équipe par
+`OrdersService.getOrderFor`) n'a pas de champ livreur, et aucune route de l'équipe ne relie
+une commande à sa livraison — `SPEC-034-03` (R1, SC01) l'attend explicitement depuis sa v2.
+
+### 12.2 Les relations existantes (lues dans le code, jamais supposées)
+
+- `Order` 1–1 `Delivery` (`deliveries.order_id`, unique) ; `Delivery.courier_id` (nullable)
+  est LE lien d'affectation — il n'existe **pas** de table `OrderAssignment` dans ce dépôt
+  (le mandat nomme un concept générique ; ici il se traduit par cette seule colonne).
+- `Courier` est 1–1 avec `User` (`courier_id = users.id`), jamais de colonnes livreur sur
+  `User` lui-même (`users.service.ts`).
+- Un canal DAG-compliant existe **déjà**, construit pour une tout autre raison
+  (`realtime`, autoriser la connexion à la room `order:{id}`) : `DELIVERY_TRACKING_PORT`
+  (`common/ports/delivery-tracking.port.ts`) expose
+  `getAssignedCourierUserIdByOrder(orderId): Promise<string | null>` — nul si aucune
+  livraison n'existe encore ou si aucun livreur n'y est affecté, jamais une levée
+  `NotFound`. `orders.service.ts` l'utilise déjà, résolu paresseusement via `ModuleRef`
+  (même raison que pour `ORDER_AMOUNT_PORT` : `DeliveriesService` injecte déjà un port
+  d'`orders`, l'injecter en retour au niveau du constructeur fermerait un cycle de DI).
+
+### 12.3 Le contrat — `courierId` sur la route de l'équipe, pas sur `OrderDto`
+
+- **Route** : `GET /v1/admin/orders/:id`, la lecture d'une commande pour l'équipe (B-22, contrat dans
+  `docs/40-contrats-console-equipe.md`, PR #89). **`GET /v1/orders/:id` ne change pas** : sa réponse reste celle
+  que lit aussi le client.
+- **Rôles** : ceux de cette route, `admin`, `super_admin`, `support`, `finance` (`orders:read`).
+- **Champ** : `courierId: string | null`, résolu par
+  `DELIVERY_TRACKING_PORT.getAssignedCourierUserIdByOrder(orderId)`, le port qui existe déjà (§12.2). Il lit
+  `deliveries.courier_id` : le module `orders` n'importe pas `deliveries` (DAG inchangé).
+- **Aucun livreur** (pas encore de livraison, ou une livraison qui cherche encore) : `courierId: null`. Jamais
+  une erreur, jamais un champ absent.
+- **Un livreur est ou a été affecté** : son `users.id`. Le champ **reste rempli après la fin de la course**,
+  qu'elle soit livrée, échouée ou annulée après l'affectation (`deliveries.courier_id` n'est pas effacé) :
+  l'équipe doit pouvoir dire qui avait la commande, surtout quand elle a mal fini (§12.8).
+- **Commande inexistante** : 404 `NOT_FOUND`, comme le reste de cette route.
+
+### 12.4 Nom et numéro du livreur
+
+Le panneau appelle `GET /v1/admin/users/:id` avec ce `courierId`, comme il le fait pour le client. Rien à
+ajouter côté serveur pour `admin`, `super_admin` et `support`. **Limite connue** : `finance` n'a pas
+`GET /admin/users/:id` ; elle voit le `courierId`, pas le nom. Ce n'est pas bloquant pour ce que fait la
+finance (rembourser, rapprocher) ; si l'équipe en a besoin, ajouter `courier: { fullName, phone }` à
+`GET /admin/orders/:id`, comme `customer`, dans le même contrat (PR #89).
+
+### 12.5 Décision : champ réservé à l'équipe
+
+Le 14 déc., deux options étaient ouvertes : un `courierId` sur `OrderDto`, partagé avec le client, ou un
+champ réservé à l'équipe. **Retenu : réservé à l'équipe, sur `GET /admin/orders/:id`.** Raisons :
+
+- la route de l'équipe existe dans le contrat B-22 et ses rôles sont déjà ceux qui doivent voir ce champ ;
+  aucune branche « selon qui appelle » dans `getOrderFor`, partagée avec le client ;
+- le client n'en a pas besoin : son suivi en direct lui dit déjà si un livreur porte sa commande ;
+- une donnée de moins dans une réponse lue par le client.
+
+### 12.6 Audit
+
+Aucune règle d'audit nouvelle : c'est une lecture, comme celle que l'équipe fait déjà du client par
+`GET /admin/users/:id`.
+
+### 12.7 Implémentation
+
+Avec B-22 (`GET /admin/orders/:id`), dans la même branche : un appel au port déjà résolu par `orders.service.ts`
+(`ModuleRef`, même raison que pour `ORDER_AMOUNT_PORT`). Tests attendus : sans livraison → `null` ; livreur
+affecté → son id ; course livrée, échouée après la récupération, ou annulée après l'affectation → toujours son
+id ; rôle client → 403 sur la route de l'équipe.
+
+### 12.8 L'issue d'une livraison échouée après la récupération (B-88)
+
+Ce que l'équipe doit lire quand le livreur déclare l'échec **après** avoir récupéré la commande (porte fermée,
+client injoignable, adresse introuvable, code refusé).
+
+**Aujourd'hui (code de `main`, lu le 28 déc.)**
+
+- Le livreur peut déclarer l'échec depuis `picked_up` et `on_the_way` : la livraison passe à `failed`
+  (`packages/core/src/delivery/state-machine.ts`).
+- La commande ne suit **pas** : ses deux transitions système vers `cancelled` (`delivery_cancelled_or_failed`)
+  ne partent que de `ready` et `courier_assigned` (`packages/core/src/order/state-machine.ts`, dette notée
+  dans le commentaire) ; la réaction `@OnEvent('delivery.failed')` d'`orders.service.ts` est refusée par la
+  machine à états. La commande reste donc `picked_up` ou `on_the_way` pour le client, le restaurant et la
+  console.
+- Rien n'est écrit dans l'historique de la commande, et aucun remboursement ne part (il n'agit que sur une
+  commande `cancelled` ou `rejected`).
+
+**Ce que verra l'équipe une fois B-88 livré** (contrat de lecture, fixé ici pour que F-38 et F-84 le prévoient) :
+
+- `status` : `cancelled`. La commande suit la livraison par une transition système, depuis `picked_up` et
+  `on_the_way`.
+- `history` (contrat B-22) : une entrée de `on_the_way` (ou `picked_up`) vers `cancelled`, avec
+  `actorRole: "system"` et `reason: "delivery.failed"`. Le motif donné par le livreur reste sur la livraison
+  (alertes de la console, FEAT-049).
+- `courierId` : **toujours celui du livreur** qui a déclaré l'échec (§12.3).
+- `amountToCollect` (côté livreur, B-10) : `null`, puisque la commande n'est plus en cours de livraison.
+- L'équipe peut aussi annuler elle-même une commande `picked_up` ou `on_the_way`, avec un motif et la double
+  authentification (B-88 point 1).
+
+**Ce qui n'est pas décidé, et que ce contrat ne fixe pas** : ce que devient l'argent. Remboursement d'un
+paiement d'avance (A-16), part du restaurant pour un plat préparé (A-17), espèces jamais encaissées et qui
+supporte la perte (A-15). Tant que ces décisions manquent, la console doit afficher la commande annulée
+**sans** annoncer de remboursement : elle lit l'état réel des paiements (`GET /admin/payments?orderId=`,
+contrat B-22), jamais une déduction faite à partir du statut.
