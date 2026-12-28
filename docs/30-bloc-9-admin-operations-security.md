@@ -267,6 +267,7 @@ finance (rembourser, rapprocher) ; si l'équipe en a besoin, ajouter `courier: {
 
 Le 14 déc., deux options étaient ouvertes : un `courierId` sur `OrderDto`, partagé avec le client, ou un
 champ réservé à l'équipe. **Retenu : réservé à l'équipe, sur `GET /admin/orders/:id`.** Raisons :
+
 - la route de l'équipe existe dans le contrat B-22 et ses rôles sont déjà ceux qui doivent voir ce champ ;
   aucune branche « selon qui appelle » dans `getOrderFor`, partagée avec le client ;
 - le client n'en a pas besoin : son suivi en direct lui dit déjà si un livreur porte sa commande ;
@@ -290,6 +291,7 @@ Ce que l'équipe doit lire quand le livreur déclare l'échec **après** avoir r
 client injoignable, adresse introuvable, code refusé).
 
 **Aujourd'hui (code de `main`, lu le 28 déc.)**
+
 - Le livreur peut déclarer l'échec depuis `picked_up` et `on_the_way` : la livraison passe à `failed`
   (`packages/core/src/delivery/state-machine.ts`).
 - La commande ne suit **pas** : ses deux transitions système vers `cancelled` (`delivery_cancelled_or_failed`)
@@ -301,10 +303,11 @@ client injoignable, adresse introuvable, code refusé).
   commande `cancelled` ou `rejected`).
 
 **Ce que verra l'équipe une fois B-88 livré** (contrat de lecture, fixé ici pour que F-38 et F-84 le prévoient) :
+
 - `status` : `cancelled`. La commande suit la livraison par une transition système, depuis `picked_up` et
   `on_the_way`.
-- `history` (contrat B-22) : une entrée `{ fromStatus: "on_the_way" (ou "picked_up"), toStatus: "cancelled",
-  actorRole: "system", reason: "delivery.failed", at }`. Le motif donné par le livreur reste sur la livraison
+- `history` (contrat B-22) : une entrée de `on_the_way` (ou `picked_up`) vers `cancelled`, avec
+  `actorRole: "system"` et `reason: "delivery.failed"`. Le motif donné par le livreur reste sur la livraison
   (alertes de la console, FEAT-049).
 - `courierId` : **toujours celui du livreur** qui a déclaré l'échec (§12.3).
 - `amountToCollect` (côté livreur, B-10) : `null`, puisque la commande n'est plus en cours de livraison.
