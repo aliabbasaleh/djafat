@@ -101,6 +101,9 @@ revue : ils servent à retrouver une preuve, jamais à remplacer un numéro de t
   (`orders.service.ts`, `payments.service.ts`, `deliveries.service.ts`, `mobile-money-receipts.service.ts`) et
   ajoute une réaction **en mémoire**, `payment.door_claimed` : la rendre durable ou transactionnelle avant de la
   fusionner (même défaut qu'`ARCH-01`), pour ne pas en ajouter une de plus.
+  **27 déc. : fait sur la PR (0.58.0)** — la déclaration et l'événement `payment.door_claimed` partent dans la même
+  transaction (boîte d'envoi) ; `orders` le traite aussi depuis le relais, une seule marque par paiement (ligne de la
+  commande verrouillée). Mise à jour depuis `main` (0.57.0). Reste : CI verte sur Linux et Windows, puis la fusion.
 - **PR #67** (B-20, F-38 ; E5) : documentation seulement, ouverte le 14 déc., **en conflit avec `main`**. Y inscrire
   l'issue d'une livraison échouée après la récupération (B-88) dans le contrat « commande côté livreur ». Elle
   réécrit les lignes B-20 et F-38 de ce fichier : la rebaser sur cette version.
@@ -570,7 +573,7 @@ dossier de la feature citée.
 
 - [ ] **B-10** (P0) Le montant en espèces à encaisser chez le client, dans la course (`DeliveryContext`).
       Sans lui, le livreur ne sait pas combien demander, alors que les espèces sont le paiement principal
-      du pilote. → F-53 (FEAT-033-Q15) **En cours (13 déc.) : PR #61, branche `feat/b10-cod-amount-to-collect`** — `DeliveryContext.amountToCollect` (montant ou `null`), calculé par le serveur. Avant la fusion : ajouter `amountToCollect: null` au contexte de `apps/courier/lib/offer.spec.ts` (sinon la vérification des types de l'application livreur échoue, constat `TEST-12`), et la mettre à jour depuis `main` en prenant la version suivante (elle annonce 0.41.0, `main` est en 0.42.x).
+      du pilote. → F-53 (FEAT-033-Q15) **En cours (13 déc.) : PR #61, branche `feat/b10-cod-amount-to-collect`** — `DeliveryContext.amountToCollect` (montant ou `null`), calculé par le serveur. Avant la fusion : ajouter `amountToCollect: null` au contexte de `apps/courier/lib/offer.spec.ts` (sinon la vérification des types de l'application livreur échoue, constat `TEST-12`), et la mettre à jour depuis `main` en prenant la version suivante (elle annonce 0.41.0, `main` est en 0.42.x). **27 déc.** : `offer.spec.ts` a déjà `amountToCollect: null` ; PR mise à jour depuis `main` en 0.58.0, `payment.door_claimed` rendu durable (voir « Pull requests qui bloquent des P0 »).
 - [ ] **B-11** (P1) Une route « arrivé au restaurant » (l'état `courier_arrived_restaurant` existe déjà).
       Aujourd'hui le serveur refuse l'échec avant la récupération : aucun problème ne peut se signaler
       avant. → F-54 (FEAT-033-Q28) **Revue du 23 déc. (E8) :** même zone, autre impasse — un livreur qui a accepté

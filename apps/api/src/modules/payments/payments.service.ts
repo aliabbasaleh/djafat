@@ -432,6 +432,42 @@ export class PaymentsService {
     return { paymentId: payment.id, orderId: payment.order_id };
   }
 
+  /**
+   * B-10: records the customer's door declaration (`settleAtDoor`) on the
+   * payment AND the `payment.door_claimed` outbox row in ONE transaction, so
+   * the fact `orders` needs can never be lost between the two: if the API
+   * stops right after the commit, the outbox relay still delivers it (at
+   * least once, `RELAYED_DOMAIN_EVENT`). The payment stays `pending`.
+   */
+  async recordDoorClaim(
+    payment: { id: string; orderId: string },
+    metadata: Prisma.InputJsonValue,
+  ): Promise<void> {
+    await this.prisma.$transaction(async (tx) => {
+      await tx.payment.update({ where: { id: payment.id }, data: { metadata } });
+      await this.outbox.enqueue(tx, {
+        aggregate: 'payment',
+        aggregateId: payment.id,
+        eventType: 'payment.door_claimed',
+        payload: { paymentId: payment.id, orderId: payment.orderId },
+      });
+    });
+  }
+
+  /**
+   * B-10: the fast, same-process half of `payment.door_claimed` — call AFTER
+   * `recordDoorClaim` committed. `orders` needs this to stop showing cash to
+   * collect on this order (DAG: it reacts to the event, never reads
+   * `payments`' tables, same as `payment.succeeded`). Losing this emit is
+   * harmless: the relayed outbox row triggers the same idempotent reaction.
+   */
+  emitDoorClaimed(outcome: { paymentId: string; orderId: string }): void {
+    this.events.emit('payment.door_claimed', {
+      paymentId: outcome.paymentId,
+      orderId: outcome.orderId,
+    });
+  }
+
   /** Fast, same-process reaction — call AFTER commit (docs/05 §5.4). */
   emitSucceeded(outcome: { paymentId: string; orderId: string }): void {
     this.events.emit('payment.succeeded', {
