@@ -343,3 +343,37 @@ test('SPEC-048-06-SC02 (FEAT-048-AC07) — chaque page de la console, ouverte à
   }
   expect(found).toEqual([]);
 });
+
+// Last: it spends the shared session's refresh token (its access token stays good for the other files).
+test('FE-19 — le direct coupé, la session expirée entre-temps (l’ordinateur en veille) : le serveur refuse la reconnexion, la console renouvelle la session et revient « En direct » sans recharger', async ({
+  browser,
+}) => {
+  const context = await signedInContext(browser, 'restaurant', owner, { viewport: COMPUTER });
+  try {
+    const page = await context.newPage();
+    const sockets = [];
+    const answers = [];
+    await page.routeWebSocket(/\/socket\.io\//, (socket) => {
+      sockets.push(socket);
+      const server = socket.connectToServer();
+      server.onMessage((message) => {
+        answers.push(String(message));
+        socket.send(message);
+      });
+    });
+    await page.goto('/restaurant');
+    const main = page.getByRole('main');
+    await expect(main.getByText('En direct', { exact: true })).toBeVisible();
+
+    await page.evaluate(() => {
+      window.localStorage.setItem('djafat.restaurant.access', 'un-jeton-expire');
+    });
+    await sockets[0].close({ code: 1012 });
+    await expect(main.getByText('En direct', { exact: true })).toHaveCount(0);
+    // Socket.IO's own words: `44/rt` refuses the namespace. The real server's answer.
+    await expect.poll(() => answers.some((answer) => answer.startsWith('44/rt'))).toBe(true);
+    await expect(main.getByText('En direct', { exact: true })).toBeVisible({ timeout: 20_000 });
+  } finally {
+    await context.close();
+  }
+});

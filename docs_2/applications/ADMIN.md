@@ -76,6 +76,10 @@ Observed with the SDK defect worked around in the browser, except where marked C
   « Livreurs en ligne » on the home page (R-21); Ctrl K search over users and restaurants (R-23); an offline banner;
   every page measured at 7 widths by the browser suite (R-25). The table above predates it. Waiting on the owner:
   server sorting (B-98), refunds from the order panel (B-22), orders in the search (B-21).
+- _(added 2026-12-27, sync S-134)_ **On `main` since PR #88 (`f1ab843`, 0.56.0, FEAT-049), RUN:** the delivery alerts, for
+  administrators and support: a bar on every page for an order « Prête » for 5 minutes without a courier and for a failed
+  delivery (kept in the browser until « Vu »), a sound that can be muted. A failure while no page of the console is open is
+  not shown.
 
 ## 4. Outstanding tasks
 

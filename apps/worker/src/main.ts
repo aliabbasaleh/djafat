@@ -3,7 +3,7 @@ import IORedis from 'ioredis';
 import type { OutboxEnvelope } from '@djafat/types';
 import { DOMAIN_EVENT_STREAM, DOMAIN_EVENT_STREAM_MAXLEN } from '@djafat/types';
 import { env, logger } from './logger';
-import { pool } from './db';
+import { logDbError, pool } from './db';
 import { makeOutboxRelayProcessor } from './processors/outbox-relay.processor';
 import { makeOrderExpiryProcessor } from './processors/order-expiry.processor';
 import { makeOrderConfirmationTimeoutProcessor } from './processors/order-confirmation-timeout.processor';
@@ -57,32 +57,44 @@ async function bootstrap(): Promise<void> {
   ];
 
   for (const w of workers) {
-    w.on('failed', (job, err) =>
-      logger.error({ queue: w.name, jobId: job?.id, err }, 'job failed'),
-    );
+    // A tick that lost the database is logged as a warning (the next tick is
+    // the retry); any other failure stays an error.
+    w.on('failed', (job, err) => logDbError(err, 'job failed', { queue: w.name, jobId: job?.id }));
+    // BullMQ emits 'error' for its own Redis and run-loop failures; with no
+    // listener, Node would turn that into an uncaught exception and stop every queue.
+    w.on('error', (err) => logger.error({ queue: w.name, err }, 'worker error'));
     w.on('completed', (job) => logger.debug({ queue: w.name, jobId: job.id }, 'job completed'));
   }
 
   // Repeatable jobs — cadence lives here; TTLs/thresholds live in platform_settings.
-  const outboxQueue = new Queue('outbox-relay', { connection });
+  // Each queue gets its 'error' listener before its first command, for the
+  // same reason as the workers above.
+  const newQueue = (name: string): Queue => {
+    const q = new Queue(name, { connection });
+    q.on('error', (err) => logger.error({ queue: name, err }, 'queue error'));
+    return q;
+  };
+  const outboxQueue = newQueue('outbox-relay');
   await outboxQueue.add('tick', {}, { repeat: { every: 2_000 }, removeOnComplete: 50 });
 
-  const expiryQueue = new Queue('order-expiry', { connection });
+  const expiryQueue = newQueue('order-expiry');
   await expiryQueue.add('tick', {}, { repeat: { every: 30_000 }, removeOnComplete: 20 });
 
   // ORD-02: placed orders nobody confirmed within
   // platform_settings['order_confirmation_timeout_seconds'] are cancelled (and
   // refunded by the API, PAY-04). A 30 s tick against a 15 min default.
-  const confirmationQueue = new Queue('order-confirmation-timeout', { connection });
+  const confirmationQueue = newQueue('order-confirmation-timeout');
   await confirmationQueue.add('tick', {}, { repeat: { every: 30_000 }, removeOnComplete: 20 });
 
-  const assertQueue = new Queue('ledger-assert', { connection });
+  const assertQueue = newQueue('ledger-assert');
   await assertQueue.add('tick', {}, { repeat: { every: 3_600_000 }, removeOnComplete: 10 });
 
   // Offers expire on a 30s default (platform_settings['offer_timeout_seconds'])
   // — a 10s tick keeps expiry snappy without hammering the DB (docs/25 §15, §42).
-  const dispatchQueue = new Queue('dispatch-retry', { connection });
+  const dispatchQueue = newQueue('dispatch-retry');
   await dispatchQueue.add('tick', {}, { repeat: { every: 10_000 }, removeOnComplete: 50 });
+
+  const queues = [outboxQueue, expiryQueue, confirmationQueue, assertQueue, dispatchQueue];
 
   logger.info(
     {
@@ -99,13 +111,7 @@ async function bootstrap(): Promise<void> {
 
   const shutdown = async (): Promise<void> => {
     logger.info('worker shutting down');
-    await Promise.allSettled([
-      ...workers.map((w) => w.close()),
-      outboxQueue.close(),
-      expiryQueue.close(),
-      assertQueue.close(),
-      dispatchQueue.close(),
-    ]);
+    await Promise.allSettled([...workers.map((w) => w.close()), ...queues.map((q) => q.close())]);
     await Promise.allSettled([connection.quit(), publisherConnection.quit(), pool.end()]);
     process.exit(0);
   };

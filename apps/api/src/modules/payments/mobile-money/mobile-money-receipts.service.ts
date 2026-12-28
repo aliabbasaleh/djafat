@@ -270,16 +270,17 @@ export class MobileMoneyReceiptsService {
     }
     const payerPhone = this.normalizePhone(input.payerPhone);
     const transactionRef = input.transactionRef ?? null;
-    await this.prisma.payment.update({
-      where: { id: payment.id },
-      data: {
-        metadata: {
-          ...asRecord(payment.metadata),
-          doorWallet: input.providerCode,
-          transferClaim: { transactionRef, payerPhone, at: new Date().toISOString() },
-        } as Prisma.InputJsonValue,
-      },
-    });
+    // B-10: tell `orders` right away, not only once the transfer is matched —
+    // the courier's app must stop showing cash to collect from this moment.
+    // The declaration and its `payment.door_claimed` outbox row commit
+    // together (durable, relayed at least once); the emit after it is only
+    // the fast path.
+    await this.payments.recordDoorClaim(payment, {
+      ...asRecord(payment.metadata),
+      doorWallet: input.providerCode,
+      transferClaim: { transactionRef, payerPhone, at: new Date().toISOString() },
+    } as Prisma.InputJsonValue);
+    this.payments.emitDoorClaimed({ paymentId: payment.id, orderId: payment.orderId });
     const asWallet = { ...payment, providerCode: input.providerCode };
     const decision = decideTransferMatch(
       this.toPending(asWallet),
