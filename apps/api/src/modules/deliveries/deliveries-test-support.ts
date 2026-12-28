@@ -955,6 +955,8 @@ export function fakeOrderAmountPort(courierFeeInPool = true): OrderAmountPort {
     currency: 'XAF',
     courierFee: money(1200n, 'XAF'),
     courierFeeInPool,
+    amountToCollect: null,
+    doorTransferDeclared: false,
     pickup: PICKUP,
     dropoff: DROPOFF,
     restaurantName: 'Test Restaurant',

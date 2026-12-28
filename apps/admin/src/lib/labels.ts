@@ -52,7 +52,9 @@ export const PAYOUT_STATUS: Words = {
 
 export const REFUND_STATUS: Words = {
   pending: 'À envoyer',
+  processing: 'En cours',
   failed: 'Refusé par l’opérateur',
+  succeeded: 'Envoyé',
   completed: 'Envoyé',
 };
 

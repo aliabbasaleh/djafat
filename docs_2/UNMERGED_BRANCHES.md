@@ -388,7 +388,8 @@ again onto `b1f49ea` as `93d96b5` (« 0.44.3 », scripts unchanged): every check
 _(updated 2026-12-18, sync S-105)_ `5a993e6` (2026-12-14, « 0.44.4 »): the restore check's interruption test proven on
 a real Linux kernel (`infra/deploy/test/test-restore-check.sh`, a 13 MB dump, SIGTERM during `pg_restore`: lock and
 scratch database removed, `FAIL` written). Its browser job fails at night ([`TEST-13`](FINDINGS.md#test-13)); the rest
-green.
+green. _(updated 2026-12-27, sync S-135)_ `207409a` takes `main` (0.56.0) in and calls itself 0.56.2, no conflict;
+`6a4de4e` stops `restore-check.sh` from writing `OK` after a failed query or a signal (scenarios 9 and 10; read, not run).
 
 _(added 2026-12-18, sync S-105)_ **`feat/b20-courier-order-contract`, new (the owner, 2026-12-15), PR #67** — BRANCH,
 read: `2bc64aa` from `b1f49ea` (4 files, « 0.44.2 »), documentation only. The B-20 contract
@@ -563,7 +564,14 @@ itself 0.53.2, while `main` is at 0.54.1: a trial merge conflicts in `package.js
 version). Evidence BRANCH: read, not run. _(updated 2026-12-27, sync S-131: `82693a7` takes `main` in and calls itself
 0.54.2, no conflict left, the worker's code unchanged; pull request #86, its CI, Windows and Security checks passed on
 GitHub; not run by us.)_ _(updated 2026-12-27, sync S-133: `573be85` takes `main` (0.55.2) in and calls itself 0.55.3,
-the worker's code unchanged, no conflict; its checks passed, the browser journey still running when read.)_
+the worker's code unchanged, no conflict; its checks passed, the browser journey still running when read.)_ _(updated 2026-12-27, sync S-134: `main` is at 0.56.0; a
+trial merge conflicts in `package.json` and `docs/ROADMAP.md` only, the version.)_ _(updated 2026-12-27, sync S-135:
+`efcd6ed` takes `main` (0.56.0) in and calls itself 0.56.1, no conflict, the worker's code unchanged; its checks passed.)_
+
+_(added 2026-12-27, sync S-135)_ **`docs/admin-contracts-b21-b22-b98`, new (the owner, 2026-12-27), PR #89** — BRANCH,
+read: `4b681bc` from `f1ab843` (4 files, « 0.56.3 »), documentation only. `docs/40-contrats-console-equipe.md`: the
+contract of the admin order panel (B-22), of the search of orders by code and by day (B-21) and of the sorting of the four
+staff lists (B-98). The routes do not exist yet.
 
 ## 4. Options
 

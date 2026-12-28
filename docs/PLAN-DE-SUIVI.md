@@ -101,6 +101,9 @@ revue : ils servent à retrouver une preuve, jamais à remplacer un numéro de t
   (`orders.service.ts`, `payments.service.ts`, `deliveries.service.ts`, `mobile-money-receipts.service.ts`) et
   ajoute une réaction **en mémoire**, `payment.door_claimed` : la rendre durable ou transactionnelle avant de la
   fusionner (même défaut qu'`ARCH-01`), pour ne pas en ajouter une de plus.
+  **27 déc. : fait sur la PR (0.58.0)** — la déclaration et l'événement `payment.door_claimed` partent dans la même
+  transaction (boîte d'envoi) ; `orders` le traite aussi depuis le relais, une seule marque par paiement (ligne de la
+  commande verrouillée). Mise à jour depuis `main` (0.57.0). Reste : CI verte sur Linux et Windows, puis la fusion.
 - **PR #67** (B-20, F-38 ; E5) : documentation seulement, ouverte le 14 déc., **en conflit avec `main`**. Y inscrire
   l'issue d'une livraison échouée après la récupération (B-88) dans le contrat « commande côté livreur ». Elle
   réécrit les lignes B-20 et F-38 de ce fichier : la rebaser sur cette version.
@@ -181,6 +184,10 @@ nouvel écran ajoute sa fonction au SDK (`packages/sdk`) : jamais d'appel direct
 - [x] **F-02** (P0) Vérifier dans un navigateur qu'une session dure plus de 15 minutes sans se couper
       (audit `FE-02`, tâche T-207 : la correction est sur `main`, sa vérification dans le navigateur
       n'a pas été faite). **Fait (13 déc.)** : vérifié dans Chrome, jetons de 900 s, quatre applications ouvertes 18 min (tableau du restaurant, console admin, application livreur, page d'une commande du site) : chacune renouvelle sa session vers 14 min sans renvoi à la connexion et rouvre sa connexion en direct ; après le renouvellement, une nouvelle commande arrive sur le tableau, l'annulation d'une commande sur la page du client, la liste des commandes se relit dans l'admin, et une offre plein écran arrive au livreur (vu avec des jetons de 60 s). Audit `FE-02` résolu.
+      **Complété le 27 déc. (0.56.4, audit `FE-19`) :** un cas manquait, le téléphone ou l'ordinateur en veille plus de
+      15 minutes. Le serveur refuse alors la reconnexion en direct, et la page de la commande comme le tableau du
+      restaurant ne la reprenaient jamais. Corrigé pour le site et la console restaurant (la console admin l'avait déjà).
+      L'application livreur et l'application client Expo gardent l'ancien code : lu, pas essayé.
 - [ ] **F-03** (P0) Mettre les textes définitifs dans `/conditions`, `/confidentialite`, `/a-propos` et
       `/contact` (textes provisoires aujourd'hui). Attend A-08.
 - [x] **F-04** (P1) Finir la vérification du message anglais « Failed to fetch » (audit `FE-15` :
@@ -285,7 +292,8 @@ Nouveaux écrans, routes déjà là :
 - [ ] **F-49** (P2) Marquer un SMS mis de côté comme traité, ou le relier au reçu saisi. Attend B-81.
 - [ ] **F-34** (P2) Rembourser un paiement depuis le panneau d'une commande (`POST /payments/:id/refund`,
       rôles finance et admin). Attend B-22 : le panneau d'une commande n'a pas le numéro du paiement à rembourser
-      (FEAT-047, 27 déc.).
+      (FEAT-047, 27 déc.). Depuis la 0.57.0 (FEAT-050), le panneau lit les paiements, sans bouton : à vérifier
+      avant, `POST /payments/:id/refund` refuse les portefeuilles marchands (`refund: false`, réponse 409).
 - [ ] **F-35** (P2) Saisir le relevé d'un opérateur dans Finance (`POST /admin/settlements` : ce que
       l'opérateur dit avoir versé sur une période, comparé au grand livre).
 - [x] **F-36** (P2) Désactiver sa double authentification et « Se déconnecter de tous les appareils »
@@ -309,7 +317,9 @@ Nouveaux écrans, routes déjà là :
 
 - [ ] **F-38** (P0) Le livreur d'une commande dans son panneau. Attend B-20.
 - [ ] **F-39** (P1) Chercher une commande par numéro ou par date. Attend B-21.
-- [ ] **F-40** (P1) L'adresse, le paiement et l'historique d'une commande dans son panneau. Attend B-22.
+- [ ] **F-40** (P1) L'adresse, le paiement et l'historique d'une commande dans son panneau. **L'écran est écrit**
+      (FEAT-050, 0.57.0) sur le contrat de la PR #89 ; il paraît de lui-même quand le serveur a les deux routes.
+      Attend B-22 : à essayer avec le vrai serveur, puis à cocher.
 - [ ] **F-41** (P1) Le nom du restaurant dans la liste des commandes, aussi pour le support. Attend B-23.
 - [ ] **F-42** (P1) « Paramètres » : le mobile money et les contacts enregistrés pour de vrai.
       Attend B-26.
@@ -563,7 +573,7 @@ dossier de la feature citée.
 
 - [ ] **B-10** (P0) Le montant en espèces à encaisser chez le client, dans la course (`DeliveryContext`).
       Sans lui, le livreur ne sait pas combien demander, alors que les espèces sont le paiement principal
-      du pilote. → F-53 (FEAT-033-Q15) **En cours (13 déc.) : PR #61, branche `feat/b10-cod-amount-to-collect`** — `DeliveryContext.amountToCollect` (montant ou `null`), calculé par le serveur. Avant la fusion : ajouter `amountToCollect: null` au contexte de `apps/courier/lib/offer.spec.ts` (sinon la vérification des types de l'application livreur échoue, constat `TEST-12`), et la mettre à jour depuis `main` en prenant la version suivante (elle annonce 0.41.0, `main` est en 0.42.x).
+      du pilote. → F-53 (FEAT-033-Q15) **En cours (13 déc.) : PR #61, branche `feat/b10-cod-amount-to-collect`** — `DeliveryContext.amountToCollect` (montant ou `null`), calculé par le serveur. Avant la fusion : ajouter `amountToCollect: null` au contexte de `apps/courier/lib/offer.spec.ts` (sinon la vérification des types de l'application livreur échoue, constat `TEST-12`), et la mettre à jour depuis `main` en prenant la version suivante (elle annonce 0.41.0, `main` est en 0.42.x). **27 déc.** : `offer.spec.ts` a déjà `amountToCollect: null` ; PR mise à jour depuis `main` en 0.58.0, `payment.door_claimed` rendu durable (voir « Pull requests qui bloquent des P0 »).
 - [ ] **B-11** (P1) Une route « arrivé au restaurant » (l'état `courier_arrived_restaurant` existe déjà).
       Aujourd'hui le serveur refuse l'échec avant la récupération : aucun problème ne peut se signaler
       avant. → F-54 (FEAT-033-Q28) **Revue du 23 déc. (E8) :** même zone, autre impasse — un livreur qui a accepté
@@ -593,7 +603,8 @@ dossier de la feature citée.
 - [ ] **B-21** (P1) Chercher une commande par numéro ou par date dans `GET /admin/orders` (aujourd'hui :
       l'étape et le restaurant seulement). → F-39
 - [ ] **B-22** (P1) L'adresse, le paiement et l'historique des états d'une commande, pour l'équipe.
-      Le numéro du paiement permettrait aussi de rapprocher un reçu à la main. → F-40, F-47
+      Le numéro du paiement permettrait aussi de rapprocher un reçu à la main. Contrat : PR #89 ; l'écran l'attend
+      déjà (FEAT-050). → F-40, F-47
 - [ ] **B-23** (P1) Le nom du restaurant dans `GET /admin/orders`, ou une liste des restaurants lisible
       par le support (`GET /admin/restaurants` est réservée aux admins). → F-41
 - [ ] **B-24** (P2) Une route des nombres « à traiter » et une route des chiffres du jour. → F-43
