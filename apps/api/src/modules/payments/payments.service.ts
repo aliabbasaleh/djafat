@@ -695,18 +695,6 @@ export class PaymentsService {
     const requested = money(input.amount.minor, input.amount.currency);
     assertPositive(requested);
 
-    const priorRows = await this.prisma.$queryRaw<Array<{ total: bigint }>>`
-      SELECT COALESCE(SUM(amount_minor), 0)::bigint AS total FROM refunds
-      WHERE payment_id = ${id}::uuid AND status = 'succeeded'
-    `;
-    const remaining = payment.amountMinor - priorRows[0]!.total;
-    if (requested.minor > remaining) {
-      throw new ConflictException({
-        code: 'REFUND_EXCEEDS_PAYMENT',
-        message: `Refund of ${requested.minor} exceeds the refundable remainder (${remaining}) on payment ${id}.`,
-      });
-    }
-
     const provider = this.registry.get(payment.providerCode);
     const caps = provider.getCapabilities();
     if (!caps.refund) {
@@ -715,23 +703,39 @@ export class PaymentsService {
         message: `Provider "${payment.providerCode}" does not support refunds.`,
       });
     }
-    if (requested.minor < remaining && !caps.partialRefund) {
-      throw new ConflictException({
-        code: 'PAYMENT_METHOD_UNAVAILABLE',
-        message: `Provider "${payment.providerCode}" does not support partial refunds.`,
-      });
-    }
 
-    const refund = await this.prisma.refund.create({
-      data: {
-        paymentId: id,
-        amountMinor: requested.minor,
-        currency: requested.currency,
-        reason: input.reason,
-        status: 'pending',
-        idempotencyKey,
-        requestedBy,
-      },
+    // B-101: the remainder is checked and the refund row created under ONE
+    // lock on the payment row, and what is already engaged (`pending`,
+    // `processing`) counts as much as what succeeded. Without both, two
+    // requests could each read the whole remainder and each send it to the
+    // provider; the `refunds_guard_over_refund` trigger only stops the second
+    // when it is recorded as succeeded — after the money left. Same rule and
+    // lock as the automatic refund (`OrderRefundsService.createRefundOnce`).
+    const refund = await this.prisma.$transaction(async (tx) => {
+      const remaining = await this.lockRefundableRemainder(tx, payment.id, payment.amountMinor);
+      if (requested.minor > remaining) {
+        throw new ConflictException({
+          code: 'REFUND_EXCEEDS_PAYMENT',
+          message: `Refund of ${requested.minor} exceeds the refundable remainder (${remaining}) on payment ${id}.`,
+        });
+      }
+      if (requested.minor < remaining && !caps.partialRefund) {
+        throw new ConflictException({
+          code: 'PAYMENT_METHOD_UNAVAILABLE',
+          message: `Provider "${payment.providerCode}" does not support partial refunds.`,
+        });
+      }
+      return tx.refund.create({
+        data: {
+          paymentId: id,
+          amountMinor: requested.minor,
+          currency: requested.currency,
+          reason: input.reason,
+          status: 'pending',
+          idempotencyKey,
+          requestedBy,
+        },
+      });
     });
 
     let result;
@@ -761,14 +765,13 @@ export class PaymentsService {
       try {
         await this.finalizeRefundSuccess(refund.id);
       } catch (err) {
-        // The app-level `remaining` check above is best-effort — the
-        // `refunds_guard_over_refund` DB trigger (migration 0021) is the
-        // race-proof backstop. A genuinely concurrent refund that lost the
-        // race trips it HERE, inside `finalizeRefundSuccess`'s transaction —
-        // translate the raw trigger exception into the same clean 409 the
-        // pre-check gives the common (non-racing) case, instead of leaking a
-        // raw Postgres error, and mark the refund `failed` rather than
-        // leaving it stuck `processing`.
+        // Since B-101 the reservation above (payment row locked, engaged
+        // refunds counted) keeps a concurrent request from ever getting this
+        // far. The `refunds_guard_over_refund` trigger (migration 0021) stays
+        // as the last line: should it fire anyway (a refund written outside
+        // these paths), translate the raw trigger exception into the same
+        // clean 409 and mark the refund `failed` rather than leaving it stuck
+        // `processing`.
         const message = err instanceof Error ? err.message : String(err);
         await this.prisma.refund
           .update({
@@ -951,23 +954,42 @@ export class PaymentsService {
    * (`failed`) can be completed this way.
    */
   async completeRefundByHand(refundId: string, providerRef: string): Promise<RefundDto> {
-    const updated = await this.prisma.refund.updateMany({
-      where: { id: refundId, status: { in: ['pending', 'failed'] } },
-      data: { status: 'processing', providerRef, updatedAt: new Date() },
-    });
-    if (updated.count === 0) {
-      const refund = await this.prisma.refund.findUnique({ where: { id: refundId } });
-      if (!refund) {
-        throw new NotFoundException({
-          code: 'NOT_FOUND',
-          message: `Refund ${refundId} not found.`,
-        });
-      }
-      throw new ConflictException({
-        code: 'REFUND_INVALID_STATE',
-        message: `Refund ${refundId} is ${refund.status}: only a pending or failed refund can be completed by hand.`,
+    const refund = await this.prisma.refund.findUnique({ where: { id: refundId } });
+    if (!refund) {
+      throw new NotFoundException({
+        code: 'NOT_FOUND',
+        message: `Refund ${refundId} not found.`,
       });
     }
+    const invalidState = (status: string) =>
+      new ConflictException({
+        code: 'REFUND_INVALID_STATE',
+        message: `Refund ${refundId} is ${status}: only a pending or failed refund can be completed by hand.`,
+      });
+    if (refund.status !== 'pending' && refund.status !== 'failed')
+      throw invalidState(refund.status);
+    const payment = await this.prisma.payment.findUniqueOrThrow({
+      where: { id: refund.paymentId },
+    });
+    await this.prisma.$transaction(async (tx) => {
+      // B-101: a `failed` refund no longer holds its amount (a new request may
+      // have taken it). Reviving it re-engages that amount, so it must still
+      // fit, checked under the same payment lock as a new refund. A `pending`
+      // one already holds its own amount.
+      const remaining = await this.lockRefundableRemainder(tx, payment.id, payment.amountMinor);
+      const current = await tx.refund.findUniqueOrThrow({ where: { id: refundId } });
+      if (current.status === 'failed' && current.amountMinor > remaining) {
+        throw new ConflictException({
+          code: 'REFUND_EXCEEDS_PAYMENT',
+          message: `Refund ${refundId} (${current.amountMinor}) no longer fits the refundable remainder (${remaining}) on payment ${payment.id}: it was not recorded.`,
+        });
+      }
+      const updated = await tx.refund.updateMany({
+        where: { id: refundId, status: { in: ['pending', 'failed'] } },
+        data: { status: 'processing', providerRef, updatedAt: new Date() },
+      });
+      if (updated.count === 0) throw invalidState(current.status);
+    });
     await this.finalizeRefundSuccess(refundId);
     return this.refundToDto(
       await this.prisma.refund.findUniqueOrThrow({ where: { id: refundId } }),
@@ -1163,6 +1185,27 @@ export class PaymentsService {
       providerRef: p.providerRef,
       attemptNo: p.attemptNo,
     };
+  }
+
+  /**
+   * B-101: locks the payment row (`FOR UPDATE`, held until the caller's
+   * transaction ends) and returns what can still be refunded on it: the
+   * amount minus every refund that is engaged (`pending`, `processing`) or
+   * done (`succeeded`). A `failed` refund holds nothing. Concurrent callers
+   * for the same payment, manual or automatic, queue on this lock, so each
+   * one sees the refunds the previous ones created.
+   */
+  private async lockRefundableRemainder(
+    tx: Prisma.TransactionClient,
+    paymentId: string,
+    amountMinor: bigint,
+  ): Promise<bigint> {
+    await tx.$queryRaw`SELECT id FROM payments WHERE id = ${paymentId}::uuid FOR UPDATE`;
+    const rows = await tx.$queryRaw<Array<{ total: bigint }>>`
+      SELECT COALESCE(SUM(amount_minor), 0)::bigint AS total FROM refunds
+      WHERE payment_id = ${paymentId}::uuid AND status IN ('pending', 'processing', 'succeeded')
+    `;
+    return amountMinor - (rows[0]?.total ?? 0n);
   }
 
   private refundToDto(r: {
