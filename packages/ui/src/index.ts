@@ -37,6 +37,9 @@ export * from './feedback/Skeleton.js';
 export * from './feedback/Spinner.js';
 export * from './feedback/Toast.js';
 
+// Data (FEAT-048)
+export * from './data/DataTable.js';
+
 // Brand and icons (FEAT-025)
 export * from './brand/BrandLogo.js';
 export * from './brand/AuthBrand.js';
@@ -53,6 +56,7 @@ export * from './navigation/Breadcrumb.js';
 export * from './navigation/Footer.js';
 export * from './navigation/Header.js';
 export * from './navigation/MobileNav.js';
+export * from './navigation/PageLink.js';
 export * from './navigation/Tabs.js';
 
 // Overlay

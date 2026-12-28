@@ -1,6 +1,6 @@
 import type { MoneyJson, Role } from '@djafat/types';
 import type { ApiHttp } from './http.js';
-import type { Order } from './orders.js';
+import type { Order, OrderStatus } from './orders.js';
 import type { CourierPayout } from './payouts.js';
 import { createApplicationsAdminClient, type MobileMoney } from './applications.js';
 import { createAdminSettingsClient } from './admin-settings.js';
@@ -71,6 +71,67 @@ export interface AdminOrderSummary {
   readonly customerId: string;
   readonly total: MoneyJson;
   readonly createdAt: string;
+}
+
+/** The address of an order, frozen when it was placed (`docs/40` §1.1). */
+export interface OrderDropoff {
+  readonly label: string | null;
+  readonly city: string | null;
+  readonly quartier: string | null;
+  readonly street: string | null;
+  readonly landmark: string | null;
+  readonly instructions: string | null;
+  readonly recipientPhone: string | null;
+  readonly doorHint: string | null;
+  readonly geocodeStatus: string;
+}
+
+/** A line of an order's history; `fromStatus === toStatus` is an event, not a step (`docs/40` §1.1). */
+export interface OrderHistoryEntry {
+  readonly fromStatus: OrderStatus | null;
+  readonly toStatus: OrderStatus;
+  readonly actorRole: string | null;
+  readonly reason: string | null;
+  readonly at: string;
+}
+
+/** FEAT-050: an order as the team reads it (`GET /admin/orders/:id`, contract `docs/40` §1.1, B-22). */
+export interface AdminOrderDetail extends Order {
+  readonly dropoff: OrderDropoff;
+  /** The oldest first. */
+  readonly history: readonly OrderHistoryEntry[];
+}
+
+/** FEAT-050: a payment of an order, for the team (`GET /admin/payments`, `docs/40` §1.2, B-22). */
+export interface AdminPayment {
+  readonly id: string;
+  readonly orderId: string;
+  readonly status: string;
+  readonly providerCode: string;
+  readonly methodCode: string;
+  readonly amount: MoneyJson;
+  readonly attemptNo: number;
+  readonly createdAt: string;
+  readonly updatedAt: string;
+  readonly refunds: ReadonlyArray<{
+    readonly id: string;
+    readonly status: string;
+    readonly amount: MoneyJson;
+    readonly reason: string;
+    readonly createdAt: string;
+  }>;
+  /** Absent for support. */
+  readonly providerRef?: string | null;
+}
+
+/** FEAT-049 (SPEC-049-02 R3): what the console reads of a delivery (`GET /deliveries/:id`). */
+export interface AdminDelivery {
+  readonly id: string;
+  readonly orderId: string;
+  readonly status: string;
+  readonly failedAt: string | null;
+  /** The courier's own words (1 to 500 characters). */
+  readonly failedReason: string | null;
 }
 
 export interface OwnerBalance {
@@ -322,10 +383,18 @@ export function createAdminClient(http: ApiHttp) {
       cash: (userId: string) =>
         http.get<CourierCashStatus>(`/deliveries/couriers/${encodeURIComponent(userId)}/cash`),
     },
+    deliveries: {
+      /** FEAT-049: staff may read any delivery (`deliveries:read`). */
+      get: (deliveryId: string) =>
+        http.get<AdminDelivery>(`/deliveries/${encodeURIComponent(deliveryId)}`),
+    },
     orders: {
       list: (
         params: { status?: string; restaurantId?: string; page?: number; limit?: number } = {},
       ) => http.get<Paginated<AdminOrderSummary>>('/admin/orders', { query: { ...params } }),
+      /** FEAT-050: the order with its address and history. 404 while the server has no such route (B-22). */
+      get: (orderId: string) =>
+        http.get<AdminOrderDetail>(`/admin/orders/${encodeURIComponent(orderId)}`),
       /**
        * ORD-01: staff cancel an order (awaiting payment, or up to
        * `courier_assigned`); the delivery
@@ -334,6 +403,11 @@ export function createAdminClient(http: ApiHttp) {
        */
       cancel: (orderId: string, reason: string) =>
         http.post(`/admin/orders/${encodeURIComponent(orderId)}/cancel`, { body: { reason } }),
+    },
+    payments: {
+      /** FEAT-050: an order's payments, the latest first. 404 while the server has no such route (B-22). */
+      ofOrder: (orderId: string) =>
+        http.get<{ items: readonly AdminPayment[] }>('/admin/payments', { query: { orderId } }),
     },
     refunds: {
       /** PAY-04: refunds still to send by hand or that the provider refused, oldest first. */

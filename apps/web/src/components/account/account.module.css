@@ -100,6 +100,13 @@
   font-size: 11px;
   font-weight: 600;
 }
+/* FEAT-045 (R-25, FEAT-045-Q22): three columns leave « WhatsApp » no room on the narrowest phones —
+   its name (107 px with the icon) ran past its button at 320 and 360 px. One channel per line there. */
+@media (max-width: 379.98px) {
+  .channels {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
 
 .hint {
   margin: 0;
@@ -107,7 +114,7 @@
   font-size: calc(var(--djafat-type-size-caption) * 1px);
 }
 
-/* FEAT-022 — « Quel compte voulez-vous créer ? » and the typed forms. */
+/* FEAT-029 — each step's title takes the focus. */
 .stepTitle {
   margin: 0;
   font-size: calc(var(--djafat-type-size-h2) * 1px);
@@ -118,127 +125,7 @@
   outline: 3px solid var(--djafat-color-focus-ring);
   outline-offset: 2px;
 }
-.typeList {
-  display: flex;
-  flex-direction: column;
-  gap: calc(var(--djafat-space-3) * 1px);
-}
-.typeCard {
-  display: flex;
-  align-items: center;
-  gap: calc(var(--djafat-space-3) * 1px);
-  min-height: 64px;
-  padding: calc(var(--djafat-space-3) * 1px) calc(var(--djafat-space-4) * 1px);
-  border: 1px solid var(--djafat-color-border-strong);
-  border-radius: calc(var(--djafat-radius-lg) * 1px);
-  background: var(--djafat-color-bg-surface);
-  color: var(--djafat-color-text-primary);
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-.typeCard:hover {
-  border-color: var(--djafat-color-brand-primary);
-}
-.typeCard:focus-visible {
-  outline: 3px solid var(--djafat-color-focus-ring);
-  outline-offset: 2px;
-}
-.typeIcon {
-  display: inline-grid;
-  place-items: center;
-  flex: none;
-  width: 44px;
-  height: 44px;
-  border-radius: calc(var(--djafat-radius-md) * 1px);
-  background: var(--djafat-color-brand-primary-subtle);
-  color: var(--djafat-color-text-brand);
-}
-.typeText {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-.typeTitle {
-  font-weight: 700;
-}
-.typeDescription {
-  color: var(--djafat-color-text-secondary);
-  font-size: calc(var(--djafat-type-size-small) * 1px);
-}
-.formHeader {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: calc(var(--djafat-space-2) * 1px);
-}
-.groupTitle {
-  margin: calc(var(--djafat-space-2) * 1px) 0 0;
-  font-size: calc(var(--djafat-type-size-body) * 1px);
-  font-weight: 700;
-  color: var(--djafat-color-text-primary);
-}
-.choiceGroup {
-  display: flex;
-  flex-wrap: wrap;
-  gap: calc(var(--djafat-space-2) * 1px) calc(var(--djafat-space-4) * 1px);
-  margin: 0;
-  padding: 0;
-  border: 0;
-}
-.choiceGroup legend {
-  margin-bottom: calc(var(--djafat-space-1) * 1px);
-  font-weight: 600;
-  font-size: calc(var(--djafat-type-size-label) * 1px);
-}
-.fieldError {
-  display: flex;
-  align-items: flex-start;
-  gap: calc(var(--djafat-space-1) * 1px);
-  margin: 0;
-  color: var(--djafat-color-state-danger);
-  font-size: calc(var(--djafat-type-size-label) * 1px);
-  font-weight: 600;
-}
-.fieldError svg {
-  flex: none;
-  margin-top: 1px;
-}
 
-/* FEAT-029 (SPEC-029-04 R2): « Étape 2 sur 3 · Livreur » and its bar. */
-.stepHeader {
-  display: grid;
-  gap: calc(var(--djafat-space-2) * 1px);
-}
-.stepRow {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: calc(var(--djafat-space-2) * 1px);
-}
-.stepCount {
-  margin: 0;
-  color: var(--djafat-color-text-secondary);
-  font-size: calc(var(--djafat-type-size-label) * 1px);
-  font-weight: 700;
-}
-.progress {
-  height: 6px;
-  border-radius: 999px;
-  background: var(--djafat-color-bg-surface-alt);
-  overflow: hidden;
-}
-.progress span {
-  display: block;
-  height: 100%;
-  border-radius: 999px;
-  background: var(--djafat-color-brand-primary);
-}
-.backLink {
-  display: inline-flex;
-  align-items: center;
-  gap: calc(var(--djafat-space-1) * 1px);
-}
 .primaryLink {
   display: flex;
   align-items: center;
@@ -280,6 +167,21 @@
   margin: 0;
   color: var(--djafat-color-text-secondary);
 }
+/* FEAT-042: the drawn icons in front of a line of text, and the green dot of « Ouvrir WhatsApp ». */
+.statusIcon {
+  flex: none;
+  margin-inline-end: 6px;
+  vertical-align: -3px;
+}
+.whatsappDot {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  margin-inline-end: 8px;
+  border-radius: 50%;
+  background: var(--djafat-color-state-success);
+  box-shadow: 0 0 0 2px var(--djafat-color-bg-surface);
+}
 /* The one live region: the wait, then the outcome (SPEC-023-05 R9). */
 .whatsappStatus {
   margin: 0;
@@ -301,10 +203,4 @@
   margin: 0;
   color: var(--djafat-color-state-success);
   font-weight: 700;
-}
-.progress2 span {
-  width: 66.67%;
-}
-.progress3 span {
-  width: 100%;
 }

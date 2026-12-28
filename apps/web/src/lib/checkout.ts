@@ -137,9 +137,15 @@ export function firstOperator(
   return wallets.find((w) => w.providerCode === remembered) ?? wallets[0] ?? null;
 }
 
-/** SPEC-028-02 R4 (FEAT-028-Q03): one payment per order and operator — coming back to one replays it. */
-export function paymentKey(orderId: string, providerCode: string): string {
-  return `pay-${orderId}-${providerCode}`;
+/**
+ * SPEC-028-02 R4 (FEAT-028-Q03): one payment per order and operator — coming back to one replays it.
+ * FEAT-045 (SPEC-045-02 R5): after `changes` « Payer autrement », a new key — the old one would
+ * replay the payment just cancelled.
+ */
+export function paymentKey(orderId: string, providerCode: string, changes = 0): string {
+  return changes > 0
+    ? `pay-${orderId}-${providerCode}-${changes}`
+    : `pay-${orderId}-${providerCode}`;
 }
 
 /**

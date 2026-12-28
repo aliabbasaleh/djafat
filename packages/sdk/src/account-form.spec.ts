@@ -1,22 +1,18 @@
 import { describe, expect, it } from 'vitest';
 import {
-  ACCOUNT_TYPES,
   emailSuggestionFor,
   phoneForField,
   signupFieldErrors,
   OTHER_NEIGHBOURHOOD,
   SMS_CHAD_ONLY,
-  accountTypeFromQuery,
-  backToAccountTypes,
   birthDateFromInput,
-  chooseAccountType,
   courierSignupFields,
   restaurantSignupFields,
-  signupDoneText,
-  startSignup,
   validateCourierFields,
   validateRestaurantFields,
   accountErrorMessage,
+  codeCheckError,
+  emailChangeErrors,
   emailSuggestionText,
   emailTypoCheck,
   fieldErrorsFromApi,
@@ -28,7 +24,7 @@ import {
   validateRegisterForm,
 } from './account-form.js';
 import { ApiClientError } from './http.js';
-import { djafatAppUrl, signupUrl } from './app-links.js';
+import { djafatAppUrl } from './app-links.js';
 
 // FEAT-024 — docs/features/FEAT-024-saisies-verifiees (SPEC-024-01 to SPEC-024-04).
 // Expected values are the specs', not derived from the implementation.
@@ -147,41 +143,11 @@ describe('SPEC-024-04 — « Vouliez-vous dire … ? » on sending', () => {
 });
 
 // FEAT-022 — docs/features/FEAT-022-inscription-par-type-de-compte (SPEC-022-01, 02, 03).
-describe('SPEC-022-01 — « Quel compte voulez-vous créer ? »', () => {
-  it('SPEC-022-01-SC01 — the choice comes first: Client, Livreur, Restaurant, in this order', () => {
-    expect(startSignup(undefined, FORM).step).toBe('choice');
-    expect(ACCOUNT_TYPES.map((t) => [t.title, t.description])).toEqual([
-      ['Client', 'Commander des repas'],
-      ['Livreur', 'Livrer des commandes, gagner'],
-      ['Restaurant', 'Vendre vos plats sur DJAFAT'],
-    ]);
-  });
-
-  it('SPEC-022-01-SC02 — courier form, back to the choice, restaurant form: the name typed is kept', () => {
-    const typed = { ...FORM, fullName: 'Fatimé Hassan' };
-    const courier = chooseAccountType(startSignup(null, typed), 'courier');
-    expect(courier.step).toBe('courier');
-    const back = backToAccountTypes(courier);
-    expect(back.step).toBe('choice');
-    const restaurant = chooseAccountType(back, 'restaurant');
-    expect(restaurant).toEqual({ step: 'restaurant', account: typed });
-  });
-
-  it('SPEC-022-01 R4, « Erreurs » — ?inscription=livreur, =restaurant open their form; an unknown value shows the choice', () => {
-    expect(accountTypeFromQuery('livreur')).toBe('courier');
-    expect(accountTypeFromQuery('restaurant')).toBe('restaurant');
-    expect(accountTypeFromQuery('client')).toBe('customer');
-    expect(accountTypeFromQuery('admin')).toBeNull();
-    expect(accountTypeFromQuery('constructor')).toBeNull();
-    expect(startSignup('livreur', FORM).step).toBe('courier');
-  });
-
+describe('SPEC-022-01 — the apps’ addresses', () => {
   it('SPEC-022-01 v3 — the other apps’ addresses come from the API’s; unknown: no link', () => {
     expect(djafatAppUrl('https://api.djafat.td/v1', 'restaurant')).toBe('https://resto.djafat.td');
     expect(djafatAppUrl('https://api.djafat.td/v1', 'courier')).toBe('https://livreur.djafat.td');
-    expect(signupUrl('https://api.djafat.td/v1', 'restaurant')).toBe(
-      'https://djafat.td/compte?inscription=restaurant',
-    );
+    expect(djafatAppUrl('https://api.djafat.td/v1', 'site')).toBe('https://djafat.td');
     expect(djafatAppUrl('http://localhost:3001/v1', 'courier')).toBe('http://localhost:3004');
     expect(djafatAppUrl('https://exemple.org/v1', 'site')).toBeNull();
     expect(djafatAppUrl('/v1', 'site')).toBeNull();
@@ -252,13 +218,6 @@ describe('SPEC-022-02 — the courier form on the screen', () => {
       }),
     ).toMatchObject({ neighbourhoodOther: 'Gassi Est' });
   });
-
-  it('SPEC-022-02-SC06 — the « what next » words (FEAT-022-VIS02)', () => {
-    expect(signupDoneText('courier')).toMatchObject({
-      title: '✅ Compte livreur créé',
-      action: "Ouvrir l'application livreur",
-    });
-  });
 });
 
 describe('SPEC-022-03 — the restaurant form on the screen', () => {
@@ -282,13 +241,6 @@ describe('SPEC-022-03 — the restaurant form on the screen', () => {
       acceptTerms: true,
       neighbourhoodId: 'n-klemat',
     });
-  });
-
-  it('SPEC-022-03-SC05 — the « what next » words name the restaurant (FEAT-022-VIS03)', () => {
-    const done = signupDoneText('restaurant', 'Chez Fatimé');
-    expect(done.title).toBe('✅ Compte restaurant créé');
-    expect(done.text).toContain("« Chez Fatimé » n'est pas encore visible des clients.");
-    expect(done.action).toBe('Ouvrir la console restaurant');
   });
 });
 
@@ -345,5 +297,57 @@ describe('review of FEAT-024 — one mapping of refusals, numbers put back in th
     expect(phoneForField('+23566123456')).toBe('66 12 34 56');
     expect(phoneForField('+33612345678')).toBe('+33612345678');
     expect(phoneForField(null)).toBe('');
+  });
+});
+
+describe('SPEC-044-05 — where « Mon profil » puts a refusal', () => {
+  const refusal = (code: ApiClientError['code'], status = 409) =>
+    new ApiClientError({ status, code, message: code });
+
+  it('R3 — EMAIL_ALREADY_USED goes under the address, with the profile’s own words', () => {
+    const mapped = emailChangeErrors(refusal('EMAIL_ALREADY_USED'), 'x');
+    expect(mapped.fields).toEqual({
+      email: 'Cette adresse est déjà utilisée par un autre compte.',
+    });
+    expect(mapped.general).toBeNull();
+  });
+
+  it('R3 — CURRENT_PASSWORD_INCORRECT goes under the current password', () => {
+    const mapped = emailChangeErrors(refusal('CURRENT_PASSWORD_INCORRECT', 401), 'x');
+    expect(mapped.fields).toEqual({ currentPassword: 'Mot de passe actuel incorrect.' });
+    expect(mapped.general).toBeNull();
+  });
+
+  it('R3 — any other refusal stays at the top, with its real cause', () => {
+    const mapped = emailChangeErrors(refusal('RATE_LIMITED', 429), 'Impossible.');
+    expect(mapped.fields).toEqual({});
+    expect(mapped.general).toBe('Trop de demandes. Réessayez dans quelques minutes.');
+  });
+
+  it('R1, R4 — a wrong or locked code goes under the six boxes', () => {
+    expect(codeCheckError(refusal('OTP_INVALID', 400))).toEqual({
+      underCode: 'Code invalide ou expiré.',
+      general: null,
+    });
+    expect(codeCheckError(refusal('OTP_LOCKED', 429))).toEqual({
+      underCode: 'Trop de tentatives. Réessayez dans 15 minutes.',
+      general: null,
+    });
+  });
+
+  it('R1 (cas limites) — the network, a limit or the server go at the top, as before', () => {
+    expect(codeCheckError(refusal('NETWORK', 0))).toEqual({
+      underCode: null,
+      general:
+        'Connexion au serveur impossible. Vérifiez votre connexion Internet, puis réessayez.',
+    });
+    expect(codeCheckError(refusal('RATE_LIMITED', 429)).underCode).toBeNull();
+    expect(codeCheckError(refusal('INTERNAL', 500))).toEqual({
+      underCode: null,
+      general: 'Impossible de vérifier le code. Réessayez.',
+    });
+    expect(codeCheckError(new Error('boom')).general).toBe(
+      'Impossible de vérifier le code. Réessayez.',
+    );
   });
 });

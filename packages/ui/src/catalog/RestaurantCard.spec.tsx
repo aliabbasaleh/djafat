@@ -25,6 +25,16 @@ describe('RestaurantCard (docs/21 §5)', () => {
     expect(screen.getByText('Ouvert')).toBeInTheDocument();
   });
 
+  it('SPEC-043-04 (v2, « UI et accessibilité ») — the name is a level-3 heading by default, level 2 when asked', () => {
+    const { unmount } = render(<RestaurantCard href="/x" name="Chez Fatimé" status="OPEN" />);
+    expect(screen.getByRole('heading', { level: 3, name: 'Chez Fatimé' })).toBeInTheDocument();
+    unmount();
+
+    render(<RestaurantCard href="/x" name="Chez Fatimé" status="OPEN" headingLevel={2} />);
+    expect(screen.getByRole('heading', { level: 2, name: 'Chez Fatimé' })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { level: 3 })).toBeNull();
+  });
+
   it('falls back to a coloured initial block (never a broken-image icon) when there is no image', () => {
     render(<RestaurantCard href="/x" name="Le Sahel Grill" status="CLOSED" imageColor="#0E7C66" />);
     const fallback = screen.getByText('Le Sahel Grill', { selector: '[aria-hidden="true"]' });

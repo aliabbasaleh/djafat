@@ -1,23 +1,24 @@
 'use client';
 
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
-import type { Route } from 'next';
-import { useRouter } from 'next/navigation';
-import { ApiClientError, type CustomerOrderSummary } from '@djafat/sdk';
-import { Container, Heading, Stack, EmptyState, ErrorState, Skeleton, Modal, cx } from '@djafat/ui';
+import {
+  ApiClientError,
+  type CustomerOrderSummary,
+  type RestaurantAvailabilityStatus,
+} from '@djafat/sdk';
+import { Container, Heading, Stack, EmptyState, ErrorState, Skeleton, cx } from '@djafat/ui';
 import { Alert, Button, Icon } from '@/components/ui-client';
+import { useReorder } from '@/components/useReorder';
 import { api } from '@/lib/api';
 import { clearSession, isAuthenticated } from '@/lib/auth-storage';
-import { rememberCartNotice } from '@/lib/cart-handover';
 import { loadCatalogIndex } from '@/lib/catalog-index';
 import { formatMoney } from '@/lib/format';
 import { dishesLine, orderDate, orderStatusLabel, splitOrders } from '@/lib/my-orders';
-import { reorder } from '@/lib/reorder';
+import { reorderOffer } from '@/lib/reorder';
 import styles from './MyOrders.module.css';
 
 /** R1: twenty at a time. */
 const PAGE_SIZE = 20;
-const REORDER_FAILED = 'Impossible de recommander pour le moment';
 
 type State =
   | { readonly kind: 'loading' }
@@ -33,17 +34,20 @@ type State =
 /**
  * FEAT-027 (SPEC-027-05): « Mes commandes » — the customer's orders, those in progress first with
  * « Suivre », then the past ones with « Recommander », which puts the order's dishes back in the
- * cart (asking first when the cart has dishes) and opens it.
+ * cart (asking first when the cart has dishes) and opens it. FEAT-043 (SPEC-043-02): the dishes are
+ * checked first (`useReorder`); a closed restaurant says « Fermé pour le moment », one no longer
+ * on the site has no button.
  */
 export function MyOrders() {
-  const router = useRouter();
   const [state, setState] = useState<State>({ kind: 'loading' });
   const [names, setNames] = useState<Readonly<Record<string, string>>>({});
+  /** SPEC-043-02 point 6: `null` until the public list is read (or if it cannot be). */
+  const [availability, setAvailability] = useState<Readonly<
+    Record<string, RestaurantAvailabilityStatus>
+  > | null>(null);
   const [loadingMore, setLoadingMore] = useState(false);
   const [moreFailed, setMoreFailed] = useState(false);
-  const [asking, setAsking] = useState<string | null>(null);
-  const [busyId, setBusyId] = useState<string | null>(null);
-  const [reorderError, setReorderError] = useState<string | null>(null);
+  const reorder = useReorder();
 
   const load = useCallback(async () => {
     if (!isAuthenticated()) {
@@ -74,8 +78,14 @@ export function MyOrders() {
   // R7: the restaurants' names from the public list; unknown: « Restaurant ».
   useEffect(() => {
     loadCatalogIndex(api)
-      .then((catalog) => setNames(catalog.nameById))
-      .catch(() => setNames({}));
+      .then((catalog) => {
+        setNames(catalog.nameById);
+        setAvailability(catalog.availabilityById);
+      })
+      .catch(() => {
+        setNames({});
+        setAvailability(null);
+      });
   }, []);
 
   async function loadMore() {
@@ -98,48 +108,6 @@ export function MyOrders() {
       setMoreFailed(true);
     } finally {
       setLoadingMore(false);
-    }
-  }
-
-  /** R4: the dishes back in the cart, then `/panier`, which names those no longer offered. */
-  async function putBack(orderId: string, replaceCart: boolean) {
-    const { missing } = await reorder(api, orderId, { replaceCart });
-    rememberCartNotice({ replaced: false, missing });
-    window.dispatchEvent(new Event('djafat:cart-changed'));
-    router.push('/panier' as Route);
-  }
-
-  async function startReorder(orderId: string) {
-    setReorderError(null);
-    setBusyId(orderId);
-    try {
-      const { cart } = await api.cart.getCart();
-      if (cart && cart.items.length > 0) {
-        setAsking(orderId);
-        return;
-      }
-      await putBack(orderId, false);
-    } catch {
-      setReorderError(REORDER_FAILED);
-    } finally {
-      setBusyId(null);
-    }
-  }
-
-  const closeQuestion = useCallback(() => setAsking(null), []);
-
-  async function confirmReplace() {
-    const orderId = asking;
-    if (!orderId) return;
-    setAsking(null);
-    setReorderError(null);
-    setBusyId(orderId);
-    try {
-      await putBack(orderId, true);
-    } catch {
-      setReorderError(REORDER_FAILED);
-    } finally {
-      setBusyId(null);
     }
   }
 
@@ -195,7 +163,7 @@ export function MyOrders() {
     <Container as="main" maxWidth={720} className={cx(styles['main'])}>
       <Stack gap="lg">
         <Heading level={1}>Mes commandes</Heading>
-        {reorderError && <Alert tone="danger">{reorderError}</Alert>}
+        {reorder.message && <Alert tone={reorder.message.tone}>{reorder.message.text}</Alert>}
 
         {current.length > 0 && (
           <section className={styles['section']} aria-labelledby="commandes-en-cours">
@@ -219,15 +187,12 @@ export function MyOrders() {
             </h2>
             {past.map((order) => (
               <OrderCard key={order.id} order={order} restaurant={restaurantOf(order)}>
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  loading={busyId === order.id}
-                  disabled={busyId !== null && busyId !== order.id}
-                  onClick={() => void startReorder(order.id)}
-                >
-                  Recommander
-                </Button>
+                <ReorderAction
+                  offer={reorderOffer(availability, order.restaurantId)}
+                  busy={reorder.busyId === order.id}
+                  disabled={reorder.busyId !== null && reorder.busyId !== order.id}
+                  onReorder={() => reorder.start(order.id)}
+                />
               </OrderCard>
             ))}
           </section>
@@ -243,20 +208,32 @@ export function MyOrders() {
         )}
       </Stack>
 
-      <Modal
-        open={asking !== null}
-        onClose={closeQuestion}
-        title="Remplacer votre panier par cette commande ?"
-      >
-        <p className={styles['question']}>Les plats de votre panier actuel seront retirés.</p>
-        <div className={styles['questionActions']}>
-          <Button variant="secondary" onClick={closeQuestion}>
-            Annuler
-          </Button>
-          <Button onClick={() => void confirmReplace()}>Remplacer</Button>
-        </div>
-      </Modal>
+      {reorder.dialog}
     </Container>
+  );
+}
+
+/**
+ * SPEC-043-02 points 4 and 5: « Recommander »; « Fermé pour le moment » in its place (a text, not a
+ * disabled button); or nothing for a restaurant no longer on the site.
+ */
+function ReorderAction({
+  offer,
+  busy,
+  disabled,
+  onReorder,
+}: {
+  readonly offer: 'reorder' | 'closed' | 'none';
+  readonly busy: boolean;
+  readonly disabled: boolean;
+  readonly onReorder: () => void;
+}) {
+  if (offer === 'none') return null;
+  if (offer === 'closed') return <span className={styles['closed']}>Fermé pour le moment</span>;
+  return (
+    <Button variant="secondary" size="sm" loading={busy} disabled={disabled} onClick={onReorder}>
+      Recommander
+    </Button>
   );
 }
 

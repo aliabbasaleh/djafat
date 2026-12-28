@@ -1,0 +1,76 @@
+/* FEAT-042 (SPEC-042-02): « Commande en cours » — navy, unlike the orange « Voir le panier ».
+   Under 905 px: fixed just above the kit's tabs, full width, 48 px (`PHONE_SPACE`). From 905 px:
+   a strip in the site's sticky bar, under its row. */
+.bar {
+  position: fixed;
+  right: 0;
+  bottom: calc(var(--djafat-touch-target-primary, 48) * 1px + env(safe-area-inset-bottom, 0px));
+  left: 0;
+  z-index: var(--djafat-z-sticky);
+  display: block;
+  min-height: 48px;
+  box-sizing: border-box;
+  background: var(--djafat-color-text-primary);
+  color: var(--djafat-color-text-inverse);
+  text-decoration: none;
+}
+.bar:hover {
+  background: color-mix(in srgb, var(--djafat-color-text-primary) 88%, #fff);
+}
+.bar:focus-visible {
+  outline: 3px solid var(--djafat-color-focus-ring);
+  outline-offset: -3px;
+}
+.inner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  box-sizing: border-box;
+  max-width: 1240px;
+  min-height: 48px;
+  margin: 0 auto;
+  padding: 0 12px 0 16px;
+}
+.text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 15px;
+  font-weight: var(--djafat-type-weight-bold);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* A small orange dot that breathes: the order is moving. */
+.live {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--djafat-color-brand-primary);
+  box-shadow: 0 0 0 0 color-mix(in srgb, var(--djafat-color-brand-primary) 60%, transparent);
+  animation: breathe 2s ease-out infinite;
+}
+@keyframes breathe {
+  to {
+    box-shadow: 0 0 0 8px transparent;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .live {
+    animation: none;
+  }
+}
+
+@media (min-width: 905px) {
+  .bar {
+    position: static;
+    min-height: 40px;
+  }
+  .inner {
+    min-height: 40px;
+    padding: 0 24px;
+  }
+  .text {
+    flex: none;
+  }
+}

@@ -1,3 +1,4 @@
+import { ApiClientError } from '@djafat/sdk';
 import type { CourierEarnings, CourierProfile, CourierStatus, Delivery } from '@djafat/sdk';
 import { formatMoney } from './format';
 import { placeOf } from './tabs';
@@ -14,6 +15,35 @@ import { placeOf } from './tabs';
  */
 export function inProgress(active: readonly Delivery[]): Delivery | null {
   return active.find((d) => d.status !== 'courier_assigned') ?? null;
+}
+
+/**
+ * FEAT-046 (SPEC-046-05 R1): a request that got no answer at all (the network), not a refusal of
+ * the server: what was read before stays on screen.
+ */
+export function isNetworkCut(err: unknown): boolean {
+  return err instanceof ApiClientError && err.code === 'NETWORK';
+}
+
+/**
+ * SPEC-046-05 R1, SC01: a figure of the Accueil after its read failed (the day's tiles, the cash
+ * held) — the last one read when no answer came at all, none (« — », no band) when the server
+ * answered an error.
+ */
+export function afterFailedRead<T>(last: T | null, err: unknown): T | null {
+  return isNetworkCut(err) ? last : null;
+}
+
+/**
+ * SPEC-046-05 R1, R2, SC02: the state after a read of the courier's data failed. Without any
+ * answer once the data was read, the last data stay (« prêt »); the first read without network,
+ * or an error the server answered, is the error screen as before.
+ */
+export function stateAfterFailedRead<S extends 'loading' | 'ready' | 'error'>(
+  current: S,
+  err: unknown,
+): S | 'error' {
+  return current === 'ready' && isNetworkCut(err) ? current : 'error';
 }
 
 /**
@@ -109,7 +139,8 @@ export function homeView(
     waiting: on
       ? {
           title: 'En attente de commandes',
-          text: "Gardez l'application ouverte, écran allumé : elle sonne quand une course arrive.",
+          // FEAT-046 (SPEC-046-04 R5): the app keeps the screen on itself while online.
+          text: "L'écran reste allumé tant que vous êtes en ligne : l'application sonne quand une course arrive.",
         }
       : { title: null, text: 'Passez en ligne pour recevoir des courses.' },
     tiles,

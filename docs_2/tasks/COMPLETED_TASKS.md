@@ -250,3 +250,18 @@ Last updated: 2026-11-11 (AUDIT-3)
 - **Not verified:** a real phone (round Android icon, iPhone home screen, slow first visit); the consoles once signed in
   on the live server.
 - **New issues found:** [`FE-12`](../FINDINGS.md#fe-12) (T-622), [`FE-13`](../FINDINGS.md#fe-13)
+
+### T-408 · Make typed routes actually checked
+
+- **Completed:** 2026-12-26 · **Commit:** `922bed3` (FEAT-045, plan F-73), on `main` through PR #82 (`9473ae1`, 0.52.1)
+- **Resolves:** [`FE-07`](../FINDINGS.md#fe-07)
+- **What changed:** `apps/web/tsconfig.json` no longer excludes `.next`, so the generated route types load; the site's
+  `typecheck` runs `next typegen` before `tsc`; the links built from strings are typed (`as Route`), the product
+  page's among them; `apps/web/src/lib/typed-routes.spec.ts` guards the setting.
+- **Files:** `apps/web/tsconfig.json`, `apps/web/package.json`, `apps/web/src/lib/typed-routes.spec.ts`,
+  `apps/web/src/app/restaurants/[slug]/products/[productId]/page.tsx` and the other links typed
+- **Verified by:** RUN on the branch — a link to `/nope`, tried for a moment, made both `tsc` and `next build` fail,
+  and both pass without it; `verify --full` on `ec76a2e`, 13 of 13; GitHub's checks on PR #82 (`0e45cf2`, `26d1937`)
+  and `main`'s CI on `9473ae1`.
+- **Not verified:** nothing left for this task.
+- **New issues found:** none

@@ -1,0 +1,97 @@
+/*
+ * FEAT-044 (SPEC-044-02 R9, FEAT-044-Q22): the fields and the medium buttons of the kit take their
+ * height from `--djafat-touch-target-min`; inside the form it is the primary target, 48 px.
+ */
+.form {
+  --djafat-touch-target-min: var(--djafat-touch-target-primary, 48);
+  border: 1px solid var(--djafat-color-border-default);
+  border-radius: calc(var(--djafat-radius-md) * 1px);
+  padding: calc(var(--djafat-space-4) * 1px);
+}
+
+/* SPEC-044-02 R1: the two named blocks « Où » and « Pour le livreur ». */
+.group {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--djafat-space-4) * 1px);
+}
+
+.legend {
+  padding: 0;
+  margin-bottom: calc(var(--djafat-space-3) * 1px);
+  font-weight: 700;
+  font-size: calc(var(--djafat-type-size-body) * 1px);
+  color: var(--djafat-color-text-primary);
+}
+
+/* FEAT-018 */
+.landmarkBox {
+  --column-gap: calc(var(--djafat-space-1) * 1px);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--column-gap);
+}
+
+.suggestions {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--djafat-color-border-default);
+  border-radius: calc(var(--djafat-radius-md) * 1px);
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+.suggestion {
+  display: block;
+  width: 100%;
+  min-height: calc(var(--djafat-touch-target-primary, 48) * 1px);
+  text-align: left;
+  padding: calc(var(--djafat-space-3) * 1px);
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--djafat-color-border-default);
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+.suggestion:hover,
+.suggestion:focus-visible {
+  background: var(--djafat-color-surface-subtle, rgba(0, 0, 0, 0.04));
+}
+
+.position {
+  --column-gap: calc(var(--djafat-space-2) * 1px);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--column-gap);
+}
+
+/* SPEC-044-02 UI: a live region stays in the page (so what appears in it is read out); empty, it takes no room. */
+.live:empty {
+  margin-top: calc(var(--column-gap) * -1);
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: calc(var(--djafat-space-3) * 1px);
+}
+
+/* FEAT-042: a drawn icon in front of a short text. */
+.withIcon {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.withIcon svg {
+  flex: none;
+}

@@ -1,7 +1,7 @@
 'use client';
 
 import type { ReactNode } from 'react';
-import Link from 'next/link';
+import { PageLink as Link } from './PageLink.js';
 import { usePathname } from 'next/navigation';
 import { cx } from '../utils/cx.js';
 import styles from './Navigation.module.css';

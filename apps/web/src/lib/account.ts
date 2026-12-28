@@ -4,25 +4,8 @@
  * site's own navigation rules. Pure.
  */
 export {
-  ACCOUNT_TYPES,
-  OTHER_NEIGHBOURHOOD,
-  VEHICLE_CHOICES,
-  backToAccountTypes,
-  chooseAccountType,
-  courierSignupFields,
-  registrationRequest,
-  restaurantSignupFields,
+  customerRegistration,
   signupFieldErrors,
-  signupDoneText,
-  startSignup,
-  validateCourierFields,
-  validateRestaurantFields,
-  type AccountType,
-  type CourierField,
-  type CourierFieldValues,
-  type RestaurantField,
-  type RestaurantFieldValues,
-  type SignupFlow,
   COMING_SOON,
   DIAL_CODE,
   RESEND_COOLDOWN_SECONDS,
@@ -65,7 +48,6 @@ export {
   type FieldChecks,
   type PasswordRule,
 } from '@djafat/sdk';
-
 /** The account page (FEAT-020-Q04). */
 export const COMPTE_PATH = '/compte';
 

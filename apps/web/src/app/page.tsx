@@ -11,12 +11,23 @@ import {
   cx,
   Text,
 } from '@djafat/ui';
-import { Button } from '@/components/ui-client';
+import { Button, Icon } from '@/components/ui-client';
 import { api } from '@/lib/api';
 import { SearchForm } from '@/components/SearchForm';
 import { CategoryChipRow } from '@/components/CategoryChipRow';
 import { HomeGreeting } from '@/components/HomeGreeting';
+import { LastOrderCard } from '@/components/LastOrderCard';
 import styles from './page.module.css';
+
+/**
+ * FEAT-043 (SPEC-043-01 point 1, R1, FEAT-043-Q21): why order here — only what the site does (cash
+ * and mobile money, the pilot's two ways to pay; live tracking, FEAT-042).
+ */
+const TRUST_POINTS = [
+  { icon: 'wallet', text: 'Payez à la livraison ou par mobile money' },
+  { icon: 'motorbike', text: 'Des livreurs de votre quartier' },
+  { icon: 'map-pinned', text: 'Suivez votre commande en direct' },
+] as const;
 
 export const dynamic = 'force-dynamic';
 
@@ -41,6 +52,9 @@ async function loadHomeData(): Promise<HomeData | null> {
  * Home page (docs/20 §41, §60 mockup; docs/21 §9 — real value proposition +
  * strong visual hierarchy). Everything below the hero is PostgreSQL data
  * fetched through `@djafat/sdk`; nothing here is hardcoded.
+ *
+ * FEAT-045 (SPEC-045-01 R1): it ends with « Voir tous les restaurants » — no
+ * « Travailler avec DJAFAT » band any more: the site speaks to customers.
  */
 export default async function HomePage() {
   const data = await loadHomeData();
@@ -63,6 +77,21 @@ export default async function HomePage() {
         </Heading>
         <SearchForm action="/restaurants" />
       </Stack>
+
+      {/* SPEC-043-01 points 1, 2: three lines on a phone, three columns from 905 px. */}
+      <ul className={cx(styles['points'])}>
+        {TRUST_POINTS.map((point) => (
+          <li key={point.icon} className={cx(styles['point'])}>
+            <span className={cx(styles['pointIcon'])}>
+              <Icon name={point.icon} size={20} />
+            </span>
+            <span>{point.text}</span>
+          </li>
+        ))}
+      </ul>
+
+      {/* SPEC-043-03: a signed-in customer's last delivered order, before « Catégories ». */}
+      <LastOrderCard />
 
       {data && data.categories.length > 0 && (
         <Stack

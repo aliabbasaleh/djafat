@@ -59,7 +59,14 @@ const GROUPS: ReadonlyArray<{ readonly title?: string; readonly items: readonly 
     items: [
       // FEAT-022 (SPEC-022-09 R3, R4): the neighbourhood list, admins only.
       { label: 'Quartiers', href: '/admin/neighbourhoods', icon: 'map-pinned' },
-      { label: 'Sécurité', href: '/admin/security', icon: 'shield-check', access: ['finance'] },
+      // FEAT-047 (SPEC-047-03 R1): the whole team — support for its sessions only (the second factor
+      // is for admins and finance, `MFA_ENROLLABLE_ROLES`).
+      {
+        label: 'Sécurité',
+        href: '/admin/security',
+        icon: 'shield-check',
+        access: ['finance', 'support'],
+      },
       // FEAT-034 (SPEC-034-04 R1): what the system could not send — full admins only (the route's
       // roles), before « Paramètres », which stays the group's last entry (SPEC-030-01 R1).
       { label: 'Événements bloqués', href: '/admin/events', icon: 'triangle-alert' },

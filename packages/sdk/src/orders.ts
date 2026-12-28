@@ -38,6 +38,7 @@ export interface Order {
   readonly code: string;
   readonly status: OrderStatus;
   readonly currency: string;
+  readonly customerId: string;
   readonly restaurantId: string;
   /**
    * Not sent by `GET /orders/:id` today: the server's `OrderDto` has no courier (FEAT-034 review,

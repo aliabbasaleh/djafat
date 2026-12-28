@@ -22,7 +22,6 @@ function renderCustomerSignup() {
       onSignedIn={vi.fn()}
       onSignedUp={vi.fn()}
       onGoToLogin={vi.fn()}
-      initialType="client"
       methods={null}
     />,
   );

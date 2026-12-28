@@ -1,19 +1,16 @@
 import type { Metadata } from 'next';
 import { Container, Heading, Stack, Text } from '@djafat/ui';
 import { whatsappHelpHref } from '@/lib/account';
+import { SUPPORT_NUMBERS, callHref, spacedPhone } from '@/lib/support-contact';
 
 export const metadata: Metadata = {
   title: 'Contact — DJAFAT',
 };
 
-const ORDER_NUMBER = process.env['NEXT_PUBLIC_DJAFAT_ORDER_NUMBER'] ?? '';
-const CALL_NUMBER = process.env['NEXT_PUBLIC_DJAFAT_CALL_NUMBER'] || ORDER_NUMBER;
-
-/** « +23566868973 » → « +235 66 86 89 73 », the way it is read aloud. */
-function spaced(number: string): string {
-  const chad = /^\+235(\d{2})(\d{2})(\d{2})(\d{2})$/.exec(number.replace(/\s/g, ''));
-  return chad ? `+235 ${chad.slice(1).join(' ')}` : number;
-}
+// FEAT-042: the numbers are read in one place, shared with an order's help.
+const ORDER_NUMBER = SUPPORT_NUMBERS.order;
+const CALL_NUMBER = SUPPORT_NUMBERS.call;
+const spaced = spacedPhone;
 
 /**
  * FEAT-031 (SPEC-031-03 R3): « Contact », linked from the footer — DJAFAT's
@@ -44,7 +41,7 @@ export default function ContactPage() {
             <Stack gap="sm">
               <Heading level={2}>Téléphone</Heading>
               <Text>
-                <a href={`tel:${CALL_NUMBER.replace(/\s/g, '')}`}>{spaced(CALL_NUMBER)}</a>
+                <a href={callHref(CALL_NUMBER) ?? undefined}>{spaced(CALL_NUMBER)}</a>
               </Text>
             </Stack>
           </section>

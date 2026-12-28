@@ -1,8 +1,11 @@
 'use client';
 
+import { useSyncExternalStore } from 'react';
+import { connectivityState, subscribeConnectivity, type Connectivity } from '@djafat/sdk';
 import { Icon, cx } from '@djafat/ui';
 import { Button } from '@/components/ui-client';
 import type { ConsoleSound } from '@/lib/console-orders';
+import { liveView } from '@/lib/live';
 import type { RealtimeStatus } from '@/lib/realtime';
 import { soundView } from '@/lib/sound';
 import styles from './SoundControl.module.css';
@@ -39,18 +42,16 @@ export function SoundNotice({ sound }: { readonly sound: ConsoleSound }) {
   );
 }
 
-/** SPEC-032-01 R8: the connection — « En direct », or offline (the console still reads every 20 s). */
+const onServer = (): Connectivity => 'online';
+
+/** SPEC-032-01 R8, SPEC-048-04 R5: the connection — « En direct » only while the orders arrive. */
 export function LiveChip({ live }: { readonly live: RealtimeStatus }) {
-  const text =
-    live === 'live'
-      ? 'En direct'
-      : live === 'connecting'
-        ? 'Connexion…'
-        : 'Hors ligne — mise à jour toutes les 20 s';
+  const connectivity = useSyncExternalStore(subscribeConnectivity, connectivityState, onServer);
+  const view = liveView(live, connectivity);
   return (
-    <span className={cx(styles['live'], live === 'live' && styles['liveOn'])}>
+    <span className={cx(styles['live'], view.on && styles['liveOn'])}>
       <span className={cx(styles['dot'])} aria-hidden="true" />
-      {text}
+      {view.label}
     </span>
   );
 }

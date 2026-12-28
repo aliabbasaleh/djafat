@@ -174,6 +174,7 @@ const order = (over: Partial<Order> = {}): Order => ({
   code: 'DJF-8F90FE57AD',
   status: 'courier_assigned',
   currency: 'XAF',
+  customerId: 'c1',
   restaurantId: 'r1',
   // `GET /orders/:id` sends no courier today (OrderDto): no `courierId` here (SPEC-034-03 v2)
   subtotal: xaf('4000'),

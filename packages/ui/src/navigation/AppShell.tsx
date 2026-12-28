@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import Link from 'next/link';
+import { PageLink as Link } from './PageLink.js';
 import { usePathname } from 'next/navigation';
 import { BrandLogo, type BrandImageSource } from '../brand/BrandLogo.js';
 import { Icon } from '../icons/Icon.js';
@@ -57,7 +57,25 @@ export interface AppShellProps {
     readonly role?: string | undefined;
     readonly onSignOut: () => void;
   };
+  /**
+   * FEAT-047 (SPEC-047-05 R1): a « Rechercher » button — an icon at the end of the top bar under
+   * 905 px, a row under the logo of the side column from 905 px with its shortcut written out. The
+   * console opens its own search; none: no button (the restaurant console).
+   */
+  readonly search?: AppShellSearch | undefined;
+  /**
+   * FEAT-047 (SPEC-047-06 R3, R6): shown first in the content, above the page (the offline
+   * banner); it stays in view under the top bar, or at the top of the content column.
+   */
+  readonly banner?: ReactNode;
   readonly children: ReactNode;
+}
+
+/** FEAT-047 (SPEC-047-05 R1): what opens the console's search, and its shortcut. */
+export interface AppShellSearch {
+  readonly onOpen: () => void;
+  /** Written out (« Ctrl K », « ⌘ K ») and for assistive technologies (`Control+K`, `Meta+K`). */
+  readonly shortcut?: { readonly label: string; readonly keys: string } | undefined;
 }
 
 /**
@@ -75,6 +93,8 @@ export function AppShell({
   mid = 'sidebar',
   context,
   account,
+  search,
+  banner,
   children,
 }: AppShellProps) {
   const pathname = usePathname() ?? '';
@@ -253,6 +273,18 @@ export function AppShell({
         <span className={styles['separator']} aria-hidden="true" />
         <span className={styles['topTitle']}>{title}</span>
         {status}
+        {search && (
+          <button
+            type="button"
+            className={styles['searchButton']}
+            aria-label="Rechercher"
+            aria-haspopup="dialog"
+            aria-keyshortcuts={search.shortcut?.keys}
+            onClick={search.onOpen}
+          >
+            <Icon name="search" size={24} />
+          </button>
+        )}
       </header>
 
       <aside className={styles['side']} data-mid={mid}>
@@ -262,6 +294,24 @@ export function AppShell({
           <span className={styles['separator']} aria-hidden="true" />
           <span className={styles['sideAppName']}>{appName}</span>
         </Link>
+        {search && (
+          <button
+            type="button"
+            className={styles['sideSearch']}
+            aria-label="Rechercher"
+            aria-haspopup="dialog"
+            aria-keyshortcuts={search.shortcut?.keys}
+            onClick={search.onOpen}
+          >
+            <Icon name="search" size={20} />
+            <span className={styles['sideSearchLabel']}>Rechercher</span>
+            {search.shortcut && (
+              <kbd className={styles['kbd']} aria-hidden="true">
+                {search.shortcut.label}
+              </kbd>
+            )}
+          </button>
+        )}
         {context && (
           <div className={styles['place']}>
             <span className={styles['placeName']}>{context.title}</span>
@@ -282,6 +332,7 @@ export function AppShell({
       </aside>
 
       <main id="contenu" tabIndex={-1} className={styles['main']}>
+        {banner && <div className={styles['banner']}>{banner}</div>}
         {children}
       </main>
 

@@ -22,9 +22,19 @@ import type { UsersService } from '../users/users.service';
  * `deliveries`→`orders`/`catalog` table join.
  */
 
-function build(row: Record<string, unknown> | null, hasPrepaidHistory: boolean) {
+function build(
+  row: Record<string, unknown> | null,
+  hasPrepaidHistory: boolean,
+  hasDoorClaimedHistory = false,
+) {
   const queryRaw = vi.fn().mockResolvedValue(row ? [row] : []);
-  const findFirst = vi.fn().mockResolvedValue(hasPrepaidHistory ? { id: 'hist-1' } : null);
+  const findFirst = vi.fn().mockImplementation((args: { where: { reason?: unknown } }) => {
+    const reason = args.where.reason as { startsWith?: string } | undefined;
+    if (reason?.startsWith === 'payment.door_claimed:') {
+      return Promise.resolve(hasDoorClaimedHistory ? { id: 'hist-door-1' } : null);
+    }
+    return Promise.resolve(hasPrepaidHistory ? { id: 'hist-1' } : null);
+  });
   const prisma = {
     $queryRaw: queryRaw,
     orderStatusHistory: { findFirst },
@@ -54,6 +64,8 @@ function baseRow(overrides: Record<string, unknown> = {}) {
     restaurant_id: 'r1',
     customer_id: 'c1',
     currency: 'XAF',
+    status: 'courier_assigned',
+    total_minor: 5000n,
     courier_fee_minor: 1000n,
     pickup_lat: 12.1,
     pickup_lng: 15.0,
@@ -107,5 +119,90 @@ describe('OrdersService.getDeliveryContext — human-readable fields (Bloc 11)',
     expect(ctx.restaurantAddress).toBeNull();
     expect(ctx.restaurantPhone).toBeNull();
     expect(ctx.restaurantName).toBe('Chez Fatimé'); // name is NOT nullable — every restaurant has one
+  });
+});
+
+/**
+ * B-10 (FEAT-033-Q15): the cash the courier must collect, server-computed —
+ * never estimated on the client. Gate: NOT prepaid (`courierFeeInPool` false)
+ * AND the order is in a status where a courier is actively handling it
+ * (`courier_assigned`/`picked_up`/`on_the_way`). `delivered` is excluded
+ * because `payments`' own `delivery.delivered` reaction already marks the
+ * cash payment collected at that exact instant; `cancelled`/`rejected`/
+ * `expired` because there is nothing left to collect. No partial-payment
+ * concept exists in this codebase (one `Payment` row per order): the amount
+ * is always the whole order total, never a remainder.
+ */
+describe('OrdersService.getDeliveryContext — amountToCollect (B-10)', () => {
+  it.each(['courier_assigned', 'picked_up', 'on_the_way'])(
+    'SC01 — cash order, courier actively handling (%s): shows the full order total',
+    async (status) => {
+      const orders = build(baseRow({ status, total_minor: 7500n }), false);
+      const ctx = await orders.getDeliveryContext('order-1');
+      expect(ctx.amountToCollect).toEqual({ minor: 7500n, currency: 'XAF' });
+      expect(ctx.doorTransferDeclared).toBe(false);
+    },
+  );
+
+  it('SC02 — prepaid order (mobile money): never shows an amount, whatever the status', async () => {
+    const orders = build(baseRow({ status: 'courier_assigned' }), true);
+    const ctx = await orders.getDeliveryContext('order-1');
+    expect(ctx.amountToCollect).toBeNull();
+    expect(ctx.doorTransferDeclared).toBe(false);
+  });
+
+  it('SC03 — delivered: the cash was already collected automatically, no longer shown', async () => {
+    const orders = build(baseRow({ status: 'delivered' }), false);
+    const ctx = await orders.getDeliveryContext('order-1');
+    expect(ctx.amountToCollect).toBeNull();
+  });
+
+  it.each(['cancelled', 'rejected', 'expired'])(
+    'SC04 — %s: nothing left to collect',
+    async (status) => {
+      const orders = build(baseRow({ status }), false);
+      const ctx = await orders.getDeliveryContext('order-1');
+      expect(ctx.amountToCollect).toBeNull();
+    },
+  );
+
+  it.each(['placed', 'confirmed', 'preparing', 'ready'])(
+    'SC05 — %s: no courier handling it yet, nothing shown even though it is cash',
+    async (status) => {
+      const orders = build(baseRow({ status }), false);
+      const ctx = await orders.getDeliveryContext('order-1');
+      expect(ctx.amountToCollect).toBeNull();
+    },
+  );
+
+  it('SC06 — amount matches the order total exactly, not an approximation', async () => {
+    const orders = build(baseRow({ status: 'on_the_way', total_minor: 12345n }), false);
+    const ctx = await orders.getDeliveryContext('order-1');
+    expect(ctx.amountToCollect?.minor).toBe(12345n);
+    expect(ctx.amountToCollect?.currency).toBe('XAF');
+  });
+
+  it.each(['courier_assigned', 'picked_up', 'on_the_way'])(
+    'SC07 — claimed paid at the door by transfer (%s): never shows cash to collect (docs/08 §8.14)',
+    async (status) => {
+      const orders = build(baseRow({ status, total_minor: 7500n }), false, true);
+      const ctx = await orders.getDeliveryContext('order-1');
+      expect(ctx.amountToCollect).toBeNull();
+      // CTO review of payment.door_claimed: `null` here must never be read as
+      // "verified paid" — this flag is what lets a courier/screen tell a mere
+      // declaration apart from genuinely confirmed collection (SC02, SC03).
+      expect(ctx.doorTransferDeclared).toBe(true);
+    },
+  );
+
+  it('SC08 — "nothing to collect" is not one fact: prepaid/collected vs. declared-but-unverified stay distinguishable', async () => {
+    const prepaid = build(baseRow({ status: 'courier_assigned' }), true, false);
+    const declared = build(baseRow({ status: 'courier_assigned' }), false, true);
+    const prepaidCtx = await prepaid.getDeliveryContext('order-1');
+    const declaredCtx = await declared.getDeliveryContext('order-1');
+    expect(prepaidCtx.amountToCollect).toBeNull();
+    expect(declaredCtx.amountToCollect).toBeNull();
+    expect(prepaidCtx.doorTransferDeclared).toBe(false);
+    expect(declaredCtx.doorTransferDeclared).toBe(true);
   });
 });

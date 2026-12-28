@@ -1,0 +1,17 @@
+# FEAT-050 — Clarifications
+
+Décisions de l'utilisateur (une série de trois questions à choix, le 2026-12-27 : les réponses valent confirmation du
+document) et hypothèses techniques de l'agent, à confirmer ou corriger en revue. Aucune question n'est ouverte.
+
+| ID           | Question                                                                      | Bloquant | Statut    | Décision                                                                                                                        | Specs       |
+| ------------ | ----------------------------------------------------------------------------- | -------- | --------- | ------------------------------------------------------------------------------------------------------------------------------- | ----------- |
+| FEAT-050-Q01 | L'historique : tout montrer, ou plié ?                                        | oui      | tranchée  | Plié, avec la dernière étape (« Folded, with the last step (Recommended) », utilisateur, 2026-12-27).                           | SPEC-050-04 |
+| FEAT-050-Q02 | Que fait-on de l'adresse ?                                                    | oui      | tranchée  | La lire, appeler, la copier (« Read, call and copy (Recommended) », utilisateur, 2026-12-27).                                   | SPEC-050-02 |
+| FEAT-050-Q03 | Montrer le paiement, sans le bouton de remboursement ?                        | oui      | tranchée  | Oui, à lire seulement (« Yes, read only (Recommended) », utilisateur, 2026-12-27).                                              | SPEC-050-03 |
+| FEAT-050-Q04 | Que montrer tant que le serveur n'a pas les routes ?                          | non      | hypothèse | Le panneau d'avant, sans un mot : un 404 sur la nouvelle route, puis l'ancienne lecture qui répond, disent que la route manque. | SPEC-050-01 |
+| FEAT-050-Q05 | Redemander une route absente à chaque commande ?                              | non      | hypothèse | Non : retenu jusqu'au prochain chargement de la page. Le jour où le serveur les a, un rechargement suffit.                      | SPEC-050-01 |
+| FEAT-050-Q06 | Les raisons écrites par le serveur (`order_created`, `payment.succeeded:…`) ? | non      | hypothèse | Dites en mots quand elles servent, sinon tues ; jamais affichées comme elles sont. Celles des personnes sont entre guillemets.  | SPEC-050-04 |
+| FEAT-050-Q07 | Les heures « Créée », « Passée », « Livrée » déjà là ?                        | non      | hypothèse | Celles de l'historique les remplacent ; « Expire » reste, car c'est une heure à venir.                                          | SPEC-050-04 |
+| FEAT-050-Q08 | Le nom de l'adresse (« Maison ») ?                                            | non      | hypothèse | Affiché en premier : le client en parle ainsi au téléphone.                                                                     | SPEC-050-02 |
+| FEAT-050-Q09 | Le transfert déclaré à la porte (`doorTransferClaim`) ?                       | non      | hypothèse | Pas lu ici : il sert au rapprochement (F-47), et porte le numéro du payeur.                                                     | SPEC-050-03 |
+| FEAT-050-Q10 | Un paiement en espèces « En attente » ?                                       | non      | hypothèse | « À payer à la livraison » : rien ne manque.                                                                                    | SPEC-050-03 |

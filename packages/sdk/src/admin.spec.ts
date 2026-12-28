@@ -29,3 +29,50 @@ describe('SPEC-034-04 — la liste des événements bloqués', () => {
     ]);
   });
 });
+
+describe('SPEC-049-02 — la livraison échouée lue par l’équipe', () => {
+  it('SPEC-049-02 R3 — `deliveries.get` lit `GET /deliveries/:id`', async () => {
+    const urls: string[] = [];
+    const delivery = {
+      id: 'd1',
+      orderId: 'o1',
+      status: 'failed',
+      failedAt: '2026-12-27T14:05:00.000Z',
+      failedReason: 'Client absent',
+    };
+    const api = createApiClient({
+      baseUrl: 'http://api.test/v1',
+      fetchImpl: vi.fn(async (input: RequestInfo | URL) => {
+        urls.push(String(input));
+        return new Response(JSON.stringify(delivery), {
+          status: 200,
+          headers: { 'content-type': 'application/json' },
+        });
+      }) as unknown as typeof fetch,
+    });
+    await expect(api.admin.deliveries.get('d1')).resolves.toEqual(delivery);
+    expect(urls).toEqual(['http://api.test/v1/deliveries/d1']);
+  });
+});
+
+describe('SPEC-050-01 — la commande lue par l’équipe (contrat docs/40 §1)', () => {
+  it('SPEC-050-01 R1 — `orders.get` et `payments.ofOrder` lisent les routes du contrat', async () => {
+    const urls: string[] = [];
+    const api = createApiClient({
+      baseUrl: 'http://api.test/v1',
+      fetchImpl: vi.fn(async (input: RequestInfo | URL) => {
+        urls.push(String(input));
+        return new Response(JSON.stringify({ items: [] }), {
+          status: 200,
+          headers: { 'content-type': 'application/json' },
+        });
+      }) as unknown as typeof fetch,
+    });
+    await api.admin.orders.get('o1');
+    await api.admin.payments.ofOrder('o1');
+    expect(urls).toEqual([
+      'http://api.test/v1/admin/orders/o1',
+      'http://api.test/v1/admin/payments?orderId=o1',
+    ]);
+  });
+});

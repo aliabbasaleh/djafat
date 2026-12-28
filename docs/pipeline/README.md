@@ -72,8 +72,18 @@ n'écrit jamais « tout vert » quand quelque chose a échoué ou n'a pas tourn�
 `--report <fichier.md>` produit la table pour `progress.md`, `review.md` et
 `pr.md`.
 
-Les vérifications sont en lecture seule. Les corrections automatiques sont
-séparées : `pnpm format`, et `eslint --fix` via lint-staged au commit.
+Après `test:int`, `verify` lance le parcours dans un navigateur (`e2e`, Docker
+requis) comme la CI : sur **sa propre base neuve**, à côté de `DATABASE_URL`
+(`<base>_verify_e2e`, supprimée puis recréée, migrée et remplie par le seed), et
+**son propre index Redis** (15, ou 14 si `REDIS_URL` utilise déjà le 15), vidé.
+`test:int` garde la base et l'index donnés. Sans cela, ce que laissent les tests
+d'intégration (double authentification de l'admin, commandes) faisait échouer le
+parcours (audit `TEST-14`). Les deux doivent rester des bases d'essai : jamais
+celle du développement ou de la production.
+
+Les vérifications sont en lecture seule, sauf ces deux espaces d'essai. Les
+corrections automatiques sont séparées : `pnpm format`, et `eslint --fix` via
+lint-staged au commit.
 
 ## 4. Hooks Claude Code (`.claude/settings.json`)
 

@@ -121,6 +121,7 @@ Cibles : 1re page utile < 3 s sur 3G rapide émulée / mid-range Android ; inter
 - **Rate limiting** (token bucket Redis) global + renforcé (OTP, recherche, création commande, webhooks).
 - Limite de taille de payload, timeouts, pagination bornée (`limit` max).
 - **XSS** : échappement par défaut (React) ; pas de `dangerouslySetInnerHTML` sans sanitize (DOMPurify) ; **CSP** stricte sur le web (script-src allowlist, pas d'inline non-nonce).
+  - Exceptions connues, au contenu fixe (rien ne vient d'un utilisateur) : le `<style>` des jetons et, depuis FEAT-043, le petit script qui marque une visite connectée avant le premier affichage (`apps/web/src/app/layout.tsx`, `apps/web/src/lib/pre-paint.ts`). La CSP du site devra autoriser ce script par son empreinte `sha256-…`, stable puisque son texte ne change pas ; bloqué, le site marche comme avant (l'accueil décale un peu plus).
 - **CORS** : allowlist explicite des domaines DJAFAT ; pas de `*` avec credentials.
 - **Headers** : Helmet (HSTS, X-Content-Type-Options, Referrer-Policy, frame-ancestors 'none').
 - **Uploads** : URL présignées, type/size vérifiés, re-encodage image côté serveur (strip EXIF), noms aléatoires, bucket privé + URL signées pour la lecture des justificatifs.

@@ -12,6 +12,9 @@ export default [
       'expo-env.d.ts',
       'babel.config.js',
       'metro.config.js',
+      // FEAT-040: `scripts/build-web.mjs`, a small Node build utility outside the app's TypeScript
+      // project (as the kit's `scripts/`).
+      'scripts/**',
       '*.tsbuildinfo',
     ],
   },

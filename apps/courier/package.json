@@ -14,7 +14,7 @@
     "test:unit": "vitest run --passWithNoTests",
     "build": "expo export --platform ios --platform android",
     "clean": "rimraf .expo .turbo dist dist-web *.tsbuildinfo",
-    "build:web": "expo export --platform web --output-dir dist-web"
+    "build:web": "node scripts/build-web.mjs"
   },
   "dependencies": {
     "@babel/runtime": "^7.25.2",
@@ -28,6 +28,7 @@
     "expo-audio": "~0.4.9",
     "expo-constants": "~17.1.6",
     "expo-image-picker": "~16.1.4",
+    "expo-keep-awake": "~14.1.4",
     "expo-linking": "~7.1.5",
     "expo-location": "~18.1.4",
     "expo-modules-core": "2.5.0",

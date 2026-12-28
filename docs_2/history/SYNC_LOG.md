@@ -10,6 +10,865 @@ One entry per review of new commits against this documentation, newest first. Th
 
 ---
 
+## S-136 — 2026-12-27 — PR #90 merged: the live connection comes back after a long sleep (0.56.4 on `main`)
+
+**Trigger:** the merge, asked by the user; our own work. **Range:** `main` `f1ab843..288f2fa` — `f25b62d` (S-134, S-135),
+`5f8a73b` (0.56.4) and the merge. The branch is deleted; the other branches unchanged.
+
+- **Added:** `liveReconnect` in the SDK, two browser tests « FE-19 ». **Changed:** the site and the two consoles use it.
+- **Fixed (RUN):** [`FE-19`](../FINDINGS.md#fe-19) resolved on `main` for the site and the consoles: its Verify step passed in
+  `verify --full` (13/13) and in PR #90's checks, Linux and Windows. The two Expo apps keep the old code (read, not run).
+- **Read (code, for the contract of PR #89):** `POST /payments/:id/refund` refuses the merchant wallets (`refund: false`), so
+  B-22 alone gives no mobile money refund; `GET /admin/orders` and `GET /admin/users/:id` are closed to `finance`. Said to
+  the owner before he codes.
+- **Not verified:** the live server; a real phone.
+- **Counts:** 55 → 54 open, 54 → 55 resolved.
+
+## S-135 — 2026-12-27 — two of the owner's branches take `main` (0.56.0); the contract of three admin routes
+
+**Trigger:** the reminder, before the push of `fix/resto-temps-reel`. **Range:** `origin/fix/worker-pg-resilience`
+`573be85..efcd6ed` (one merge) and `origin/fix/b-02-monitoring-restore` `5a993e6..207409a` (three merges and `6a4de4e`), and the new
+`origin/docs/admin-contracts-b21-b22-b98` (`4b681bc`), all by `kcerha`. `main` and the other branches unchanged.
+
+- **Changed (BRANCH):** `fix/worker-pg-resilience` (PR #86) takes `main` in and calls itself 0.56.1, no conflict; its worker
+  code unchanged. Its checks passed on GitHub, the browser journey and Windows included.
+- **Fixed (BRANCH, read, not run):** on `fix/b-02-monitoring-restore` (PR #65, now 0.56.2, no conflict), `6a4de4e`:
+  `restore-check.sh` could write `OK` after a failed query (`fail` ended only a subshell) or after a signal (the trap did
+  not end the run). Queries go through `sql_into`, signals exit 129/130/143; scenarios 9 and 10 added. By his message 10/10
+  under dash with the fix, 7/10 without; these tests are not in CI. PR #65's CI was still running when read.
+- **Added (BRANCH, documentation only):** `docs/admin-contracts-b21-b22-b98` (PR #89, 0.56.3): `docs/40` writes the contract
+  of B-22 (`GET /admin/orders/:id`, `GET /admin/payments?orderId=`), B-21 (orders by code and by day) and B-98 (sorting the
+  four staff lists). Not implemented: after the P0s, by his message.
+- **Not verified:** none of these branches was run by us; nothing ran on the server (`OPS-02` unchanged). `WRK-02` stays open until
+  PR #86 is merged.
+- **Counts:** 55 open, 54 resolved, unchanged.
+
+## S-134 — 2026-12-27 — PR #88 merged: the delivery alerts of the admin console (0.56.0 on `main`)
+
+**Trigger:** the merge, asked by the user (« Yes sure »); our own work. **Range:** `main` `99a5b11..f1ab843` — `36da3b3`
+(S-132 and S-133), `55db218` (FEAT-049, 0.56.0) and the merge, whose tree is `55db218`'s. The branch is deleted; the other
+branches unchanged.
+
+- **Added:** for administrators and support, a bar on every page of the console for an order « Prête » for 5 minutes
+  without a courier and for a failed delivery (kept until « Vu »), a list, a sound that can be muted; `socket.io-client`
+  in `apps/admin`; `admin.deliveries.get` and `Order.customerId` in the SDK (route and field already on the server).
+- **Changed:** the plan: the alert part of F-45 done, B-99 and B-100 added. **Removed:** nothing.
+- **RUN:** `verify --full` 13/13 before the commit; the checks of PR #88 (Linux and Windows) and `main`'s CI `52133503751`
+  and Security `52133503711` passed.
+- **Findings:** `WRK-03` and `DLV-05` stay open: the console works around the first, nothing changes on the server.
+- **Changed (BRANCH):** `fix/worker-pg-resilience` (`573be85`, PR #86, 0.55.3) now conflicts with `main` in `package.json`
+  and `docs/ROADMAP.md` only (the version; a trial merge).
+- **Not verified:** a real phone; the live server (0.56.0 not deployed by us).
+- **Added (finding, RUN on our bench):** [`FE-19`](../FINDINGS.md#fe-19), Medium, on `main` — a live connection refused
+  after a long sleep never comes back (site, restaurant console); fixed on `fix/resto-temps-reel` (0.56.4), not merged.
+- **Counts:** 54 → 55 open, 54 resolved.
+
+## S-133 — 2026-12-27 — the worker fix takes `main` again (0.55.3); the « no courier » alert is almost never sent
+
+**Trigger:** the reminder, at the start of the admin console's delivery alerts (FEAT-049). **Range:**
+`origin/fix/worker-pg-resilience` `82693a7..573be85`, one commit by `kcerha`: the merge of `main` (0.55.2) into the
+branch. `main` and the other branches unchanged.
+
+- **Changed (BRANCH):** the version lines resolved as 0.55.3; `apps/worker` is byte for byte that of `82693a7`. Against
+  `main`: 8 files, +667 / −51, no conflict (GitHub: mergeable).
+- **Changed, RUN (GitHub):** on `573be85`, Windows `52124056154`, Security `52124056135` and, in CI `52124056180`,
+  lint·typecheck·test·build and integration passed; the browser journey was still running when read.
+- **Added (finding, CODE):** [`WRK-03`](../FINDINGS.md#wrk-03), Medium, on `main` — the worker's courier search never
+  sends `delivery.searching_no_courier`; found while reading the events for FEAT-049.
+- **Added (finding, RUN on our bench):** [`DLV-05`](../FINDINGS.md#dlv-05), Low, on `main` — `POST /deliveries` answers 500
+  when « Prête » creates the same delivery at the same instant.
+- **Not verified:** the branch was not run by us. `WRK-02` stays open on `main` until PR #86 is merged.
+- **Counts:** 52 → 54 open, 54 resolved.
+
+## S-132 — 2026-12-27 — PR #87 merged: the restaurant console finished with the plan (0.55.2 on `main`)
+
+**Trigger:** the merge, asked by the user (« Yes commit push and merge »); our own work. **Range:** `main`
+`8359f7b..99a5b11` — `f6e42d8` (S-130 and S-131), `7ba4250` (FEAT-048, 0.55.0), `d545d8b` (0.55.1), `fb59d14` (0.55.2)
+and the merge, whose tree is `fb59d14`'s. The branch is deleted; the other branches unchanged.
+
+- **Added:** the sign-up of a restaurant in its console (F-87), « Inscrire mon restaurant avec ce compte », the offline
+  banner (F-82, the screen's part), browser tests of the console's pages at 7 widths (R-25).
+- **Changed:** one `DataTable` in `packages/ui` for both consoles (R-24); `held-session` and `become-role` moved from the
+  courier app to the SDK; the customer Expo app creates customer accounts only.
+- **Removed:** the site's restaurant form and its « Restaurant » card; the choice of the account's type.
+- **Fixed, RUN (GitHub, before the merge):** « Retirer » out of the screen on « Horaires » at 320 and 360 px (there since
+  FEAT-032); in the new tests, an answer asked again from the API was lost once (« socket hang up », as in
+  [`TEST-16`](../FINDINGS.md#test-16)): built by the test now.
+- **Verification:** the 8 checks on `fb59d14` and `main`'s CI (`52120428142`) and Security (`52120428210`) passed; `verify
+--full` 13 of 13 on 0.55.0's code. Not verified: a real phone; the customer Expo app's screen.
+- **Counts:** unchanged, 52 open, 54 resolved. PR #86 (0.54.2) stays open: its version lines will conflict with `main`.
+
+## S-131 — 2026-12-27 — the worker fix has a pull request (#86), its checks pass
+
+**Trigger:** the reminder, during the restaurant console's work (`feat/resto-finitions`). **Range:**
+`origin/fix/worker-pg-resilience` `0ba4036..82693a7`, one commit by `kcerha`: the merge of `main` (0.54.1) into the
+branch. `main` and the other branches unchanged.
+
+- **Changed (BRANCH):** the conflicts in `package.json` and `docs/ROADMAP.md` resolved as 0.54.2; `apps/worker` is
+  byte for byte that of `0ba4036` (no difference between the two). Against `main`: 8 files, +667 / −51.
+- **Changed, RUN (GitHub):** PR #86, opened by the owner; on `82693a7`, CI `52101606369` (lint·typecheck·test·build,
+  integration, browser journey), Windows `52101606348` and Security `52101606406` passed. What S-130 noted (« no pull
+  request, no CI run », the version behind) no longer holds.
+- **Added, Removed, Fixed:** nothing. [`WRK-02`](../FINDINGS.md#wrk-02) stays open on `main` until #86 is merged: the
+  branch's own tests passed on GitHub; the finding's Verify step was not re-run by us.
+- **For our branch:** 0.54.2 is taken; the restaurant console goes out as 0.55.0.
+- **Counts:** unchanged, 52 open, 54 resolved.
+
+## S-130 — 2026-12-27 — `main` at 0.54.1 (S-129's record); a worker fix on a new branch
+
+**Trigger:** the reminder, before the restaurant console's work (`feat/resto-finitions`). **Range:** `main`
+`b3cf7c4..8359f7b` — `bcaed06` (ours: S-129 and the version, no code) and the merge of PR #85; new branch
+`origin/fix/worker-pg-resilience`, one commit, `0ba4036`, by `kcerha`. The other branches and PR #53, #58, #61, #65,
+#67 unchanged.
+
+- **Added (BRANCH):** on the new branch, `withClient()`, `isTransientDbError()` and `createPool()` in
+  `apps/worker/src/db.ts`, 19 unit tests against a fake PostgreSQL server and 4 integration tests.
+- **Changed (BRANCH):** the pool waits 10 s at most for a connection, with TCP keepalive; a lost database is logged as a
+  warning, any other failure stays an error; BullMQ's `error` events are listened to; the shutdown also closes the
+  `order-confirmation-timeout` queue. No business rule, route, migration, dependency or setting changes.
+- **Removed:** nothing. The unit test of the dispatch processor mocks `withClient` instead of `pool.connect`, its checks
+  unchanged.
+- **Fixed:** nothing on `main`. New finding [`WRK-02`](../FINDINGS.md#wrk-02), Medium, on `main` (CODE): fix present on
+  the branch, unverified.
+- **Unverified:** the branch's tests were not run by us, and GitHub has no CI run or pull request for it. To tell its
+  author: its version 0.53.2 is behind `main` (0.54.1), so `package.json` and `docs/ROADMAP.md` conflict.
+- **Counts:** 51 → 52 open, 54 resolved.
+
+## S-129 — 2026-12-27 — PR #84 merged (0.54.0 on `main`): the admin console finished with the plan
+
+**Trigger:** the merge of PR #84 on all-green checks (the user's « merge it once the Linux and Windows checks are
+green »), our own work. This record goes up on its own as 0.54.1 (root version and roadmap journal only). **Range:** `main` `7b0484a..b3cf7c4` — `f0eeaac`
+(S-128, `docs_2/` only), `b0f1aa1` (FEAT-047, 93 files) and the merge `b3cf7c4`, whose tree is `b0f1aa1`'s
+(`8fabadb`). The owner's branches and PR #53, #58, #61, #65, #67 unchanged (fetched after the merge).
+
+- **Changed, RUN (GitHub):** PR #84's checks on `b0f1aa1`: 8 passed (CI `52094064090`: scope, lint·typecheck·test·build,
+  integration, the browser journey; Security `52094064051`: gitleaks, pnpm audit; Windows `52094064065`: scope, the
+  local setup), the documentation job skipped by scope. Merged at 10:31 UTC as `b3cf7c4`, the branch deleted. `main`'s
+  CI on it (`52095319854`, 10 min 26 s) and Security (`52095319869`) passed.
+- **Added (on `main`, CODE and RUN; details in `docs/features/FEAT-047-admin-fin-du-plan/`):** the admin console
+  finished with the plan —
+  - F-88: sign-up in the console (form, code by e-mail, « Compte créé » with the phone number to give an
+    administrator); no session kept, the device token kept. A refused account (no staff role) goes back to the form.
+    The existing `POST /auth/register`; no new route.
+  - F-36: « Sécurité » for the whole team — « Vos sessions », « Se déconnecter de tous les appareils », and turning
+    two-step sign-in off with a fresh code; the SDK gains `auth.mfaDisable`, `auth.logoutAll`, `auth.closeSession` on
+    existing routes.
+  - R-21: « Panier moyen » and « Livreurs en ligne » on the home page. R-23: Ctrl K search (users and restaurants).
+    The offline banner (F-82, the screen part), through the kit's `AppShell` (`search`, `banner`; unchanged without
+    them). R-25: every page, the sign-in and sign-up and the dialogs measured at 7 widths in `pnpm test:e2e`.
+  - The browser runner (`scripts/e2e/browser/run.mjs`) sets the bench database's `otp_rate_limit_per_ip` to 200 an
+    hour: the suite asks for 34 codes, over the default 30 when the browser and Node share one address (Linux CI,
+    host network). Bench data only; the API's default is unchanged.
+- **Waiting on the owner:** R-22 (server sorting, plan B-98), F-34 (refund from the order panel needs the payment id,
+  B-22), orders in Ctrl K (B-21).
+- **Removed:** nothing.
+- **Fixed:** no finding changes status. `applications/ADMIN.md` gains a dated note.
+- **Unverified:** the production line for the console (deployment is the owner's); the live addresses not re-checked.
+- **Counts:** unchanged, 51 open, 54 resolved.
+
+## S-128 — 2026-12-27 — PR #83 merged (0.53.1 on `main`); `TEST-10` resolved
+
+**Trigger:** the merge of PR #83 on all-green checks (the user's « merge it once the Linux and Windows checks are
+green »), recorded at the head of our next branch, `feat/admin-finitions` (the admin console, FEAT-047). **Range:**
+`main` `d88b5e2..7b0484a` — the branch's commits, read in S-126 and S-127, and the merge `7b0484a`, whose tree is
+`7ace2ed`'s (`0089703`). The owner's branches and PR #53, #58, #61, #65, #67 unchanged (fetched after the merge).
+
+- **Changed, RUN (GitHub):** PR #83's checks on `7ace2ed`: 8 passed (CI: scope, lint·typecheck·test·build,
+  integration, the browser journey; Security: gitleaks, pnpm audit; Windows: scope, the local setup), the
+  documentation job skipped by scope. Merged at 04:50 UTC as `7b0484a`. `main`'s CI on it (`52059061694`) and
+  Security (`52059061604`) passed, the browser journey included ([`TEST-18`](../FINDINGS.md#test-18) did not recur).
+- **Added (on `main`):** the courier app finished with the plan (FEAT-046, 0.53.0 and 0.53.1), described in S-126
+  and S-127; the notes on [`FE-18`](../FINDINGS.md#fe-18) and [`COUR-01`](../FINDINGS.md#cour-01) and in
+  `applications/COURIER.md`, `WEB.md` and `SHARED_PACKAGES.md` now say « on `main` ».
+- **Removed (on GitHub):** the owner's four merged branches — `fix/e2e-windows-node-spawn` (PR #78),
+  `security/plist-expo-audit` (#79), `security/audit-baseline-cron-domutils` (#80), `docs/plan-commercial-p0-revision`
+  (#81) — deleted, seen at a later fetch the same day (`main` still `7b0484a`); each tip is in `main`
+  (`git merge-base --is-ancestor`), so nothing is lost; their lines leave `LAST_REVIEWED_COMMIT`.
+- **Removed (on `main`):** the site's courier sign-up form; the site's own copy of the connectivity code (now in the
+  SDK); `signupUrl`'s courier case.
+- **Fixed:** [`TEST-10`](../FINDINGS.md#test-10) resolved, RUN: three Windows runs in a row with F-70's change passed
+  — PR #82 (`51977673478`, `51979740191`) and PR #83 (`52058077892`, on `7ace2ed`), the slowest sign-in test at
+  1.63 s, 1.53 s and 1.48 s against vitest's 5 s; PR #83's first Windows run (`52054373640`) stopped before the site's
+  tests and does not count. [`FE-18`](../FINDINGS.md#fe-18) and [`COUR-01`](../FINDINGS.md#cour-01): their courier
+  parts on `main`, both still open.
+- **Learned:** a run that stops at its first failing package (turbo) says nothing about the packages after it; only
+  the runs that reached a finding's tests count for it.
+- **Counts:** 52 → 51 open (Low 17 → 16), 53 → 54 resolved.
+- **Notes added:** [`TEST-10`](../FINDINGS.md#test-10) (resolved), [`TEST-18`](../FINDINGS.md#test-18),
+  [`FE-18`](../FINDINGS.md#fe-18), [`COUR-01`](../FINDINGS.md#cour-01); `tasks/BACKLOG.md` (T-628: `TEST-10`'s
+  condition met); `applications/COURIER.md`, `WEB.md`, `SHARED_PACKAGES.md`; `PROJECT_STATUS.md` (« Last synced »).
+- **Not verified:** nothing tried on a phone (with plan F-50); production's Caddy (B-96); nothing deployed by us.
+- **Marker:** `HEAD` and `origin/main` at `7b0484a`; the rest unchanged.
+
+---
+
+## S-127 — 2026-12-27 — our 0.53.1: the two failures of PR #83's first CI fixed (FEAT-046)
+
+**Trigger:** before our branch's second push to PR #83, in the sequence the user approved on 2026-12-27 (commit,
+merge `main`, checks, the review and PR documents, this sync, the secret scan, push, pull request, merge when green).
+**Range:** `HEAD` `9075a42..f7d2a4f` — `bb10629` (S-126, docs_2 only), `729ce82` (0.53.1: the courier's compression
+script without its `#!` line; the version and its journal line), `9601d7b` (the phone field's `minWidth: 0`; the
+journal line names both fixes) and `f7d2a4f` (the feature's review, PR, progress and verification documents; the
+plan's sizes); not pushed yet. `origin/main` still `d88b5e2`; the owner's branches and PR #53, #58, #61, #65, #67
+unchanged (fetched 2026-12-27, 04:34 UTC).
+
+- **Changed, RUN (GitHub):** PR #83 opened on `bb10629` (0.53.0). Passed: scope (CI and Windows), gitleaks, pnpm
+  audit, integration, lint·typecheck·test·build; « docs » skipped by design. Two new failures of our branch, never on
+  `main`:
+  - Windows, « local setup on Windows » (run `52054373640`), its « Unit tests » step:
+    `apps/courier/scripts/precompress.spec.mjs` did not load (« SyntaxError: Invalid or unexpected token »), the
+    courier's 26 other test files passed; turbo stopped there (20 of 24 tasks), before the site's tests.
+  - Linux, the browser journey (run `52054373733`): 43 passed, 1 failed, 1 not run — SPEC-046-07-SC01, the sign-up's
+    « Vous » at 320 px: the phone field ran from 77 to 343 px. `restaurant-page.spec.mjs`
+    ([`TEST-18`](../FINDINGS.md#test-18)) passed.
+- **Fixed (ours, CODE and RUN locally; the tests unchanged):**
+  - `729ce82`: `precompress.mjs` loses its first line `#!/usr/bin/env node`, unused (the build imports the script;
+    alone it runs as `node scripts/precompress.mjs <folder>`). With the CRLF line endings of a Windows checkout,
+    Vitest fails on that line: reproduced on macOS with the file in CRLF (the same error); after the fix its 9 tests
+    pass with the file in CRLF and in LF.
+  - `9601d7b`: `apps/courier/components/PhoneInput.tsx` (the sign-in, the sign-up, the courier's file and Mobile
+    Money) — its text box gets `minWidth: 0`. A text box in a row stays about 20 characters of its font wide unless
+    allowed to shrink, and Linux's fonts are wider than macOS's, where the test passed (the box already ran 7 px past
+    the form's edge, not past the window). Reproduced on macOS with Verdana forced: 89 → 350 px. After the fix the box
+    ends at 304 px, the form's edge, with the build's fonts and with Verdana, and the tests' own measure finds nothing
+    past the window at the 7 widths, on the sign-in and on « Vous ».
+- **Changed, RUN (local):** `verify --full` on `9601d7b` (committed), 04:26–04:33 UTC: 13 of 13 pass (browser 286 s,
+  integration 73 s). The courier's web build in 0.53.1: the script 1,268,883 bytes, 309,737 in Brotli, 325,548 in
+  zstd ([`FE-18`](../FINDINGS.md#fe-18) note).
+- **Removed:** nothing.
+- **Learned:** a layout measured with macOS's fonts only can pass locally and fail on Linux; forcing a wider font
+  (Verdana) shows it before a push. A file Vitest imports must not start with `#!` while a Windows checkout writes
+  CRLF.
+- **Counts:** unchanged — 52 open, 53 resolved.
+- **Notes added:** [`FE-18`](../FINDINGS.md#fe-18) (the sizes in 0.53.1), [`TEST-10`](../FINDINGS.md#test-10) (PR
+  #83's first Windows run does not count), [`TEST-18`](../FINDINGS.md#test-18) (passed in PR #83's run);
+  `applications/COURIER.md` (0.53.1); `PROJECT_STATUS.md` (« Last synced »).
+- **Not verified:** PR #83's checks on the new commits (they come with the push), among them the third Windows run
+  [`TEST-10`](../FINDINGS.md#test-10) waits for; nothing tried on a phone (with plan F-50); production's Caddy
+  (B-96).
+- **Marker:** `HEAD` at `f7d2a4f`; the rest unchanged.
+
+---
+
+## S-126 — 2026-12-27 — PR #78 merged (0.52.2 on `main`); our branch `feat/livreur-finitions` (FEAT-046, 0.53.0)
+
+**Trigger:** before pushing our branch, in the sequence the user approved on 2026-12-27 (commit, merge `main`, checks,
+the review and PR documents, this sync, the secret scan, push, pull request, merge when green). **Range:**
+`origin/main` `9473ae1..d88b5e2` — `d8c5d7e` (the owner: `main` 0.52.1 merged into `fix/e2e-windows-node-spawn`,
+« 0.52.2 » and its journal line) and `d88b5e2` (PR #78 merged, the same tree, `39e9037`); `c1d8309`, `701482d`,
+`e271226` and `c1f47e2` were read in S-122 and S-123. `origin/fix/e2e-windows-node-spawn` `c1f47e2..d8c5d7e`. `HEAD`
+`9473ae1..9075a42` — `6324c7d` (S-125, docs_2 only), `d8ac35a` (FEAT-046, 0.53.0, 138 files), `bb7123e` (`main` merged
+in: `package.json` and `docs/ROADMAP.md` resolved by hand, `run.mjs` merged by git), `9075a42` (the feature's review
+and PR documents); none pushed yet. PR #53, #58, #61, #65, #67 and the Copilot branch unchanged (fetched 2026-12-27).
+
+- **Added (`main`, read as a branch in S-122, now merged):** the browser runner starts the API and the worker without a
+  shell, by Node's own path (`scripts/e2e/browser/run.mjs`: `start(…, shell)`; `children`, `start` and `stopAll`
+  exported; runs only as the main module), and `run.test.mjs` (136 lines, 5 tests). Neither `verify`
+  (`pipeline-tooling` runs `scripts/pipeline/test/*.test.mjs`) nor any CI workflow runs that file; run by hand on
+  macOS: 3 pass, 1 skipped (Windows only), 1 fails, with `main`'s own files too — new
+  [`TEST-19`](../FINDINGS.md#test-19), Low.
+- **Added (ours, CODE and RUN on the branch; details in `docs/features/FEAT-046-livreur-fin-du-plan/`):** the courier
+  app finished with the plan —
+  - F-86: sign-up in the courier app (two steps, the code by e-mail, « Compte livreur créé », then the courier's file);
+    « Devenir livreur avec ce compte » for an account without the role, its session held in memory only, through the
+    SDK's new `holdDenied`. The existing `POST /auth/register` and `POST /me/roles/courier`; no new route.
+  - R-20: the screen kept on while the courier works ([`COUR-01`](../FINDINGS.md#cour-01) note). `expo-keep-awake`
+    ~14.1.4 declared by `apps/courier`; already in the tree through Expo, the lock file gains only that reference.
+  - The offline banner in the courier app; its logic moved from the site into the SDK
+    (`packages/sdk/src/connectivity.ts`).
+  - F-81: the courier web build precompressed (Brotli 11, zstd) and served as is by the bench
+    ([`FE-18`](../FINDINGS.md#fe-18) note); the production line goes to the owner (plan B-96).
+  - R-25 for the courier screens: `courier-app.spec.mjs` and `courier-signup.spec.mjs` measure them at 7 widths. For
+    the owner: B-96, and B-97 — three integration files draw « 66 xx xx xx » at random and can hit the fixed numbers.
+- **Removed (our branch):** the site's courier sign-up form (`/compte?inscription=livreur` and
+  `/profil?devenir=livreur` open the customer sign-up); `apps/web/src/lib/connectivity.ts` (moved to the SDK with its
+  tests); `signupUrl`'s courier case.
+- **Changed, RUN (GitHub):** PR #78's checks on `d8c5d7e` passed (CI `52018385967`, Windows `52018385983`, Security
+  `52018386030`). `main`'s CI on `d88b5e2` (`52020499696`) failed: browser journey 30 of 31,
+  `restaurant-page.spec.mjs:129`, the same tree having passed 20 minutes earlier — new
+  [`TEST-18`](../FINDINGS.md#test-18), Low. `main`'s Security run passed (`52020499758`).
+- **Changed, RUN (local, our branch):** `verify --full` on `bb7123e` (committed, up to date with `main`), 03:46–03:53
+  UTC: 13 of 13 pass, `restaurant-page.spec.mjs` included, the browser step on its own database. `pnpm check:audit`
+  (its `audit` step): no advisory beyond the baseline. gitleaks 8.24.3, like the CI job, on `6324c7d` and `d8ac35a`:
+  no leak; the whole range again before pushing.
+- **Fixed:** nothing on `main`. On our branch, in part: [`FE-18`](../FINDINGS.md#fe-18) (the courier app's bytes) and
+  [`COUR-01`](../FINDINGS.md#cour-01) (the screen kept on while working; background location and push still missing);
+  both stay open.
+- **Learned:** the same tree can pass on the pull request and fail on `main` minutes later; a merge on green checks
+  still needs `main`'s run read afterwards.
+- **Counts:** 50 → 52 open (Low 15 → 17), 53 resolved.
+- **Notes added:** [`FE-18`](../FINDINGS.md#fe-18), [`COUR-01`](../FINDINGS.md#cour-01); `applications/COURIER.md`,
+  `applications/WEB.md` and `applications/SHARED_PACKAGES.md` (FEAT-046 on the branch); `UNMERGED_BRANCHES.md` (#78
+  merged); `PROJECT_STATUS.md` (« Last synced »).
+- **Not verified:** nothing tried on a phone (the screen lock, Android's back button, TalkBack: with plan F-50);
+  production's Caddy (B-96); `TEST-18`'s cause, read, not reproduced. Our branch's hosted Linux and Windows runs come
+  with its pull request, the third Windows run [`TEST-10`](../FINDINGS.md#test-10) waits for among them.
+- **Marker:** `HEAD` at `9075a42`; `origin/main` at `d88b5e2`; `origin/fix/e2e-windows-node-spawn` at `d8c5d7e`; the
+  rest unchanged.
+
+---
+
+## S-125 — 2026-12-26 — PR #82 merged (0.52.1 on `main`)
+
+**Trigger:** the merge of PR #82 on all-green checks (the user's « merge when green »), recorded at the head of our
+next branch, `feat/livreur-finitions` (the courier app). **Range:** `main` `97ac125..9473ae1` — the branch's commits,
+read in S-123 and S-124, and the merge `9473ae1`. The owner's branches unchanged (fetched; nothing pushed since
+S-124).
+
+- **Merged:** `9473ae1`; its tree is identical to `26d1937`'s (`a491cbe`), the commit PR #82's last checks ran on. RUN
+  (GitHub): lint · typecheck · test · build, local setup on Windows, integration, browser journey, gitleaks, pnpm
+  audit, scope — all pass, on `0e45cf2` and again on `26d1937`; « docs (format · specs) » skipped by design. After the
+  merge, `main`'s CI (run `51980862760`) and Security (`51980862769`) on `9473ae1`: success, every job that ran (the
+  browser journey 31 of 31); the documentation job skipped by scope. Branch `feat/site-finitions` deleted (GitHub and
+  local); the local draft branches `wip/045-f05`, `wip/045-f06` and `wip/045-f73` (`ee6a587`, folded into `922bed3`)
+  and four scratch worktrees removed.
+- **Resolved on `main`, as S-123 planned at the merge:** [`FE-07`](../FINDINGS.md#fe-07) (typed routes checked; T-408
+  done), [`FE-15`](../FINDINGS.md#fe-15) (its Verify, the API cut in each web application, passes in `main`'s browser
+  job) and [`FE-06`](../FINDINGS.md#fe-06) (every item fixed; two fallbacks noted).
+- **Stale statuses fixed (RUN, GitHub; seen while recounting):** [`TEST-13`](../FINDINGS.md#test-13) — fix on `main`
+  since PR #68 (`e9c1321`, 0.45.0); the browser job passed on four runs started at night since, the first on `main`
+  (`cd00c9e`, 05:33 in N'Djamena). [`TEST-16`](../FINDINGS.md#test-16) and [`TEST-17`](../FINDINGS.md#test-17) — the
+  browser job passed on its first attempt on all 12 CI runs that contain PR #77's fix (4 on `main`, 8 on pull
+  requests). All three resolved. [`TEST-15`](../FINDINGS.md#test-15) stays open: its Verify also asks for a local run
+  under load, not done.
+- **Changed, RUN (GitHub):** [`TEST-10`](../FINDINGS.md#test-10) — the second Windows run with F-70's change passed
+  (PR #82 on `26d1937`, run `51979740191`): SPEC-029-03-SC01 828 ms, the slowest sign-in test 1,530 ms. Two of three;
+  the Windows workflow runs on pull requests only, so the third comes with our next one.
+- **Counts:** 56 → 50 open (Medium 25 → 23, Low 19 → 15), 47 → 53 resolved. Recounted from the entries: the same
+  figures, with `TEST-11` and `TEST-12` (the owner's branches only) left out, as the earlier syncs did.
+- **Added / Removed:** nothing beyond S-123 and S-124.
+- **Not verified:** nothing deployed by us; the live server is behind `main`.
+- **Marker:** `HEAD` and `origin/main` at `9473ae1`; the owner's lines unchanged.
+
+---
+
+## S-124 — 2026-12-26 — our 0.52.1: F-70 ticked on the Windows run of PR #82
+
+**Trigger:** our own commit, before pushing it to PR #82 (approved by the user: tick F-70 as 0.52.1, then merge when
+green). **Range:** `HEAD` `21d50d9..8de0191` — `0e45cf2` (S-123, docs_2 only, pushed with the branch) and `8de0191`
+(0.52.1: `package.json`, `docs/ROADMAP.md`, `docs/PLAN-DE-SUIVI.md`, FEAT-045's `progress.md`, `review.md`, `pr.md`,
+`clarifications.md`; documentation only). `origin/main` (`97ac125`) and the owner's branches unchanged.
+
+- **Changed, RUN (GitHub):** PR #82, opened on `0e45cf2`, passed every check — integration, lint · typecheck · test ·
+  build, the Windows setup, the browser journey, gitleaks, pnpm audit (the documentation job skipped, as on any pull
+  request that touches code). Its Windows run gives F-70's times: [`TEST-10`](../FINDINGS.md#test-10) note.
+- **Added, Removed, Fixed:** nothing in the code. Counts unchanged: 56 open, 47 resolved.
+- **Not verified:** the Windows run of `8de0191` itself, still to come; `TEST-10` needs two more runs with the change.
+- **Marker:** `HEAD` at `8de0191`; the rest unchanged.
+
+---
+
+## S-123 — 2026-12-26 — the owner's PR #79 to #81 merged; our branch `feat/site-finitions` (FEAT-045, 0.52.0)
+
+**Trigger:** before pushing our branch, in the sequence the user approved (commit, update from `main`, checks, this
+sync, push). **Range:** `origin/main` `769d4e6..97ac125` — PR #80 merged as `50e7a1b` (it contains #79's `8c18756`, so
+#79 shows merged), PR #81 as `97ac125` after `a926c73` (`main` merged in) and `58165f4` (« 0.51.4 »);
+`origin/fix/e2e-windows-node-spawn` `c1d8309..c1f47e2` (`701482d`, `e271226`: `main` merged in; `c1f47e2` « 0.51.5 »);
+`origin/docs/plan-commercial-p0-revision` `549bac7..58165f4`; `HEAD` `0a16ba7..21d50d9` — `422e33a` (S-122, docs_2
+only), `922bed3` (FEAT-045, 0.52.0), `199c1cc` (`main` merged in, three conflicts), `ec76a2e` (the plan's summary
+lines), `21d50d9` (the feature's review and PR documents), none pushed yet; three of them rebuilt before any push
+(below). PR #53, #58, #61, #65, #67 and the Copilot branch unchanged.
+
+- **Added (ours, CODE and RUN on the branch; details in `docs/features/FEAT-045-site-fin-du-plan/`):** the customer
+  site finished with the plan —
+  - F-04: `scripts/e2e/browser/network-cut.spec.mjs`, the API cut inside the browser in the four web apps
+    ([`FE-15`](../FINDINGS.md#fe-15)).
+  - F-06: « Payer autrement » — a mobile money payment still waiting can be cancelled to pay another way (the existing
+    `POST /payments/:id/cancel`, through a new `api.payments.cancel` in the SDK); the browser remembers the payments
+    it started (`djafat.payments`: number, operator, key and request, no amount). For the owner: B-92 to B-95 (a
+    payment is found only in the browser that started it, B-93; the API still accepts cancelling a cash payment, B-94,
+    or one declared paid, B-95).
+  - F-73: typed routes checked ([`FE-07`](../FINDINGS.md#fe-07)); [`FE-06`](../FINDINGS.md#fe-06) reviewed.
+  - F-85: the site for customers only — no invitation to the other portals: the home page's « Travailler avec DJAFAT »
+    band, the profile's card of the same name and the sign-up's account-type choice are gone; the courier and
+    restaurant sign-up forms open only from those portals' links until each portal has its own (plan F-86, F-87; F-88
+    for the admin team, to decide — the user's decision of 2026-12-26, FEAT-045-Q36).
+  - F-70: two sign-in tests fill the account in one change per field ([`TEST-10`](../FINDINGS.md#test-10)), ticked
+    after the pull request's Windows run. R-18 measured, not ticked ([`FE-18`](../FINDINGS.md#fe-18)). F-05 withdrawn
+    by the user (one way to sign out). New browser test `site-pages.spec.mjs`; `measure.mjs` gains `--visitor`,
+    `--runs`, `--out`, `--slow4g`.
+- **Added (`main`, read as branches in S-122, now merged):** `plist` 5.0.1; the seven advisories accepted until
+  2027-01-05 ([`DEP-01`](../FINDINGS.md#dep-01)); `engines.node` `^20.19.0 || >=22.12.0 <25`
+  ([`OPS-04`](../FINDINGS.md#ops-04)); the CTO review of the plan. `58165f4` adds only the plan's record of #80's
+  merge and the 0.51.4 journal line.
+- **Removed (our branch):** `apps/web/src/components/account/AccountTypeChoice.tsx` and the two « Travailler avec
+  DJAFAT » blocks above.
+- **Fixed (our branch, open until it merges):** [`FE-07`](../FINDINGS.md#fe-07) — fix present and its Verify step run
+  (a link to `/nope` fails `tsc` and `next build`); [`FE-15`](../FINDINGS.md#fe-15) — its Verify step run in the four
+  apps; [`FE-06`](../FINDINGS.md#fe-06) — every item reviewed, two fallbacks noted. Nothing resolved on `main`. Counts
+  unchanged: 56 open, 47 resolved.
+- **Changed, RUN:** pnpm audit passes again — on `main` (CI and Security runs of `50e7a1b` and `97ac125`), on PR #78
+  and, locally, on our branch (`pnpm check:audit`, 2026-12-26 16:22 UTC: 69 advisories, all baselined).
+  `verify --full` on `ec76a2e` (our branch, up to date with `main`, committed, nothing uncommitted): 13 of 13 pass,
+  the browser step on its own database.
+- **Learned:** gitleaks' `generic-api-key` rule flags a payment idempotency key written out in a test
+  (`key: 'pay-o-1-…'`, entropy 3.57): not a secret, but the pull request's gitleaks job scans every commit of the PR,
+  so it would have failed. The test now builds the key like its Airtel Money neighbour (same value, same assertions),
+  and the unpushed commits were rebuilt with only that change (`922bed3`, `199c1cc`, `ec76a2e`, formerly `0ce4b33`,
+  `0f3084f`, `1bd1bef`); nothing was added to `.gitleaks.toml`.
+- **Notes added:** [`FE-06`](../FINDINGS.md#fe-06), [`FE-07`](../FINDINGS.md#fe-07), [`FE-15`](../FINDINGS.md#fe-15),
+  [`FE-18`](../FINDINGS.md#fe-18), [`TEST-10`](../FINDINGS.md#test-10), [`DEP-01`](../FINDINGS.md#dep-01),
+  [`OPS-04`](../FINDINGS.md#ops-04); T-408 and T-501; `DEPLOYMENT_AND_ENVIRONMENT.md` (the Node range);
+  `UNMERGED_BRANCHES.md` (#78 to #81); `PROJECT_STATUS.md` (« Last synced »).
+- **Not verified:** our branch's checks are local (macOS); its hosted Linux and Windows runs come with its pull
+  request (`TEST-10` needs that Windows run). PR #78 not run by us: GitHub's results above. The owner's reading of the
+  accepted advisories, as in S-122.
+- **Marker:** `HEAD` at `21d50d9`; `origin/main` at `97ac125`; `origin/fix/e2e-windows-node-spawn` at `c1f47e2`;
+  `origin/docs/plan-commercial-p0-revision` at `58165f4`; the rest unchanged.
+
+---
+
+## S-122 — 2026-12-25 — the owner's PR #78 to #81: the journey runner on Windows, two dependency branches, the CTO review of the plan
+
+**Trigger:** the sync reminder after `git fetch`, during the user's review of the frontend work left to do. **Range:**
+four new branches of the owner, none merged — `origin/fix/e2e-windows-node-spawn` (`c1d8309`, from `a54395c`),
+`origin/security/plist-expo-audit` (`8c18756`), `origin/security/audit-baseline-cron-domutils` (`8c18756`, `bc09edc`,
+`335e07a`, `dc15e47`) and `origin/docs/plan-commercial-p0-revision` (`68e20dc`, `549bac7`), the last three from
+`769d4e6`; `HEAD` `769d4e6..0a16ba7` (S-121, docs_2 only). `origin/main` (`769d4e6`) and PR #53, #58, #61, #65, #67
+unchanged.
+
+- **Added (BRANCH, read, not run by us; details in [`../UNMERGED_BRANCHES.md`](../UNMERGED_BRANCHES.md)):**
+  - PR #78 — the browser-journey runner (`scripts/e2e/browser/run.mjs`) starts the API and the worker without a shell
+    on Windows (a Node path with a space broke under `cmd.exe`); new `run.test.mjs`. No version of its own. Every
+    check passes except pnpm audit.
+  - PR #79 « 0.51.2 » — `plist` pinned to 5.0.1 (`GHSA-rwwr-mcmf-whxp`, high, Expo's build tooling). Its pnpm audit
+    still fails on the seven advisories below.
+  - PR #80 « 0.51.3 », contains #79 — those seven advisories accepted in the audit baseline with a reason and a review
+    by 2027-01-05; `engines.node` now `^20.19.0 || >=22.12.0 <25` (`plist` 5 is ESM-only). Every check passes, pnpm
+    audit included.
+  - PR #81 (the plan only) — the CTO review of 2026-12-23: B-88 (new), B-60 and B-65 become launch blockers (P0),
+    with the backups off the server (A-01, B-02, B-89) and demo to production (B-90); decisions A-15 to A-19; launch
+    rules 1 to 8. For the front: new F-84 (resolve a failed delivery or a locked code from the admin order panel) and
+    an alert subset of F-45. Documentation checks pass; pnpm audit fails.
+- **Changed, RUN (GitHub):** pnpm audit fails on `main`'s lock file — seven advisories published after `main`'s weekly
+  run of 2026-12-21, which still passed it: `cron-parser` via BullMQ and six `domutils` via `react-native-svg` (run
+  `51663814239`, PR #81, plan only: 7 errors). Every pull request fails it until #80 is on `main`
+  ([`DEP-01`](../FINDINGS.md#dep-01)). That weekly run (`50791996657`) failed on gitleaks again: the full-history scan
+  finds the known test fixtures, as every week since 2026-11-09 (`T-109`, unchanged).
+- **Removed:** `docs/plan-notifications-resilience` (merged as PR #71) deleted on GitHub.
+- **Fixed:** nothing on `main`. Counts unchanged: 56 open, 47 resolved.
+- **Notes added, all « plan, BRANCH », the code unchanged:** [`DEP-01`](../FINDINGS.md#dep-01),
+  [`PAY-04`](../FINDINGS.md#pay-04) (the failure after pickup is now B-88), [`ARCH-01`](../FINDINGS.md#arch-01) (B-91,
+  rule 8), [`PAY-08`](../FINDINGS.md#pay-08) (B-65), [`DLV-02`](../FINDINGS.md#dlv-02) (B-60, F-84),
+  [`OPS-06`](../FINDINGS.md#ops-06) (B-89, B-90).
+- **Not verified:** none of the four branches checked out or run by us; the results above are GitHub's. Whether the
+  accepted advisories can be reached is the owner's reading (`dc15e47` says what was examined and what was not).
+- **Marker:** `HEAD` at `0a16ba7`; the four branches followed at `c1d8309`, `8c18756`, `dc15e47` and `549bac7`; the
+  rest unchanged.
+
+---
+
+## S-121 — 2026-12-20 — PR #77 merged (0.51.1 on `main`)
+
+**Trigger:** the merge of PR #77 on all-green checks (the user's « yes sure » to the fix). **Range:** `main`
+`bd98e83..769d4e6` — `341ccd9` (S-119), `ca39cc9` (reviewed in S-120), `118e80b` (S-120) and the merge `769d4e6`. The
+owner's branches unchanged (fetched).
+
+- **Merged:** `769d4e6`; its tree is identical to `118e80b`'s, the commit PR #77's checks ran on. RUN
+  (`gh pr checks 77`): lint · typecheck · test · build, local setup on Windows, integration, browser journey, gitleaks,
+  pnpm audit, scope — all pass; « docs (format · specs) » skipped by design. After the merge, `main`'s CI and Security
+  on `769d4e6`: success (every job, the browser journey included). Branch `fix/tests-ci-instables` deleted (GitHub and
+  local); the local `docs/audit-sync-s119` deleted (its commit is on `main`).
+- **Fixed:** [`TEST-15`](../FINDINGS.md#test-15) to [`TEST-17`](../FINDINGS.md#test-17) — the fixes are on `main`, green
+  on two CI runs (PR #77 and `main`); still open until more green runs. Counts unchanged: 56 open, 47 resolved.
+- **Added / Removed:** nothing beyond S-120.
+- **Not verified:** nothing deployed by us; the live server is behind `main`.
+- **Marker:** `HEAD` and `origin/main` at `769d4e6`; the owner's lines unchanged.
+
+---
+
+## S-120 — 2026-12-20 — three unreliable tests made safe (0.51.1, our branch)
+
+**Trigger:** our own commit, before the push the user asked for (« yes sure » to the fix). **Range:**
+`fix/tests-ci-instables` `bd98e83..ca39cc9` — `341ccd9` (S-119, docs_2 only) and `ca39cc9` (ours, 5 files). `main`
+(`bd98e83`) and the owner's branches unchanged (fetched).
+
+- **Fixed (ours, on the branch, fix present):** [`TEST-15`](../FINDINGS.md#test-15) — the order bar's unit test waits
+  for the spacing (24 of 24 runs pass, four in parallel); [`TEST-16`](../FINDINGS.md#test-16) — the home page's
+  long-order test builds the delivered-orders answer instead of fetching it again; [`TEST-17`](../FINDINGS.md#test-17)
+  — the offline test waits for `networkidle` before going offline. The job's trace showed the cause of `TEST-17`: two
+  answers arrived 8 ms after the switch. Expected values unchanged; no site, server or SDK code changed.
+- **Checks (RUN, local):** browser suite on its own database, all pass (141 s); `pnpm verify:fast` all pass.
+- **Added / Removed / Changed:** version 0.51.1 and its journal line in `docs/ROADMAP.md`; nothing else.
+- **Not verified:** the three findings stay open until the pull request is merged and CI passes on several runs.
+- **Marker:** `HEAD` at `ca39cc9`, `origin/main` at `bd98e83`; the owner's lines unchanged.
+
+---
+
+## S-119 — 2026-12-20 — FEAT-044 merged (0.51.0 on `main`)
+
+**Trigger:** the user's « commit, push and merge ». **Range:** `main` `6504ef8..bd98e83` — `f654a73` (S-118, docs_2
+only), `210803d` (ours, 96 files, FEAT-044) and the merge `bd98e83`. The owner's branches unchanged (fetched).
+
+- **Added (ours):** FEAT-044 in the customer site (R-17 of `docs/REFONTE-CE-QUI-RESTE.md`, the end of the overhaul's
+  phase 2). The address book (`/adresses`) and « Mon profil » (`/profil`) follow the sign-in's error rule (FEAT-029).
+  An address needs a district, a landmark picked from the list or the phone's position, and a Chad number for the
+  recipient (prefilled with the account's); older addresses that miss something show « À compléter » and stay usable.
+  A question comes before typed changes are lost or an address is deleted; the profile's codes use six boxes. New pure
+  checks in `packages/sdk` (`address-form.ts`; `emailChangeErrors` and `codeCheckError` in `account-form.ts`; exports
+  only added). No server change: the API still accepts an incomplete address — plan B-87 in `docs/PLAN-DE-SUIVI.md`,
+  for the owner. Specs, review (20 findings: 2 major, 10 minor, 8 notes), checks and screenshots in
+  `docs/features/FEAT-044-formulaires/`.
+- **Looked for:** no new route, migration, dependency or environment variable; no test deleted or skipped; the `docs/`
+  edits are the version's journal line, R-17 ticked and B-87.
+- **New:** [`TEST-15`](../FINDINGS.md#test-15) (Low, on `main` since FEAT-042): the « Commande en cours » bar's unit
+  test reads the page spacing right after the link appears, before the bar's effect sets it. It failed once in PR #76's
+  Linux job and passed when that job was run again; 32 of 32 local runs passed.
+- **Removed / Fixed:** nothing removed; no finding closed. Counts 53 → 56 open (`TEST-15` to `TEST-17`), 47 resolved.
+- **Merged:** PR #76 as `bd98e83`; its tree is identical to `210803d`'s (`863c149`), the commit the checks ran on. RUN
+  (`gh pr checks 76`): lint · typecheck · test · build (on its second run), local setup on Windows, integration,
+  browser journey, gitleaks, pnpm audit, scope — all pass; « docs (format · specs) » skipped by design. After the
+  merge, `main`'s runs on `bd98e83`: Security success; CI failure in the browser job only, twice (run `50652635873`: SPEC-043-03-SC08 in both attempts, SPEC-042-03-SC08 in the second) — every other job passed. The same tree passed on PR #76; the browser suite passed locally on `bd98e83` (20 of 20, 18:08 N'Djamena): new [`TEST-16`](../FINDINGS.md#test-16) (Medium) and [`TEST-17`](../FINDINGS.md#test-17) (Low). Branch `feat/formulaires` deleted (GitHub and local); the local
+  `docs/audit-sync-s118` deleted too (its commit is on `main`).
+- **Note:** S-118 is recorded twice below, and in `CHANGELOG.md` — two sessions recorded the same review. Both entries
+  are kept: history is not rewritten.
+- **Not verified:** nothing on a real phone; nothing deployed by us; the live server is behind `main`.
+- **Marker:** `HEAD` and `origin/main` at `bd98e83`; the owner's lines unchanged.
+
+---
+
+## S-118 — 2026-12-20 — PR #75 merged (0.50.1 on `main`)
+
+**Trigger:** the merge of PR #75 (« merge it when green »), then the start of the next branch. **Range:** `main`
+`cd00c9e..6504ef8` — `5f2441d` (S-115, docs_2 only), `91d781a` (FEAT-043, reviewed in S-116), `22dadfe` (S-116),
+`a6f2866` (« Livrer chez vous », reviewed in S-117), `1d14023` (S-117) and the merge `6504ef8`. The owner's branches
+unchanged (fetched).
+
+- **Merged:** `6504ef8`; its tree is identical to `1d14023` (`git diff` empty), the commit PR #75's checks ran on. RUN
+  (`gh pr checks 75`): lint · typecheck · test · build, local setup on Windows, integration, browser journey, gitleaks,
+  pnpm audit, scope — all pass; « docs (format · specs) » skipped by design. Branch `feat/accueil-liste` deleted.
+- **Added / Removed / Fixed:** nothing new to review (no code beyond S-116 and S-117). Counts unchanged: 53 open,
+  47 resolved.
+- **Not verified:** nothing deployed; the live server is still behind `main`.
+- **Marker:** `HEAD` and `origin/main` at `6504ef8`; the owner's lines unchanged.
+
+---
+
+## S-118 — 2026-12-20 — FEAT-043 and « Livrer chez vous » merged (0.50.1)
+
+**Trigger:** the user's « merge it when green ». **Range:** `main` `cd00c9e..6504ef8` — the merge of PR #75, whose
+commits S-115 to S-117 already cover (`5f2441d`, `91d781a`, `22dadfe`, `a6f2866`, `1d14023`).
+
+- **On `main`:** PR #75 merged as `6504ef8` on all-green checks of `1d14023` (lint · typecheck · test · build,
+  integration, Windows, the browser suite, gitleaks, audit; docs skipped by scope); the merged tree is the tested tree
+  (`e912b15`). After the merge, `main`'s CI and Security runs on `6504ef8`: success. Version 0.50.1.
+- **Added / Removed / Fixed:** nothing beyond S-116 and S-117. Counts unchanged: 53 open, 47 resolved.
+- **Not verified:** the site on a real phone; nothing is deployed by us.
+- **Branches:** `feat/accueil-liste` deleted from GitHub and locally. The owner's PR #53, #58, #61, #65, #67 unchanged.
+- **Marker:** `HEAD` and `origin/main` at `6504ef8`; the owner's lines unchanged.
+
+---
+
+## S-117 — 2026-12-20 — « Livrer chez vous » (0.50.1, PR #75)
+
+**Trigger:** our own commit, before the push the user asked for. **Range:** `feat/accueil-liste` `91d781a..a6f2866` —
+`22dadfe` (S-116, docs_2 only) and `a6f2866` (ours, 6 files). `main` and the owner's branches unchanged (fetched).
+
+- **Changed (ours, on the branch):** the site's bar says « Livrer chez vous » when no address is known (a visitor, a
+  customer without an address, addresses that cannot be read) instead of « Livrer à N'Djamena »; a customer with an
+  address keeps « Livrer à Moursal ». SPEC-027-01 now version 2 (R4, SC02, the error case). RUN: `pnpm verify:fast`
+  all pass (Node 22), the header's 14 component tests among them, one new.
+- **Added / Removed / Fixed:** no finding opened or closed. Counts unchanged: 53 open, 47 resolved.
+- **Not verified:** not looked at in a browser (a wording change inside the same element); PR #75's CI not read here.
+- **Marker:** `HEAD` at `a6f2866`, `origin/main` at `cd00c9e`; the owner's lines unchanged.
+
+---
+
+## S-116 — 2026-12-20 — FEAT-043 on our branch (0.50.0, PR #75)
+
+**Trigger:** the reminder hook, before a small change asked by the user. **Range:** `feat/accueil-liste`
+`5f2441d..91d781a` — `91d781a` (ours, 86 files, FEAT-043), pushed, PR #75 open. `main` (`cd00c9e`) and the owner's
+branches unchanged since S-115 (fetched).
+
+- **Added (ours, on the branch):** FEAT-043 in the customer site (R-14, R-15 of `docs/REFONTE-CE-QUI-RESTE.md`) —
+  three trust points and « Votre dernière commande » on the home page; « Recommander » reads the order and each dish
+  before touching the cart (the cart is no longer emptied when nothing can come back); the restaurant list's sticky row
+  (« Ouvert maintenant », « Trier », categories). No server change. Specs, review, checks and screenshots in
+  `docs/features/FEAT-043-accueil-liste/`; plan B-86 (a real category filter) in `docs/PLAN-DE-SUIVI.md`.
+- **Changed:** the signed-in home page's greeting keeps its place from the first paint (an inline script, exception
+  noted in `docs/12` §D.3); layout shift 0.16 → 0.084 per the feature's own measurement (RUN on the branch, not re-run
+  here).
+- **Removed / Fixed:** no finding opened or closed. Counts unchanged: 53 open, 47 resolved.
+- **Not verified here:** the feature's checks are those of its `pr.md` (local `verify --full`, all pass); PR #75's CI on
+  GitHub not read by this sync; nothing on a real phone.
+- **Marker:** `HEAD` at `91d781a`, `origin/main` at `cd00c9e`; the owner's lines unchanged.
+
+---
+
+## S-115 — 2026-12-20 — FEAT-042 merged (0.49.0)
+
+**Trigger:** the user's « commit, push and merge ». **Range:** `main` `a54395c..cd00c9e` — `0a3fb89` (S-114, docs_2
+only), `fdd2b88` (ours, 96 files, FEAT-042) and the merge of PR #74. The owner's branches unchanged since S-114.
+
+- **Added (ours, on `main`):** FEAT-042 in the customer site — the order page puts the order's step first, with drawn
+  icons, a help section (WhatsApp, call) shown only when the numbers are given at build time, drawn map pins; a
+  « Commande en cours » bar on every page until delivery, live; an offline banner, then « De nouveau en ligne »;
+  `socket.io-client` loaded only when a live channel opens; no emoji left in `apps/web/src` (a test keeps it so); four
+  Lucide icons in `packages/tokens`. No server change. Specs, review, checks and screenshots in
+  `docs/features/FEAT-042-suivi-commande/`.
+- **Fixed:** new [`SEC-11`](../FINDINGS.md#sec-11), High — on `main` since `a218796` (2026-11-09), the customer's
+  delivery map wrote the restaurant's name, which its owner sets, as HTML. Found by FEAT-042's review, fixed in
+  `fdd2b88`. RUN: its test fails on `a54395c`'s map and passes on `main`. Resolved on `main`; counts 53 open (unchanged),
+  47 resolved. [`SEC-05`](../FINDINGS.md#sec-05) note: still open, the Next apps send no CSP.
+- **Changed:** [`UI_UX_AUDIT.md`](../UI_UX_AUDIT.md) §2 note — the site now tells the customer when it is offline;
+  nothing is retried (the owner's F-82). Plan: B-85 and F-83 (call the courier) added to `docs/PLAN-DE-SUIVI.md`.
+- **On `main`:** PR #74 merged as `cd00c9e` on all-green checks of `fdd2b88` (lint · typecheck · test · build,
+  integration, Windows, the browser suite, gitleaks, audit; docs skipped by scope); the merged tree is the tested tree
+  (`88b864d`). After the merge, `main`'s CI and Security runs on `cd00c9e`: success. Version 0.49.0.
+- **Not verified:** the site on a real phone (the user's test, pending); nothing is deployed by us.
+- **Branches:** `feat/suivi-commande` deleted from GitHub and locally. The owner's PR #53, #58, #61, #65, #67 unchanged.
+- **Marker:** `HEAD` and `origin/main` at `cd00c9e`; the owner's lines unchanged.
+
+---
+
+## S-114 — 2026-12-19 — PR #73 merged (0.48.1)
+
+**Trigger:** the user's « merge it when green ». **Range:** `main` `6881e0b..a54395c` — the merge of PR #73, whose commits
+S-112 and S-113 already cover (`2c1aefc`, `2e7c81e`, `62d5352`).
+
+- **On `main`:** PR #73 merged as `a54395c` on all-green checks of `62d5352` (lint · typecheck · test · build,
+  integration, Windows, the browser suite, gitleaks, audit; docs skipped by scope); the merged tree is the tested tree
+  (`31fbc3d`). After the merge, `main`'s CI and Security runs on `a54395c`: success. Version 0.48.1.
+- **Resolved:** [`TEST-14`](../FINDINGS.md#test-14) on `main` — its Verify step was run on the branch (RUN, S-113),
+  and the merged tree is that tree. Counts 54 → 53 open, 46 resolved.
+- **Branches:** `fix/verify-full-e2e-db` deleted from GitHub and locally. The owner's PR #53, #58, #61, #65, #67
+  unchanged; `docs/plan-notifications-resilience` still on GitHub.
+- **Marker:** `HEAD` and `origin/main` at `a54395c`; the owner's lines unchanged.
+
+---
+
+## S-113 — 2026-12-19 — our fix for TEST-14 (0.48.1)
+
+**Trigger:** our own commit. **Range:** `fix/verify-full-e2e-db` `6881e0b..2e7c81e` — `2c1aefc` (S-112, docs_2 only) and
+`2e7c81e` (ours, 11 files with the docs_2 ones, +407 / −14). `main` and the owner's branches unchanged since S-112.
+
+- **Fixed:** [`TEST-14`](../FINDINGS.md#test-14) on the branch. `verify --full` gives `e2e` a database of its own
+  next to `DATABASE_URL` (`<name>_verify_e2e`, dropped and created through Prisma, migrated, seeded) and a Redis
+  index of its own (15, or 14), emptied; `test:int` keeps the given ones. The new `scripts/pipeline/lib/e2e-isolation.mjs`
+  has no dependency and refuses a name that does not end in `_verify_e2e` or that it could not write safely in SQL;
+  13 tests. `docs/pipeline/README.md` says the checks are read-only except for these two test spaces.
+- **Changed (plan, ours):** a proposed split of F-82 in `docs/PLAN-DE-SUIVI.md` (the site's banner in our FEAT-042,
+  the retry queue and the server side for the owner), to confirm with them; the order of the redesign's rest in
+  `docs/REFONTE-CE-QUI-RESTE.md` (FEAT-042, then FEAT-043). Version 0.48.1.
+- **Verified (RUN):** `verify --full` on an isolated test database, mock providers: every step passes, `test:int`
+  (74 s) then `e2e` (133 s) on `djafat_e2e_verify_e2e` and index 15; `check:pipeline` 91 of 91; `verify:fast` (no
+  package affected: lint, typecheck, unit tests skipped). Not run: the hosted CI, Windows.
+- **Marker:** `HEAD` at `2e7c81e`, `origin/main` at `6881e0b`; the owner's lines unchanged.
+
+---
+
+## S-112 — 2026-12-19 — PR #72 merged (0.48.0)
+
+**Trigger:** the user's « yes, merge it ». **Range:** `main` `bdcdeb7..6881e0b` — the merge of PR #72, whose commits
+S-111 already read (`4af3b9b`, `28dd068`, `36f0bbc`).
+
+- **On `main`:** PR #72 merged as `6881e0b` (15:39 UTC) on all-green checks of `36f0bbc` (lint · typecheck · test ·
+  build, integration, Windows, the browser suite, gitleaks, audit; docs skipped by scope); the merged tree is the
+  tested tree (`880c134`). After the merge, `main`'s CI and Security runs on `6881e0b`: success. Version 0.48.0,
+  FEAT-041 on `main`. Not deployed (the live server is still about 0.38–0.39).
+- **Verified (RUN, hosted CI):** the browser suite with `restaurant-page.spec.mjs` (9 tests) on CI's own database —
+  [`TEST-14`](../FINDINGS.md#test-14) does not occur there, as expected.
+- **Findings:** [`ORD-03`](../FINDINGS.md#ord-03)'s site part and the [`FE-18`](../FINDINGS.md#fe-18) note now
+  describe `main`; `TEST-14` still open on `main` (fix in progress on `fix/verify-full-e2e-db`).
+- **Branches:** `feat/page-restaurant` deleted from GitHub and locally. The owner's
+  `docs/plan-notifications-resilience` (merged as PR #71) still on GitHub; PR #53, #58, #61, #65, #67 unchanged.
+- **Marker:** `HEAD` and `origin/main` at `6881e0b`; the owner's lines unchanged.
+
+---
+
+## S-111 — 2026-12-19 — the owner's PR #71 (plan) and our FEAT-041 (0.48.0)
+
+**Trigger:** the user's « push it and open the PR ». **Range:** `main` `2984527..bdcdeb7` — the owner's `fa778c0`
+(`docs/PLAN-DE-SUIVI.md` only), merged by them as PR #71 (`bdcdeb7`, identical to Git's own merge of its parents);
+`feat/page-restaurant` `bdcdeb7..28dd068` — `4af3b9b` (S-110, rebased) and `28dd068` (ours, 111 files), described by
+`docs/features/FEAT-041-page-restaurant/`.
+
+- **Changed (the owner's, plan only):** new F-82 (network cuts and safe retries: banner, persisted queue reusing the
+  same `Idempotency-Key`, no blind replay of payments); B-27, B-30 and B-46 clarified as real-time only, « nothing to
+  code on the backend » (their claim, read in the diff, not checked). No code. [`FE-15`](../FINDINGS.md#fe-15) note.
+- **Added (ours):** the restaurant page redone — category tabs and menu search, « + » on every dish, the dish over the
+  menu (intercepted route), « Retirer ce plat ? » / « Vider le panier ? » / « Commencer un nouveau panier ? », the
+  minimum order shown, a cart column and a mini-cart on a computer, one cart state per page followed across tabs; kit
+  `Toast` action and key, `ProductCard` action, `useOverlay` stacking; `restaurant-page.spec.mjs`; plan B-84; R-01 to
+  R-09 and R-12 ticked in `docs/REFONTE-CE-QUI-RESTE.md`. No server, `packages/core`, SDK or Prisma change.
+- **Findings:** new [`TEST-14`](../FINDINGS.md#test-14) (Low, local `verify --full`); [`ORD-03`](../FINDINGS.md#ord-03)
+  partly addressed in the site (the API still accepts); [`FE-18`](../FINDINGS.md#fe-18) note (FEAT-041's weight, the
+  simulated LCP's race). Counts 53 → 54 open.
+- **Verified:** `verify --full` (14:36 UTC, before the rebase): every step passes except `e2e` (TEST-14); the browser
+  suite alone on a fresh database, 9 of 9; `verify:fast` all green (14:51 UTC); a mouse check of the mini-cart removal;
+  20 captures and `measure.mjs` (simulated) on the post-review build. Not run: the hosted CI (pushed now), Windows, a
+  real phone, `measure.mjs --real`.
+- **Branches:** `docs/plan-notifications-resilience` merged, still on GitHub. The owner's PR #53, #58, #61, #65, #67
+  unchanged since S-105.
+- **Marker:** `HEAD` at `28dd068`, `origin/main` at `bdcdeb7`; the owner's other lines unchanged.
+
+---
+
+## S-110 — 2026-12-19 — PR #70 merged (0.47.0)
+
+**Trigger:** the user's « push … and merge it once every Linux and Windows check is green ». **Range:** `main`
+`af095e6..2984527` — the merge of PR #70, whose commits S-109 already read (`179d61b`, `d61f94f`, `45e1bfe`).
+
+- **On `main`:** PR #70 merged as `2984527` on all-green checks of `45e1bfe` (lint · typecheck · test · build,
+  integration, Windows, the browser suite, gitleaks, audit; docs skipped by scope). Version 0.47.0. FEAT-040 on `main`.
+  Not deployed (nothing to deploy: the bench and the courier's web build only).
+- **Verified (RUN, hosted CI):** the e2e job's Linux path — Caddy pulled (`caddy:2.8.4-alpine`) and started on the
+  host network, the apps built for `https://localhost:3311/v1`, 4 tests green including SPEC-040-01-SC01 (every app
+  in `h2`, compressed). This closes the gap S-109 left open. Still not run: Windows with Docker Desktop, a real phone.
+- **Findings:** [`FE-18`](../FINDINGS.md#fe-18) new reference now on `main` (figures in S-109); still open.
+- **Branches:** `feat/banc-http2` deleted from GitHub and locally; the checkout is detached at `2984527`. The owner's
+  PR #53, #58, #61, #65, #67 unchanged since S-105.
+- **Marker:** `HEAD` and `origin/main` at `2984527`; the owner's lines unchanged.
+
+---
+
+## S-109 — 2026-12-19 — our FEAT-040 (0.47.0), not pushed
+
+**Trigger:** our own commits (« F-78, F-76 »). **Range:** `feat/banc-http2` `af095e6..d61f94f` — `179d61b` (S-108, plus
+FEAT-040's `feature.md` committed with it) and `d61f94f` (ours, 21 files), described by
+`docs/features/FEAT-040-banc-http2-livreur-allege/`. The owner's branches and PR #53, #58, #61, #65, #67 unchanged
+since S-105 (fetched 2026-12-19).
+
+- **Added (ours):** Caddy 2.8.4 in Docker in front of the browser bench (`scripts/e2e/browser/run.mjs`), HTTPS and
+  HTTP/2, production's configuration; servers moved to ports 3320–3323; `served-like-production.spec.mjs`; the e2e step of
+  `verify --full` « unavailable » without Docker; `apps/courier/scripts/build-web.mjs` (web export with Expo's
+  tree-shaking, `experimentalImportSupport` for the web only). Plan F-78 and F-76 ticked; F-80 (Expo 53 → 58) and F-81
+  (precompressed courier files) added.
+- **Removed (ours):** the launcher's small static server for the courier app (Caddy serves the files).
+- **Findings:** [`FE-18`](../FINDINGS.md#fe-18) new reference on the branch (figures there); still open. No other
+  change.
+- **Verified:** `verify:fast` all green (24 tasks), `check:pipeline` 78/78, `check-specs` 0 errors; the browser suite (4
+  tests) through Caddy on a fresh database and full rebuild; the launcher without Docker (exit 2, message);
+  `measure.mjs` simulated once and `--real` twice on each bench, `--real` twice before and after tree-shaking. Not run:
+  the hosted CI (not pushed — the Linux path, Caddy on the host network, has not run yet), Windows with Docker Desktop,
+  a real phone.
+- **Marker:** `HEAD` at `d61f94f`; the other lines unchanged.
+
+---
+
+## S-108 — 2026-12-18 — PR #69 merged (0.46.0)
+
+**Trigger:** the user's « push and merge ». **Range:** `main` `e9c1321..af095e6` — the merge of PR #69, whose commits S-106
+and S-107 already read (`1f0688e`, `4edc4df`, `93be5c6`).
+
+- **On `main`:** PR #69 merged as `af095e6` on all-green checks of `93be5c6` (lint · typecheck · test · build,
+  integration, Windows, the browser suite with its new console test, gitleaks, audit; docs skipped by scope). Version
+  0.46.0. FEAT-039 on `main`. Not deployed.
+- **Findings:** [`FE-18`](../FINDINGS.md#fe-18) further addressed on `main` (figures in S-107); still open.
+- **Branches:** `feat/vitesse-suite` deleted from GitHub and locally; the checkout is detached at `af095e6`. The owner's
+  PR #61, #65 and #67 unchanged since S-105; each takes the next version (above 0.46.0) when it updates from `main`.
+- **Marker:** `HEAD` and `origin/main` at `af095e6`; the owner's lines unchanged.
+
+---
+
+## S-107 — 2026-12-18 — our FEAT-039 (0.46.0), not pushed
+
+**Trigger:** our own commit (« F-77, F-79, F-76 »). **Range:** `feat/vitesse-suite` `e9c1321..4edc4df` — `1f0688e` (S-106,
+docs_2 only) and `4edc4df` (ours, 21 files), described by `docs/features/FEAT-039-vitesse-suite/`. The owner's branches
+unchanged since S-105.
+
+- **Added (ours):** shared reads of the cart and the addresses in the site's API client (`apps/web/src/lib/shared-reads.ts`,
+  `api.ts`); the restaurant console's neutral loading screen (`ConsoleLoading`), sent by the server; a Playwright test of
+  that screen (JavaScript off). Plan F-77 and F-79 ticked; F-76 updated (tried, not kept).
+- **Tried and removed (ours):** the courier app split per screen (`asyncRoutes` for the web, then with the first screen's
+  files asked at once) — no faster than the single file; `apps/courier` unchanged.
+- **Findings:** [`FE-18`](../FINDINGS.md#fe-18) further addressed on the branch (figures there). No other change.
+- **Verified:** `verify:fast` all green (24 tasks), `check:pipeline` 78/78, `check:audit` 0 errors; the browser suite
+  (3 tests) on full rebuilds; `measure.mjs --real` twice before (`main`) and twice after. Not run: the hosted CI (not
+  pushed), a real phone.
+- **Marker:** `HEAD` at `4edc4df`; the other lines unchanged.
+
+---
+
+## S-106 — 2026-12-18 — PR #68 merged (0.45.0)
+
+**Trigger:** the user's « push and merge ». **Range:** `main` `b1f49ea..e9c1321` — the merge of PR #68, whose commits
+S-103 to S-105 already read (`ef83d22`, `96826fb`, `03a80f4`, `cb813b2`, `90e7fbc`).
+
+- **On `main`:** PR #68 merged as `e9c1321` on all-green checks of `90e7fbc` (lint · typecheck · test · build,
+  integration, Windows, the browser journey, gitleaks, audit; docs skipped by scope). Version 0.45.0. FEAT-038 on
+  `main`. Not deployed.
+- **Findings:** [`TEST-13`](../FINDINGS.md#test-13) fixed on `main` — its Verify still needs a browser-job run started
+  between 21:00 and 05:00 UTC (this one ran in the day). The `semver` advisory fixed on `main`
+  ([`DEP-01`](../FINDINGS.md#dep-01) note: `check:audit` 0 errors in CI). [`FE-18`](../FINDINGS.md#fe-18) partly
+  addressed on `main` (figures in S-104); [`API-05`](../FINDINGS.md#api-05) open (backend, B-83).
+- **Branches:** `feat/premier-chargement` deleted from GitHub and locally; the checkout is detached at `e9c1321`. The
+  owner's PR #61 (« 0.44.3 »), #65 (« 0.44.4 ») and #67 (« 0.44.2 ») are below `main`'s 0.45.0: each takes the next
+  number when it updates from `main`, which also brings them the night fix.
+- **Marker:** `HEAD` and `origin/main` at `e9c1321`; the owner's lines unchanged.
+
+---
+
+## S-105 — 2026-12-18 — a `semver` advisory fixed on our branch; the owner's PR #61, #65 and new #67
+
+**Trigger:** the user's « push and merge », four days after S-104, and the sync reminder after `git fetch`. **Range:**
+`feat/premier-chargement` `96826fb..cb813b2` (`03a80f4` S-104, docs_2 only; `cb813b2`, ours: `package.json`, lock file,
+ROADMAP); `origin/feat/b10-cod-amount-to-collect` `c622e07..d9d1ee8` (`8dec4f1`, `d9d1ee8`);
+`origin/fix/b-02-monitoring-restore` `93d96b5..5a993e6`; new `origin/feat/b20-courier-order-contract` (`2bc64aa`).
+`origin/main` unchanged (`b1f49ea`).
+
+- **Fixed (ours):** `GHSA-rfgr-cjwv-66j6` (`semver`, moderate), published after S-104 against the unchanged lock file —
+  `pnpm.overrides` pins 6.3.2 and 7.8.6 ([`DEP-01`](../FINDINGS.md#dep-01) note); `check:audit` back to 0 errors.
+- **Seen in CI:** [`TEST-13`](../FINDINGS.md#test-13) on the owner's PR #61 and #65 (browser job started after 22:00
+  N'Djamena). Fixed on our branch; their next run after our merge should pass.
+- **The owner's branches (read, not run by us):** PR #61 « 0.44.3 » — `doorTransferDeclared` for the courier,
+  cancellation facts ignore marker rows; integration now green. PR #65 « 0.44.4 » — interruption test proven on Linux.
+  New PR #67 « 0.44.2 » — the B-20 contract, documentation only. Details in
+  [`../UNMERGED_BRANCHES.md`](../UNMERGED_BRANCHES.md).
+- **Verified:** `verify:fast` all green after the lock file change (24 tasks); gitleaks 8.24.3 (re-downloaded, checksum
+  checked) on the branch's commits: no leak. Not run locally: the browser journey (Docker not running; the CI job runs
+  it on the pull request).
+- **Marker:** `HEAD` at `cb813b2`; `origin/feat/b10-cod-amount-to-collect` at `d9d1ee8`;
+  `origin/fix/b-02-monitoring-restore` at `5a993e6`; `origin/feat/b20-courier-order-contract` followed at `2bc64aa`.
+
+---
+
+## S-104 — 2026-12-13 — our FEAT-038 (0.45.0), not pushed; the owner's PR #61 and #65 on top of `main`
+
+**Trigger:** our own commit (F-75, « The next frontend task I'd suggest is F-75 ») and the sync reminder after
+`git fetch`. **Range:** `feat/premier-chargement` `b1f49ea..96826fb` — `ef83d22` (S-103, docs_2 only) and `96826fb`
+(ours, 60 files), described by `docs/features/FEAT-038-premier-chargement/`; `origin/feat/b10-cod-amount-to-collect`
+`b1f49ea..c622e07` (`3d8c309`, `c622e07`) and `origin/fix/b-02-monitoring-restore` `b1f49ea..93d96b5`.
+
+- **Added (ours):** the kit's `PageLink` (no advance download on a slow connection, all site and kit links, an ESLint
+  rule), the Latin subset of the brand font, ES-source bundling of the SDK and domain package (and the kit, site only)
+  with `sideEffects`, AVIF on the site, resized thumbnails on the console's menu, `measure.mjs --real` and `--pages`.
+  Plan: F-75 ticked; new F-77, F-78, F-79, B-83.
+- **Fixed (ours):** the browser journey's night failure ([`TEST-13`](../FINDINGS.md#test-13), new, on `main` since
+  0.44.1) — the launcher ages the seeded customer by 30 days; SPEC-037-01 v2.
+- **Findings:** new [`TEST-13`](../FINDINGS.md#test-13) (Medium) and [`API-05`](../FINDINGS.md#api-05) (Low, no
+  `Access-Control-Max-Age`); [`FE-18`](../FINDINGS.md#fe-18) partly addressed on the branch (figures there).
+- **The owner's PRs:** both moved onto `b1f49ea`. PR #61 (`c622e07`, « 0.44.2 ») green except integration, same line
+  as before; PR #65 (`93d96b5`, « 0.44.3 ») all green. Until our fix is merged, the browser job fails on any branch whose
+  CI starts between 21:00 and 05:00 UTC. Not run by us.
+- **Verified:** `pnpm verify:fast` all green (24 tasks), `check:pipeline` 78/78, `check:audit` 0 errors; the journey
+  on full rebuilds (day and night, and with CI's variables only); Lighthouse in three profiles, `main` built in a
+  separate worktree for the real-throttling comparison. Not run: the hosted CI (not pushed), a real phone.
+- **Marker:** `HEAD` at `96826fb`; `origin/feat/b10-cod-amount-to-collect` at `c622e07`;
+  `origin/fix/b-02-monitoring-restore` at `93d96b5`; the other lines unchanged.
+
+---
+
+## S-103 — 2026-12-13 — PR #66 merged (0.44.1)
+
+**Trigger:** the user's « push and merge ». **Range:** `main` `3a65cf5..b1f49ea` — the merge of PR #66, whose commits
+S-098 to S-102 already read (`a433388`, `6ebc5d9`, `516c25e`, `285b722`, `bdb6011`, `17108fb`).
+
+- **On `main`:** PR #66 merged as `b1f49ea` on all-green checks of `17108fb` (lint · typecheck · test · build,
+  integration, Windows, the new « parcours dans un navigateur (e2e) », gitleaks, audit; docs skipped by scope). Version
+  0.44.1. FEAT-037 on `main`. Not deployed.
+- **Findings:** [`TEST-02`](../FINDINGS.md#test-02) — the browser suite now runs in CI on every pull request that touches
+  code; its first hosted run passed (run `49154819301`), so the UI part is addressed for the order journey and an admin
+  cancel; still open for the other journeys (mobile money, phone orders) and the mobile app.
+  [`QA-01`](../FINDINGS.md#qa-01) — the Lighthouse measurement and its fixes are on `main`; screen reader and load test
+  still never run. [`FE-18`](../FINDINGS.md#fe-18) unchanged (open).
+- **Branches:** `feat/parcours-navigateur` deleted from GitHub and locally; the checkout is detached at `b1f49ea` (the
+  other worktree holds `main`). The owner's PR #61 and #65 both claim 0.43.1, below `main`'s 0.44.1: each takes the next
+  free number when it updates from `main`.
+- **Marker:** `HEAD` and `origin/main` at `b1f49ea`; the owner's lines unchanged.
+
+---
+
 ## S-102 — 2026-12-13 — FEAT-037's first CI run; the fix (0.44.1)
 
 **Trigger:** our own commit after PR #66's first checks. **Range:** `feat/parcours-navigateur` `516c25e..bdb6011` (ours, 4

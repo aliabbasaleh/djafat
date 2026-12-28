@@ -1,6 +1,6 @@
 'use client';
 
-import Link from 'next/link';
+import { PageLink as Link } from '@djafat/ui';
 import { usePathname } from 'next/navigation';
 import { dishesText } from '@/lib/cart-summary';
 import { formatMoney } from '@/lib/format';

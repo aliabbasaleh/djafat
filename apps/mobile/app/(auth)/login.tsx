@@ -95,7 +95,6 @@ export default function AccountScreen() {
         <RegisterForm
           onSignedIn={onSignedIn}
           onSignedUp={keepSession}
-          onContinue={() => router.replace(afterLoginRoute(redirect) as Href)}
           onGoToLogin={() => setTab('connexion')}
           initialPhone={prefillPhone}
           methods={methods ?? null}

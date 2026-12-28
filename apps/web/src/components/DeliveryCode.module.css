@@ -28,3 +28,11 @@
   font-size: 14px;
   color: var(--djafat-color-text-secondary);
 }
+
+/* FEAT-042 (SPEC-042-01-SC04, FEAT-042-Q18): 4 to 6 digits stay whole on a 320 px phone. */
+@media (max-width: 359.98px) {
+  .code {
+    font-size: 34px;
+    letter-spacing: 0.22em;
+  }
+}

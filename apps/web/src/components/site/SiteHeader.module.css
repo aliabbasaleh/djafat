@@ -394,3 +394,11 @@ button.where:hover {
   font-size: 14px;
   font-weight: var(--djafat-type-weight-extrabold);
 }
+
+/* FEAT-041 (SPEC-041-03 point 5): the mini-cart, from 905 px. */
+.cartPanel.cartPanel {
+  width: 380px;
+}
+.cartPanelBody {
+  padding: 0 16px 16px;
+}

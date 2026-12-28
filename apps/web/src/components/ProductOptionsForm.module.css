@@ -47,10 +47,3 @@
   text-align: center;
   font-weight: var(--djafat-type-weight-bold);
 }
-
-.mismatchBody {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: calc(var(--djafat-space-2) * 1px);
-}

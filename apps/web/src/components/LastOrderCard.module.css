@@ -1,0 +1,90 @@
+/* FEAT-043 (SPEC-043-03): « Votre dernière commande » on the home page. */
+
+.card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: calc(var(--djafat-space-3) * 1px);
+  margin-bottom: calc(var(--djafat-space-8) * 1px);
+  padding: calc(var(--djafat-space-4) * 1px);
+  border: 1px solid var(--djafat-color-border-default);
+  border-radius: 16px;
+  background: var(--djafat-color-bg-surface);
+}
+
+.title {
+  margin: 0;
+  color: var(--djafat-color-text-secondary);
+  font-size: 13px;
+  font-weight: var(--djafat-type-weight-bold);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--djafat-space-1) * 1px);
+  min-width: 0;
+}
+
+/*
+ * SPEC-043-03 v3 « UI et accessibilité »: one line each, « … » at the end when too long (the whole
+ * text is still read out). The card arrives after the first paint and pushes what follows: a fixed
+ * height keeps that push to what was measured, whatever the order (FEAT-043-Q16).
+ */
+.restaurant,
+.dishes {
+  margin: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.restaurant {
+  font-size: 16px;
+  font-weight: var(--djafat-type-weight-bold);
+}
+
+.dishes {
+  color: var(--djafat-color-text-secondary);
+  font-size: 15px;
+}
+
+.action {
+  display: flex;
+}
+
+/* « UI et accessibilité »: at least 48 px high on a phone. */
+.button {
+  width: 100%;
+  min-height: calc(var(--djafat-touch-target-primary) * 1px);
+}
+
+/* Point 3: « Fermé pour le moment » in the button's place, as a text. */
+.closed {
+  display: inline-flex;
+  align-items: center;
+  min-height: calc(var(--djafat-touch-target-min) * 1px);
+  color: var(--djafat-color-text-secondary);
+  font-size: 15px;
+  font-weight: var(--djafat-type-weight-semibold);
+}
+
+.message {
+  grid-column: 1 / -1;
+}
+
+@media (min-width: 905px) {
+  .card {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: calc(var(--djafat-space-6) * 1px);
+  }
+  .title {
+    grid-column: 1 / -1;
+  }
+  .button {
+    width: auto;
+    min-height: calc(var(--djafat-touch-target-min) * 1px);
+  }
+}

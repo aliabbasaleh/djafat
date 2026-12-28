@@ -14,7 +14,7 @@ import { useAuth } from '../../../lib/auth-context';
 import { useCourierLive } from '../../../lib/courier-live';
 import { HOME_CASH_REFRESH_MS, homeCashBanner } from '../../../lib/cash';
 import { statusErrorMessage } from '../../../lib/errors';
-import { homeView, switchTarget } from '../../../lib/home';
+import { afterFailedRead, homeView, switchTarget } from '../../../lib/home';
 
 function salutation(): string {
   const hour = new Date().getHours();
@@ -43,10 +43,11 @@ export default function HomeScreen() {
   useFocusEffect(
     useCallback(() => {
       let current = true;
+      // FEAT-046 (SPEC-046-05 R1): no answer at all keeps the last figures.
       const read = () =>
         api.courier.getCash().then(
           (status) => current && setCash(status),
-          () => current && setCash(null),
+          (err: unknown) => current && setCash((last) => afterFailedRead(last, err)),
         );
       void read();
       const timer = setInterval(() => void read(), HOME_CASH_REFRESH_MS);
@@ -62,7 +63,7 @@ export default function HomeScreen() {
       let current = true;
       api.courier.getEarnings().then(
         (earnings) => current && setToday(earnings.today),
-        () => current && setToday(null),
+        (err: unknown) => current && setToday((last) => afterFailedRead(last, err)),
       );
       return () => {
         current = false;

@@ -404,7 +404,7 @@ Every known task, grouped by roadmap phase. Order of execution and the reasoning
 
 ### T-408 · Make typed routes actually checked
 
-- **Area:** `apps/web` · **Priority:** Low · **Status:** Not started
+- **Area:** `apps/web` · **Priority:** Low · **Status:** Done — see `COMPLETED_TASKS.md` _(updated 2026-12-26, sync S-125: on `main` with PR #82, `9473ae1`)_; was done on our branch `feat/site-finitions` (FEAT-045, 0.52.0, plan F-73), RUN — a link to `/nope` fails `tsc` and `next build`, the product page's link typed _(updated 2026-12-26, sync S-123)_
 - **Why:** [`FE-07`](../FINDINGS.md#fe-07) · **Depends on:** — _(added 2026-11-12, sync S-004)_
 - **Done when:** a link to a route that does not exist fails `next build`; the existing untyped `href` on the product page is typed.
 - **Test:** the probe page described in `FE-07` fails the build.
@@ -415,7 +415,7 @@ Every known task, grouped by roadmap phase. Order of execution and the reasoning
 
 ### T-501 · Interface polish
 
-- **Area:** web apps, seed · **Priority:** Low · **Why:** [`FE-05`](../FINDINGS.md#fe-05), [`FE-06`](../FINDINGS.md#fe-06) · **Status:** Not started (the `FE-05` part is on `main`, `c804526`, unverified; _sync S-009_) _(2026-12-04, sync S-064: the favicons are now `djafat/icon.png` on `feat/refonte-ui-identite`; the raw statuses of the admin order list are still there)_
+- **Area:** web apps, seed · **Priority:** Low · **Why:** [`FE-05`](../FINDINGS.md#fe-05), [`FE-06`](../FINDINGS.md#fe-06) · **Status:** Not started (the `FE-05` part is on `main`, `c804526`, unverified; _sync S-009_) _(2026-12-04, sync S-064: the favicons are now `djafat/icon.png` on `feat/refonte-ui-identite`; the raw statuses of the admin order list are still there)_ _(2026-12-26, sync S-123: `FE-06` reviewed on our branch `feat/site-finitions` (FEAT-045, plan F-73) — every item fixed, two fallbacks noted; the `FE-05` part unchanged)_ _(2026-12-26, sync S-125: `FE-06` resolved on `main` with PR #82; the `FE-05` part still open)_
 - **Test:** visual check at 390 px and 1280 px.
 
 ### T-502 · Notification inbox and real push
@@ -652,7 +652,7 @@ Every known task, grouped by roadmap phase. Order of execution and the reasoning
 - **Area:** `apps/admin` (Accueil, Commandes with tabs and a panel, « Événements bloqués », every other page restyled),
   `packages/sdk` (network message, `outbox.stuck`), `packages/ui` (tab list), with `FE-15`, `DOC-05` and `TEST-10` ·
   **Priority:** High · **Why:** the user's phase 6 request (2026-12-12) after three rounds of questions ·
-  **Owner:** `mainoufils` · **Status:** Merged — PR #55 on green checks (`45303e8`, 0.40.0) _(updated 2026-12-13, sync S-085)_; `TEST-10` waits for two more green Windows runs
+  **Owner:** `mainoufils` · **Status:** Merged — PR #55 on green checks (`45303e8`, 0.40.0) _(updated 2026-12-13, sync S-085)_; `TEST-10` waits for two more green Windows runs _(2026-12-26, sync S-125: with F-70's change, two of three passed; see `TEST-10`)_ _(2026-12-27, sync S-128: the third passed on PR #83; `TEST-10` resolved — done)_
 - **Done when:** the pull request is merged on green checks (Linux and Windows); `TEST-10` then needs three green
   Windows runs.
 - **Test:** `docs/features/FEAT-034-console-admin/` — seven specs, `review.md` (1 major re-specified, 9 minors and 8

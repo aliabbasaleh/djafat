@@ -16,7 +16,11 @@ export interface PopoverProps {
   readonly className?: string;
 }
 
-/** A small anchored panel (a filter menu, an account menu) — no backdrop, closes on outside click or Escape. */
+/**
+ * A small anchored panel (a filter menu, an account menu) — no backdrop, closes on outside click or Escape.
+ * A window opened from inside it (« Retirer ce plat ? » in the mini-panier) sits outside it in the page: while
+ * such a window is open above it, a press there is not an outside click (FEAT-041 review).
+ */
 export function Popover({
   open,
   onClose,
@@ -28,16 +32,17 @@ export function Popover({
 }: PopoverProps) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
-  useOverlay(open, onClose, panelRef);
+  const isOnTop = useOverlay(open, onClose, panelRef);
 
   useEffect(() => {
     if (!open) return;
     function onPointerDown(event: MouseEvent) {
+      if (!isOnTop()) return;
       if (wrapRef.current && !wrapRef.current.contains(event.target as Node)) onClose();
     }
     document.addEventListener('mousedown', onPointerDown);
     return () => document.removeEventListener('mousedown', onPointerDown);
-  }, [open, onClose]);
+  }, [open, onClose, isOnTop]);
 
   return (
     <div ref={wrapRef} className={styles['popoverWrap']}>

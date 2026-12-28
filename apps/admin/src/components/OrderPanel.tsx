@@ -4,10 +4,12 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { ApiClientError, type AdminOrderSummary, type Order } from '@djafat/sdk';
 import { Badge, Heading, Skeleton, Stack, Text, WIDE_QUERY, cx, useMediaQuery } from '@djafat/ui';
 import { Alert, Button, Drawer, Textarea } from '@/components/ui-client';
+import { OrderAddress, OrderHistory, OrderPayments } from '@/components/OrderSections';
 import { useStepUp } from '@/components/StepUp';
 import { api } from '@/lib/api';
 import { StepUpCancelled } from '@/lib/step-up-flow';
 import { cancelReasonProblem, cancelledMessage, orderDetail, type Person } from '@/lib/orders';
+import { orderReader, type OrderRead, type PaymentsRead } from '@/lib/order-reading';
 import { readPerson } from '@/lib/people';
 import styles from './OrderPanel.module.css';
 
@@ -16,17 +18,24 @@ type Loaded =
   | { readonly kind: 'error' }
   | {
       readonly kind: 'ready';
-      readonly order: Order;
+      readonly read: OrderRead;
+      readonly payments: PaymentsRead;
       readonly customer: Person | null;
       readonly courier: Person | null;
     };
 
+/** One for the console: what it learns of the server's routes serves every order (SPEC-050-01 R2). */
+const reader = orderReader({
+  adminOrder: (id) => api.admin.orders.get(id),
+  order: (id) => api.orders.get(id),
+  payments: (id) => api.admin.payments.ofOrder(id),
+});
+
 /**
  * FEAT-034 (SPEC-034-03): one order in a panel — from the right on a computer, from the bottom on
  * a phone (the kit's `Drawer`): its dishes, amounts, restaurant, customer, times, and « Annuler la
- * commande » with a reason when the server allows it. Only what the server gives to staff: no
- * address, no payment, no history, and no courier yet (`GET /orders/:id` does not say who
- * delivers — the owner's list, FEAT-034-Q17, SPEC-034-03 v2).
+ * commande » with a reason when the server allows it. FEAT-050: its address, its payment and its
+ * history as soon as the server gives them (B-22); no courier yet (B-20).
  */
 export function OrderPanel({
   summary,
@@ -60,12 +69,14 @@ export function OrderPanel({
       const mine = ++ticket.current;
       if (!quiet) setLoaded({ kind: 'loading' });
       try {
-        const order = await api.orders.get(summary.id);
-        const [customer, courier] = await Promise.all([
+        const [read, payments, customer] = await Promise.all([
+          reader.order(summary.id),
+          reader.payments(summary.id),
           readPerson(summary.customerId),
-          readPerson(order.courierId ?? null),
         ]);
-        if (mine === ticket.current) setLoaded({ kind: 'ready', order, customer, courier });
+        const courier = await readPerson(read.order.courierId ?? null);
+        if (mine === ticket.current)
+          setLoaded({ kind: 'ready', read, payments, customer, courier });
       } catch {
         if (mine === ticket.current) setLoaded({ kind: 'error' });
       }
@@ -99,15 +110,21 @@ export function OrderPanel({
   }
 
   const title = `Commande ${summary.code}`;
+  const now = Date.now();
   // Drawn from what was read, with the restaurant's name as it is now (no new reading for it).
   const detail =
     loaded.kind === 'ready'
       ? orderDetail(
-          loaded.order,
+          loaded.read.order,
           { restaurant, customer: loaded.customer, courier: loaded.courier },
-          Date.now(),
+          now,
         )
       : null;
+  // SPEC-050-04 R4: the history tells every time but the one to come, « Expire ».
+  const times =
+    loaded.kind === 'ready' && loaded.read.history
+      ? (detail?.times ?? []).filter((line) => line.label === 'Expire')
+      : (detail?.times ?? []);
   return (
     <Drawer
       open
@@ -153,6 +170,8 @@ export function OrderPanel({
             ) : null}
           </dl>
 
+          {loaded.read.dropoff ? <OrderAddress dropoff={loaded.read.dropoff} /> : null}
+
           <section aria-labelledby="order-dishes">
             <Heading level={3} id="order-dishes">
               Plats
@@ -181,14 +200,19 @@ export function OrderPanel({
             ))}
           </dl>
 
-          <dl className={cx(styles['times'])}>
-            {detail.times.map((line) => (
-              <div key={line.label}>
-                <dt>{line.label}</dt>
-                <dd>{line.value}</dd>
-              </div>
-            ))}
-          </dl>
+          <OrderPayments payments={loaded.payments} now={now} />
+
+          {times.length > 0 ? (
+            <dl className={cx(styles['times'])}>
+              {times.map((line) => (
+                <div key={line.label}>
+                  <dt>{line.label}</dt>
+                  <dd>{line.value}</dd>
+                </div>
+              ))}
+            </dl>
+          ) : null}
+          {loaded.read.history ? <OrderHistory history={loaded.read.history} now={now} /> : null}
 
           {canCancelOrders && detail.cancellable ? (
             cancelling ? (
@@ -208,7 +232,7 @@ export function OrderPanel({
                   <Button
                     variant="danger"
                     loading={busy}
-                    onClick={() => void confirmCancel(loaded.order)}
+                    onClick={() => void confirmCancel(loaded.read.order)}
                   >
                     Confirmer l’annulation
                   </Button>

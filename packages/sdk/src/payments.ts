@@ -58,6 +58,17 @@ export function createPaymentsClient(http: ApiHttp) {
         idempotencyKey,
       }),
     get: (paymentId: string) => http.get<Payment>(`/payments/${encodeURIComponent(paymentId)}`),
+    /**
+     * FEAT-045 (SPEC-045-02, F-06): cancel a payment still waiting (`pending`): the order stays to
+     * be paid, another way. The answer may still say `succeeded` or `expired` when the payment
+     * changed meanwhile; 409 `PAYMENT_ALREADY_COMPLETED` / `PAYMENT_INVALID_STATE` otherwise. One
+     * key per payment and per attempt, the same for its retries.
+     */
+    cancel: (idempotencyKey: string, paymentId: string) =>
+      http.post<{ status: 'created' | 'replayed'; payment: Payment }>(
+        `/payments/${encodeURIComponent(paymentId)}/cancel`,
+        { idempotencyKey },
+      ),
     /** The customer gives the transaction number from the operator SMS (FEAT-009). */
     claimTransfer: (paymentId: string, input: { transactionRef?: string; payerPhone?: string }) =>
       http.post<{ outcome: TransferClaimOutcome; payment: Payment }>(

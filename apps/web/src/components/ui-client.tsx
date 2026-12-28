@@ -26,4 +26,5 @@ export {
   CodeInput,
   PasswordInput,
   ErrorSummary,
+  ToastProvider,
 } from '@djafat/ui';
