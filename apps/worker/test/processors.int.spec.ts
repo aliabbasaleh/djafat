@@ -1,7 +1,10 @@
 import { randomUUID } from 'node:crypto';
 import type { OutboxEnvelope } from '@djafat/types';
+import { Queue, Worker } from 'bullmq';
+import IORedis from 'ioredis';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { pool } from '../src/db';
+import { isTransientDbError, pool, withTransaction } from '../src/db';
+import { orderConfirmationTimeoutProcessor } from '../src/processors/order-confirmation-timeout.processor';
 import { orderExpiryProcessor } from '../src/processors/order-expiry.processor';
 import {
   outboxRelayProcessor,
@@ -367,5 +370,221 @@ describe('ledgerAssertProcessor (docs/08 §8.9, docs/18 §20)', () => {
     const finding = result.walletMismatches.find((m) => m.ownerId === courierId);
     expect(finding).toBeDefined();
     expect(finding).toMatchObject({ bucket: 'pending', wallet: '400', ledger: '500' });
+  });
+});
+
+// ─── Losing PostgreSQL mid-job (real database) ───────────────────────────────
+// The fake-server unit tests (src/db.spec.ts) prove the mechanics; these prove
+// them against the real server: `pg_terminate_backend` is what a PostgreSQL
+// restart does to a session. The real processors' transactions must roll back,
+// the worker must stay up, and the effect must happen ONCE on the next tick.
+// Not covered here: a real PgBouncer (CI talks to PostgreSQL directly); its
+// "accepts but never answers" and "refused" failures are covered by the unit
+// tests' fake server and closed port.
+
+const sleep = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
+
+/** Waits until a backend matching `where` exists, then terminates it. */
+async function terminateBackendWhere(where: string): Promise<void> {
+  for (let i = 0; i < 100; i += 1) {
+    const { rows } = await pool.query<{ pid: number }>(
+      `SELECT pid FROM pg_stat_activity
+       WHERE datname = current_database() AND pid <> pg_backend_pid() AND ${where}
+       LIMIT 1`,
+    );
+    if (rows[0]) {
+      await pool.query(`SELECT pg_terminate_backend($1)`, [rows[0].pid]);
+      return;
+    }
+    await sleep(50);
+  }
+  throw new Error(`no backend matched: ${where}`);
+}
+
+/** The error `p` rejects with; fails the test if it resolves. */
+async function rejection(p: Promise<unknown>): Promise<unknown> {
+  return p.then(
+    () => {
+      throw new Error('expected the job to fail');
+    },
+    (err: unknown) => err,
+  );
+}
+
+describe('resilience — PostgreSQL drops the connection during a job (real database)', () => {
+  it('a transaction whose backend is terminated fails with a transient error, writes nothing, and the next one succeeds', async () => {
+    const marker = randomUUID();
+    const err = await rejection(
+      withTransaction(async (client) => {
+        await client.query(
+          `INSERT INTO outbox (aggregate, aggregate_id, event_type, payload)
+           VALUES ('order', $1, 'order.resilience_marker', '{}'::jsonb)`,
+          [marker],
+        );
+        const { rows } = await client.query<{ pid: number }>(`SELECT pg_backend_pid() AS pid`);
+        setTimeout(() => void pool.query(`SELECT pg_terminate_backend($1)`, [rows[0]!.pid]), 200);
+        await client.query(`SELECT pg_sleep(10)`);
+      }),
+    );
+    expect(isTransientDbError(err)).toBe(true);
+
+    // Rolled back: the server ends the session's open transaction with it.
+    const leftover = await pool.query(`SELECT 1 FROM outbox WHERE aggregate_id = $1`, [marker]);
+    expect(leftover.rowCount).toBe(0);
+
+    // PostgreSQL "is back": the pool hands out a fresh connection.
+    const value = await withTransaction(async (client) => {
+      const { rows } = await client.query<{ one: number }>(`SELECT 1 AS one`);
+      return rows[0]!.one;
+    });
+    expect(value).toBe(1);
+  });
+
+  it('order-confirmation-timeout cut mid-UPDATE leaves the order untouched; the next tick cancels it exactly once', async () => {
+    const orderId = await insertOrder(fx, { status: 'placed', expiresAt: null });
+    await pool.query(`UPDATE orders SET placed_at = now() - interval '1 day' WHERE id = $1`, [
+      orderId,
+    ]);
+
+    // Hold the order's row lock so the processor's UPDATE parks on it, then
+    // terminate the processor's session while it is parked.
+    const locker = await pool.connect();
+    try {
+      await locker.query('BEGIN');
+      await locker.query(`SELECT 1 FROM orders WHERE id = $1 FOR UPDATE`, [orderId]);
+      const tick = orderConfirmationTimeoutProcessor();
+      await terminateBackendWhere(
+        `wait_event_type = 'Lock' AND query ILIKE '%UPDATE orders SET status = ''cancelled''%'`,
+      );
+      expect(isTransientDbError(await rejection(tick))).toBe(true);
+    } finally {
+      await locker.query('ROLLBACK');
+      locker.release();
+    }
+
+    const effects = async (): Promise<{ status: string; history: number; events: number }> => ({
+      status: await orderStatus(orderId),
+      history:
+        (
+          await pool.query(
+            `SELECT 1 FROM order_status_history WHERE order_id = $1 AND reason = 'confirmation_timeout'`,
+            [orderId],
+          )
+        ).rowCount ?? 0,
+      events:
+        (
+          await pool.query(
+            `SELECT 1 FROM outbox WHERE aggregate_id = $1 AND event_type = 'order.cancelled'`,
+            [orderId],
+          )
+        ).rowCount ?? 0,
+    });
+    expect(await effects()).toEqual({ status: 'placed', history: 0, events: 0 });
+
+    await orderConfirmationTimeoutProcessor(); // the next tick
+    expect(await effects()).toEqual({ status: 'cancelled', history: 1, events: 1 });
+
+    await orderConfirmationTimeoutProcessor(); // and the one after: nothing more
+    expect(await effects()).toEqual({ status: 'cancelled', history: 1, events: 1 });
+  });
+
+  it('an outbox batch cut after publishing re-publishes the SAME envelope id (at-least-once, deduplicated downstream)', async () => {
+    const aggregateId = randomUUID();
+    await pool.query(
+      `INSERT INTO outbox (aggregate, aggregate_id, event_type, payload)
+       VALUES ('order', $1, 'order.resilience_relay', '{}'::jsonb)`,
+      [aggregateId],
+    );
+
+    const seen: string[] = [];
+    let cut = false;
+    const publish: EventPublisher = async (event) => {
+      if (event.aggregateId === aggregateId) {
+        seen.push(event.id);
+        if (!cut) {
+          cut = true;
+          // The relay's session sits "idle in transaction" while it publishes;
+          // its last statement is the batch SELECT, or the UPDATE of a row
+          // published just before this one.
+          await terminateBackendWhere(`state = 'idle in transaction' AND query ILIKE '%outbox%'`);
+          await sleep(100);
+        }
+      }
+      return `1700000000000-${seen.length}`;
+    };
+
+    expect(isTransientDbError(await rejection(outboxRelayProcessor(publish)))).toBe(true);
+    const afterCut = await pool.query<{ status: string; attempts: number }>(
+      `SELECT status, attempts FROM outbox WHERE aggregate_id = $1`,
+      [aggregateId],
+    );
+    expect(afterCut.rows[0]).toEqual({ status: 'pending', attempts: 0 }); // rolled back, not marked
+
+    await outboxRelayProcessor(publish); // the next tick
+    const afterRetry = await pool.query<{ status: string }>(
+      `SELECT status FROM outbox WHERE aggregate_id = $1`,
+      [aggregateId],
+    );
+    expect(afterRetry.rows[0]!.status).toBe('published');
+    expect(seen).toHaveLength(2);
+    expect(seen[0]).toBe(seen[1]); // consumers dedupe on this id (docs/27 §5)
+  });
+});
+
+describe('resilience — a real BullMQ worker keeps ticking after a lost connection', () => {
+  it('the tick that loses its connection fails, the worker stays up, and the next repeat ticks complete', async () => {
+    const redisUrl = process.env['REDIS_URL'];
+    if (!redisUrl) throw new Error('REDIS_URL is required for this test (pnpm infra:up)');
+    const connection = new IORedis(redisUrl, { maxRetriesPerRequest: null });
+    const name = `resilience-test-${randomUUID()}`;
+    const queue = new Queue(name, { connection });
+    const errors: unknown[] = [];
+    queue.on('error', (err) => errors.push(err));
+
+    let ticks = 0;
+    const worker = new Worker(
+      name,
+      async () =>
+        withTransaction(async (client) => {
+          ticks += 1;
+          if (ticks === 1) {
+            const { rows } = await client.query<{ pid: number }>(`SELECT pg_backend_pid() AS pid`);
+            setTimeout(
+              () => void pool.query(`SELECT pg_terminate_backend($1)`, [rows[0]!.pid]),
+              100,
+            );
+            await client.query(`SELECT pg_sleep(10)`);
+          }
+          await client.query(`SELECT 1`);
+          return ticks;
+        }),
+      { connection },
+    );
+    worker.on('error', (err) => errors.push(err));
+    const failed: unknown[] = [];
+    let completed = 0;
+    worker.on('failed', (_job, err) => failed.push(err));
+    worker.on('completed', () => {
+      completed += 1;
+    });
+
+    try {
+      await queue.add(
+        'tick',
+        {},
+        { repeat: { every: 300 }, removeOnComplete: 10, removeOnFail: 10 },
+      );
+      for (let i = 0; i < 100 && completed < 2; i += 1) await sleep(100);
+
+      expect(failed).toHaveLength(1);
+      expect(isTransientDbError(failed[0])).toBe(true);
+      expect(completed).toBeGreaterThanOrEqual(2); // later ticks ran, nobody restarted anything
+      expect(errors).toEqual([]);
+    } finally {
+      await worker.close();
+      await queue.obliterate({ force: true });
+      await queue.close();
+      await connection.quit();
+    }
   });
 });

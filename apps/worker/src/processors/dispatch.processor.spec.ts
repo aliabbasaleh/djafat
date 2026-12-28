@@ -31,12 +31,15 @@ vi.mock('../db', () => ({
       for (const release of taken) release();
     }
   },
-  pool: {
-    connect: async () => {
-      const taken: Array<() => void> = [];
-      const client = makeClient(taken);
-      return { ...client, release: () => taken.forEach((r) => r()) };
-    },
+  withClient: async (fn: (client: unknown, discard: () => void) => Promise<unknown>) => {
+    // Mirrors the real `withClient`: lend a client, release its locks after.
+    const taken: Array<() => void> = [];
+    const client = makeClient(taken);
+    try {
+      return await fn(client, () => undefined);
+    } finally {
+      for (const release of taken) release();
+    }
   },
 }));
 vi.mock('../logger', () => ({ logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() } }));
