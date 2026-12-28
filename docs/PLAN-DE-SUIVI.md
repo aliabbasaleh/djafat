@@ -108,7 +108,10 @@ revue : ils servent à retrouver une preuve, jamais à remplacer un numéro de t
   l'issue d'une livraison échouée après la récupération (B-88) dans le contrat « commande côté livreur ». Elle
   réécrit les lignes B-20 et F-38 de ce fichier : la rebaser sur cette version.
 - **PR #65** (B-02) : ouverte le 13 déc., dernière mise à jour le 14 déc., **en conflit avec `main`** ; son dernier
-  échec de CI est aussi le parcours dans un navigateur.
+  échec de CI est aussi le parcours dans un navigateur. **27 déc. :** à jour avec `main` (0.56.2), sans conflit ; la
+  relecture a trouvé deux cas où `restore-check.sh` écrivait « OK » sans avoir fini (une requête de contrôle en
+  échec, un signal reçu après la restauration), corrigés et prouvés sous `dash` (10/10 avec, 7/10 sans) ; CI à
+  relancer de jour, puis fusion par le CTO.
 - **PR #78** (le lanceur du parcours dans un navigateur sous Windows) : ouverte, ses contrôles passent sauf
   `pnpm audit`. **PR #79 et #80** (dépendances) : `#79` remplace `plist` par la 5.0.1 ; `#80` contient `#79` et
   ajoute une **exception datée** (jusqu'au 5 janv. 2027) pour sept avis de `cron-parser` et de `domutils`, avec une
@@ -530,6 +533,10 @@ dossier de la feature citée.
       `restore-check.sh` réussi sur une vraie sauvegarde de production**, puis **une restauration complète,
       chronométrée, sur un hôte vierge** avec la copie et les clés de B-89. `restore-check.sh` ne vérifie pas encore
       que les valeurs chiffrées se relisent avec les clés : B-89.
+      **27 déc. :** la PR #65 est à jour avec `main` et corrigée : `restore-check.sh` n'écrit plus « OK » après une
+      requête de contrôle en échec ni après un signal (scénarios 9 et 10, et le scénario 6 qui ne visait pas le bon
+      processus). Ces tests tournent contre un PostgreSQL isolé, **pas dans la CI**. Rien n'a tourné sur le serveur :
+      la case reste ouverte.
 - [ ] **B-88** (P0) **La fin d'une livraison échouée ou annulée après la récupération** (revue du 23 déc., E1 ; la
       dette n'était écrite que dans le code et dans [`25`](25-bloc-6-delivery-dispatch.md) §23). **Ce que fait le
       code** : le livreur peut déclarer l'échec depuis `picked_up` ou `on_the_way`
