@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { boundedArray } from '../../../common/validation/bounded-array';
 
 /**
  * `POST /v1/couriers/me/location` (docs/25 §9, §32). Batched points are
@@ -18,7 +19,7 @@ export const LocationPointSchema = z
   .strict();
 
 export const UpdateLocationSchema = z
-  .union([LocationPointSchema, z.array(LocationPointSchema).min(1).max(20)])
+  .union([LocationPointSchema, boundedArray(LocationPointSchema, 20, 1)])
   .transform((v) => (Array.isArray(v) ? v : [v]));
 
 export type LocationPointInput = z.infer<typeof LocationPointSchema>;

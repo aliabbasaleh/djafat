@@ -167,6 +167,8 @@ export const LAYERS = [
   { layer: 'application', pattern: '^apps/api/src/common/authz/[^/]+\\.ts$' }, // authorization policies
   { layer: 'adapter', pattern: '^apps/api/src/common/(crypto|redis)/[^/]+\\.ts$' }, // at-rest crypto, Socket.IO Redis adapter
   { layer: 'contract', pattern: '^apps/api/src/common/events/[^/]+\\.ts$' }, // relayed event envelope
+  // Request validation (the array length guard) and the per-route body limits: edge-of-HTTP code (B-102).
+  { layer: 'transport', pattern: '^apps/api/src/common/(validation|http)/[^/]+\\.ts$' },
   { layer: 'adapter', pattern: '^apps/worker/src/(db|logger)\\.ts$' }, // pg pool + pino logger of the worker
   // Shared domain and contracts.
   { layer: 'domain', pattern: '^packages/core/src/' },

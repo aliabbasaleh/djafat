@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { boundedArray } from '../../../common/validation/bounded-array';
 
 /**
  * `PUT /v1/restaurants/me/hours` (Bloc 10, docs/33 §hours) — a full REPLACE
@@ -18,6 +19,6 @@ const HoursWindowSchema = z
   .strict();
 
 export const ReplaceRestaurantHoursSchema = z
-  .object({ hours: z.array(HoursWindowSchema).max(21) })
+  .object({ hours: boundedArray(HoursWindowSchema, 21) })
   .strict();
 export type ReplaceRestaurantHoursInput = z.infer<typeof ReplaceRestaurantHoursSchema>;

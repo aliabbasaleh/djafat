@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { LAUNCH_MARKET } from '@djafat/config';
 import { makePhoneInputSchema } from '@djafat/validation';
+import { boundedArray } from '../../../common/validation/bounded-array';
 
 const PhoneInput = makePhoneInputSchema(LAUNCH_MARKET);
 
@@ -12,18 +13,17 @@ export const PhoneOrderSchema = z
   .object({
     customerPhone: PhoneInput,
     customerName: z.string().trim().min(1).max(120).optional(),
-    items: z
-      .array(
-        z
-          .object({
-            productId: z.string().uuid(),
-            quantity: z.number().int().min(1).max(99),
-            selectedOptionIds: z.array(z.string().uuid()).max(50).optional(),
-          })
-          .strict(),
-      )
-      .min(1)
-      .max(30),
+    items: boundedArray(
+      z
+        .object({
+          productId: z.string().uuid(),
+          quantity: z.number().int().min(1).max(99),
+          selectedOptionIds: boundedArray(z.string().uuid(), 50).optional(),
+        })
+        .strict(),
+      30,
+      1,
+    ),
     address: z
       .object({
         quartier: z.string().trim().min(1).max(200),

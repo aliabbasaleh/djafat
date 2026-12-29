@@ -867,6 +867,25 @@ Détails, preuves et correction attendue : [`docs_2/FINDINGS.md`](../docs_2/FIND
       entre le commit et la réaction ; au redémarrage l'état converge, ou l'alerte part. La migration complète vers le
       flux durable reste en B-67 (P2). Attend B-65 pour le détecteur « livrée + paiement en attente ».
       → F-45 (sous-ensemble), F-47
+- [ ] **B-102** (P1) **Un corps volumineux ne doit pas coûter plus cher à refuser qu'à envoyer** (revue du 29 déc. ;
+      voisin de B-62, `SEC-06`, qui reste ouvert). **Constaté**, mesuré sur une vraie base : sur six routes qui
+      valident un tableau (`POST /carts/items`, `PATCH /carts/items/:itemId`, `POST /products/:id/option-groups`,
+      `PUT /restaurants/me/hours`, `POST /couriers/me/location`, `POST /admin/phone-orders`), un corps de 1 Mio (la
+      limite du serveur) de ≈ 524 000 éléments fait construire à zod 3 une erreur par élément : il valide chaque élément
+      d'un tableau déjà trop long. La boucle du serveur est bloquée de 1,1 à 2,7 s, le tas grossit de 158 à 311 Mo et,
+      sur cinq routes sur six, la réponse 422 pèse 36 à 42 Mo. Le panier est ouvert à tout client inscrit. **Correctif
+      prêt** sur la branche `fix/validation-array-guard`, à valider (case non cochée tant que les preuves ne le sont pas) :
+      (1) un plafond de taille du corps par route, égal à deux fois le plus gros corps légitime que le contrat permet
+      (16 Kio, 32 Kio ou 144 Kio), refusé en 413 avant la lecture du corps, donc avant les gardes et avant zod ;
+      (2) un tableau plus long que ce que le contrat autorise (50, 20, 21, 20 ou 30 : les nombres déjà écrits) est refusé
+      avec une seule erreur, sans regarder ses éléments ; un test échoue si une déclaration de tableau zod brute
+      réapparaît dans l'API. Aucune règle métier, aucun droit d'accès et aucun format de réponse ne change. Mesure : le
+      même corps de 1 Mio est refusé en 5 ms (413, 86 octets) au lieu de 2 s. **Reste ouvert, hors de cette tâche** :
+      la limite générale de requêtes (B-62) ; les chaînes de chiffres sans longueur converties en `BigInt` (un corps de
+      1 Mio coûte ≈ 2 s sur le prix d'un produit, le montant minimal d'un restaurant et les réglages de l'admin : les
+      borner à 19 chiffres, l'entier de la base, est une décision à prendre) ; les `metadata` d'un paiement (96 000 clés :
+      0,5 s) ; la migration vers zod 4. Test : `apps/api/test/validation-guard.int.spec.ts` (75 cas sur PostgreSQL et
+      Redis réels, dont 34 échouent sans le correctif) et deux tests unitaires.
 
 ### 3.8 Configuration du serveur (pas de code)
 
