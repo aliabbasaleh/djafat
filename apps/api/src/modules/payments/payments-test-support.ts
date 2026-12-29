@@ -167,10 +167,25 @@ export function makePaymentsRaceDb() {
     return release;
   }
 
-  function sumSucceededRefunds(paymentId: string, excludeId?: string): bigint {
+  function sumRefunds(paymentId: string, statuses: string[], excludeId?: string): bigint {
     return refunds
-      .filter((r) => r.paymentId === paymentId && r.status === 'succeeded' && r.id !== excludeId)
+      .filter((r) => r.paymentId === paymentId && statuses.includes(r.status) && r.id !== excludeId)
       .reduce((acc, r) => acc + r.amountMinor, 0n);
+  }
+  function sumSucceededRefunds(paymentId: string, excludeId?: string): bigint {
+    return sumRefunds(paymentId, ['succeeded'], excludeId);
+  }
+  /**
+   * The statuses a `SUM(amount_minor) FROM refunds` query actually counts,
+   * read from its text (`status = 'x'` or `status IN ('x', 'y')`) — faithful
+   * to the real predicate, so a query that forgot `pending` cannot pass here.
+   */
+  function countedStatuses(text: string): string[] {
+    const inList = /status IN \(([^)]*)\)/.exec(text);
+    if (inList) return [...inList[1]!.matchAll(/'([a-z_]+)'/g)].map((m) => m[1]!);
+    const single = /status = '([a-z_]+)'/.exec(text);
+    if (single) return [single[1]!];
+    throw new Error(`refund SUM without a status predicate: ${text}`);
   }
 
   function sharedQueryRawHandler(
@@ -179,7 +194,7 @@ export function makePaymentsRaceDb() {
   ): { handled: true; result: unknown[] } | { handled: false } {
     if (text.includes('SUM(amount_minor') && text.includes('FROM refunds')) {
       const [paymentId] = values as [string];
-      return { handled: true, result: [{ total: sumSucceededRefunds(paymentId) }] };
+      return { handled: true, result: [{ total: sumRefunds(paymentId, countedStatuses(text)) }] };
     }
     return { handled: false };
   }
@@ -460,6 +475,17 @@ export function makePaymentsRaceDb() {
           if (!row) return [];
           row.status = toStatus;
           return [{ id: row.id, order_id: row.orderId }];
+        }
+
+        // B-101 — `SELECT id FROM payments ... FOR UPDATE`: the refund
+        // reservation locks the payment row until its transaction ends, so
+        // concurrent refunds on the SAME payment queue here, as in PostgreSQL.
+        if (text.includes('FROM payments') && text.includes('FOR UPDATE')) {
+          const [paymentId] = values as [string];
+          const release = await acquirePaymentLock(paymentId);
+          releases.push(release);
+          const row = payments.find((p) => p.id === paymentId);
+          return row ? [{ id: row.id }] : [];
         }
 
         // finalizeRefundSuccess — the guarded, race-critical UPDATE. Simulates
