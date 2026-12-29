@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { UuidSchema } from '@djafat/validation';
+import { boundedArray } from '../../../common/validation/bounded-array';
 
 /**
  * `POST /v1/carts/items` input (docs/22 §3-§6). The client supplies
@@ -14,8 +15,8 @@ import { UuidSchema } from '@djafat/validation';
  * current one is refused (`CART_RESTAURANT_MISMATCH`, 409) unless the
  * caller explicitly sets `replaceCart: true` — never a silent merge.
  *
- * `selectedOptionIds` is deduplicated here (`.transform`, after the `.max`
- * length check so a padded-with-duplicates payload is still capped) —
+ * `selectedOptionIds` is deduplicated here (`.transform`, after the
+ * `boundedArray` length cap so a padded-with-duplicates payload is still capped) —
  * selecting the same option twice isn't a bigger selection, it's the same
  * one. Without this, a duplicate id passes the length-based min/max-
  * selections check (`@djafat/core`'s validator counts array length, not
@@ -24,10 +25,7 @@ import { UuidSchema } from '@djafat/validation';
  * surfaced as a raw 500 instead of a clean validation response.
  */
 const dedupedOptionIds = (max: number) =>
-  z
-    .array(UuidSchema)
-    .max(max)
-    .transform((ids) => [...new Set(ids)]);
+  boundedArray(UuidSchema, max).transform((ids) => [...new Set(ids)]);
 
 export const AddCartItemSchema = z
   .object({

@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { UuidSchema } from '@djafat/validation';
 import { OPTION_SELECTION_TYPES } from '@djafat/types';
+import { boundedArray } from '../../../common/validation/bounded-array';
 
 const MoneyMinorSchema = z
   .string()
@@ -54,7 +55,7 @@ export const CreateOptionGroupSchema = z
     minSelections: z.number().int().min(0).max(20),
     maxSelections: z.number().int().min(1).max(20),
     isRequired: z.boolean(),
-    options: z.array(CreateOptionSchema).min(1).max(20),
+    options: boundedArray(CreateOptionSchema, 20, 1),
   })
   .strict()
   .refine((v) => v.maxSelections >= v.minSelections, {

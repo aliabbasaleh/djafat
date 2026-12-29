@@ -1,6 +1,7 @@
 import type { NestFastifyApplication } from '@nestjs/platform-fastify';
 import { VersioningType } from '@nestjs/common';
 import { AllExceptionsFilter } from './common/errors/all-exceptions.filter';
+import { registerRouteBodyLimits } from './common/http/route-body-limits';
 import { registerPhotoUploads } from './infra/storage/photo-upload';
 import { TokenService } from './modules/auth/token.service';
 
@@ -26,6 +27,10 @@ export function configureApp(app: NestFastifyApplication): void {
   app.enableVersioning({ type: VersioningType.URI, defaultVersion: '1' });
 
   app.useGlobalFilters(new AllExceptionsFilter());
+
+  // B-102: a JSON body limit per route, below the 1 MiB global one, on the
+  // routes that validate an array (see route-body-limits.ts).
+  registerRouteBodyLimits(app);
 
   // FEAT-022: a photo sent as the request's body (5 MB) on the applications' upload routes,
   // read only for a valid access token (checked before the first byte).
