@@ -72,10 +72,13 @@ describe('PaymentsService.refundPayment — REAL concurrency against a lock-awar
     expect(succeededRefunds).toHaveLength(1);
     expect(succeededRefunds[0]!.amountMinor).toBe(10_000n);
 
-    // The loser's row is marked failed, not left dangling in 'pending'/'processing'.
-    const failedRefunds = refunds.filter((r) => r.status === 'failed');
-    expect(failedRefunds).toHaveLength(1);
-    expect(failedRefunds[0]!.lastError).toContain('would exceed payment');
+    // B-101 (behaviour changed on purpose): the loser is refused at the
+    // reservation, under the payment lock, BEFORE any row is written or any
+    // provider is called. It used to get a row, reach the provider, and only
+    // then be stopped by the trigger and marked failed — i.e. the provider
+    // had already been asked to pay twice. Now there is no loser row at all.
+    expect(refunds).toHaveLength(1);
+    expect(refunds.filter((r) => r.status === 'failed')).toHaveLength(0);
 
     // The ledger only ever posted ONE refund entry group — never double-credited.
     const refundGroups = ledgerGroups.filter((g) => g.kind === 'refund');

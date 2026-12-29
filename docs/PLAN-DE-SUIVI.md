@@ -647,6 +647,16 @@ dossier de la feature citée.
 - [ ] **B-100** (P3) `POST /deliveries` répond 500 quand « Prête » crée la même livraison au même instant
       (`createIfMissing` lit puis crée, sans rattraper le doublon ; vu le 27 déc. dans les essais de FEAT-049). Rendre
       la livraison déjà créée. Aucun écran ne l'appelle aujourd'hui. → F-37
+- [ ] **B-101** (P0) **Un remboursement en cours ne réservait pas son montant** (audit du 28 déc.). `POST
+/payments/:id/refund` ne déduisait du reste que les remboursements `succeeded`, sans verrouiller le paiement :
+      deux demandes (simultanées, ou l'une après l'autre tant que la première est `pending` ou `processing`) pouvaient
+      chacune envoyer le montant entier au fournisseur ; le déclencheur `refunds_guard_over_refund` ne bloquait la
+      seconde qu'à son enregistrement, après la sortie de l'argent. Reproduit sur PostgreSQL le 28 déc.
+      (`apps/api/test/refunds.int.spec.ts`, B-101 SC01 à SC05 et SC09 : le fournisseur recevait 2 × 5 500 sur un
+      paiement de 5 500). **Correctif** (PR dédiée) : le paiement est verrouillé (`FOR UPDATE`) dans la transaction
+      qui crée le remboursement, et le reste déduit `pending`, `processing` et `succeeded`, comme le remboursement
+      automatique ; reprendre à la main un remboursement `failed` revérifie qu'il tient encore. À cocher quand la CI
+      Linux et Windows est verte et la PR fusionnée. Préalable au remboursement mobile money demandé pour la console.
 
 ### 3.3 bis Pour les téléphones SMS (admin, FEAT-036)
 
