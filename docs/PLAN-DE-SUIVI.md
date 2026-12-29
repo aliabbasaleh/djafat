@@ -647,16 +647,15 @@ dossier de la feature citée.
 - [ ] **B-100** (P3) `POST /deliveries` répond 500 quand « Prête » crée la même livraison au même instant
       (`createIfMissing` lit puis crée, sans rattraper le doublon ; vu le 27 déc. dans les essais de FEAT-049). Rendre
       la livraison déjà créée. Aucun écran ne l'appelle aujourd'hui. → F-37
-- [ ] **B-101** (P0) **Un remboursement en cours ne réservait pas son montant** (audit du 28 déc.). `POST
+- [x] **B-101** (P0) **Un remboursement en cours ne réservait pas son montant** (audit du 28 déc.). `POST
 /payments/:id/refund` ne déduisait du reste que les remboursements `succeeded`, sans verrouiller le paiement :
       deux demandes (simultanées, ou l'une après l'autre tant que la première est `pending` ou `processing`) pouvaient
       chacune envoyer le montant entier au fournisseur ; le déclencheur `refunds_guard_over_refund` ne bloquait la
       seconde qu'à son enregistrement, après la sortie de l'argent. Reproduit sur PostgreSQL le 28 déc.
       (`apps/api/test/refunds.int.spec.ts`, B-101 SC01 à SC05 et SC09 : le fournisseur recevait 2 × 5 500 sur un
-      paiement de 5 500). **Correctif** (PR dédiée) : le paiement est verrouillé (`FOR UPDATE`) dans la transaction
+      paiement de 5 500). **Corrigé** (PR #92, fusion `cee2e8a`, version 0.58.5) : le paiement est verrouillé (`FOR UPDATE`) dans la transaction
       qui crée le remboursement, et le reste déduit `pending`, `processing` et `succeeded`, comme le remboursement
-      automatique ; reprendre à la main un remboursement `failed` revérifie qu'il tient encore. À cocher quand la CI
-      Linux et Windows est verte et la PR fusionnée. Préalable au remboursement mobile money demandé pour la console.
+      automatique ; reprendre à la main un remboursement `failed` revérifie qu'il tient encore. Preuves : `refunds.int.spec.ts`, 10 cas sur PostgreSQL réel en CI (B-101 SC01 à SC09 ; avant le correctif, 5 des 9 premiers échouaient) ; CI de `main` verte sur `a358f8b` (intégration 249/249) ; Linux et Windows verts sur la PR. Non rejoué en local : Docker/WSL indisponible le 29 déc. Préalable au remboursement mobile money demandé pour la console.
 
 ### 3.3 bis Pour les téléphones SMS (admin, FEAT-036)
 
@@ -867,14 +866,13 @@ Détails, preuves et correction attendue : [`docs_2/FINDINGS.md`](../docs_2/FIND
       entre le commit et la réaction ; au redémarrage l'état converge, ou l'alerte part. La migration complète vers le
       flux durable reste en B-67 (P2). Attend B-65 pour le détecteur « livrée + paiement en attente ».
       → F-45 (sous-ensemble), F-47
-- [ ] **B-102** (P1) **Un corps volumineux ne doit pas coûter plus cher à refuser qu'à envoyer** (revue du 29 déc. ;
+- [x] **B-102** (P1) **Un corps volumineux ne doit pas coûter plus cher à refuser qu'à envoyer** (revue du 29 déc. ;
       voisin de B-62, `SEC-06`, qui reste ouvert). **Constaté**, mesuré sur une vraie base : sur six routes qui
       valident un tableau (`POST /carts/items`, `PATCH /carts/items/:itemId`, `POST /products/:id/option-groups`,
       `PUT /restaurants/me/hours`, `POST /couriers/me/location`, `POST /admin/phone-orders`), un corps de 1 Mio (la
       limite du serveur) de ≈ 524 000 éléments fait construire à zod 3 une erreur par élément : il valide chaque élément
       d'un tableau déjà trop long. La boucle du serveur est bloquée de 1,1 à 2,7 s, le tas grossit de 158 à 311 Mo et,
-      sur cinq routes sur six, la réponse 422 pèse 36 à 42 Mo. Le panier est ouvert à tout client inscrit. **Correctif
-      prêt** sur la branche `fix/validation-array-guard`, à valider (case non cochée tant que les preuves ne le sont pas) :
+      sur cinq routes sur six, la réponse 422 pèse 36 à 42 Mo. Le panier est ouvert à tout client inscrit. **Corrigé** (PR #94, fusion `a358f8b`, version 0.58.6) :
       (1) un plafond de taille du corps par route, égal à deux fois le plus gros corps légitime que le contrat permet
       (16 Kio, 32 Kio ou 144 Kio), refusé en 413 avant la lecture du corps, donc avant les gardes et avant zod ;
       (2) un tableau plus long que ce que le contrat autorise (50, 20, 21, 20 ou 30 : les nombres déjà écrits) est refusé
@@ -885,7 +883,7 @@ Détails, preuves et correction attendue : [`docs_2/FINDINGS.md`](../docs_2/FIND
       1 Mio coûte ≈ 2 s sur le prix d'un produit, le montant minimal d'un restaurant et les réglages de l'admin : les
       borner à 19 chiffres, l'entier de la base, est une décision à prendre) ; les `metadata` d'un paiement (96 000 clés :
       0,5 s) ; la migration vers zod 4. Test : `apps/api/test/validation-guard.int.spec.ts` (75 cas sur PostgreSQL et
-      Redis réels, dont 34 échouent sans le correctif) et deux tests unitaires.
+      Redis réels, dont 34 échouent sans le correctif) et deux tests unitaires (59 cas). CI de `main` verte sur `a358f8b` (intégration 249/249, `validation-guard.int.spec.ts` 75/75) ; Linux et Windows verts sur la PR. Non rejoué en local : Docker/WSL indisponible le 29 déc.
 
 ### 3.8 Configuration du serveur (pas de code)
 
