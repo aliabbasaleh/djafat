@@ -764,6 +764,20 @@ dossier de la feature citée.
 - [ ] **B-50** (P2) Le temps d'attente dans les refus « trop de demandes » et « trop de tentatives » (les
       écrans disent aujourd'hui un temps fixe). (FEAT-029)
 - [ ] **B-51** (P2) Le nombre d'essais qui restent après un code faux. (FEAT-029)
+- [ ] **B-103** (P3) **Après le pilote — WhatsApp sortant pour les codes** (architecture cible préférée du
+      dirigeant, 30 déc.) : DJAFAT envoie le code au client par un modèle d'authentification de l'API Cloud, le client le
+      saisit dans l'application. À faire : un fournisseur `OtpDeliveryPort` (`channel: 'whatsapp'`) derrière le moteur
+      existant (`otp.service.ts` : `OtpTarget` étendu, même hachage, mêmes 5 essais, même verrou, mêmes quotas, **pas de
+      deuxième moteur**), un délai de livraison du message au plus égal à la validité du code, le traitement des
+      statuts du webhook (`value.statuses`, aujourd'hui ignorés), le repli par e-mail, un écran de saisie et
+      ses états côté client (le parcours actuel est celui de l'entrant), la contrainte `otp_codes.channel` à relire,
+      les essais unitaires, d'intégration (PostgreSQL réel) et **un essai réel sur un téléphone**. Dépend de A-06 (compte
+      Meta, numéro enregistré sur l'API, modèle approuvé) et du tarif réel : Meta facture chaque message livré
+      (catégorie authentification, le Tchad est dans « Rest of Africa » ; montant non vérifié auprès de Meta, un
+      tableau tiers donne 0,0046 USD, à confirmer). Ne pas imposer WhatsApp aux restaurants, livreurs ni
+      administrateurs sans décision explicite. Décider ensuite du sort de FEAT-023 (le garder, ou le retirer après
+      analyse d'impact : table `whatsapp_codes`, `/auth/whatsapp/*`, `WhatsappStep`, SDK) : rien n'est supprimé
+      dans l'intervalle. Priorité : après B-88, F-53, B-90, B-89 et les essais sur appareils réels. → A-05, A-06, B-70
 
 ### 3.7 Solidité du serveur (constats ouverts de l'audit)
 
@@ -894,7 +908,16 @@ Détails, preuves et correction attendue : [`docs_2/FINDINGS.md`](../docs_2/FIND
       proposé (`packages/config/src/env.ts`, `MOBILE_MONEY_WALLETS`). Le gabarit du mode `live` y écrit
       `REPLACE_WITH_AIRTEL_MERCHANT_NUMBER` (`infra/deploy/gen-secrets.sh`), qui ne passe pas la validation du
       format : l'API ne démarre pas tant qu'il n'est pas remplacé par le vrai numéro ou retiré (lecture du code, à
-      confirmer à blanc dans B-90). Se joue après B-90.
+      confirmer à blanc dans B-90). Se joue après B-90. **WhatsApp, état au 30 déc. (audit du code de `main`)** :
+      _code présent_ — réception des codes envoyés par les clients (FEAT-023 : `whatsapp-code.service.ts`,
+      `whatsapp-inbound.service.ts`, webhook signé `POST /auth/whatsapp/webhook`), réponses libres aux commandes
+      (`whatsapp-text-reply.service.ts`) ; _configuration_ — aucune en production (cinq variables `WHATSAPP_*`
+      exigées par `WHATSAPP_PROVIDER=cloud`, `packages/config/src/env.ts`) ; _test_ — simulé seulement
+      (`apps/api/test/whatsapp-login.int.spec.ts`, PostgreSQL et Redis réels mais Meta simulé), **aucun essai réel** ;
+      _envoi d'un code par WhatsApp_ — **n'existe pas** (le port `OtpDeliveryPort` prévoit le canal `whatsapp`,
+      aucune implémentation, `OtpTarget` n'a que `sms` et `e-mail`). **Pour le pilote, ne rien activer côté WhatsApp
+      sans essai réel** ; la cible sortante est B-103 (après le pilote). Les variables et le webhook ne se configurent
+      qu'après A-06.
 - [ ] **B-71** (P1) Couper le SMS sur le serveur quand chaque compte de l'équipe a un e-mail vérifié et un
       mot de passe (`infra/deploy/README.md` §4).
 - [ ] **B-90** (P0) **Passer le serveur de la démo à la production** (revue du 23 déc. ; `SEC-02`, `OPS-05`, et
@@ -954,8 +977,27 @@ Détails, preuves et correction attendue : [`docs_2/FINDINGS.md`](../docs_2/FIND
 - [ ] **A-04** (P0) Les numéros marchands réels Airtel Money, Tigo Cash et Moov Money, et des téléphones
       marchands dédiés ([`39`](39-comptes-externes.md)).
 - [ ] **A-05** (P0) Un fournisseur SMS au Tchad — ou décider que le pilote se connecte par e-mail et
-      WhatsApp seulement.
-- [ ] **A-06** (P1) WhatsApp Business (compte Meta vérifié) et le numéro à utiliser.
+      WhatsApp seulement. **Audit du 30 déc. (lecture du code de `main`, `6249b15`, aucun essai réel avec un
+      fournisseur)** : _e-mail_ — code présent (`smtp-email-otp-delivery.provider.ts`), un essai réel est consigné
+      au 23 nov. dans `ROADMAP.md` (vrai Gmail DJAFAT, vrai code reçu), **non rejoué depuis ; le réglage du serveur
+      actuel : NON VÉRIFIÉ** (aucune preuve récente). _SMS_ — code présent (`http-sms-otp-delivery.provider.ts`, contrat
+      `POST {to, from, body}`), essayé contre `infra/mock-sms` seulement, **aucun fournisseur choisi** : hors du
+      périmètre du pilote tant qu'il n'est ni choisi ni configuré. _WhatsApp_ — voir A-06 et B-103. **Décision du
+      dirigeant, 30 déc.** : e-mail et mot de passe sont la méthode principale du pilote (tous les rôles, déjà
+      construite : FEAT-020 et FEAT-021) ; l'e-mail reste le secours ; WhatsApp **sortant** est l'architecture cible
+      préférée. **Calendrier confirmé par le dirigeant, 30 déc.** : WhatsApp sortant après le pilote (B-103), parce
+      qu'il ne peut pas être prouvé sur un vrai téléphone avant le 10 janv. sans retarder B-88, F-53, B-90 et
+      B-89 ; l'entrant de FEAT-023 n'est pas activé au pilote sans essai réel concluant. Se coche quand la
+      méthode de connexion du pilote est écrite ici **et** prouvée sur un vrai appareil par rôle (F-01, F-20, F-50).
+- [ ] **A-06** (P1) WhatsApp Business (compte Meta vérifié) et le numéro à utiliser. **Au 30 déc. :** numéro
+      prévu **+235 67 38 63 46**, compte « Djafat Delivery » (usage déclaré : intégration de l'API DJAFAT, capture
+      de profil montrée par le dirigeant, non versée au dépôt). Ce numéro est distinct du numéro des commandes
+      (66 86 89 73, FEAT-017). **Statut Meta réel : non vérifié** — la capture prouve un compte WhatsApp Business,
+      pas un enregistrement sur l'API Cloud, ni un compte Meta Business vérifié, ni une application, ni un jeton.
+      **Aucun changement de numéro ni aucune opération Meta (migration, désenregistrement, changement) sans
+      autorisation explicite du dirigeant.** À établir, sans rien modifier : quel compte Meta Business le détient, s'il est relié à l'API Cloud
+      ou seulement à l'application WhatsApp Business, et si Meta propose la coexistence pour lui (non établi pour le
+      Tchad). Débloque B-70, B-103.
 - [ ] **A-07** (P0) Les contrats des restaurants et des livreurs relus par un avocat au Tchad.
 - [ ] **A-08** (P0) Les conditions générales et la politique de confidentialité. → F-03
 - [ ] **A-09** (P0) Signer 5 à 10 restaurants pilotes, recruter 10 à 15 livreurs. **Décision attendue du dirigeant
