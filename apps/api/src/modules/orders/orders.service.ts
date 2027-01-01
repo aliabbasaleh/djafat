@@ -25,6 +25,7 @@ import {
   addMoney,
   assertOrderTransition,
   describeDropoff,
+  isTerminalOrderStatus,
   money,
   type LandmarkRelation,
 } from '@djafat/core';
@@ -1397,24 +1398,58 @@ export class OrdersService implements OrderAmountPort {
   /** Reaction to `delivery.cancelled`/`delivery.failed` — the order follows the delivery to `cancelled` (docs/25 §29-30). */
   @OnEvent('delivery.cancelled')
   async onDeliveryCancelled(payload: { orderId: string }): Promise<void> {
-    await this.transitionOrder(payload.orderId, 'cancelled', {
-      system: true,
-      reason: 'delivery.cancelled',
-    }).catch((err: unknown) => {
-      // Idempotent by design: the order may already be terminal via another
-      // path (e.g. a customer-cancel that raced the delivery cancellation).
-      this.logger.debug(`onDeliveryCancelled: order ${payload.orderId} no-op (${String(err)})`);
-    });
+    await this.followDeliveryToCancelled(payload.orderId, 'delivery.cancelled');
   }
 
   @OnEvent('delivery.failed')
   async onDeliveryFailed(payload: { orderId: string }): Promise<void> {
-    await this.transitionOrder(payload.orderId, 'cancelled', {
-      system: true,
-      reason: 'delivery.failed',
-    }).catch((err: unknown) => {
-      this.logger.debug(`onDeliveryFailed: order ${payload.orderId} no-op (${String(err)})`);
-    });
+    await this.followDeliveryToCancelled(payload.orderId, 'delivery.failed');
+  }
+
+  /**
+   * B-60 — both events mean the same thing: this order has just lost its
+   * delivery and must follow it to `cancelled`. The transition is ALLOWED to
+   * fail, but for exactly one legitimate reason, and the previous code could
+   * not tell that reason apart from a real gap: it caught every error, called
+   * it a "no-op" and logged it at `debug`, a level production drops.
+   *
+   * The two cases it was hiding behind one line:
+   *
+   *   - the order is already terminal (a customer cancel that raced the
+   *     delivery cancellation, for instance) — genuinely idempotent, nothing
+   *     to do, `debug` is right;
+   *   - the order is still LIVE. After pickup the machine defines no
+   *     `picked_up`/`on_the_way -> cancelled` hop at all (documented debt,
+   *     docs/25 §23: the order-side reaction to a delivery that fails after
+   *     pickup is still pending the decisions on who absorbs the cost). So a
+   *     courier who reports a failed delivery leaves the order live, paid, with
+   *     no courier and no automatic resolution. That needs a human, and nobody
+   *     was ever told.
+   *
+   * Reporting it is all this does — it does NOT invent the missing transition,
+   * because choosing what happens to the customer's money and to the
+   * restaurant's share is a business decision, not a logging one.
+   */
+  private async followDeliveryToCancelled(
+    orderId: string,
+    reason: 'delivery.cancelled' | 'delivery.failed',
+  ): Promise<void> {
+    try {
+      await this.transitionOrder(orderId, 'cancelled', { system: true, reason });
+    } catch (err: unknown) {
+      const current = await this.prisma.order
+        .findUnique({ where: { id: orderId }, select: { status: true } })
+        .catch(() => null);
+      if (current && isTerminalOrderStatus(current.status)) {
+        this.logger.debug(`${reason}: order ${orderId} already ${current.status} — no-op`);
+        return;
+      }
+      this.logger.error(
+        `${reason}: order ${orderId} could NOT follow its delivery to cancelled and is still ` +
+          `${current?.status ?? 'unreadable'} — it has no courier, and what happens to the ` +
+          `customer's payment is undecided, so it needs a manual decision (${String(err)})`,
+      );
+    }
   }
 
   /** Reaction to `delivery.picked_up` — `courier_assigned -> picked_up -> on_the_way`. */
