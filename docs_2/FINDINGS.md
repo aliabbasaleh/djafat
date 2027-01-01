@@ -10,6 +10,7 @@ these IDs instead of repeating the detail.
   the hosted CI logs. Environment details: [`TESTING_AND_QUALITY_ASSURANCE.md`](TESTING_AND_QUALITY_ASSURANCE.md) §1.
 - **Vocabulary:** classification and evidence levels are defined in [`README.md`](README.md).
 - **Counts:** 3 Critical · 9 High · 27 Medium · 21 Low = 60 open findings, plus 57 resolved
+  _(updated 2027-01-01, sync S-145: our branch, pull request #103 open; `MOB-01` re-checked for the customer app, which still bundles; counts unchanged)_
   _(updated 2027-01-01, sync S-143: the owner's PR #97 to #102 merged on `main` (`ec14d56`, 0.58.15) — `DLV-03` resolved, its test passes in `main`'s CI; `TEST-20` closed with them; `check:audit` passes again on `main`, `DEP-01` stays open; new `FE-27` (Low), on `main` since 0.34.0, fixed on our branch, open until it merges; counts 60 → 60 open, 56 → 57 resolved)_
   _(updated 2027-01-01, sync S-141: the owner's PR #102 read and run by us — `TEST-20` fixed before it reached `main`; counts unchanged)_
   _(updated 2027-01-01, sync S-140: the owner's PR #101 read — it fixes `DLV-03` on its branch, tests on a real PostgreSQL in its CI; FEAT-051 committed on our branch `feat/front-avant-essais`; two older front bugs found while the user started testing, `FE-25` (Medium) and `FE-26` (Low), both on `main`, fixed on our branch, open until it merges; counts 58 → 60 open)_
@@ -573,6 +574,8 @@ regenerator-runtime/runtime` from `react-native`. Because `turbo run build` incl
   for the mobile app, the courier's build) is green on `main` (`8ceb437`), and the courier's web
   export built locally on 2026-11-17. Neither app has run on an Android device: that half of Verify
   is still to do.
+- **Sync S-145 re-check (2027-01-01), RUN:** the customer app still bundles for iOS and Android (`expo export`), and its sign-up and cart
+  screens render in Chrome from a throwaway web copy with a fake server. Still no device.
 - **Sync S-025 note (2026-11-18), RUN:** `turbo run build` for `@djafat/mobile` and `@djafat/courier` succeeded
   locally (`expo export`: "Exported: dist" for both), so their 2026-11-06 entries in `known-failures.json`
   ("Metro cannot resolve `invariant`") were stale; removed on `fix/mobile-typed-routes` (0.21.8).

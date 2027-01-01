@@ -415,12 +415,12 @@ job runs the tests of `install.sh` and `healthcheck.sh`, and a skipped test fail
 pass; the build, browser and Windows jobs were still running when read. `test-restore-check.sh` stays by hand: it needs the real
 stack. Nothing for the front to change.
 
-_(added 2027-01-01, sync S-140; updated 2027-01-01, sync S-143)_ **`feat/front-avant-essais`, ours, pushed on 2027-01-01 (`55571cc`), no pull
-request yet** — 0.59.0 (FEAT-051), on `main` `6249b15`: the front work that waited for nobody, two bugs fixed
+_(added 2027-01-01, sync S-140; updated 2027-01-01, sync S-145)_ **`feat/front-avant-essais`, ours, PR #103, opened on 2027-01-01** —
+0.59.0 (FEAT-051), from `main` `6249b15`: the front work that waited for nobody, two bugs fixed
 ([`FE-25`](FINDINGS.md#fe-25), [`FE-26`](FINDINGS.md#fe-26)), the texts of four pages, DJAFAT's new contact details, the line that
-says what ordering or signing up accepts (F-89), one search field instead of two (FEAT-051-Q15). Then, local, 0.59.1: the checkout's
-total ([`FE-27`](FINDINGS.md#fe-27)). `main` (0.58.15) has to be merged into it first: both edit `docs/PLAN-DE-SUIVI.md`,
-`docs/ROADMAP.md` and `package.json`.
+says what ordering or signing up accepts (F-89), one search field instead of two (FEAT-051-Q15). Then 0.59.1: the checkout's
+total ([`FE-27`](FINDINGS.md#fe-27)). `main` (0.58.15) is merged into it (`c7c2ca3`), and the full check passes on the result. Then 0.59.2,
+not pushed yet: the line of F-89 in the customer phone app too.
 
 _(updated 2026-12-13, sync S-098)_ **`fix/b-02-monitoring-restore`, new (the owner, 2026-12-13), PR #65** — BRANCH, read,
 not run by us: `2eace77` from `f18809e` (6 files, « version 0.42.3 »). Plan B-02: `infra/deploy/healthcheck.sh` (the

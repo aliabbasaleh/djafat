@@ -8,6 +8,13 @@ Format: date · what changed · affected areas · verification · newly discover
 
 ---
 
+## 2027-01-01 — Sync S-145: the customer phone app says what ordering accepts
+
+0.59.2 gives the Expo customer app the line the site already had: creating an account or ordering accepts the terms. Unit-tested,
+bundled for both systems, seen in a browser, never on a phone. Counts unchanged: 60 open, 57 resolved.
+
+---
+
 ## 2027-01-01 — Sync S-144: `main` is merged into our branch
 
 0.59.1 now contains the owner's 0.58.15. The full verify passes on the merged code, 13 of 13, with the integration tests and the 85

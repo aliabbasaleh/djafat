@@ -10,6 +10,19 @@ One entry per review of new commits against this documentation, newest first. Th
 
 ---
 
+## S-145 — 2027-01-01 — our own work: the customer phone app says what signing up or ordering accepts (0.59.2)
+
+**Trigger:** our own commit. **Range:** `4af1cd3`, local, on top of `bbe70a0`, the head of our branch `feat/front-avant-essais` and of pull
+request #103, opened the same day. Nobody else's commit; `main` and the other branches unchanged.
+
+- **Added (BRANCH):** the line of F-89 under « Créer mon compte » and « Commander » in the Expo app (`TermsNotice`, `lib/terms.ts`), with
+  three unit tests; the two texts open in the phone's browser. **Removed, fixed:** nothing.
+- **RUN:** the app bundles for iOS and Android; both screens seen in Chrome at 390 and 320 px, from a throwaway web copy with a fake
+  server. [`MOBILE.md`](../applications/MOBILE.md) still said that the app cannot be bundled: corrected.
+  [`MOB-01`](../FINDINGS.md#mob-01) stays open: no device.
+- **Not verified:** a real phone or a simulator; the app against a real server; the checks of pull request #103, still running.
+- **Counts:** unchanged, 60 open, 57 resolved.
+
 ## S-144 — 2027-01-01 — `main` merged into our branch, the full verify passes on the result
 
 **Trigger:** our own merge, before the pull request. **Range:** `c7c2ca3` (`main` `ec14d56` into `feat/front-avant-essais`) and
