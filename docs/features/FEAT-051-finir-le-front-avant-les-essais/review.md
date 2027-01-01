@@ -8,7 +8,7 @@
 
 Les 84 essais du navigateur, sur les constructions de production de `21708a8`, lancés par groupes sur une base privée neuve : 84 passent, aucun sauté. Après la recherche unique (`55571cc`) et la correction de la barre du panier, les 37 essais du site, dont un nouveau (SPEC-028-01-SC07), relancés sur la construction de l'ensemble : 37 passent. Deux avaient d'abord échoué sur une base qui avait déjà servi ; ils passent sur une base neuve, comme en CI. Le tout premier passage, avant `db6a48f`, en avait un en échec, causé par cette feature (constat 1 de `review.md`) : corrigé dans le code, l'essai inchangé.
 
-Gitleaks sur chaque commit : rien. Pas lancés ici : `pnpm check:audit` (vert sur `main` depuis la PR #99 ; à lancer une fois `main` fusionné dans la branche), les essais d'intégration de l'API (aucun fichier du serveur ne change) et `verify --full`.
+`verify --full` sur la fusion de `main` (0.58.15) dans la branche, `c7c2ca3`, le 2027-01-01, en deux parties lancées ensemble (`--only`), sur des bases privées neuves : 13 sur 13 (format, specs, hygiene, arch, pipeline-tooling, prisma, typecheck, lint, test, build, audit, test:int, e2e) ; les 85 essais du navigateur passent. Aucun nouvel échec, aucun préexistant, rien de sauté ni d'indisponible. Ensuite, seuls ces documents changent. Gitleaks sur chaque commit : rien.
 
 Hors `verify`, sur les constructions de production et le vrai serveur (base privée) : chaque écran nouveau ouvert dans Chrome, à
 390 et 1366 px, et à 320 px pour ceux qui portent la cloche ou le montant ; rien ne sort de l'écran, aucune erreur de page. Le
