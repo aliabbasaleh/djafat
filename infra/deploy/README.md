@@ -188,6 +188,33 @@ Mettre à jour après un nouveau commit (depuis le dossier `djafat`) :
 ./infra/deploy/install.sh
 ```
 
+Le script **s'arrête** si quoi que ce soit l'empêche de déployer vraiment :
+
+- la récupération du code échoue (conflit, branche divergente, réseau) — rien
+  n'est reconstruit ni redémarré, au lieu de repartir en silence sur l'ancien
+  code ;
+- un autre déploiement tourne déjà (verrou `backups/.deploy.lock`) ;
+- au bout du compte, l'API ne sert pas le commit qu'on vient de déployer.
+
+Il annonce la version et le commit déployés, puis les relit sur l'API. Pour
+savoir à tout moment ce qui tourne réellement :
+
+```bash
+curl -s https://api.djafat.com/v1/health
+```
+
+La réponse porte `version` (celle du `package.json` racine, celle du journal de
+`docs/ROADMAP.md`) et `commit` (le SHA de l'image). `commit: "unknown"` signifie
+que l'image a été construite à la main, sans passer par `install.sh`.
+
+Trois échappatoires, à n'utiliser qu'en connaissance de cause :
+
+| Variable                  | Effet                                                  |
+| ------------------------- | ------------------------------------------------------ |
+| `SKIP_PULL=1`             | déploie le dépôt tel qu'il est, sans récupérer le code |
+| `SKIP_HEALTH_GATE=1`      | ne vérifie pas quel commit l'API finit par servir      |
+| `HEALTH_GATE_TIMEOUT=180` | secondes d'attente de cette réponse (180 par défaut)   |
+
 Voir l'état et les journaux :
 
 ```bash
