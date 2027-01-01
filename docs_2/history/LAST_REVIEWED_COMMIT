@@ -5,14 +5,23 @@
 # Change these lines ONLY as the last step of an incremental audit sync (docs_2/README.md §3),
 # and name the sync below.
 # Commits that change only docs_2/ are never reported, so recording a review is silent.
-# Last sync: S-136 (2026-12-27)
-288f2fa068f709e06a7c4babeae2a671d15aa83c HEAD
-288f2fa068f709e06a7c4babeae2a671d15aa83c origin/main
+# Last sync: S-139 (2027-01-01)
+6249b1534b66c0692fdc683cbe0fcf1fd3fcb917 HEAD
+6249b1534b66c0692fdc683cbe0fcf1fd3fcb917 origin/main
 c493c3b26be9305eb0d9c7886cb8ee0bd6023d30 origin/feat/030b-company-documents
 c4b361d05983f21f7d0bf60207237da218eb4f1f origin/feat/option-groups-editable
 1014ec1d0a1ff58131a67229826be245a06a4888 origin/feat/copilot-development-harness
-d9d1ee8a394f54af8f0b5994f5cb050e88c1cabd origin/feat/b10-cod-amount-to-collect
-207409ad65439deb7103c6fe419d53420c8ae880 origin/fix/b-02-monitoring-restore
-2bc64aacda766f86fb5b18dd9f88fcc0dd5dd6f3 origin/feat/b20-courier-order-contract
-efcd6ed87ea2de5736238a858e0a3e8ad42af4b1 origin/fix/worker-pg-resilience
 4b681bccd3cae9890420f816cffcacf9f6d9e0fc origin/docs/admin-contracts-b21-b22-b98
+f5bd154daedb9c9ec7be8bc8af14cd680d144ee2 origin/docs/whatsapp-sortant-cible
+a18b093b4d618a66843b2912ec17b4485fed30c3 origin/fix/audit-cumulative-0-58-10
+4ba784e13705481880b92768e5c32b8e19f85a67 origin/fix/deploy-safety-and-sha
+d0822db4311bca1aeb652522732d8925cfb4c054 origin/fix/minimatch-11-0-25
+73d92d51acff183096fb9f3e2d5bd2dbd63aec36 origin/fix/ua-parser-js-1-0-42
+5f4f4395c79882721f01c2575827cb86ce435beb origin/feat/b10-cod-amount-to-collect
+c15d30129290b1983a3a98c213bc5fea86c9c96d origin/fix/b-02-monitoring-restore
+e6e70a25acb80e839f498233e33b7f418423542e origin/feat/b20-courier-order-contract
+16cc0fb6eaa7538ede474626ab6a42bcf5a5a0dc origin/fix/worker-pg-resilience
+b210edea862f1597cb3fb64757a0f2e7061f6293 origin/fix/node-forge-advisories
+72d05586278d0a5e219f41d1a905e96b4cc5cde5 origin/fix/refund-remaining-reserved
+2a77d2d304b77cedb592abcced12f2ac48981ca0 origin/fix/validation-array-guard
+70ca89d385a8be0a702753201d7b47699b5f06fe origin/docs/close-b101-b102

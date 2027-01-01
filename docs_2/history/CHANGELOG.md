@@ -8,6 +8,32 @@ Format: date · what changed · affected areas · verification · newly discover
 
 ---
 
+## 2027-01-01 — Sync S-139: the owner's PR #100, a deployment that stops instead of lying
+
+`install.sh` no longer restarts the old code when the update failed, and the API says which version and commit it runs
+(BRANCH; its guards run by us on Linux). Its lock works; the test written for it does not (`TEST-20`, on that branch only). On
+our local branch, FEAT-051 fixes `FE-20` to `FE-23` and the rest of `FE-04`, open until it merges. Counts unchanged: 58 open,
+56 resolved.
+
+---
+
+## 2027-01-01 — Sync S-138: eight pull requests of the owner on `main` (0.58.7), every portal checked
+
+The courier's delivery now carries the cash to collect (B-10), the worker survives a lost database connection (`WRK-02`
+resolved, run by us), a refund in progress reserves its amount, oversized requests are refused early. Every page of the four
+portals opened under every role: nothing crashes. New findings `FE-20` to `FE-24` (the cart's messages, a cancelled order
+that disappears without a word, « appelez DJAFAT » without a number, English refusals in the admin console, a rare React
+error on the home page). `check:audit` fails on `main` until PR #99 is merged. Counts 54 → 58 open, 55 → 56 resolved.
+
+---
+
+## 2026-12-27 — Sync S-137: PR #91 merged (0.57.0 on `main`), the admin order panel
+
+The panel is ready for the address, the payment and the history of an order (FEAT-050); it shows them once the server has the
+routes of B-22, and looks as before until then. Not tried against a real server. Counts unchanged.
+
+---
+
 ## 2026-12-27 — Sync S-136: PR #90 merged (0.56.4 on `main`), `FE-19` resolved
 
 After a long sleep, the site and the two consoles renew the session and go back live by themselves. Counts 55 → 54 open,

@@ -3,13 +3,13 @@
 **The single source of truth for where DJAFAT stands.** Update it with every meaningful change
 (rules in [`README.md`](README.md)). Details live in the linked documents; this page points.
 
-|                        |                                                                                                                                                                                                                   |
-| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Last updated**       | 2026-12-04                                                                                                                                                                                                        |
-| **Branch described**   | `main` @ `c054317` (DJAFAT 0.31.0); §1 to §9 still describe the audit of 2026-11-10 _(updated 2026-12-04, sync S-065)_                                                                                            |
-| **Evidence collected** | 2026-11-10 for the old `main`; 2026-11-13 end-to-end run of the code now on `main`; hosted CI; read-only checks of the live addresses on 2026-11-28 and 2026-12-04 (LIVE)                                         |
-| **Last synced**        | S-136, 2026-12-27 — `main` is `288f2fa` (DJAFAT 0.56.4): PR #88 (delivery alerts of the admin console, FEAT-049) and PR #90 (`FE-19`) merged; `WRK-02`'s fix is PR #86 (0.56.1), not merged; 54 open, 55 resolved |
-| **Updated by**         | Initial full audit; syncs S-001 to S-065                                                                                                                                                                          |
+|                        |                                                                                                                                                                                                                                                                       |
+| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Last updated**       | 2026-12-04                                                                                                                                                                                                                                                            |
+| **Branch described**   | `main` @ `c054317` (DJAFAT 0.31.0); §1 to §9 still describe the audit of 2026-11-10 _(updated 2026-12-04, sync S-065)_                                                                                                                                                |
+| **Evidence collected** | 2026-11-10 for the old `main`; 2026-11-13 end-to-end run of the code now on `main`; hosted CI; read-only checks of the live addresses on 2026-11-28 and 2026-12-04 (LIVE)                                                                                             |
+| **Last synced**        | S-139, 2027-01-01 — `main` is still `6249b15` (DJAFAT 0.58.7). The owner's PR #100 (deployment guards) read and its tests run; `FE-20` to `FE-23` and `FE-04` fixed on our local branch, open until it merges; `check:audit` fails until PR #99; 58 open, 56 resolved |
+| **Updated by**         | Initial full audit; syncs S-001 to S-065                                                                                                                                                                                                                              |
 
 ---
 

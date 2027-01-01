@@ -10,6 +10,61 @@ One entry per review of new commits against this documentation, newest first. Th
 
 ---
 
+## S-139 — 2027-01-01 — the owner's PR #100: deployment guards, the version and the commit in `/v1/health`
+
+**Trigger:** the reminder after a fetch. **Range:** `origin/fix/deploy-safety-and-sha`, one commit, `4ba784e` by `kcerha`, on top of
+PR #99. `main` and the other branches unchanged. All of it read.
+
+- **Added (BRANCH):** `commit` in `GET /v1/health`, two build arguments of the API image, a lock and a final check in
+  `install.sh`, six unit tests, seven guard tests in shell.
+- **Changed (BRANCH):** `install.sh` stops when `git pull` fails; it used to go on with the old code. The health answer's
+  `version` is the real one; production answered `0.0.0`. **Removed:** nothing.
+- **RUN by us (Linux container, no network, everything stubbed):** 6 of 7 guard tests pass; the seventh fails because it never
+  takes the lock. With a correct holder, 7 of 7: the lock works. New [`TEST-20`](../FINDINGS.md#test-20), on that branch only.
+- **Our own work, not committed:** FEAT-051 on `feat/front-avant-essais` fixes [`FE-20`](../FINDINGS.md#fe-20) to
+  [`FE-23`](../FINDINGS.md#fe-23) and the rest of [`FE-04`](../FINDINGS.md#fe-04); they stay open until it merges.
+- **Not verified:** a real deployment, the live server; his six unit tests were read, not run by us (they pass in his CI).
+- **Counts:** unchanged, 58 open, 56 resolved.
+
+## S-138 — 2027-01-01 — eight pull requests of the owner on `main` (0.58.7); every portal checked
+
+**Trigger:** the user asked what is left on the front side, then to count the owner's new commits. **Range:** `main`
+`19f1da5..6249b15` (PR #61, #86, #65, #67, #93, #92, #94, #95) and the open `fix/audit-cumulative-0-58-10` (PR #99),
+`fix/ua-parser-js-1-0-42` (#97), `fix/minimatch-11-0-25` (#98), `docs/whatsapp-sortant-cible` (#96), all by `kcerha`. PR #53,
+#58 and #89 unchanged. All read.
+
+- **Added:** `amountToCollect` and `doorTransferDeclared` in the courier's delivery (B-10); the monitoring and restore-check
+  scripts (B-02); the contract of `courierId` for the team (B-20: text only, nothing coded).
+- **Fixed:** the worker survives a lost PostgreSQL connection ([`WRK-02`](../FINDINGS.md#wrk-02) resolved, RUN by us with and without
+  the fix); a refund in progress reserves its amount (B-101); too large a body or too long a list is refused before its
+  validation (B-102); `node-forge` 1.5.0.
+- **Removed:** nothing: no test, route or migration.
+- **Changed (BRANCH):** PR #99 updates `ws`, `js-yaml`, `glob`, `minimatch` and `ua-parser-js`, and accepts thirteen advisories
+  until 2027-01-05; PR #96 writes that the pilot signs in by e-mail and password.
+- **Front, RUN:** 1,746 unit tests; the 79 browser tests (0.57.0 here, 0.58.7 in CI); every page of the four portals, each
+  role, 390 and 1,366 px: no crash, no broken image. New: [`FE-20`](../FINDINGS.md#fe-20) to [`FE-24`](../FINDINGS.md#fe-24);
+  [`FE-04`](../FINDINGS.md#fe-04) partly addressed. F-38's screen is already written: it waits for B-22 only (RUN, the contract's
+  answer simulated).
+- **RUN, failing on `main`:** `check:audit`, 36 errors ([`DEP-01`](../FINDINGS.md#dep-01)), until PR #99 is merged; three worker tests,
+  already known ([`TEST-03`](../FINDINGS.md#test-03)).
+- **Not verified:** the live server and a real phone; B-02's scripts on the server (`OPS-02` unchanged); B-101 and B-102 by us (their
+  tests pass in CI); PR #96 to #99 were read, not run.
+- **Counts:** 54 → 58 open, 55 → 56 resolved.
+
+## S-137 — 2026-12-27 — PR #91 merged: the admin order panel ready for the address, the payment and the history (0.57.0)
+
+**Trigger:** the merge, asked by the user; our own work. **Range:** `main` `288f2fa..19f1da5` — `ee48fd6` (S-136), `908df93`
+(FEAT-050) and the merge. The branch is deleted; the other branches unchanged.
+
+- **Added:** in the SDK, `admin.orders.get` and `admin.payments.ofOrder`, on the contract of PR #89; in the admin console, the
+  address, the payment (read only) and the folded history of an order; four browser tests. **Removed:** nothing.
+- **Changed:** the panel asks the two new routes first and falls back on `GET /orders/:id` when they answer 404, so today it
+  looks as before. SPEC-034-03 is v3. No finding opened or resolved.
+- **Verified (RUN):** `verify --full` 13/13; PR #91's checks, Linux and Windows; a real order on the bench, both routes 404.
+- **Not verified:** the new parts against a real server, which has no such routes until B-22 (F-40 stays unticked); the live
+  server; a real phone.
+- **Counts:** unchanged, 54 open, 55 resolved.
+
 ## S-136 — 2026-12-27 — PR #90 merged: the live connection comes back after a long sleep (0.56.4 on `main`)
 
 **Trigger:** the merge, asked by the user; our own work. **Range:** `main` `f1ab843..288f2fa` — `f25b62d` (S-134, S-135),
