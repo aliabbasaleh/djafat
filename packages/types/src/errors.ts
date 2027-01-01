@@ -68,6 +68,14 @@ export const API_ERROR_CODES = [
   'NEIGHBOURHOOD_EXISTS',
   /** FEAT-022 — no such neighbourhood (404, SPEC-022-09 R4). */
   'NEIGHBOURHOOD_NOT_FOUND',
+  /** FEAT-052 — a category that is not offered, or not any more (422, SPEC-052-01 R3). */
+  'CATEGORY_UNKNOWN',
+  /** FEAT-052 — a category of DJAFAT's list already has that name (409, SPEC-052-01 R6). */
+  'CATEGORY_EXISTS',
+  /** FEAT-052 — no such category in the list (404, SPEC-052-01 R6). */
+  'CATEGORY_NOT_FOUND',
+  /** FEAT-052 — a restaurant cannot rename a category of the list (409, SPEC-052-01 R3). */
+  'CATEGORY_NAME_FIXED',
   /** FEAT-022 — no such city (404, SPEC-022-09). */
   'CITY_NOT_FOUND',
   /** FEAT-022 — a photo above 5 MB (413, SPEC-022-04 R2). */

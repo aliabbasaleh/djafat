@@ -4,6 +4,8 @@ import type { AuditLogEntry, AuditService } from '../../common/audit/audit.servi
 import { changesTable } from '../../common/onboarding/application-changes-test-support';
 import type { PrismaService } from '../../infra/prisma/prisma.service';
 import type { PhotoStorage } from '../../infra/storage/photo-storage';
+import type { AccountNotice, NoticeOutcome } from '../auth/account-notice.port';
+import { ApplicationNoticesService } from '../auth/application-notices.service';
 import type { NeighbourhoodsService } from '../geo/neighbourhoods.service';
 import type { UserRecord, UsersService } from '../users/users.service';
 import { CourierApplicationService } from './courier-application.service';
@@ -236,12 +238,27 @@ export function courierWorld() {
     ),
   };
 
+  /** FEAT-052: the e-mails sent, oldest first. */
+  const sentNotices: AccountNotice[] = [];
+  const notices = {
+    send: vi.fn(
+      later((notice: AccountNotice): NoticeOutcome => {
+        sentNotices.push(notice);
+        return 'sent';
+      }),
+    ),
+  };
+
+  const usersService = {
+    getById: vi.fn(later((id: string) => users.get(id) ?? null)),
+  } as unknown as UsersService;
   const service = new CourierApplicationService(
     prisma as unknown as PrismaService,
     photos as unknown as PhotoStorage,
-    { getById: vi.fn(later((id: string) => users.get(id) ?? null)) } as unknown as UsersService,
+    usersService,
     neighbourhoods as unknown as NeighbourhoodsService,
     audit as unknown as AuditService,
+    new ApplicationNoticesService(notices, usersService),
   );
 
   /** A courier who signed up (SPEC-022-02): offline, with an application. */
@@ -278,6 +295,8 @@ export function courierWorld() {
     stored,
     removed,
     photos,
+    notices,
+    sentNotices,
     signedUp,
   };
 }

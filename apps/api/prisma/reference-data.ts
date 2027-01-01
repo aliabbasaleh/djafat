@@ -14,6 +14,7 @@
 import type { Prisma, PrismaClient } from '@prisma/client';
 import { LAUNCH_MARKET, PLATFORM_SETTINGS_DEFAULTS } from '@djafat/config';
 import { placeNameKey } from '@djafat/core';
+import { seedCategoryTypes } from './category-types';
 import { CashPaymentProvider } from '../src/modules/payments/providers/cash/cash-payment.provider';
 import { MockPaymentProvider } from '../src/modules/payments/providers/mock/mock-payment.provider';
 import {
@@ -153,6 +154,9 @@ export async function seedReferenceData(
       VALUES (${city.id}::uuid, ${code}, ${name}, ${placeNameKey(name)})
       ON CONFLICT DO NOTHING`;
   }
+
+  // --- categories (FEAT-052, SPEC-052-01) ----------------------------------------
+  await seedCategoryTypes(prisma);
 
   // --- roles -----------------------------------------------------------------
   const roles: Array<{ code: string; label: string }> = [

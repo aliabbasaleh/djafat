@@ -184,6 +184,11 @@ async function expectCreated(page, name, found, where) {
   await expect(
     page.getByText(`« ${name} » n’est pas encore visible des clients.`, { exact: false }),
   ).toBeVisible();
+  // SPEC-052-02-SC02: a welcome, and the three steps to come.
+  await expect(page.getByText(/^Bienvenue chez DJAFAT/)).toBeVisible();
+  await expect(page.getByRole('list', { name: 'Et maintenant' }).getByRole('listitem')).toHaveCount(
+    3,
+  );
   const kept = await stored(page);
   for (const key of STORAGE) expect(kept[key], key).toBeTruthy();
   expect(JSON.parse(kept['djafat.restaurant.user']).roles).toContain('restaurant_owner');

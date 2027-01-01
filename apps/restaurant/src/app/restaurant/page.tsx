@@ -2,16 +2,17 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { ApiClientError, type RestaurantOrderSummary } from '@djafat/sdk';
+import { ApiClientError, pendingView, type RestaurantOrderSummary } from '@djafat/sdk';
 import { EmptyState, ErrorState, Heading, Icon, Skeleton, Stack, Text, cx } from '@djafat/ui';
 import { Alert, Button } from '@/components/ui-client';
+import { ApplicationPending } from '@/components/ApplicationPending';
 import { ApplicationSteps } from '@/components/ApplicationSteps';
 import { OrderBoard } from '@/components/OrderBoard';
 import { RefuseDialog } from '@/components/RefuseDialog';
 import { LiveChip, SoundChip, SoundNotice } from '@/components/SoundControl';
 import { api } from '@/lib/api';
 import { useRestaurantApplication } from '@/lib/application';
-import { clearSession } from '@/lib/auth-storage';
+import { clearSession, getStoredUser } from '@/lib/auth-storage';
 import { useConsole } from '@/lib/console-orders';
 import { useNow } from '@/lib/use-now';
 import styles from './page.module.css';
@@ -29,12 +30,15 @@ function validatedSeen(restaurantId: string): boolean {
 
 /**
  * The console's home (FEAT-022, SPEC-022-05): a restaurant that signed up and
- * is not validated yet sees its five steps (FEAT-022-VIS04); once validated —
+ * is not validated yet sees its five steps (FEAT-022-VIS04) and, once sent, the
+ * pending page (FEAT-052, SPEC-052-04); once validated —
  * or created by the team, with no application — the order board.
  */
 export default function RestaurantHome() {
   const { application, setApplication } = useRestaurantApplication();
   const [showValidated, setShowValidated] = useState(false);
+  const [justSent, setJustSent] = useState(false);
+  const [reading, setReading] = useState(false);
 
   useEffect(() => {
     if (application?.status === 'approved') {
@@ -51,7 +55,23 @@ export default function RestaurantHome() {
     );
   }
   if (application && application.status !== 'approved') {
-    return <ApplicationSteps application={application} onChange={setApplication} />;
+    const pending = pendingView('restaurant', application, getStoredUser()?.fullName);
+    if (pending && !reading) {
+      return (
+        <ApplicationPending view={pending} justSent={justSent} onSee={() => setReading(true)} />
+      );
+    }
+    return (
+      <ApplicationSteps
+        application={application}
+        onChange={(next) => {
+          setJustSent(next.status === 'pending_review');
+          setReading(false);
+          setApplication(next);
+        }}
+        {...(pending ? { onBack: () => setReading(false) } : {})}
+      />
+    );
   }
   return (
     <Stack gap="lg">

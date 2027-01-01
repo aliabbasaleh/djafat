@@ -4,6 +4,7 @@ import { AppState, Linking, StyleSheet, Text, View } from 'react-native';
 import { tokens } from '@djafat/tokens';
 import type { CourierVoiceNote, Delivery } from '@djafat/sdk';
 import { ApiClientError, whatsappNumberText } from '@djafat/sdk';
+import { Columns } from '../../components/Page';
 import { Screen } from '../../components/Screen';
 import { BigButton } from '../../components/BigButton';
 import { CodeBoxes } from '../../components/CodeBoxes';
@@ -226,118 +227,126 @@ export default function DeliveryScreen() {
 
   return (
     <Screen>
-      <View style={styles.stack}>
-        <StepBar view={view} />
+      <Columns
+        weights={[1, 1]}
+        main={
+          <>
+            <StepBar view={view} />
 
-        {/* A new stop starts on the framed view (R5): the scale chosen for the last one does not follow. */}
-        {points.length > 0 ? <DeliveryMap key={view.stop.kind} points={points} /> : null}
+            {/* A new stop starts on the framed view (R5): the scale chosen for the last one does not follow. */}
+            {points.length > 0 ? <DeliveryMap key={view.stop.kind} points={points} /> : null}
+          </>
+        }
+        side={
+          <>
+            <View style={styles.card}>
+              <Text style={styles.stopKind}>
+                {view.stop.kind === 'restaurant' ? 'Restaurant' : 'Client'}
+              </Text>
+              <Text style={styles.stopName}>{view.stop.name}</Text>
+              {view.stop.address ? (
+                <IconText icon="map-pin" color={tokens.color.text.secondary}>
+                  {view.stop.address}
+                </IconText>
+              ) : null}
+              {view.newCustomer ? (
+                <View style={styles.warning}>
+                  <IconText icon="phone-call" color={tokens.color.state.warning} strong>
+                    {view.newCustomer}
+                  </IconText>
+                </View>
+              ) : null}
+              {view.doorHint ? (
+                <View style={styles.doorHint}>
+                  <Text style={styles.doorHintLabel}>Indication pour le portail</Text>
+                  <IconText icon="door-open" color={tokens.color.text.primary} strong>
+                    {view.doorHint}
+                  </IconText>
+                </View>
+              ) : null}
+              {phone ? (
+                <View style={styles.call}>
+                  <BigButton
+                    label={view.stop.callLabel}
+                    icon="phone"
+                    variant="secondary"
+                    hint={whatsappNumberText(phone)}
+                    onPress={() => void Linking.openURL(`tel:${phone.replace(/\s+/g, '')}`)}
+                  />
+                  <Text style={styles.phone}>{whatsappNumberText(phone)}</Text>
+                </View>
+              ) : null}
+              {view.voiceNote ? (
+                <View style={styles.call}>
+                  <BigButton
+                    label={view.voiceNote}
+                    icon="play"
+                    variant="secondary"
+                    onPress={() => void playVoiceNote()}
+                    loading={noteBusy}
+                  />
+                  {noteMsg ? <Text style={styles.subtle}>{noteMsg}</Text> : null}
+                </View>
+              ) : null}
+              <View style={styles.feeRow}>
+                <Text style={styles.feeLabel}>Gain de la course</Text>
+                <Text style={styles.fee}>{view.fee}</Text>
+              </View>
+            </View>
 
-        <View style={styles.card}>
-          <Text style={styles.stopKind}>
-            {view.stop.kind === 'restaurant' ? 'Restaurant' : 'Client'}
-          </Text>
-          <Text style={styles.stopName}>{view.stop.name}</Text>
-          {view.stop.address ? (
-            <IconText icon="map-pin" color={tokens.color.text.secondary}>
-              {view.stop.address}
-            </IconText>
-          ) : null}
-          {view.newCustomer ? (
-            <View style={styles.warning}>
-              <IconText icon="phone-call" color={tokens.color.state.warning} strong>
-                {view.newCustomer}
-              </IconText>
-            </View>
-          ) : null}
-          {view.doorHint ? (
-            <View style={styles.doorHint}>
-              <Text style={styles.doorHintLabel}>Indication pour le portail</Text>
-              <IconText icon="door-open" color={tokens.color.text.primary} strong>
-                {view.doorHint}
-              </IconText>
-            </View>
-          ) : null}
-          {phone ? (
-            <View style={styles.call}>
+            {view.collect ? <CollectBox collect={view.collect} /> : null}
+
+            {error ? (
+              <View style={styles.errorBox} accessibilityRole="alert" aria-live="assertive">
+                <Text style={styles.errorText}>{error}</Text>
+              </View>
+            ) : null}
+            {error && callDjafat ? <ContactDjafat /> : null}
+
+            {view.action.kind === 'arrive-restaurant' ? (
+              <BigButton label={view.action.label} onPress={() => arrive('restaurant')} />
+            ) : null}
+            {view.action.kind === 'pickup' ? (
               <BigButton
-                label={view.stop.callLabel}
-                icon="phone"
-                variant="secondary"
-                hint={whatsappNumberText(phone)}
-                onPress={() => void Linking.openURL(`tel:${phone.replace(/\s+/g, '')}`)}
+                label={view.action.label}
+                onPress={() => void confirmPickup()}
+                loading={busy}
               />
-              <Text style={styles.phone}>{whatsappNumberText(phone)}</Text>
-            </View>
-          ) : null}
-          {view.voiceNote ? (
-            <View style={styles.call}>
-              <BigButton
-                label={view.voiceNote}
-                icon="play"
-                variant="secondary"
-                onPress={() => void playVoiceNote()}
-                loading={noteBusy}
-              />
-              {noteMsg ? <Text style={styles.subtle}>{noteMsg}</Text> : null}
-            </View>
-          ) : null}
-          <View style={styles.feeRow}>
-            <Text style={styles.feeLabel}>Gain de la course</Text>
-            <Text style={styles.fee}>{view.fee}</Text>
-          </View>
-        </View>
+            ) : null}
+            {view.action.kind === 'arrive-customer' ? (
+              <BigButton label={view.action.label} onPress={() => arrive('customer')} />
+            ) : null}
+            {view.action.kind === 'code' ? (
+              <View style={styles.code}>
+                <CodeBoxes
+                  length={4}
+                  value={code}
+                  onChange={(typed) => {
+                    setCode(typed);
+                    setError(null);
+                  }}
+                />
+                <Text style={styles.subtle}>Demandez au client son code à 4 chiffres.</Text>
+                <BigButton
+                  label={view.action.label}
+                  onPress={() => void confirmDelivery()}
+                  loading={busy}
+                  disabled={!codeComplete(code)}
+                />
+              </View>
+            ) : null}
 
-        {view.collect ? <CollectBox collect={view.collect} /> : null}
-
-        {error ? (
-          <View style={styles.errorBox} accessibilityRole="alert" aria-live="assertive">
-            <Text style={styles.errorText}>{error}</Text>
-          </View>
-        ) : null}
-        {error && callDjafat ? <ContactDjafat /> : null}
-
-        {view.action.kind === 'arrive-restaurant' ? (
-          <BigButton label={view.action.label} onPress={() => arrive('restaurant')} />
-        ) : null}
-        {view.action.kind === 'pickup' ? (
-          <BigButton
-            label={view.action.label}
-            onPress={() => void confirmPickup()}
-            loading={busy}
-          />
-        ) : null}
-        {view.action.kind === 'arrive-customer' ? (
-          <BigButton label={view.action.label} onPress={() => arrive('customer')} />
-        ) : null}
-        {view.action.kind === 'code' ? (
-          <View style={styles.code}>
-            <CodeBoxes
-              length={4}
-              value={code}
-              onChange={(typed) => {
-                setCode(typed);
-                setError(null);
+            <BigButton
+              label="Signaler un problème"
+              variant="ghost"
+              onPress={() => {
+                setProblemError(null);
+                setProblemOpen(true);
               }}
             />
-            <Text style={styles.subtle}>Demandez au client son code à 4 chiffres.</Text>
-            <BigButton
-              label={view.action.label}
-              onPress={() => void confirmDelivery()}
-              loading={busy}
-              disabled={!codeComplete(code)}
-            />
-          </View>
-        ) : null}
-
-        <BigButton
-          label="Signaler un problème"
-          variant="ghost"
-          onPress={() => {
-            setProblemError(null);
-            setProblemOpen(true);
-          }}
-        />
-      </View>
+          </>
+        }
+      />
 
       <ProblemSheet
         visible={problemOpen}
@@ -357,7 +366,6 @@ export default function DeliveryScreen() {
 }
 
 const styles = StyleSheet.create({
-  stack: { gap: tokens.space['4'] },
   subtle: { fontSize: tokens.type.size.body, color: tokens.color.text.secondary },
   card: {
     gap: tokens.space['3'],

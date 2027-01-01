@@ -4,6 +4,9 @@ import { useCallback, useEffect, useState } from 'react';
 import { ApiClientError, refusalText, type RestaurantApplication } from '@djafat/sdk';
 import { api } from './api';
 
+/** How often a file being checked is read again. */
+const WAITING_READ_MS = 60_000;
+
 /**
  * FEAT-022 (SPEC-022-05): the restaurant's application, for the pages of the
  * four steps. `undefined` while loading; `null` when there is none — a
@@ -33,6 +36,23 @@ export function useRestaurantApplication() {
   useEffect(() => {
     void reload();
   }, [reload]);
+
+  // FEAT-052 (SPEC-052-04 R4): while DJAFAT checks, the decision shows by itself — read again each
+  // minute and when the tab comes back; a failed reading keeps the page as it is.
+  const waiting = application?.status === 'pending_review';
+  useEffect(() => {
+    if (!waiting) return;
+    const read = () => {
+      if (document.visibilityState !== 'visible') return;
+      api.restaurant.application.get().then(setApplication, () => undefined);
+    };
+    const id = window.setInterval(read, WAITING_READ_MS);
+    document.addEventListener('visibilitychange', read);
+    return () => {
+      window.clearInterval(id);
+      document.removeEventListener('visibilitychange', read);
+    };
+  }, [waiting]);
 
   return { application, setApplication, reload, failed };
 }

@@ -4,6 +4,7 @@ import type { Route } from 'next';
 import { PageLink as Link } from '@djafat/ui';
 import { highlightRange, type SearchRestaurant } from '@/lib/site-search';
 import { Icon } from '@/components/ui-client';
+import { categoryHref } from '@/lib/restaurant-filters';
 import { resultsHref, type KeptFilters, type ShownSuggestions } from './useSuggestions';
 import styles from './SiteSearch.module.css';
 
@@ -119,7 +120,13 @@ export function SuggestionList({
             {suggestions.categories.map((category) => (
               <li key={category.name}>
                 <Link
-                  href={resultsHref(category.name, keep) as Route}
+                  // FEAT-052: the same filter as the list's chips.
+                  href={
+                    categoryHref(keep, {
+                      name: category.name,
+                      kind: category.kind ?? null,
+                    }) as Route
+                  }
                   className={styles['option']}
                   onClick={onPick}
                 >

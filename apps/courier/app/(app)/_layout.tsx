@@ -16,9 +16,8 @@ import { CourierLiveProvider } from '../../lib/courier-live';
  * FEAT-033 (SPEC-033-02 R1, SPEC-033-03): the courier's live data for every screen, and the offer
  * over them all — full screen, ringing until it is answered (FEAT-033-Q25).
  *
- * FEAT-026 (SPEC-026-04 R10): in a wide browser the signed-in app is a centred column of 480 px at
- * most, tabs included — since FEAT-046 (FEAT-046-Q32) here, not around the sign-in and the
- * sign-up, whose two panes fill the window (SPEC-029-01 R1).
+ * FEAT-052 (SPEC-052-05): every screen fills the window — phone, tablet, computer — where a wide
+ * browser used to show a column of 480 px (SPEC-026-04 R10).
  *
  * In a browser, the screens come one render after the gate. Arriving from `/` or from the sign-in,
  * expo-router 5 writes the address while they are not mounted yet: it reads only the first level of
@@ -35,7 +34,7 @@ export default function AppLayout() {
 
   return (
     <CourierLiveProvider>
-      <View style={[styles.fill, Platform.OS === 'web' && styles.column]}>
+      <View style={styles.fill}>
         <ConnectionShell>
           <Stack screenOptions={{ headerShown: false }} />
           <OfferLayer />
@@ -67,5 +66,4 @@ function ConnectionShell({ children }: { readonly children: ReactNode }) {
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
-  column: { width: '100%', maxWidth: 480, alignSelf: 'center' },
 });

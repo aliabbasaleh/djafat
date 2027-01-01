@@ -3,7 +3,8 @@
  * have an account" (sent instead of a registration code, SPEC-020-03 R3),
  * "your password was changed" (SPEC-020-05) and, since FEAT-022, the welcome
  * of a courier or a restaurant and DJAFAT's decision on an application
- * (SPEC-022-07 R5), and of a change after the approval (R6); since FEAT-023, the alert after a
+ * (SPEC-022-07 R5), and of a change after the approval (R6); since FEAT-052, « dossier reçu » when
+ * an application is sent (SPEC-052-03); since FEAT-023, the alert after a
  * login by WhatsApp (SPEC-023-04). Chosen by `EMAIL_PROVIDER`, like
  * the code transport. Best effort: a provider never throws, so a notice that
  * cannot leave never fails the request that sends it.
@@ -23,6 +24,13 @@ export type AccountNotice =
    * restaurant just signed up — what to complete, and where.
    */
   | { readonly kind: 'welcome'; readonly to: string; readonly applicant: Applicant }
+  /** FEAT-052 SPEC-052-03: the application just reached DJAFAT — pending, and what comes next. */
+  | {
+      readonly kind: 'application_received';
+      readonly to: string;
+      readonly applicant: Applicant;
+      readonly at: Date;
+    }
   /** FEAT-022 SPEC-022-07 R5: DJAFAT validated an application. */
   | { readonly kind: 'application_approved'; readonly to: string; readonly applicant: Applicant }
   /** FEAT-022 SPEC-022-07 R4, R5: DJAFAT refused it, and says why. */

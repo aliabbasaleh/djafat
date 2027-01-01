@@ -13,25 +13,31 @@ export function ContactDjafat() {
   return (
     <View style={styles.ways}>
       {call ? (
-        <BigButton
-          label="Appeler DJAFAT"
-          icon="phone"
-          variant="secondary"
-          onPress={() => void Linking.openURL(call)}
-        />
+        <View style={styles.way}>
+          <BigButton
+            label="Appeler DJAFAT"
+            icon="phone"
+            variant="secondary"
+            onPress={() => void Linking.openURL(call)}
+          />
+        </View>
       ) : null}
       {whatsapp ? (
-        <BigButton
-          label="Écrire sur WhatsApp"
-          icon="message-circle"
-          variant="secondary"
-          onPress={() => void Linking.openURL(whatsapp)}
-        />
+        <View style={styles.way}>
+          <BigButton
+            label="Écrire sur WhatsApp"
+            icon="message-circle"
+            variant="secondary"
+            onPress={() => void Linking.openURL(whatsapp)}
+          />
+        </View>
       ) : null}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  ways: { gap: tokens.space['2'] },
+  // One under the other on a phone, side by side where both fit.
+  ways: { flexDirection: 'row', flexWrap: 'wrap', gap: tokens.space['2'] },
+  way: { flexGrow: 1, flexBasis: 240 },
 });

@@ -9,15 +9,14 @@
 import { randomUUID } from 'node:crypto';
 import { expect, test } from '@playwright/test';
 import {
+  CALLERS,
   ORIGIN,
-  PHONES,
   PORTS,
+  adminSignIn,
   call,
   courierSignIn,
   measureInPlace,
-  newIdentity,
   ownerSignIn,
-  signIn,
   signedInContext,
 } from './support.mjs';
 
@@ -38,7 +37,8 @@ const bar = (page) => page.getByRole('region', { name: 'Livraisons à traiter' }
 const list = (page) => page.getByRole('dialog', { name: 'Livraisons à traiter' });
 const itemOf = (page, code) => list(page).getByRole('listitem').filter({ hasText: code });
 
-/** An order taken by phone, accepted and made ready; its delivery's id with it. */
+/** An order taken by phone, accepted and made ready; its delivery's id with it. One caller each. */
+const callers = [...CALLERS];
 async function readyOrder() {
   const menu = await call(null, 'GET', '/restaurants/chez-fatime/menu');
   const fries = (menu.categories ?? menu)
@@ -49,7 +49,7 @@ async function readyOrder() {
     'POST',
     '/admin/phone-orders',
     {
-      customerPhone: newIdentity('alertes').phone,
+      customerPhone: callers.shift(),
       customerName: 'Cliente des alertes',
       items: [{ productId: fries.id, quantity: 1 }],
       address: {
@@ -91,11 +91,7 @@ async function setCourier(status) {
 }
 
 test.beforeAll(async () => {
-  [admin, owner, courier] = await Promise.all([
-    signIn(PHONES.admin),
-    ownerSignIn(),
-    courierSignIn(),
-  ]);
+  [admin, owner, courier] = await Promise.all([adminSignIn(), ownerSignIn(), courierSignIn()]);
   await setCourier('offline');
   // Open all day, whatever the hour of the run (as in order-journey).
   await call(owner.access, 'PUT', '/restaurants/me/hours', {

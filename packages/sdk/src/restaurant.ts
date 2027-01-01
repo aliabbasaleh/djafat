@@ -1,6 +1,7 @@
 import type { MoneyJson, Role } from '@djafat/types';
 import type { ApiHttp } from './http.js';
 import type { OwnerBalance, Paginated } from './admin.js';
+import { readCategoryTypes } from './category-types.js';
 import { createRestaurantApplicationClient, photoContentType } from './applications.js';
 
 /**
@@ -86,24 +87,32 @@ export interface ManagementCategory {
   readonly id: string;
   readonly name: string;
   readonly description: string | null;
-  readonly imageUrl: string | null;
+  /** FEAT-052: its category in DJAFAT's list and that category's icon; null for a section named before it. */
+  readonly kind: string | null;
+  readonly icon: string | null;
   readonly sortOrder: number;
   readonly isActive: boolean;
   readonly products: readonly ManagementProduct[];
 }
 
+/** FEAT-052: a restaurant never creates a category — it takes one of DJAFAT's list, by its key. */
 export interface CreateCategoryInput {
-  readonly name: string;
-  readonly description?: string;
-  readonly imageUrl?: string;
-  readonly sortOrder?: number;
+  readonly kind: string;
 }
 
-export interface UpdateCategoryInput extends Partial<CreateCategoryInput> {
+export interface UpdateCategoryInput {
+  /** Only for a section named before the list (409 `CATEGORY_NAME_FIXED` otherwise). */
+  readonly name?: string;
+  readonly description?: string;
+  readonly sortOrder?: number;
   readonly isActive?: boolean;
+  /** FEAT-052: every dish of the section goes to this category of the list; the section goes. */
+  readonly kind?: string;
 }
 
 export interface CreateProductInput {
+  /** FEAT-052: a category of DJAFAT's list — or `categoryId`, a section the restaurant already has. */
+  readonly kind?: string;
   readonly categoryId?: string;
   readonly name: string;
   readonly description?: string;
@@ -113,6 +122,8 @@ export interface CreateProductInput {
 }
 
 export interface UpdateProductInput {
+  /** FEAT-052: as in `CreateProductInput`. */
+  readonly kind?: string;
   readonly categoryId?: string | null;
   readonly name?: string;
   readonly description?: string;
@@ -171,6 +182,8 @@ export function createRestaurantClient(http: ApiHttp) {
       }),
 
     categories: {
+      /** FEAT-052 (SPEC-052-01 R2): DJAFAT's list, in the order of the picker. */
+      types: () => readCategoryTypes(http),
       create: (restaurantId: string, input: CreateCategoryInput) =>
         http.post<ManagementCategory>(
           `/restaurants/${encodeURIComponent(restaurantId)}/categories`,

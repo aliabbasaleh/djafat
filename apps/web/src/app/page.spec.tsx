@@ -169,4 +169,18 @@ describe('SPEC-043-04 — de l’accueil à la liste', () => {
       '/restaurants?search=Burgers',
     );
   });
+
+  it('SPEC-052-01-SC05 — une catégorie de la liste de DJAFAT montre son icône et mène à son filtre', async () => {
+    fakeApi.catalog.listCategories.mockResolvedValue([
+      { name: 'Pizzas', kind: 'pizzas', icon: 'pizza', restaurantCount: 1 },
+    ]);
+    render(await HomePage());
+
+    const pizzas = within(screen.getByRole('navigation', { name: 'Catégories' })).getByRole(
+      'link',
+      { name: 'Pizzas' },
+    );
+    expect(pizzas).toHaveAttribute('href', '/restaurants?kind=pizzas');
+    expect(pizzas.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
+  });
 });

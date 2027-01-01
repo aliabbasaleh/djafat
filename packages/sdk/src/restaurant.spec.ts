@@ -31,7 +31,7 @@ describe('restaurant client (Bloc 10, docs/33)', () => {
     await client.restaurant.getBalance();
     await client.restaurant.getMenu();
     await client.restaurant.replaceHours([{ weekday: 1, opensMinutes: 480, closesMinutes: 1320 }]);
-    await client.restaurant.categories.create('r1', { name: 'Burgers' });
+    await client.restaurant.categories.create('r1', { kind: 'burgers' });
     await client.restaurant.categories.update('c1', { name: 'Burgers & Co' });
     await client.restaurant.products.create('r1', { name: 'Classic', priceMinor: '2500' });
     await client.restaurant.products.update('p1', { priceMinor: '2700' });
@@ -67,7 +67,7 @@ describe('restaurant client (Bloc 10, docs/33)', () => {
       {
         method: 'POST',
         url: 'http://api.test/v1/restaurants/r1/categories',
-        body: { name: 'Burgers' },
+        body: { kind: 'burgers' },
       },
       {
         method: 'PATCH',

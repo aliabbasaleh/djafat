@@ -8,7 +8,6 @@ import {
   messageOf,
   problemsTitle,
   type FieldChecks,
-  type ManagementCategory,
   type ManagementProduct,
 } from '@djafat/sdk';
 import { Icon, cx } from '@djafat/ui';
@@ -18,12 +17,13 @@ import {
   Drawer,
   ErrorSummary,
   Input,
-  Select,
   Switch,
   Textarea,
 } from '@/components/ui-client';
+import { CategorySelect } from '@/components/CategorySelect';
 import { ExistingGroup, NewGroup } from '@/components/OptionGroups';
 import { errorText } from '@/lib/application';
+import type { DishCategory } from '@/lib/dish-category';
 import {
   dishFormOf,
   emptyNewGroup,
@@ -60,9 +60,10 @@ export type DishSaveResult =
 export interface DishPanelProps {
   /** The dish as the list shows it now — its photo, its availability; null for a new dish. */
   readonly product: ManagementProduct | null;
-  /** A new dish's category. */
+  /** A new dish's category; empty when it is to be chosen. */
   readonly categoryId: string;
-  readonly categories: readonly ManagementCategory[];
+  /** FEAT-052: DJAFAT's list, and the restaurant's own older sections. */
+  readonly categories: readonly DishCategory[];
   readonly currency: string;
   /** From 905 px: a region on the right of the list; under it, a sheet from the bottom. */
   readonly wide: boolean;
@@ -249,6 +250,13 @@ export function DishPanel({
 
         <DishPhoto product={baseline ? product : null} onPhoto={onPhoto} />
 
+        <CategorySelect
+          name="dish:categoryId"
+          value={values.form.categoryId}
+          categories={categories}
+          onChange={(categoryId) => setForm({ categoryId }, 'dish:categoryId')}
+          error={categoryError}
+        />
         <Input
           name="dish:name"
           label="Nom du plat"
@@ -283,21 +291,6 @@ export function DishPanel({
             onBlur={() => blur('dish:price')}
             error={message('dish:price')}
           />
-          <div>
-            <Select
-              name="dish:categoryId"
-              label="Catégorie"
-              value={values.form.categoryId}
-              onChange={(e) => setForm({ categoryId: e.target.value }, 'dish:categoryId')}
-            >
-              {categories.map((category) => (
-                <option key={category.id} value={category.id}>
-                  {category.name}
-                </option>
-              ))}
-            </Select>
-            {categoryError && <p className={cx(styles['fieldError'])}>{categoryError}</p>}
-          </div>
         </div>
 
         <SwitchCard

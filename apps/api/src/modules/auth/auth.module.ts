@@ -29,6 +29,7 @@ import { HttpSmsOtpDeliveryProvider } from './providers/http-sms-otp-delivery.pr
 import { AppConfigService } from '../../common/config/config.service';
 import { RedisService } from '../../common/redis/redis.service';
 import { ACCOUNT_NOTICE_PORT } from './account-notice.port';
+import { ApplicationNoticesService } from './application-notices.service';
 import { MockAccountNoticeProvider } from './providers/mock-account-notice.provider';
 import { SmtpAccountNoticeProvider } from './providers/smtp-account-notice.provider';
 import { RegistrationService } from './registration.service';
@@ -79,6 +80,7 @@ import { RoleSignupService } from './role-signup.service';
     TrustedDeviceService,
     PhoneLinkService,
     RoleSignupService, // FEAT-022 (SPEC-022-08)
+    ApplicationNoticesService, // FEAT-052 (SPEC-052-03), for `couriers` and `catalog`
     // FEAT-020 (SPEC-020-01 R6): notices without a code, same choice as the codes.
     {
       provide: ACCOUNT_NOTICE_PORT,
@@ -124,6 +126,7 @@ import { RoleSignupService } from './role-signup.service';
     TokenService,
     WhatsappTextReplyService,
     ACCOUNT_NOTICE_PORT,
+    ApplicationNoticesService,
   ],
 })
 export class AuthModule {}

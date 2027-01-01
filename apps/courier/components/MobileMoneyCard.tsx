@@ -200,7 +200,6 @@ const styles = StyleSheet.create({
     backgroundColor: tokens.color.bg.surface,
     borderRadius: tokens.radius.lg,
     padding: tokens.space['5'],
-    marginBottom: tokens.space['3'],
     gap: tokens.space['2'],
   },
   title: { fontSize: tokens.type.size.body, fontWeight: '700', color: tokens.color.text.primary },

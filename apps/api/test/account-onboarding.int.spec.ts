@@ -890,7 +890,7 @@ async function fillFourSteps(owner: SignedIn & { restaurantId: string }): Promis
   const category = await request(server)
     .post(`/v1/restaurants/${owner.restaurantId}/categories`)
     .set(bearer(owner.access))
-    .send({ name: 'Grillades' })
+    .send({ kind: 'grillades' })
     .expect(201);
   const dish = await request(server)
     .post(`/v1/restaurants/${owner.restaurantId}/products`)

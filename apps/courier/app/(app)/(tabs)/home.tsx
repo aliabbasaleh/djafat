@@ -3,6 +3,7 @@ import { useFocusEffect, useRouter } from 'expo-router';
 import { StyleSheet, Text, View } from 'react-native';
 import { tokens } from '@djafat/tokens';
 import type { CourierCashStatus, CourierEarnings } from '@djafat/sdk';
+import { Columns } from '../../../components/Page';
 import { Screen } from '../../../components/Screen';
 import { BigButton } from '../../../components/BigButton';
 import { CashBanner } from '../../../components/CashBanner';
@@ -29,7 +30,8 @@ function salutation(): string {
  * « En ligne » switch, the wait, and the day in two tiles. An offer covers it (SPEC-033-02,
  * `components/OfferScreen.tsx`). Its data (profile, delivery in progress) is shared with the bar
  * above the tabs (`CourierLiveProvider`); the day's figures are read each time it opens — reading
- * the earnings is heavier than the state (R3).
+ * the earnings is heavier than the state (R3). FEAT-052 (SPEC-052-05 R3): with enough room, the day's
+ * tiles stand beside the switch.
  */
 export default function HomeScreen() {
   const router = useRouter();
@@ -117,53 +119,56 @@ export default function HomeScreen() {
         <CashBanner banner={cashBanner} onOpenGains={() => router.push('/earnings')} />
       ) : null}
 
-      {view.delivery ? (
-        <View style={styles.delivery}>
-          <View style={styles.deliveryHead}>
-            <Icon name="route" size={20} color={tokens.color.brand.onPrimary} />
-            <Text style={styles.deliveryTitle}>{view.delivery.title}</Text>
+      <Columns
+        main={
+          <>
+            {view.delivery ? (
+              <View style={styles.delivery}>
+                <View style={styles.deliveryHead}>
+                  <Icon name="route" size={20} color={tokens.color.brand.onPrimary} />
+                  <Text style={styles.deliveryTitle}>{view.delivery.title}</Text>
+                </View>
+                <Text style={styles.deliveryRoute}>{view.delivery.route}</Text>
+                <BigButton
+                  label={view.delivery.action}
+                  variant="secondary"
+                  onPress={() => router.push('/delivery')}
+                />
+              </View>
+            ) : null}
+
+            <OnlineSwitch
+              on={view.switchOn}
+              label={view.switchLabel}
+              enabled={view.switchEnabled}
+              busy={busy}
+              note={refusal ?? view.switchNote}
+              onToggle={() => void toggleOnline(switchTarget(view))}
+            />
+            {/* FEAT-051 (SPEC-051-02 R2): « Compte suspendu : contactez DJAFAT », and how. */}
+            {profile.status === 'suspended' ? <ContactDjafat /> : null}
+
+            {/* SPEC-035-04 R7: blocked, the band replaces « En attente de commandes » (it would say the opposite). */}
+            {view.waiting && cashBanner?.kind !== 'blocked' ? (
+              <View style={[styles.waiting, view.waiting.title ? styles.waitingOn : null]}>
+                {view.waiting.title ? (
+                  <View style={styles.waitingHead}>
+                    <Icon name="bell" size={20} color={tokens.color.text.primary} />
+                    <Text style={styles.waitingTitle}>{view.waiting.title}</Text>
+                  </View>
+                ) : null}
+                <Text style={styles.waitingText}>{view.waiting.text}</Text>
+              </View>
+            ) : null}
+          </>
+        }
+        side={
+          <View style={styles.tiles}>
+            <StatTile label={view.tiles.count.label} value={view.tiles.count.value} />
+            <StatTile label={view.tiles.amount.label} value={view.tiles.amount.value} />
           </View>
-          <Text style={styles.deliveryRoute}>{view.delivery.route}</Text>
-          <BigButton
-            label={view.delivery.action}
-            variant="secondary"
-            onPress={() => router.push('/delivery')}
-          />
-        </View>
-      ) : null}
-
-      <OnlineSwitch
-        on={view.switchOn}
-        label={view.switchLabel}
-        enabled={view.switchEnabled}
-        busy={busy}
-        note={refusal ?? view.switchNote}
-        onToggle={() => void toggleOnline(switchTarget(view))}
+        }
       />
-      {/* FEAT-051 (SPEC-051-02 R2): « Compte suspendu : contactez DJAFAT », and how. */}
-      {profile.status === 'suspended' ? (
-        <View style={styles.contact}>
-          <ContactDjafat />
-        </View>
-      ) : null}
-
-      {/* SPEC-035-04 R7: blocked, the band replaces « En attente de commandes » (it would say the opposite). */}
-      {view.waiting && cashBanner?.kind !== 'blocked' ? (
-        <View style={[styles.waiting, view.waiting.title ? styles.waitingOn : null]}>
-          {view.waiting.title ? (
-            <View style={styles.waitingHead}>
-              <Icon name="bell" size={20} color={tokens.color.text.primary} />
-              <Text style={styles.waitingTitle}>{view.waiting.title}</Text>
-            </View>
-          ) : null}
-          <Text style={styles.waitingText}>{view.waiting.text}</Text>
-        </View>
-      ) : null}
-
-      <View style={styles.tiles}>
-        <StatTile label={view.tiles.count.label} value={view.tiles.count.value} />
-        <StatTile label={view.tiles.amount.label} value={view.tiles.amount.value} />
-      </View>
     </Screen>
   );
 }
@@ -183,7 +188,6 @@ const styles = StyleSheet.create({
   delivery: {
     gap: tokens.space['2'],
     padding: tokens.space['4'],
-    marginBottom: tokens.space['4'],
     borderRadius: tokens.radius.lg,
     backgroundColor: tokens.color.brand.primary,
   },
@@ -202,7 +206,6 @@ const styles = StyleSheet.create({
   waiting: {
     gap: tokens.space['1'],
     padding: tokens.space['4'],
-    marginTop: tokens.space['3'],
     borderRadius: tokens.radius.lg,
     borderWidth: 1,
     borderColor: tokens.color.border.default,
@@ -212,6 +215,5 @@ const styles = StyleSheet.create({
   waitingHead: { flexDirection: 'row', alignItems: 'center', gap: tokens.space['2'] },
   waitingTitle: { fontSize: 18, fontWeight: '700', color: tokens.color.text.primary },
   waitingText: { fontSize: tokens.type.size.body, color: tokens.color.text.secondary },
-  contact: { marginTop: tokens.space['3'] },
-  tiles: { flexDirection: 'row', gap: tokens.space['3'], marginTop: tokens.space['3'] },
+  tiles: { flexDirection: 'row', gap: tokens.space['3'] },
 });

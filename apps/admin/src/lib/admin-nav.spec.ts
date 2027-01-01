@@ -70,7 +70,7 @@ async function countsOf(groups: ReturnType<typeof adminGroups>, client: AdminCou
 describe('adminGroups — le menu de la console admin (FEAT-026)', () => {
   // FEAT-030 (SPEC-030-01 R1) adds « Paramètres » at the end of « Réglages », FEAT-034 (SPEC-034-04 R1,
   // v2) « Événements bloqués » just before it: fourteen pages since (SPEC-026-03 v2).
-  it('SPEC-026-03-SC01 — un administrateur voit les quatorze pages (« Paramètres » depuis FEAT-030, « Événements bloqués » depuis FEAT-034), en cinq groupes, dans cet ordre', () => {
+  it('SPEC-026-03-SC01 — un administrateur voit les quinze pages (« Paramètres » depuis FEAT-030, « Événements bloqués » depuis FEAT-034, « Catégories » depuis FEAT-052), en cinq groupes, dans cet ordre', () => {
     for (const roles of [['admin'], ['super_admin']]) {
       const groups = adminGroups(user(...roles));
       expect(groups.map((group) => group.title ?? null)).toEqual([
@@ -98,6 +98,7 @@ describe('adminGroups — le menu de la console admin (FEAT-026)', () => {
           ['Versements livreurs', '/admin/payouts', 'hand-coins'],
         ],
         [
+          ['Catégories', '/admin/categories', 'tag'],
           ['Quartiers', '/admin/neighbourhoods', 'map-pinned'],
           ['Sécurité', '/admin/security', 'shield-check'],
           ['Événements bloqués', '/admin/events', 'triangle-alert'],

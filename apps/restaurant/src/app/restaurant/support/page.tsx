@@ -1,15 +1,10 @@
 import { Fragment } from 'react';
-import { SUPPORT_EMAIL, callNumbers, supportLinks, whatsappNumberText } from '@djafat/sdk';
+import { SUPPORT_EMAIL, callNumbers, whatsappNumberText } from '@djafat/sdk';
 import { Heading, Icon, Stack, Text, cx } from '@djafat/ui';
 import { Alert, Button } from '@/components/ui-client';
+import { SUPPORT_LINKS as LINKS, SUPPORT_NUMBERS as NUMBERS } from '@/lib/support';
 import styles from './page.module.css';
 
-/** FEAT-051 (SPEC-051-02 R1): DJAFAT's numbers, as the site's « Contact » page reads them. */
-const NUMBERS = {
-  order: process.env['NEXT_PUBLIC_DJAFAT_ORDER_NUMBER'],
-  call: process.env['NEXT_PUBLIC_DJAFAT_CALL_NUMBER'],
-};
-const LINKS = supportLinks(NUMBERS, 'Bonjour DJAFAT, j’ai besoin d’aide pour mon restaurant.');
 const PHONES = callNumbers(NUMBERS);
 
 /**

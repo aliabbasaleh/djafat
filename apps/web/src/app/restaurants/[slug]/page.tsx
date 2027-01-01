@@ -12,6 +12,7 @@ import {
   cx,
 } from '@djafat/ui';
 import { RestaurantMenu } from '@/components/menu/RestaurantMenu';
+import { CategoryIcon } from '@djafat/ui/category-icon';
 import { Icon } from '@/components/ui-client';
 import { api } from '@/lib/api';
 import { formatMoney } from '@/lib/format';
@@ -156,6 +157,9 @@ export default async function RestaurantDetailPage({ params }: { params: Promise
             minOrder: restaurant.minOrder,
           }}
           menu={menu}
+          icons={Object.fromEntries(
+            menu.map((c) => [c.id, <CategoryIcon key={c.id} icon={c.icon} size={20} />]),
+          )}
         />
       ) : (
         <EmptyState

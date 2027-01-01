@@ -4,6 +4,8 @@ import type { AuditLogEntry, AuditService } from '../../common/audit/audit.servi
 import { changesTable } from '../../common/onboarding/application-changes-test-support';
 import type { PrismaService } from '../../infra/prisma/prisma.service';
 import type { PhotoStorage } from '../../infra/storage/photo-storage';
+import type { AccountNotice, NoticeOutcome } from '../auth/account-notice.port';
+import { ApplicationNoticesService } from '../auth/application-notices.service';
 import type { NeighbourhoodsService } from '../geo/neighbourhoods.service';
 import type { UserRecord, UsersService } from '../users/users.service';
 import { RestaurantApplicationService } from './restaurant-application.service';
@@ -218,6 +220,18 @@ export function restaurantWorld() {
         ),
       ),
     },
+    // FEAT-052: one typed category holding every active dish.
+    menuCategory: {
+      findMany: vi.fn(
+        later(({ where }: { where: { restaurantId: string } }) => [
+          {
+            name: 'Nos grillades',
+            type: { icon: 'flame' },
+            _count: { products: restaurantOf(where.restaurantId).dishes.length },
+          },
+        ]),
+      ),
+    },
     // Applies the filters the service asks for (price, active, active category).
     product: {
       count: vi.fn(
@@ -334,12 +348,24 @@ export function restaurantWorld() {
     getOwnedRestaurantScope: vi.fn(later((userId: string) => scopes.get(userId) ?? null)),
   };
 
+  /** FEAT-052: the e-mails sent, oldest first. */
+  const sentNotices: AccountNotice[] = [];
+  const notices = {
+    send: vi.fn(
+      later((notice: AccountNotice): NoticeOutcome => {
+        sentNotices.push(notice);
+        return 'sent';
+      }),
+    ),
+  };
+
   const service = new RestaurantApplicationService(
     prisma as unknown as PrismaService,
     neighbourhoods as unknown as NeighbourhoodsService,
     photos as unknown as PhotoStorage,
     usersService as unknown as UsersService,
     audit as unknown as AuditService,
+    new ApplicationNoticesService(notices, usersService as unknown as UsersService),
   );
 
   /** A restaurant that signed up (SPEC-022-03): `draft`, its owner scoped to it, an application. */
@@ -399,6 +425,8 @@ export function restaurantWorld() {
     stored,
     removed,
     photos,
+    notices,
+    sentNotices,
     signedUp,
     staffScopes,
   };

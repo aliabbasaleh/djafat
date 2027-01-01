@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import type { Route } from 'next';
 import type { CategoryOption } from '@djafat/sdk';
 import { CategoryChip, Drawer, PageLink, Popover, WIDE_QUERY, cx, useMediaQuery } from '@djafat/ui';
@@ -30,9 +30,12 @@ const SORT_TITLE = 'Trier les restaurants';
 export function RestaurantFilters({
   filters,
   categories,
+  icons = {},
 }: {
   readonly filters: ListFilters;
   readonly categories: readonly CategoryOption[];
+  /** FEAT-052: each category's icon by its name, drawn on the server (the library stays there). */
+  readonly icons?: Readonly<Record<string, ReactNode>>;
 }) {
   const wide = useMediaQuery(WIDE_QUERY);
   const [open, setOpen] = useState(false);
@@ -57,7 +60,7 @@ export function RestaurantFilters({
     // view as much as the screen allows.
     if (chip.right > box.right) scroller.scrollLeft += chip.right - box.right + 16;
     else if (chip.left < box.left) scroller.scrollLeft -= box.left - chip.left + 16;
-  }, [filters.search]);
+  }, [filters.search, filters.kind]);
 
   const trigger = (
     <button
@@ -121,8 +124,9 @@ export function RestaurantFilters({
               <li key={category.name} data-category="">
                 <CategoryChip
                   label={category.name}
-                  href={categoryHref(filters, category.name)}
-                  selected={isCategorySelected(filters, category.name)}
+                  href={categoryHref(filters, category)}
+                  icon={icons[category.name]}
+                  selected={isCategorySelected(filters, category)}
                 />
               </li>
             ))}

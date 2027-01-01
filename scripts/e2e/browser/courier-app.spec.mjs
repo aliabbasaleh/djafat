@@ -353,6 +353,46 @@ test('SPEC-046-07-SC02 (FEAT-046-AC09) — les écrans du livreur aux 7 tailles 
   expect(found).toEqual([]);
 });
 
+test('SPEC-052-05-SC01, SPEC-052-05-SC03, SPEC-052-05-SC05 — les onglets en bas d’un téléphone et d’une tablette, à gauche d’un ordinateur ; l’écran remplit la fenêtre, et le changement de taille garde l’onglet ouvert', async () => {
+  test.setTimeout(2 * 60_000);
+  await openHome();
+  const bar = page.getByRole('tablist');
+  const box = (locator) => locator.boundingBox();
+  for (const size of SEVEN_WIDTHS) {
+    await page.setViewportSize(size);
+    await page.waitForTimeout(300);
+    const tabs = await box(bar);
+    const where = `à ${size.width} px`;
+    await expect(page.getByRole('tab'), where).toHaveCount(4);
+    if (size.width < 905) {
+      expect(tabs.width, `les onglets sur toute la largeur ${where}`).toBeCloseTo(size.width, -1);
+      expect(tabs.y + tabs.height, `en bas ${where}`).toBeGreaterThan(size.height - 2);
+    } else {
+      expect(tabs.x + tabs.width, `le menu à gauche ${where}`).toBeLessThan(
+        size.width < 1240 ? 97 : 257,
+      );
+    }
+    // No more 480 px column: the cards reach both margins, up to the page's 1 200 px.
+    const first = await box(theSwitch());
+    const last = await box(page.getByLabel(/^Gains aujourd'hui, /));
+    const menu = size.width < 905 ? 0 : size.width < 1240 ? 96 : 256;
+    const filled = Math.max(last.x + last.width, first.x + first.width) - first.x;
+    const room = Math.min(1200, size.width - menu - 64);
+    expect(filled, `la page remplie ${where}`).toBeGreaterThanOrEqual(room - 1);
+    // Two columns where they fit: the day's figures beside the switch, under it otherwise.
+    if (size.width >= 768) expect(last.y, where).toBeLessThan(first.y + first.height);
+    else expect(last.y, where).toBeGreaterThan(first.y + first.height);
+  }
+  await page.getByRole('tab', { name: 'Gains' }).click();
+  await expect(page.getByRole('heading', { name: 'Mon solde' })).toBeVisible();
+  for (const width of [390, 1024, 1366, 768]) {
+    await page.setViewportSize({ width, height: 900 });
+    await expect(page.getByRole('tab', { name: 'Gains' })).toHaveAttribute('aria-selected', 'true');
+    await expect(page.getByRole('heading', { name: 'Mon solde' })).toBeVisible();
+  }
+  await page.setViewportSize({ width: 390, height: 844 });
+});
+
 /** « Vous » filled as a courier would, without sending anything (« Continuer » checks only). */
 async function fillAccountStep(p) {
   await p.getByLabel('Nom complet').fill('Moussa Abdelkerim');

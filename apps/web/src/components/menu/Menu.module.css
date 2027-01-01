@@ -64,6 +64,7 @@
   display: inline-flex;
   flex: none;
   align-items: center;
+  gap: calc(var(--djafat-space-2) * 1px);
   min-height: 44px;
   padding: 0 calc(var(--djafat-space-3) * 1px);
   border-bottom: 3px solid transparent;
@@ -131,6 +132,9 @@
   margin-top: calc(var(--djafat-space-4) * 1px);
 }
 .categoryTitle {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--djafat-space-2) * 1px);
   margin: 0 0 calc(var(--djafat-space-1) * 1px);
   color: var(--djafat-color-text-primary);
   font-size: calc(var(--djafat-type-size-h2) * 1px);
@@ -138,6 +142,10 @@
   line-height: var(--djafat-type-line-height-tight);
   /* SC02: the title stays visible under the site's bar and the row. */
   scroll-margin-top: calc(var(--djafat-site-header-height, 57px) + 68px);
+}
+.categoryTitle svg {
+  flex: none;
+  color: var(--djafat-color-text-brand);
 }
 .categoryTitle:focus {
   outline: none;

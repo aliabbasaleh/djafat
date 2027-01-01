@@ -13,6 +13,7 @@ import {
   RestaurantCardGridItem,
   cx,
 } from '@djafat/ui';
+import { CategoryIcon } from '@djafat/ui/category-icon';
 import { Alert, Button } from '@/components/ui-client';
 import { api } from '@/lib/api';
 import { fetchAllRestaurants, type RestaurantSummary } from '@/lib/catalog-index';
@@ -20,6 +21,7 @@ import {
   hasFilters,
   isCategorySelected,
   listHref,
+  parseKind,
   parseSort,
   type SortKey,
 } from '@/lib/restaurant-filters';
@@ -102,7 +104,10 @@ export default async function RestaurantsPage({
   const sort = parseSort(firstValue(sp['sort']));
   const page = parsePage(firstValue(sp['page']));
 
-  const filters = { search, openNow, sort };
+  // FEAT-052 (SPEC-052-01 R4): a category of DJAFAT's list; a typed search replaces it.
+  const kind = search === undefined ? parseKind(firstValue(sp['kind'])) : undefined;
+
+  const filters = { search, kind, openNow, sort };
   const categoriesRead = loadCategories();
   let result: ResultsView | null = null;
   try {
@@ -110,6 +115,7 @@ export default async function RestaurantsPage({
       search !== undefined
         ? await searchResults(search, { openNow, sort })
         : await api.catalog.listRestaurants({
+            ...(kind !== undefined ? { kind } : {}),
             ...(openNow ? { openNow: true } : {}),
             ...(sort !== undefined ? { sort } : {}),
             page,
@@ -126,13 +132,19 @@ export default async function RestaurantsPage({
     <Container as="main" className={cx(styles['main'])}>
       <Stack gap="md">
         <Heading level={1}>Restaurants</Heading>
-        <RestaurantFilters filters={filters} categories={categories} />
+        <RestaurantFilters
+          filters={filters}
+          categories={categories}
+          icons={Object.fromEntries(
+            categories.map((c) => [c.name, <CategoryIcon key={c.name} icon={c.icon} size={20} />]),
+          )}
+        />
 
         {/*
           SPEC-043-04 v4 point 1: what was searched, and the way out of it — on a phone the bar shows
           only its magnifier. A category needs none: its chip is chosen, and takes itself out.
         */}
-        {search !== undefined && !categories.some((c) => isCategorySelected(filters, c.name)) && (
+        {search !== undefined && !categories.some((c) => isCategorySelected(filters, c)) && (
           <p className={cx(styles['searched'])}>
             <span>Résultats pour « {search} »</span>
             <PageLink
@@ -219,6 +231,7 @@ export default async function RestaurantsPage({
               basePath="/restaurants"
               searchParams={{
                 search,
+                kind,
                 openNow: openNow ? 'true' : undefined,
                 sort,
               }}

@@ -1,15 +1,17 @@
-import type { ListRestaurantsParams } from '@djafat/sdk';
+import type { CategoryOption, ListRestaurantsParams } from '@djafat/sdk';
 
 /**
  * FEAT-043 (SPEC-043-04): the restaurant list's filters live in its address — `openNow=true`, a
- * `sort`, a `search` (a category is a search of its name, R2). Every chip is a link built here;
- * a link to a changed filter goes back to page 1 (point 7, FEAT-043-Q20).
+ * `sort`, a `search`, and a category: `kind`, its key in DJAFAT's list (FEAT-052, SPEC-052-01 R4), or
+ * a search of its name for one a restaurant named itself (R2). Every chip is a link built here; a link to a changed filter goes back to page 1 (point 7, FEAT-043-Q20).
  */
 
 export type SortKey = NonNullable<ListRestaurantsParams['sort']>;
 
 export interface ListFilters {
   readonly search?: string | undefined;
+  /** FEAT-052: a category of DJAFAT's list (`CategoryOption.kind`). */
+  readonly kind?: string | undefined;
   readonly openNow: boolean;
   readonly sort?: SortKey | undefined;
 }
@@ -34,9 +36,15 @@ export function sortLabel(sort: SortKey | undefined): string {
   return SORT_CHOICES.find((choice) => choice.value === (sort ?? 'recommended'))?.label ?? '';
 }
 
-/** `/restaurants` with these filters, in a stable order (`openNow`, `search`, `sort`), page 1. */
+/** A key the server can read; anything else in the address is no filter (never an error page). */
+export function parseKind(value: string | undefined): string | undefined {
+  return value !== undefined && /^[a-z0-9_]{1,48}$/.test(value) ? value : undefined;
+}
+
+/** `/restaurants` with these filters, in a stable order (`kind`, `openNow`, `search`, `sort`), page 1. */
 export function listHref(filters: ListFilters): string {
   const params = new URLSearchParams();
+  if (filters.kind) params.set('kind', filters.kind);
   if (filters.openNow) params.set('openNow', 'true');
   if (filters.search) params.set('search', filters.search);
   if (filters.sort && filters.sort !== 'recommended') params.set('sort', filters.sort);
@@ -54,23 +62,32 @@ export function sortHref(filters: ListFilters, sort: SortKey): string {
   return listHref({ ...filters, sort });
 }
 
-/** Point 5: chosen when the search is exactly its name (FEAT-043-Q20). */
-export function isCategorySelected(filters: ListFilters, name: string): boolean {
-  return filters.search === name;
+export type FilterCategory = Pick<CategoryOption, 'name' | 'kind'>;
+
+/**
+ * Point 5: chosen when the filter is its key, or the search exactly its name (FEAT-043-Q20, and the
+ * links shared before FEAT-052).
+ */
+export function isCategorySelected(filters: ListFilters, category: FilterCategory): boolean {
+  return (
+    (Boolean(category.kind) && filters.kind === category.kind) || filters.search === category.name
+  );
 }
 
-/** Point 5: a category searches its name (the typed text is replaced); chosen, it takes it out. */
-export function categoryHref(filters: ListFilters, name: string): string {
-  return listHref({
-    ...filters,
-    search: isCategorySelected(filters, name) ? undefined : name,
-  });
+/** Point 5: a category replaces the typed text and the category before it; chosen, it goes. */
+export function categoryHref(filters: ListFilters, category: FilterCategory): string {
+  const others = { ...filters, search: undefined, kind: undefined };
+  if (isCategorySelected(filters, category)) return listHref(others);
+  return listHref(
+    category.kind ? { ...others, kind: category.kind } : { ...others, search: category.name },
+  );
 }
 
-/** Point 8: a search, « Ouvert maintenant », or a sort other than « Recommandés ». */
+/** Point 8: a search, a category, « Ouvert maintenant », or a sort other than « Recommandés ». */
 export function hasFilters(filters: ListFilters): boolean {
   return (
     Boolean(filters.search) ||
+    Boolean(filters.kind) ||
     filters.openNow ||
     (filters.sort !== undefined && filters.sort !== 'recommended')
   );

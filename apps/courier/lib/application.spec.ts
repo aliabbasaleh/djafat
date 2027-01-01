@@ -6,6 +6,7 @@ import {
   applicationBanner,
   applicationErrorMessage,
   canSubmit,
+  fileProgress,
   itemState,
   photosOfItem,
   VEHICLE_ICONS,
@@ -148,5 +149,32 @@ describe('SPEC-022-06 R3 — switching to a bicycle or on foot', () => {
     expect(vehicleChangeDropsPhotos(withLicence, 'voiture')).toBe(false);
     // only the face and the ID sent: nothing to lose
     expect(vehicleChangeDropsPhotos(application(), 'velo')).toBe(false);
+  });
+});
+
+describe('SPEC-052-05 R3 — l’avancement du dossier, en mots et en barre', () => {
+  const items = (...done: boolean[]) =>
+    ({
+      items: done.map((d, i) => ({
+        item: (['face', 'id_card', 'mobile_money'] as const)[i],
+        done: d,
+      })),
+    }) as Parameters<typeof fileProgress>[0];
+
+  it('SPEC-052-05-SC06 — « 0 élément prêt sur 3 », « 1 élément prêt », « 2 éléments prêts »', () => {
+    expect(fileProgress(items(false, false, false))).toEqual({
+      fraction: 0,
+      text: '0 élément prêt sur 3',
+    });
+    expect(fileProgress(items(true, false, false)).text).toBe('1 élément prêt sur 3');
+    expect(fileProgress(items(true, true, false)).text).toBe('2 éléments prêts sur 3');
+    expect(fileProgress(items(true, true, true))).toEqual({
+      fraction: 1,
+      text: '3 éléments prêts sur 3',
+    });
+  });
+
+  it('SPEC-052-05-SC06 — aucun élément : une barre vide, jamais une division par zéro', () => {
+    expect(fileProgress({ items: [] }).fraction).toBe(0);
   });
 });

@@ -312,7 +312,7 @@ test('SPEC-043-04-SC05 (point 6, FEAT-043-AC09) — à 390 px, la catégorie cho
   await ctx.close();
 });
 
-test('SPEC-043-04-SC05, SPEC-043-04-SC06 (FEAT-043-AC09) — toucher « Pizzas » sur ?openNow=true&search=poulet : le champ montre « Pizzas » ; la retoucher : le champ est vide', async ({
+test('SPEC-043-04-SC05, SPEC-043-04-SC06 (FEAT-043-AC09) — toucher « Pizzas » sur ?openNow=true&search=poulet : la catégorie remplace la recherche (SPEC-052-01-SC05), le champ se vide ; la retoucher l’enlève', async ({
   browser,
 }) => {
   // SPEC-027-02 v3: the site's only search field is the bar's, shown from 905 px.
@@ -325,9 +325,10 @@ test('SPEC-043-04-SC05, SPEC-043-04-SC06 (FEAT-043-AC09) — toucher « Pizzas �
 
   // The chip is a link within the site: the page changes without reloading.
   await pizzas.click();
-  await page.waitForURL((url) => url.search === '?openNow=true&search=Pizzas');
+  // FEAT-052 (SPEC-052-01 R4): a category is its own filter, no longer a search of its name.
+  await page.waitForURL((url) => url.search === '?kind=pizzas&openNow=true');
   await expect(pizzas).toHaveAttribute('aria-current', 'true');
-  await expect(field).toHaveValue('Pizzas');
+  await expect(field).toHaveValue('');
 
   await pizzas.click();
   await page.waitForURL((url) => url.search === '?openNow=true');
