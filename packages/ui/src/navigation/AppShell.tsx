@@ -8,6 +8,8 @@ import { Icon } from '../icons/Icon.js';
 import { Drawer } from '../overlay/Drawer.js';
 import { VisuallyHidden } from '../foundations/VisuallyHidden.js';
 import { cx } from '../utils/cx.js';
+import { WIDE_QUERY, useMediaQuery } from '../utils/useMediaQuery.js';
+import { ShellBellButton, ShellNotices, type AppShellBell } from './ShellBell.js';
 import {
   activeHref,
   badgeText,
@@ -19,6 +21,7 @@ import {
 import styles from './AppShell.module.css';
 
 export type { ShellNavGroup, ShellNavItem } from './shell-nav.js';
+export type { AppShellBell, ShellNotice } from './ShellBell.js';
 
 export interface AppShellStatus {
   readonly label: string;
@@ -64,6 +67,12 @@ export interface AppShellProps {
    */
   readonly search?: AppShellSearch | undefined;
   /**
+   * FEAT-051 (SPEC-051-04 R5): the bell — at the end of the top bar under 905 px (before the
+   * magnifier, when there is one), in the side column from 905 px, with the number of lines not read —
+   * and its panel; none: no bell.
+   */
+  readonly bell?: AppShellBell | undefined;
+  /**
    * FEAT-047 (SPEC-047-06 R3, R6): shown first in the content, above the page (the offline
    * banner); it stays in view under the top bar, or at the top of the content column.
    */
@@ -94,11 +103,13 @@ export function AppShell({
   context,
   account,
   search,
+  bell,
   banner,
   children,
 }: AppShellProps) {
   const pathname = usePathname() ?? '';
-  const [panel, setPanel] = useState<'more' | 'menu' | null>(null);
+  const wide = useMediaQuery(WIDE_QUERY);
+  const [panel, setPanel] = useState<'more' | 'menu' | 'bell' | null>(null);
   const items = groups.flatMap((group) => group.items);
   const current = activeHref(pathname, items);
   const hasTabs = tabs !== undefined && tabs.length > 0;
@@ -117,6 +128,19 @@ export function AppShell({
   const title = context?.title ?? appName;
   const name = account.name?.trim() ? account.name.trim() : null;
   const close = () => setPanel(null);
+  const closeBell = () => {
+    close();
+    bell?.onRead();
+  };
+  const bellButton = (place: 'top' | 'side') =>
+    bell && (
+      <ShellBellButton
+        bell={bell}
+        place={place}
+        open={panel === 'bell'}
+        onOpen={() => setPanel('bell')}
+      />
+    );
 
   /**
    * One entry. `side`: the side column, where the narrow form shows the short name (the full name
@@ -273,6 +297,8 @@ export function AppShell({
         <span className={styles['separator']} aria-hidden="true" />
         <span className={styles['topTitle']}>{title}</span>
         {status}
+        {/* Before the magnifier, which keeps the right edge (SPEC-047-05 R1). */}
+        {bellButton('top')}
         {search && (
           <button
             type="button"
@@ -312,6 +338,7 @@ export function AppShell({
             )}
           </button>
         )}
+        {bellButton('side')}
         {context && (
           <div className={styles['place']}>
             <span className={styles['placeName']}>{context.title}</span>
@@ -367,6 +394,22 @@ export function AppShell({
         <div className={styles['panelRule']} />
         {panelAccount}
       </Drawer>
+      {bell && (
+        <Drawer
+          open={panel === 'bell'}
+          onClose={closeBell}
+          title="Notifications"
+          side={wide ? 'right' : 'bottom'}
+        >
+          <ShellNotices
+            bell={bell}
+            onChoose={(open) => {
+              closeBell();
+              open();
+            }}
+          />
+        </Drawer>
+      )}
     </div>
   );
 }

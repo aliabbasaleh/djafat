@@ -76,3 +76,38 @@ describe('SPEC-050-01 — la commande lue par l’équipe (contrat docs/40 §1)'
     ]);
   });
 });
+
+describe('SPEC-051-08 — le relevé d’un opérateur', () => {
+  it('SPEC-051-08 R1 — `finance.recordSettlement` envoie le relevé une seule fois (clé d’idempotence)', async () => {
+    const sent: unknown[] = [];
+    const api = createApiClient({
+      baseUrl: 'http://api.test/v1',
+      fetchImpl: vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+        sent.push([
+          init?.method,
+          String(input),
+          new Headers(init?.headers).get('idempotency-key'),
+          JSON.parse(String(init?.body)),
+        ]);
+        return new Response(JSON.stringify({ status: 'created', settlement: { id: 's1' } }), {
+          status: 201,
+          headers: { 'content-type': 'application/json' },
+        });
+      }) as unknown as typeof fetch,
+    });
+    const input = {
+      providerCode: 'airtel_money',
+      periodStart: '2026-12-20T23:00:00.000Z',
+      periodEnd: '2026-12-27T22:59:59.000Z',
+      currency: 'XAF',
+      grossMinor: '100000',
+      feesMinor: '2000',
+      netMinor: '98000',
+    };
+    await expect(api.admin.finance.recordSettlement('releve-1', input)).resolves.toEqual({
+      status: 'created',
+      settlement: { id: 's1' },
+    });
+    expect(sent).toEqual([['POST', 'http://api.test/v1/admin/settlements', 'releve-1', input]]);
+  });
+});

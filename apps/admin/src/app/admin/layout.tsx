@@ -10,12 +10,15 @@ import { DeliveryAlertsBar, DeliveryAlertsList } from '@/components/DeliveryAler
 import { OfflineBanner } from '@/components/OfflineBanner';
 import { SearchDialog } from '@/components/SearchDialog';
 import { StepUpProvider } from '@/components/StepUp';
+import { TeamNewsOrder } from '@/components/TeamNewsOrder';
 import { useDeliveryAlerts } from '@/components/useDeliveryAlerts';
+import { useTeamNews } from '@/components/useTeamNews';
 import { api } from '@/lib/api';
 import { getStoredUser, hasAdminAccess, isFullAdmin } from '@/lib/auth-storage';
 import { seesDeliveryAlerts } from '@/lib/delivery-alerts';
 import { isSearchShortcut, shortcutFor } from '@/lib/search';
 import { signOut } from '@/lib/session';
+import { TEAM_NEWS_NOTE, teamNotices } from '@/lib/team-news';
 import { icon, logo } from '@/components/brand';
 import {
   NO_COUNTS,
@@ -60,9 +63,15 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const closeSearch = useCallback(() => setSearchOpen(false), []);
   // FEAT-049: the delivery alerts, on every page — administrators and support.
   const [userId, setUserId] = useState<string | null>(null);
-  const alerts = useDeliveryAlerts(checked && seesDeliveryAlerts(account) ? userId : null);
+  const watcher = checked && seesDeliveryAlerts(account) ? userId : null;
+  // FEAT-051 (SPEC-051-09): the bell, for the same people, on the same connection.
+  const { news, alerted, received, read: readNews } = useTeamNews(watcher);
+  const alerts = useDeliveryAlerts(watcher, received);
   const [alertsOpen, setAlertsOpen] = useState(false);
   const closeAlerts = useCallback(() => setAlertsOpen(false), []);
+  useEffect(() => alerted(alerts.alerts), [alerted, alerts.alerts]);
+  const [newsOrder, setNewsOrder] = useState<{ id: string; code: string } | null>(null);
+  const closeNewsOrder = useCallback(() => setNewsOrder(null), []);
 
   useEffect(() => {
     const user = getStoredUser();
@@ -122,6 +131,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   useEffect(() => {
     setSearchOpen(false);
     setAlertsOpen(false);
+    setNewsOrder(null);
   }, [pathname]);
 
   // SPEC-047-05 R1: the shortcut from any page, even in a field; on the open search it closes it;
@@ -167,12 +177,28 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             }
           : undefined
       }
+      bell={
+        watcher
+          ? {
+              notices: teamNotices(news, alerts.now, setNewsOrder),
+              note: TEAM_NEWS_NOTE,
+              onRead: () => readNews(),
+            }
+          : undefined
+      }
       // FEAT-047 (SPEC-047-06): « Vous êtes hors connexion » at the top of every page, in view.
       // FEAT-049 (SPEC-049-03 R1): under it, the delivery alerts.
       banner={
         <>
           <OfflineBanner />
-          <DeliveryAlertsBar alerts={alerts} onOpen={() => setAlertsOpen(true)} />
+          <DeliveryAlertsBar
+            alerts={alerts}
+            onOpen={() => {
+              setAlertsOpen(true);
+              // Seen there: the bell does not count them again.
+              readNews(alerts.alerts.map((alert) => alert.key));
+            }}
+          />
         </>
       }
     >
@@ -181,6 +207,15 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           <AdminCountsProvider value={shared}>{children}</AdminCountsProvider>
           {alertsOpen && (
             <DeliveryAlertsList alerts={alerts} fullAdmin={canSearch} onClose={closeAlerts} />
+          )}
+          {newsOrder && (
+            <TeamNewsOrder
+              key={newsOrder.id}
+              order={newsOrder}
+              fullAdmin={canSearch}
+              onClose={closeNewsOrder}
+              onCancelled={alerts.refresh}
+            />
           )}
         </StepUpProvider>
       </Container>

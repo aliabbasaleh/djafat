@@ -7,7 +7,7 @@ import {
   type CourierVehicle,
   type MobileMoneyProvider,
 } from '@djafat/core';
-import { ApiClientError, type CourierApplication } from '@djafat/sdk';
+import { ApiClientError, refusalText, type CourierApplication } from '@djafat/sdk';
 import type { IconName } from '@djafat/tokens/icons';
 
 /**
@@ -127,6 +127,8 @@ export function itemState(done: boolean): { icon: IconName; words: 'Fait' | 'À 
   return done ? { icon: 'circle-check', words: 'Fait' } : { icon: 'circle', words: 'À faire' };
 }
 
+const UNKNOWN_FAILURE = 'Une erreur est survenue : réessayez.';
+
 /** What a refused change means for the courier, in their words. */
 export function applicationErrorMessage(err: unknown): string {
   if (err instanceof ApiClientError) {
@@ -145,10 +147,11 @@ export function applicationErrorMessage(err: unknown): string {
       case 'NETWORK':
         return 'Pas de connexion : réessayez dans un instant.';
       default:
-        return err.message;
+        // FEAT-051 (SPEC-051-06): the API's own words when they are French, else the code's.
+        return refusalText(err, UNKNOWN_FAILURE);
     }
   }
-  return 'Une erreur est survenue : réessayez.';
+  return UNKNOWN_FAILURE;
 }
 
 function validationMessage(err: ApiClientError): string | null {

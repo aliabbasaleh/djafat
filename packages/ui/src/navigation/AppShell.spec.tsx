@@ -376,3 +376,83 @@ describe('AppShell — la recherche et la bannière de la console admin (FEAT-04
     expect(main.firstElementChild).toHaveTextContent('Contenu de la page');
   });
 });
+
+// FEAT-051 — docs/features/FEAT-051-finir-le-front-avant-les-essais (SPEC-051-04 R5).
+describe('AppShell — la cloche des consoles (FEAT-051)', () => {
+  const NOTICES: NonNullable<AppShellProps['bell']>['notices'] = [
+    {
+      id: 'a',
+      icon: 'circle-x',
+      tone: 'danger',
+      title: 'Commande DJF-1042 annulée',
+      detail: '2 × Poulet braisé',
+      when: 'il y a 2 min',
+      unread: true,
+    },
+    {
+      id: 'b',
+      icon: 'bike',
+      title: 'Commande DJF-1040 : livreur trouvé',
+      when: 'il y a 20 min',
+      unread: false,
+      onOpen: vi.fn(),
+    },
+  ];
+
+  it('SPEC-051-04-SC05 — une cloche dans la barre du haut et dans la colonne, avec le nombre de non lues ; aucune sans `bell`', () => {
+    shell({ bell: { notices: NOTICES, onRead: vi.fn() } });
+    const name = 'Notifications, 1 non lue';
+    const top = within(screen.getByRole('banner')).getByRole('button', { name });
+    expect(top).toHaveAttribute('aria-haspopup', 'dialog');
+    expect(within(side().closest('aside')!).getByRole('button', { name })).toBeInTheDocument();
+  });
+
+  it('SPEC-051-04-SC05, SPEC-047-05-SC01 — avec une loupe, la cloche vient avant elle : la loupe reste au bord droit', () => {
+    shell({ bell: { notices: NOTICES, onRead: vi.fn() }, search: { onOpen: vi.fn() } });
+    const names = within(screen.getByRole('banner'))
+      .getAllByRole('button')
+      .map((button) => button.getAttribute('aria-label'));
+    expect(names.slice(-2)).toEqual(['Notifications, 1 non lue', 'Rechercher']);
+  });
+
+  it('SPEC-051-04-SC05 — sans `bell`, aucune cloche', () => {
+    shell();
+    expect(screen.queryByRole('button', { name: /Notifications/ })).toBeNull();
+  });
+
+  it('SPEC-051-04-SC06 — le panneau : chaque ligne, ce qui n’est pas lu ; fermé, tout est lu', async () => {
+    const onRead = vi.fn();
+    shell({ bell: { notices: NOTICES, note: 'Gardées 24 h.', onRead } });
+    await userEvent.click(
+      within(screen.getByRole('banner')).getByRole('button', { name: /Notifications/ }),
+    );
+    const panel = screen.getByRole('dialog', { name: 'Notifications' });
+    expect(within(panel).getByText('2 × Poulet braisé')).toBeInTheDocument();
+    expect(within(panel).getAllByText(', non lue')).toHaveLength(1);
+    expect(within(panel).getByText('Gardées 24 h.')).toBeInTheDocument();
+    expect(onRead).not.toHaveBeenCalled();
+    await userEvent.keyboard('{Escape}');
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(onRead).toHaveBeenCalledTimes(1);
+  });
+
+  it('SPEC-051-04-SC06 — une ligne qui mène quelque part ferme le panneau, puis ouvre', async () => {
+    const onRead = vi.fn();
+    shell({ bell: { notices: NOTICES, onRead } });
+    await userEvent.click(
+      within(screen.getByRole('banner')).getByRole('button', { name: /Notifications/ }),
+    );
+    await userEvent.click(screen.getByRole('button', { name: /livreur trouvé/ }));
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(onRead).toHaveBeenCalledTimes(1);
+    expect(NOTICES[1]!.onOpen).toHaveBeenCalledTimes(1);
+  });
+
+  it('SPEC-051-04-SC06 — rien à montrer : c’est dit', async () => {
+    shell({ bell: { notices: [], onRead: vi.fn() } });
+    await userEvent.click(
+      within(screen.getByRole('banner')).getByRole('button', { name: 'Notifications' }),
+    );
+    expect(screen.getByText('Aucune notification pour le moment.')).toBeInTheDocument();
+  });
+});

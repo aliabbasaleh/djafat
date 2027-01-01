@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ApiClientError, type AdminOrderSummary, type Order } from '@djafat/sdk';
+import type { AdminOrderSummary, Order } from '@djafat/sdk';
 import { Badge, Heading, Skeleton, Stack, Text, WIDE_QUERY, cx, useMediaQuery } from '@djafat/ui';
 import { Alert, Button, Drawer, Textarea } from '@/components/ui-client';
 import { OrderAddress, OrderHistory, OrderPayments } from '@/components/OrderSections';
@@ -12,6 +12,7 @@ import { cancelReasonProblem, cancelledMessage, orderDetail, type Person } from 
 import { orderReader, type OrderRead, type PaymentsRead } from '@/lib/order-reading';
 import { readPerson } from '@/lib/people';
 import styles from './OrderPanel.module.css';
+import { adminRefusal } from '@/lib/refusals';
 
 type Loaded =
   | { readonly kind: 'loading' }
@@ -44,8 +45,10 @@ export function OrderPanel({
   onClose,
   onCancelled,
 }: {
-  summary: AdminOrderSummary;
-  restaurant: string;
+  /** FEAT-051: the bell knows no more than an order's id and number. */
+  summary: Pick<AdminOrderSummary, 'id' | 'code'> & Partial<Pick<AdminOrderSummary, 'customerId'>>;
+  /** Its name, or how to find it once the order is read. */
+  restaurant: string | ((restaurantId: string) => string);
   /** Full admins only (the console's rule); the server checks again. */
   canCancelOrders: boolean;
   onClose: () => void;
@@ -69,12 +72,16 @@ export function OrderPanel({
       const mine = ++ticket.current;
       if (!quiet) setLoaded({ kind: 'loading' });
       try {
-        const [read, payments, customer] = await Promise.all([
+        const known = summary.customerId;
+        const [read, payments, person] = await Promise.all([
           reader.order(summary.id),
           reader.payments(summary.id),
-          readPerson(summary.customerId),
+          known === undefined ? null : readPerson(known),
         ]);
-        const courier = await readPerson(read.order.courierId ?? null);
+        const [customer, courier] = await Promise.all([
+          known === undefined ? readPerson(read.order.customerId) : person,
+          readPerson(read.order.courierId ?? null),
+        ]);
         if (mine === ticket.current)
           setLoaded({ kind: 'ready', read, payments, customer, courier });
       } catch {
@@ -103,20 +110,32 @@ export function OrderPanel({
       await load(true);
     } catch (err) {
       if (err instanceof StepUpCancelled) return;
-      setRefusal(err instanceof ApiClientError ? err.message : 'Annulation impossible.');
+      setRefusal(
+        adminRefusal(err, 'Annulation impossible.', {
+          ORDER_INVALID_TRANSITION:
+            'Cette commande ne peut plus être annulée : le livreur l’a déjà prise, ou elle est terminée.',
+        }),
+      );
     } finally {
       setBusy(false);
     }
   }
 
-  const title = `Commande ${summary.code}`;
+  const title = summary.code ? `Commande ${summary.code}` : 'Commande';
   const now = Date.now();
   // Drawn from what was read, with the restaurant's name as it is now (no new reading for it).
   const detail =
     loaded.kind === 'ready'
       ? orderDetail(
           loaded.read.order,
-          { restaurant, customer: loaded.customer, courier: loaded.courier },
+          {
+            restaurant:
+              typeof restaurant === 'string'
+                ? restaurant
+                : restaurant(loaded.read.order.restaurantId),
+            customer: loaded.customer,
+            courier: loaded.courier,
+          },
           now,
         )
       : null;

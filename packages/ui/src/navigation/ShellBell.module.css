@@ -1,0 +1,169 @@
+/* FEAT-051 (SPEC-051-04 R5): the bell of a console — at the end of the top bar under 905 px, before
+   the magnifier when there is one; a row of the side column from 905 px, an icon in its narrow form —
+   and the list of its panel. */
+.top {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  margin-inline-end: calc(var(--djafat-space-2) * -1px);
+  border: none;
+  border-radius: calc(var(--djafat-radius-md) * 1px);
+  background: transparent;
+  color: var(--djafat-color-text-primary);
+  cursor: pointer;
+}
+.side {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: none;
+  min-height: 40px;
+  margin: 0 calc(var(--djafat-space-3) * 1px) calc(var(--djafat-space-2) * 1px);
+  padding: 0 10px;
+  border: 1px solid var(--djafat-color-border-default);
+  border-radius: calc(var(--djafat-radius-md) * 1px);
+  background: var(--djafat-color-bg-surface);
+  color: var(--djafat-color-text-secondary);
+  font: inherit;
+  font-size: calc(var(--djafat-type-size-small) * 1px + 1px);
+  text-align: start;
+  cursor: pointer;
+}
+.top:hover,
+.side:hover,
+.press:hover {
+  background: var(--djafat-color-bg-surface-hover);
+}
+.top:focus-visible,
+.side:focus-visible,
+.press:focus-visible {
+  outline: 3px solid var(--djafat-color-focus-ring);
+  outline-offset: 2px;
+}
+.label {
+  flex: 1;
+  min-width: 0;
+}
+.badge {
+  flex: none;
+  min-width: 20px;
+  padding: 0 6px;
+  border-radius: calc(var(--djafat-radius-pill) * 1px);
+  background: var(--djafat-color-brand-primary);
+  color: var(--djafat-color-brand-on-primary);
+  font-size: calc(var(--djafat-type-size-caption) * 1px);
+  font-weight: var(--djafat-type-weight-extrabold);
+  line-height: 20px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+/* On the icon's corner, with a white ring, like the tabs' counters. */
+.top .badge {
+  position: absolute;
+  top: 2px;
+  inset-inline-start: 50%;
+  padding: 0 5px;
+  border: 2px solid var(--djafat-color-bg-surface);
+  line-height: 16px;
+}
+
+@media (pointer: coarse) {
+  .side {
+    min-height: 44px;
+  }
+}
+/* The narrow column: the icon alone, its name stays « Notifications ». */
+@media (min-width: 905px) and (max-width: 1239px) {
+  [data-mid='rail'] > .side {
+    justify-content: center;
+    width: 44px;
+    min-height: 44px;
+    margin: 0 auto calc(var(--djafat-space-2) * 1px);
+    padding: 0;
+  }
+  [data-mid='rail'] > .side .label {
+    display: none;
+  }
+  [data-mid='rail'] > .side .badge {
+    position: absolute;
+    top: 0;
+    inset-inline-start: 50%;
+    padding: 0 5px;
+    border: 2px solid var(--djafat-color-bg-surface);
+    line-height: 16px;
+  }
+}
+
+/* ---- the panel ---- */
+.list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.list li + li {
+  border-top: 1px solid var(--djafat-color-border-default);
+}
+.line {
+  display: flex;
+  align-items: flex-start;
+  gap: calc(var(--djafat-space-3) * 1px);
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 44px;
+  padding: calc(var(--djafat-space-3) * 1px) 0;
+  color: var(--djafat-color-text-primary);
+  text-align: start;
+}
+.press {
+  border: none;
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+}
+.icon {
+  display: inline-flex;
+  flex: none;
+  color: var(--djafat-color-text-secondary);
+}
+.icon.danger {
+  color: var(--djafat-color-state-danger);
+}
+.icon.warning {
+  color: var(--djafat-color-state-warning);
+}
+.text {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.text span {
+  color: var(--djafat-color-text-secondary);
+}
+.text small {
+  color: var(--djafat-color-text-muted);
+  font-size: calc(var(--djafat-type-size-small) * 1px);
+}
+.dot {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  margin-top: 6px;
+  border-radius: 50%;
+  background: var(--djafat-color-brand-primary);
+}
+.empty,
+.note {
+  margin: 0;
+  color: var(--djafat-color-text-secondary);
+}
+.note {
+  margin-top: calc(var(--djafat-space-4) * 1px);
+  font-size: calc(var(--djafat-type-size-small) * 1px);
+}

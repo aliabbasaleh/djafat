@@ -92,14 +92,19 @@
   height: 24px;
   background: var(--djafat-color-border-default);
 }
+/* FEAT-051: the bell takes its place beside the state; a restaurant's name then takes two lines
+   before it is cut. */
 .topTitle {
   flex: 1;
   min-width: 0;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
   font-size: calc(var(--djafat-type-size-body) * 1px);
   font-weight: var(--djafat-type-weight-bold);
+  line-height: 1.2;
 }
 @media (max-width: 359px) {
   .topBar {

@@ -128,12 +128,17 @@ export function alertAnnouncement(alert: DeliveryAlert): string {
   return `${alertOrder(alert)} : ${alert.kind === 'failed' ? 'livraison échouée' : 'pas de livreur'}`;
 }
 
+/** « à 14:05 » today in N'Djamena, else « le 11 déc., 17:56 ». */
+export function momentWords(at: number, nowMs: number): string {
+  const time = orderTime(new Date(at).toISOString(), nowMs);
+  return time.includes(',') ? `le ${time}` : `à ${time}`;
+}
+
 /** SPEC-049-03 R3: « depuis 7 min » for a wait, « à 14:05 » or « le 11 déc., 17:56 » for a failure. */
 export function alertWhen(alert: DeliveryAlert, nowMs: number): string {
-  const iso = new Date(alert.since).toISOString();
-  if (alert.kind === 'no-courier') return sinceWords(iso, nowMs);
-  const time = orderTime(iso, nowMs);
-  return time.includes(',') ? `le ${time}` : `à ${time}`;
+  return alert.kind === 'no-courier'
+    ? sinceWords(new Date(alert.since).toISOString(), nowMs)
+    : momentWords(alert.since, nowMs);
 }
 
 /** SPEC-049-03 R2: the bar's words; null without an alert (no bar). */

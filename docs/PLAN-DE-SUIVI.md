@@ -42,14 +42,14 @@ A-03 (règles du contrat API).
 
 ## 1. Où on en est
 
-| Portail                 | Fait                                                                                                                                                                                                           | Reste surtout                                                                                        |
-| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| Site client             | Prêt pour le pilote : recherche, restaurants, plats, panier sans compte, commande en une page (espèces ou mobile money), « Mes commandes » avec suivi et code, compte, adresses, toutes les connexions         | Essai sur de vrais téléphones, textes légaux définitifs                                              |
-| Console restaurant      | Prête : inscription en 5 étapes, tableau des commandes (sonnerie, refus, pause), menu avec photos et options, horaires, historique, relevé, papiers                                                            | Essai dans un vrai restaurant ; options, versements, notifications (backend)                         |
-| Console admin           | Prête pour le quotidien : accueil, commandes, demandes, livreurs, utilisateurs, remboursements, versements, finance (lecture), quartiers, commande par téléphone, événements bloqués, « Paramètres » en partie | Les écrans de l'argent (reçus mobile money, espèces des livreurs, téléphones SMS) ; infos du support |
-| Application livreur     | Prête : inscription dans l'application, dossier, « En ligne » écran allumé, offre qui sonne, bannière sans réseau, livraison pas à pas avec carte et code, gains, retraits                                     | Nouvelle construction et essai sur de vrais téléphones, espèces, montant à encaisser (backend)       |
-| Application client Expo | 6 écrans de base                                                                                                                                                                                               | Phase 7, après le pilote                                                                             |
-| Serveur                 | En ligne sur djafat.com ; mis à jour le 12 déc. au soir (routes de la 0.38.0 présentes, page « Événements bloqués » de la 0.40.0 absente) ; état non revérifié depuis                                          | Déployer `main` (A-02), copie externe (A-01, B-89), surveillance (B-02), production réelle (B-90)    |
+| Portail                 | Fait                                                                                                                                                                                                                                                            | Reste surtout                                                                                     |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| Site client             | Prêt pour le pilote : recherche, restaurants, plats, panier sans compte, commande en une page (espèces ou mobile money), « Mes commandes » avec suivi et code, compte, adresses, toutes les connexions                                                          | Essai sur de vrais téléphones, textes légaux définitifs                                           |
+| Console restaurant      | Prête : inscription en 5 étapes, tableau des commandes (sonnerie, refus, pause), menu avec photos et options, horaires, historique, relevé, papiers                                                                                                             | Essai dans un vrai restaurant ; options, versements (backend)                                     |
+| Console admin           | Prête pour le quotidien : accueil, commandes, demandes, livreurs, utilisateurs, remboursements, versements, finance (soldes, reçus, relevés des opérateurs), alertes et cloche, quartiers, commande par téléphone, événements bloqués, « Paramètres » en partie | Le paiement, l'adresse et le livreur d'une commande (B-20, B-22) ; infos du support               |
+| Application livreur     | Prête : inscription dans l'application, dossier, « En ligne » écran allumé, offre qui sonne, bannière sans réseau, livraison pas à pas avec carte, code et montant à encaisser, gains, retraits                                                                 | Nouvelle construction et essai sur de vrais téléphones ; où envoyer ses espèces (B-15)            |
+| Application client Expo | 6 écrans de base                                                                                                                                                                                                                                                | Phase 7, après le pilote                                                                          |
+| Serveur                 | En ligne sur djafat.com ; mis à jour le 12 déc. au soir (routes de la 0.38.0 présentes, page « Événements bloqués » de la 0.40.0 absente) ; état non revérifié depuis                                                                                           | Déployer `main` (A-02), copie externe (A-01, B-89), surveillance (B-02), production réelle (B-90) |
 
 ## 1 bis. Revue CTO du 23 déc. 2026 — ce qui bloque le lancement commercial
 
@@ -154,13 +154,13 @@ ou le moyen de paiement concerné reste fermé.
 Rien de neuf ici : un renvoi vers ce qui précède. Un point n'est « prêt » que s'il est coché **et** vérifié (§ « Comment
 se servir de ce fichier ») ; sinon il reste NON TESTÉ ou BLOQUÉ.
 
-| Classe                             | Quoi                                                                                                                                                                                                                             |
-| ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **P0 bloquants**                   | B-88 (échec après récupération), B-60 (code bloqué), B-65 (espèces), A-01 + B-89 + B-02 (copie hors serveur, clés, restauration), B-90 + A-02 (démo → production), B-10 + F-53 (PR #61), B-20 + F-38 (PR #67), B-33 / A-10, F-20 |
-| **P1 reportables, sous condition** | B-91 (P0 si paiement d'avance), B-12 (le `courierId` : à faire avec B-88), B-11, B-61, F-55, F-84 ; F-11 et F-82 ne retardent aucun P0 (règle 7)                                                                                 |
-| **P2 différables**                 | B-67 (E13 à E16), F-45 (hors le sous-ensemble d'alertes de la règle 7)                                                                                                                                                           |
-| **Décisions du dirigeant**         | A-15, A-16, A-17, A-18, A-10, A-09 ; A-01 (compte Oracle) ; A-19 (procédure)                                                                                                                                                     |
-| **Non fait, non daté**             | Aucun essai de bout en bout en espèces ou en mobile money n'a été rejoué ; aucun accès au serveur de production n'a servi à cette revue                                                                                          |
+| Classe                             | Quoi                                                                                                                                                                                                                                             |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **P0 bloquants**                   | B-88 (échec après récupération), B-60 (code bloqué), B-65 (espèces), A-01 + B-89 + B-02 (copie hors serveur, clés, restauration), B-90 + A-02 (démo → production), B-10 (PR #61, fusionnée ; F-53 fait), B-20 + F-38 (PR #67), B-33 / A-10, F-20 |
+| **P1 reportables, sous condition** | B-91 (P0 si paiement d'avance), B-12 (le `courierId` : à faire avec B-88), B-11, B-61, F-55, F-84 ; F-11 et F-82 ne retardent aucun P0 (règle 7)                                                                                                 |
+| **P2 différables**                 | B-67 (E13 à E16) (F-45 : fait, 0.59.0)                                                                                                                                                                                                           |
+| **Décisions du dirigeant**         | A-15, A-16, A-17, A-18, A-10, A-09 ; A-01 (compte Oracle) ; A-19 (procédure)                                                                                                                                                                     |
+| **Non fait, non daté**             | Aucun essai de bout en bout en espèces ou en mobile money n'a été rejoué ; aucun accès au serveur de production n'a servi à cette revue                                                                                                          |
 
 ### Décisions attendues du dirigeant
 
@@ -233,7 +233,9 @@ nouvel écran ajoute sa fonction au SDK (`packages/sdk`) : jamais d'appel direct
   - [ ] **F-09** (P1) Les opérateurs mobile money et les espèces permises, affichés avant « Commander ».
         Attend B-43.
   - [ ] **F-10** (P1) Une note pour le livreur au moment de commander. Attend B-45.
-  - [ ] **F-11** (P1) La notification « Le livreur est parti avec votre commande ». Attend B-46.
+  - [x] **F-11** (P1) La notification « Le livreur est parti avec votre commande ». **Fait (FEAT-051, 0.59.0) :** un
+        message, une fois, sur n'importe quelle page du site, avec « Suivre ». Le site fermé, rien ne part (B-46,
+        temps réel seulement).
   - [ ] **F-12** (P1) Le contact du support DJAFAT pris de l'API (page Contact, ligne d'aide).
         Attend B-49.
   - [ ] **F-13** (P2) L'heure d'arrivée estimée sur la page de la commande. Attend B-42.
@@ -247,7 +249,10 @@ nouvel écran ajoute sa fonction au SDK (`packages/sdk`) : jamais d'appel direct
 
 - [ ] **F-20** (P0) Essayer la console dans un vrai restaurant, sur le téléphone ou la tablette qu'il
       utilisera : sonnerie (le son s'active au premier toucher), refus, pause, menu, photo d'un plat.
-- [ ] **F-21** (P1) Les notifications du restaurant (cloche). Attend B-30.
+- [x] **F-21** (P1) Les notifications du restaurant (cloche). **Fait (FEAT-051, 0.59.0) :** une commande annulée par
+      l'équipe ou le client est dite en haut de chaque page, avec un son, jusqu'à « Vu » ; la cloche garde 24 heures
+      les annulations, le livreur trouvé et la commande partie. Le serveur ne garde rien (B-30, temps réel seulement) :
+      la console compare ses lectures, et garde les nouvelles sur l'appareil.
 - [ ] **F-22** (P1) Changer, ajouter ou retirer une option dans un groupe existant. Attend B-31. Les
       fonctions du SDK arrivent avec la PR #58 (`addOption`, `updateOption`, `disableOptionGroup`,
       `enableOptionGroup`).
@@ -298,8 +303,10 @@ Nouveaux écrans, routes déjà là :
       rôles finance et admin). Attend B-22 : le panneau d'une commande n'a pas le numéro du paiement à rembourser
       (FEAT-047, 27 déc.). Depuis la 0.57.0 (FEAT-050), le panneau lit les paiements, sans bouton : à vérifier
       avant, `POST /payments/:id/refund` refuse les portefeuilles marchands (`refund: false`, réponse 409).
-- [ ] **F-35** (P2) Saisir le relevé d'un opérateur dans Finance (`POST /admin/settlements` : ce que
-      l'opérateur dit avoir versé sur une période, comparé au grand livre).
+- [x] **F-35** (P2) Saisir le relevé d'un opérateur dans Finance (`POST /admin/settlements` : ce que
+      l'opérateur dit avoir versé sur une période, comparé au grand livre). **Fait (FEAT-051, 0.59.0) :** « Saisir un
+      relevé », le net calculé, « Écart à vérifier » quand il n'est pas le net attendu. Le grand livre ne distingue pas
+      les opérateurs : son solde est donné en aide, la personne écrit ce qu'elle attend.
 - [x] **F-36** (P2) Désactiver sa double authentification et « Se déconnecter de tous les appareils »
       (`POST /auth/mfa/disable`, `POST /auth/logout-all`). **Fait (FEAT-047, 0.54.0)** : « Sécurité » ouverte à
       toute l'équipe ; « Vos sessions » et « Se déconnecter de tous les appareils », confirmé, ramène à la connexion
@@ -333,13 +340,15 @@ Nouveaux écrans, routes déjà là :
 - [ ] **F-43** (P2) L'Accueil lit ses nombres et les chiffres du jour en une demande chacun (aujourd'hui
       jusqu'à dix pages de commandes). Attend B-24.
 - [ ] **F-44** (P2) Relancer un événement bloqué depuis sa page. Attend B-25.
-- [ ] **F-45** (P2) Les notifications de l'équipe (cloche). Attend B-27. **Revue du 23 déc. :** ne retarde aucun
+- [x] **F-45** (P2) Les notifications de l'équipe (cloche). **Revue du 23 déc. :** ne retarde aucun
       P0. **Le sous-ensemble mis à part est fait (FEAT-049, 0.56.0, demandé par l'utilisateur le 27 déc.) :** pour les
       administrateurs et le support, une barre en haut de chaque page de la console, avec un son que chacun peut
       couper, pour une commande « Prête » depuis 5 minutes sans livreur et pour une livraison échouée, gardée jusqu'à
       « Vu ». Ses limites : il faut une page de la console ouverte au moment de l'échec ; la console trouve elle-même
       les commandes sans livreur, car le serveur n'envoie presque jamais `delivery.searching_no_courier` (B-99).
-      Reste la cloche.
+      **La cloche est faite (FEAT-051, 0.59.0) :** ces alertes, et « Paiement à vérifier » (`payment.needs_review`, que
+      rien ne montrait), gardées 24 heures sur l'ordinateur ; une ligne ouvre la commande. Le serveur ne garde rien
+      (B-27, temps réel seulement) : un événement reçu console fermée n'y paraît pas.
 - [ ] **F-84** (P1) Résoudre depuis le panneau d'une commande les deux impasses de la livraison : une livraison
       échouée ou annulée après la récupération (annuler avec un motif et la double authentification, voir l'issue
       et le remboursement) et un code de livraison bloqué ou expiré (réémettre le code ou terminer la livraison).
@@ -359,7 +368,10 @@ Nouveaux écrans, routes déjà là :
 - [x] **F-52** (P1) Dire en français, à partir de leur code, les erreurs que le serveur envoie encore en
       anglais (`DELIVERY_INVALID_STATE`, « Cannot go offline with an active delivery… »). Aucun travail
       côté serveur. **Fait (0.42.1, 13 déc.)** : « En ligne », « Retirer maintenant » et le numéro Mobile Money disent les refus en français à partir de leur code (`lib/errors.ts`, 3 tests) ; l'écran empêche déjà ces cas, ils n'arrivent qu'en concurrence.
-- [ ] **F-53** (P0) Le montant à encaisser chez le client, dans la course. Attend B-10. Le champ arrive avec la PR #61 (`amountToCollect`).
+- [x] **F-53** (P0) Le montant à encaisser chez le client, dans la course (`amountToCollect`, B-10, PR #61). **Fait
+      (FEAT-051, 0.59.0) :** le montant au-dessus du grand bouton, ou « Déjà payé », « Paiement par transfert annoncé »,
+      « Montant à vérifier » avec « Appeler DJAFAT ». Vérifié dans Chrome (application web), sur le vrai serveur du banc ;
+      dans l'application Android avec F-50.
 - [ ] **F-54** (P1) Signaler un problème avant la récupération ; « Je suis au restaurant » enregistré sur
       le serveur. Attend B-11.
 - [ ] **F-55** (P1) Revenir tout de suite à l'attente quand une offre expire. Attend B-12.
@@ -508,9 +520,9 @@ Nouveaux écrans, routes déjà là :
 
 ### 2.7 Le frontend par objectif
 
-- **Démarrer le pilote (P0) :** F-01, F-02, F-03, F-20, F-38, F-50, F-53 (faits : F-30, F-31, F-51).
-- **L'argent juste (espèces et mobile money) :** F-53, F-47, F-59, F-23, F-34, F-35, F-46 (faits : F-30,
-  F-31, F-51).
+- **Démarrer le pilote (P0) :** F-01, F-02, F-03, F-20, F-38, F-50 (faits : F-30, F-31, F-51, F-53).
+- **L'argent juste (espèces et mobile money) :** F-47, F-59, F-23, F-34, F-46 (faits : F-30,
+  F-31, F-35, F-51, F-53).
 - **Le support pendant le pilote :** F-38, F-39, F-40, F-41, F-84, F-32.
 - **Chaque portail chez lui (connexion et inscription à son adresse) :** F-86, F-87, F-88 (tous faits).
 - **La qualité :** F-02, F-04, F-70, F-71, F-72, F-75, F-76, F-77, F-78, F-79, F-80, F-81 (faits : F-02, F-04, F-70,
@@ -930,6 +942,12 @@ Détails, preuves et correction attendue : [`docs_2/FINDINGS.md`](../docs_2/FIND
       `PHONE_NOT_CONFIRMED`. Repassés seuls, les essais d'intégration passent tous (16 fichiers, 163 essais). À
       faire : tirer hors des numéros fixes (par exemple à partir de 66 10 00 00), ou les exclure. Ni ces fichiers ni
       le serveur ne changent dans FEAT-046.
+- [ ] **B-104** (P1) Donner le numéro d'appel de DJAFAT à la console restaurant et à l'application livreur en production
+      (FEAT-051, 0.59.0). Dans `infra/deploy/docker-compose.prod.yml`, seul le service `web` reçoit
+      `NEXT_PUBLIC_DJAFAT_CALL_NUMBER`. À ajouter : `NEXT_PUBLIC_DJAFAT_CALL_NUMBER: ${DJAFAT_CALL_NUMBER:-}` dans les `args`
+      de `restaurant`, `EXPO_PUBLIC_DJAFAT_CALL_NUMBER: ${DJAFAT_CALL_NUMBER:-}` dans ceux de `caddy`, et l'`ARG`
+      correspondant dans `infra/deploy/caddy.Dockerfile` (`next.Dockerfile` l'a déjà pour le site). Sans cela, rien ne
+      casse : « Appeler DJAFAT » appelle le numéro des commandes.
 
 ## 4. Le reste — ni frontend ni backend
 

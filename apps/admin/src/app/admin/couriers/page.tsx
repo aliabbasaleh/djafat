@@ -24,6 +24,7 @@ import { readPerson } from '@/lib/people';
 import { phoneText } from '@/lib/settings';
 import styles from '@/components/ListPage.module.css';
 import cashStyles from './page.module.css';
+import { adminRefusal } from '@/lib/refusals';
 
 type LoadState = 'loading' | 'ready' | 'error';
 const LIMIT = 20;
@@ -109,7 +110,7 @@ export default function AdminCouriersPage() {
       else await api.admin.couriers.reinstate(c.userId);
       await load(page, statusFilter);
     } catch (err) {
-      setActionError(err instanceof ApiClientError ? err.message : 'Action impossible.');
+      setActionError(adminRefusal(err, 'Action impossible.'));
     } finally {
       setBusyId(null);
     }

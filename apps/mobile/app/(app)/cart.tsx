@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'expo-router';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { tokens } from '@djafat/tokens';
-import { ApiClientError, type Address, type Cart, type CartQuote } from '@djafat/sdk';
+import { ApiClientError, refusalText, type Address, type Cart, type CartQuote } from '@djafat/sdk';
 import { Screen } from '../../components/Screen';
 import { Button } from '../../components/Button';
 import { Stepper } from '../../components/Stepper';
@@ -44,9 +44,7 @@ export default function CartScreen() {
           setQuoteError(null);
         } catch (err) {
           setQuote(null);
-          setQuoteError(
-            err instanceof ApiClientError ? err.message : 'Impossible de calculer le total.',
-          );
+          setQuoteError(refusalText(err, 'Impossible de calculer le total.'));
         }
       } else {
         setQuote(null);

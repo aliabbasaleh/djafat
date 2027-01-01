@@ -1,32 +1,38 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'expo-router';
-import { Linking, Platform, StyleSheet, Text, View } from 'react-native';
+import { AppState, Linking, StyleSheet, Text, View } from 'react-native';
 import { tokens } from '@djafat/tokens';
-import type { Delivery } from '@djafat/sdk';
+import type { CourierVoiceNote, Delivery } from '@djafat/sdk';
 import { ApiClientError, whatsappNumberText } from '@djafat/sdk';
 import { Screen } from '../../components/Screen';
 import { BigButton } from '../../components/BigButton';
 import { CodeBoxes } from '../../components/CodeBoxes';
+import { CollectBox } from '../../components/CollectBox';
+import { ContactDjafat } from '../../components/ContactDjafat';
 import { DeliveryMap } from '../../components/DeliveryMap';
 import { ProblemSheet } from '../../components/ProblemSheet';
 import { IconText } from '../../components/IconText';
 import { StepBar } from '../../components/StepBar';
 import { api } from '../../lib/api';
 import { useAuth } from '../../lib/auth-context';
+import { COLLECT_FIRST_RETRY_MS, COLLECT_REFRESH_MS, collectOf } from '../../lib/collect';
 import { inProgress } from '../../lib/home';
 import { useLastPosition } from '../../lib/location';
 import { newIdempotencyKey } from '../../lib/idempotency';
 import { mapPoints } from '../../lib/map';
+import { NOTE_TEXT } from '../../lib/note-playback';
 import { canDeclareFailure } from '../../lib/problems';
 import {
   arrivalsOf,
   codeComplete,
   deliverErrorMessage,
+  needsDjafat,
   NO_ARRIVAL,
   rememberArrival,
   stepView,
   type Arrivals,
 } from '../../lib/steps';
+import { playNote } from '../../lib/voice-note';
 
 type LoadState = 'loading' | 'ready' | 'error' | 'none';
 
@@ -34,9 +40,10 @@ type LoadState = 'loading' | 'ready' | 'error' | 'none';
  * The delivery in progress (Bloc 11, docs/04 §4.7), one step at a time (FEAT-033, SPEC-033-04):
  * go to the restaurant → collect the order → go to the customer → hand it over with the 4-digit
  * code the customer reads out. Each step shows the map, the stop in progress (its name, address,
- * a call button, the door hint and the voice note at the customer's), and one big action; « Je
- * suis au restaurant » and « Je suis arrivé » are kept by the phone (FEAT-033-Q14). The position
- * is reported by `CourierLiveProvider` while the courier is `busy` — see `lib/location.ts`.
+ * a call button, the door hint and the voice note at the customer's), the money to take at the
+ * door (FEAT-051, SPEC-051-01), and one big action; « Je suis au restaurant » and « Je suis
+ * arrivé » are kept by the phone (FEAT-033-Q14). The position is reported by
+ * `CourierLiveProvider` while the courier is `busy` — see `lib/location.ts`.
  */
 export default function DeliveryScreen() {
   const router = useRouter();
@@ -47,30 +54,67 @@ export default function DeliveryScreen() {
   const [arrivals, setArrivals] = useState<Arrivals>(NO_ARRIVAL);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  /** FEAT-051 (SPEC-051-02 R2): the refusal says « appelez DJAFAT »: the number is beside it. */
+  const [callDjafat, setCallDjafat] = useState(false);
   const [code, setCode] = useState('');
   const [problemOpen, setProblemOpen] = useState(false);
   const [problemError, setProblemError] = useState<string | null>(null);
   const [noteBusy, setNoteBusy] = useState(false);
   const [noteMsg, setNoteMsg] = useState<string | null>(null);
+  /** The note read once: pressed again, it plays at once (and a browser still sees the gesture). */
+  const note = useRef<{ readonly deliveryId: string; readonly sound: CourierVoiceNote } | null>(
+    null,
+  );
 
-  const load = useCallback(async () => {
-    try {
-      const current = inProgress(await api.courier.deliveries.listActive());
-      setDelivery(current);
-      if (current) setArrivals(arrivalsOf(current.id));
-      setState(current ? 'ready' : 'none');
-    } catch (err) {
-      if (err instanceof ApiClientError && err.status === 401) {
-        await signOut();
-        return;
+  /** The last read asked: an older answer arriving after a newer one is dropped (as in `courier-live`). */
+  const lastRead = useRef(0);
+
+  /** `quiet`: what is on screen stays when the read fails (FEAT-051, SPEC-051-01 R3). */
+  const load = useCallback(
+    async (quiet = false) => {
+      const read = ++lastRead.current;
+      try {
+        const current = inProgress(await api.courier.deliveries.listActive());
+        if (read !== lastRead.current) return;
+        setDelivery(current);
+        if (current) setArrivals(arrivalsOf(current.id));
+        setState(current ? 'ready' : 'none');
+      } catch (err) {
+        if (err instanceof ApiClientError && err.status === 401) {
+          await signOut();
+          return;
+        }
+        if (!quiet && read === lastRead.current) setState('error');
       }
-      setState('error');
-    }
-  }, [signOut]);
+    },
+    [signOut],
+  );
 
   useEffect(() => {
     void load();
   }, [load]);
+
+  /**
+   * FEAT-051 (SPEC-051-01 R3): the customer can announce a transfer while the courier is at the
+   * door, DJAFAT can cancel the order, and nothing tells this screen: it reads the delivery again
+   * every 20 s and each time the app is back in front (a call, the map). Just after the acceptance
+   * the order follows a moment later: one more read after 3 s when its money is not known yet.
+   */
+  const shown = state === 'ready' && delivery !== null;
+  const moneyUnknown = delivery !== null && collectOf(delivery, true) === null;
+  useEffect(() => {
+    if (!shown) return;
+    const soon = moneyUnknown ? setTimeout(() => void load(true), COLLECT_FIRST_RETRY_MS) : null;
+    const timer = setInterval(() => void load(true), COLLECT_REFRESH_MS);
+    const back = AppState.addEventListener('change', (now) => {
+      if (now === 'active') void load(true);
+    });
+    return () => {
+      if (soon) clearTimeout(soon);
+      clearInterval(timer);
+      back.remove();
+    };
+  }, [shown, moneyUnknown, load]);
 
   // The position is reported by `CourierLiveProvider` while the server holds the courier `busy`
   // (FEAT-033-Q29), whichever screen is open.
@@ -79,6 +123,7 @@ export default function DeliveryScreen() {
     if (!delivery) return;
     setError(null);
     setArrivals(rememberArrival(delivery.id, where));
+    if (where === 'customer') void load(true);
   }
 
   async function confirmPickup() {
@@ -99,6 +144,7 @@ export default function DeliveryScreen() {
     if (!delivery || !codeComplete(code)) return;
     setBusy(true);
     setError(null);
+    setCallDjafat(false);
     try {
       await api.courier.deliveries.deliver(delivery.id, code, newIdempotencyKey());
       // FEAT-026: back to the tabs left open below (the Accueil), or to them when opened directly.
@@ -106,35 +152,29 @@ export default function DeliveryScreen() {
     } catch (err) {
       // R4: only a refused code says « Code invalide » (too many, no network: their own words).
       setError(deliverErrorMessage(err));
+      setCallDjafat(needsDjafat(err));
     } finally {
       setBusy(false);
     }
   }
 
-  /** FEAT-018 — the customer's ≤ 10 s voice note (« portail bleu après la boutique »). */
+  /** FEAT-018 — the customer's ≤ 10 s voice note (« portail bleu après la boutique »), on a phone too (FEAT-051). */
   async function playVoiceNote() {
     if (!delivery) return;
     setNoteMsg(null);
-    if (Platform.OS !== 'web') {
-      setNoteMsg('La note vocale s’écoute sur la version web de l’application.');
-      return;
-    }
     setNoteBusy(true);
     try {
-      const note = await api.courier.deliveries.getVoiceNote(delivery.id);
-      if (!note) {
-        setNoteMsg('Le client a retiré sa note vocale.');
-        return;
+      if (note.current?.deliveryId !== delivery.id) {
+        const sound = await api.courier.deliveries.getVoiceNote(delivery.id);
+        if (!sound) {
+          setNoteMsg(NOTE_TEXT.removed);
+          return;
+        }
+        note.current = { deliveryId: delivery.id, sound };
       }
-      const AudioCtor = (globalThis as { Audio?: new (src: string) => { play(): Promise<void> } })
-        .Audio;
-      if (!AudioCtor) {
-        setNoteMsg('Lecture audio indisponible sur cet appareil.');
-        return;
-      }
-      await new AudioCtor(`data:${note.mime};base64,${note.dataBase64}`).play();
+      await playNote(note.current.sound);
     } catch {
-      setNoteMsg('Impossible de lire la note vocale — réessayez.');
+      setNoteMsg(NOTE_TEXT.unreadable);
     } finally {
       setNoteBusy(false);
     }
@@ -247,11 +287,14 @@ export default function DeliveryScreen() {
           </View>
         </View>
 
+        {view.collect ? <CollectBox collect={view.collect} /> : null}
+
         {error ? (
           <View style={styles.errorBox} accessibilityRole="alert" aria-live="assertive">
             <Text style={styles.errorText}>{error}</Text>
           </View>
         ) : null}
+        {error && callDjafat ? <ContactDjafat /> : null}
 
         {view.action.kind === 'arrive-restaurant' ? (
           <BigButton label={view.action.label} onPress={() => arrive('restaurant')} />

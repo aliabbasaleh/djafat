@@ -24,6 +24,7 @@ import {
   photoAlt,
   sentOn,
 } from '@/lib/applications';
+import { adminRefusal } from '@/lib/refusals';
 import styles from '@/components/ApplicationDetail.module.css';
 
 type LoadState = 'loading' | 'ready' | 'error' | 'missing';
@@ -93,7 +94,7 @@ export default function CourierApplicationPage() {
       const link = await api.admin.applications.courierPhotoLink(id, kind);
       setPhoto({ kind, url: link.url });
     } catch (err) {
-      setActionError(err instanceof ApiClientError ? err.message : 'Photo introuvable.');
+      setActionError(adminRefusal(err, 'Photo introuvable.'));
     }
   }
 

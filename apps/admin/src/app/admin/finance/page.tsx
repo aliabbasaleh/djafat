@@ -3,38 +3,44 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { ApiClientError, type FinanceBalances, type Settlement } from '@djafat/sdk';
-import { Heading, Text, Stack, ErrorState, Skeleton, Alert, cx } from '@djafat/ui';
+import { Heading, Icon, Text, Stack, ErrorState, Skeleton, Alert, cx } from '@djafat/ui';
 import { Button, Tabs, DataTable } from '@/components/ui-client';
 import { PhonesTab } from '@/components/PhonesTab';
 import { ReceiptsTab } from '@/components/ReceiptsTab';
+import { SettlementForm } from '@/components/SettlementForm';
 import { api } from '@/lib/api';
 import { clearSession } from '@/lib/auth-storage';
 import { formatMoney } from '@/lib/format';
 import { LEDGER_ACCOUNT, PAYMENT_PROVIDER, SETTLEMENT_STATUS, wordsOf } from '@/lib/labels';
+import {
+  expectedWords,
+  settlementPeriod,
+  settlementRecorded,
+  waitingFromOperators,
+} from '@/lib/settlements';
 import { financeTabFromSearch, silentCount, type FinanceTabId } from '@/lib/sms-gateways';
 import styles from './page.module.css';
 
 type LoadState = 'loading' | 'ready' | 'error';
 
-function formatDate(iso: string): string {
-  return new Date(iso).toLocaleDateString('fr-FR', { dateStyle: 'medium' });
-}
-
 /**
- * Read-only financial overview (Bloc 9, docs/30 §finance-admin-ux). No
- * mutation is possible from this page — balances come straight from
- * `LedgerReadService` (never the write engine), and the payout section is
- * explicitly labelled unavailable rather than a non-functional button
- * pretending otherwise (mandate: "NE PAS créer de faux bouton payout").
+ * The balances, from `LedgerReadService` (Bloc 9, docs/30 §finance-admin-ux), and the operators'
+ * statements, which can be recorded here (FEAT-051, F-35). The couriers are paid on their own page
+ * (FEAT-014); the restaurants cannot be paid from the console yet (B-33), and the page says so
+ * instead of showing a button that does nothing.
  */
 function BalancesPanel() {
   const router = useRouter();
   const [state, setState] = useState<LoadState>('loading');
   const [balances, setBalances] = useState<FinanceBalances | null>(null);
   const [settlements, setSettlements] = useState<Settlement[]>([]);
+  // FEAT-051 (SPEC-051-08): « Saisir un relevé », and what is said once it is recorded.
+  const [recording, setRecording] = useState(false);
+  const [recorded, setRecorded] = useState<ReturnType<typeof settlementRecorded> | null>(null);
 
   const load = useCallback(async () => {
-    setState('loading');
+    // Read again after a statement: what is shown stays until the new figures come.
+    setState((s) => (s === 'ready' ? s : 'loading'));
     try {
       const [bal, settle] = await Promise.all([
         api.admin.finance.balances(),
@@ -145,10 +151,29 @@ function BalancesPanel() {
       </div>
 
       <div className={cx(styles['section'])}>
-        <Text weight="bold">Règlements</Text>
+        <div className={cx(styles['top'])}>
+          <div>
+            <Text weight="bold">Règlements des opérateurs</Text>
+            <Text size="small" tone="secondary">
+              Ce que chaque opérateur dit avoir versé à DJAFAT, relevé par relevé.
+            </Text>
+          </div>
+          <Button
+            variant="secondary"
+            onClick={() => {
+              setRecorded(null);
+              setRecording(true);
+            }}
+          >
+            <Icon name="plus" size={20} /> Saisir un relevé
+          </Button>
+        </div>
+        <div aria-live="polite">
+          {recorded && <Alert tone={recorded.tone}>{recorded.text}</Alert>}
+        </div>
         {settlements.length === 0 ? (
           <Text size="small" tone="secondary">
-            Aucun règlement enregistré.
+            Aucun relevé enregistré.
           </Text>
         ) : (
           <DataTable
@@ -159,21 +184,40 @@ function BalancesPanel() {
                 header: 'Opérateur',
                 render: (s) => wordsOf(PAYMENT_PROVIDER, s.providerCode),
               },
-              {
-                header: 'Période',
-                render: (s) => `${formatDate(s.periodStart)} – ${formatDate(s.periodEnd)}`,
-              },
+              { header: 'Période', render: settlementPeriod },
+              { header: 'Encaissé', render: (s) => formatMoney(s.gross) },
+              { header: 'Frais', render: (s) => formatMoney(s.fees) },
               { header: 'Net', render: (s) => formatMoney(s.net) },
-              { header: 'Statut', render: (s) => wordsOf(SETTLEMENT_STATUS, s.status) },
+              {
+                header: 'Statut',
+                render: (s) => {
+                  const expected = expectedWords(s);
+                  const status = wordsOf(SETTLEMENT_STATUS, s.status);
+                  return expected ? `${status} (${expected})` : status;
+                },
+              },
             ]}
           />
         )}
       </div>
 
-      <Alert tone="info" title="Virements">
-        Non disponible dans cette version — le versement réel vers les restaurants et livreurs sera
-        un bloc financier séparé. Le grand livre reste la source de vérité des montants dus.
+      <Alert tone="info" title="Payer les livreurs et les restaurants">
+        Les livreurs se paient dans « Versements livreurs », ouvert aux administrateurs. Payer les
+        restaurants n’est pas encore possible dans la console : « Soldes restaurants » dit ce que
+        DJAFAT leur doit.
       </Alert>
+
+      {recording && (
+        <SettlementForm
+          waiting={waitingFromOperators(balances)}
+          onClose={() => setRecording(false)}
+          onRecorded={(settlement) => {
+            setRecording(false);
+            setRecorded(settlementRecorded(settlement));
+            void load();
+          }}
+        />
+      )}
     </Stack>
   );
 }

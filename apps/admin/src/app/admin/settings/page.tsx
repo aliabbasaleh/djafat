@@ -29,6 +29,7 @@ import {
   OrderRulesEditor,
 } from './SettingsForms';
 import styles from './settings.module.css';
+import { adminRefusal } from '@/lib/refusals';
 
 type LoadState = 'loading' | 'ready' | 'waiting' | 'error';
 type Editing =
@@ -108,9 +109,7 @@ export default function SettingsPage() {
       done(await withStepUp(() => api.admin.settings.uploadCompanyDocument(kind, file)));
     } catch (err) {
       if (err instanceof StepUpCancelled) return;
-      setDocumentMessage(
-        err instanceof ApiClientError ? err.message : 'Envoi impossible : réessayez.',
-      );
+      setDocumentMessage(adminRefusal(err, 'Envoi impossible : réessayez.'));
     }
   }
 

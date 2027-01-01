@@ -1,4 +1,9 @@
-import { ApiClientError, NETWORK_MESSAGE, type PaymentMethodOption } from '@djafat/sdk';
+import {
+  ApiClientError,
+  NETWORK_MESSAGE,
+  refusalText,
+  type PaymentMethodOption,
+} from '@djafat/sdk';
 import { api } from './api';
 
 /**
@@ -158,14 +163,27 @@ export function stoppedChange(
   return { methods: failed.methods ?? before?.methods ?? null, cancelled, unsure };
 }
 
+export const CLAIM_FAILED = 'Vérification impossible pour le moment.';
+
 /**
  * SPEC-045-02 R10 v3: why « J'ai payé » failed — a payment that no longer waits (cancelled
- * meanwhile, in another tab for instance) is said in French, never with the server's text; any
- * other answer of the server keeps its message, as before FEAT-045 (SPEC-028-02 R5).
+ * meanwhile, in another tab for instance) is said in French, never with the server's text.
+ * FEAT-051 (SPEC-051-06, audit FE-23): neither are the other refusals.
  */
 export function claimFailure(err: unknown): string {
-  if (!(err instanceof ApiClientError)) return 'Vérification impossible pour le moment.';
-  return err.code === 'PAYMENT_INVALID_STATE' ? CLAIM_REFUSED : err.message;
+  return refusalText(err, CLAIM_FAILED, { codes: { PAYMENT_INVALID_STATE: CLAIM_REFUSED } });
+}
+
+/** SPEC-051-06: the same button at the door, where the courier must be on the order. */
+export const DOOR_TOO_EARLY =
+  'Aucun livreur n’est encore sur votre commande : vous pourrez payer par mobile money quand il sera là.';
+export const DOOR_CHANGED =
+  'Cette commande n’attend plus ce paiement. Si vous avez déjà envoyé l’argent, contactez le support DJAFAT.';
+export function doorPaymentFailure(err: unknown): string {
+  return refusalText(err, CLAIM_FAILED, {
+    messages: [[/no courier is on this order/i, DOOR_TOO_EARLY]],
+    codes: { PAYMENT_INVALID_STATE: DOOR_CHANGED },
+  });
 }
 
 /**

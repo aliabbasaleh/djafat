@@ -5,6 +5,7 @@ import { useRouter, usePathname } from 'next/navigation';
 import { ApiClientError, type RestaurantOrderSummary, type RestaurantProfile } from '@djafat/sdk';
 import { Container, cx } from '@djafat/ui';
 import { Alert, AppShell } from '@/components/ui-client';
+import { CancelledBar } from '@/components/CancelledBar';
 import { ConsoleLoading } from '@/components/ConsoleLoading';
 import { OfflineBanner } from '@/components/OfflineBanner';
 import { PauseQuestion, PauseReminder } from '@/components/PauseControls';
@@ -12,6 +13,7 @@ import { api } from '@/lib/api';
 import { clearSession, getStoredUser, hasRestaurantAccess, isOwner } from '@/lib/auth-storage';
 import { newOrderIds } from '@/lib/board';
 import { ConsoleContext, SOUND_PREF_KEY, type ConsoleState } from '@/lib/console-orders';
+import { newsNotices, unseenCancelled } from '@/lib/order-news';
 import {
   applyPause,
   parsePauseMemory,
@@ -28,9 +30,16 @@ import {
 import { useRoomRealtime } from '@/lib/realtime';
 import { RESTAURANT_TABS, restaurantContext, restaurantNav } from '@/lib/restaurant-nav';
 import { RestaurantShellRefresh } from '@/lib/restaurant-shell';
-import { RING_START, ringStep, type RingState } from '@/lib/ring';
+import {
+  CANCEL_RING_EVERY_MS,
+  CANCEL_RING_FOR_MS,
+  RING_START,
+  ringStep,
+  type RingState,
+} from '@/lib/ring';
 import { signOut } from '@/lib/session';
 import {
+  playCancelledChime,
   playNewOrderChime,
   primeOnGesture,
   primeSound,
@@ -38,6 +47,7 @@ import {
   subscribeSound,
 } from '@/lib/sound';
 import { useNow } from '@/lib/use-now';
+import { useOrderNews } from '@/lib/use-order-news';
 import { icon, logo } from '@/components/brand';
 import styles from './layout.module.css';
 
@@ -70,6 +80,9 @@ function writeStorage(key: string, value: string | null): void {
  * FEAT-032: the frame reads the orders once for every page (SPEC-032-02 R1) and shares them with the board
  * (`ConsoleContext`); it rings while an order waits (R2, R3), on every page; its state is the pause switch, with
  * its question, the team's refusal and the « Toujours en pause » reminder (SPEC-032-04).
+ *
+ * FEAT-051 (SPEC-051-04, F-21): a cancelled order is said at the top of every page, with its own sound, until
+ * « Vu »; the bell keeps a day of what others did with the orders.
  */
 export default function RestaurantLayout({ children }: { children: React.ReactNode }) {
   const router = useRouter();
@@ -87,6 +100,7 @@ export default function RestaurantLayout({ children }: { children: React.ReactNo
   const [notice, setNotice] = useState<{ tone: 'info' | 'danger'; text: string } | null>(null);
   const [memory, setMemory] = useState<PauseMemory | null>(null);
   const ring = useRef<RingState>(RING_START);
+  const cancelRing = useRef<RingState>(RING_START);
   const now = useNow(15_000);
 
   useEffect(() => {
@@ -184,16 +198,28 @@ export default function RestaurantLayout({ children }: { children: React.ReactNo
   // SPEC-032-02 R2, R3: the ringing — checked every second and at every reading.
   const waiting = useMemo(() => (orders ? newOrderIds(orders) : []), [orders]);
   const soundOn = soundChosen && soundAllowed;
+  // FEAT-051 (SPEC-051-04 R1, R2): the orders cancelled by others, and the sound they make for a minute.
+  const news = useOrderNews(profile?.id ?? null, orders);
+  const cancelled = useMemo(() => unseenCancelled(news.memory), [news.memory]);
   useEffect(() => {
     const step = () => {
-      const { ring: play, next } = ringStep(ring.current, { waiting, soundOn, now: Date.now() });
+      const at = Date.now();
+      const { ring: play, next } = ringStep(ring.current, { waiting, soundOn, now: at });
       ring.current = next;
       if (play) playNewOrderChime();
+      const recent = cancelled.filter((item) => at - item.at < CANCEL_RING_FOR_MS);
+      const alarm = ringStep(
+        cancelRing.current,
+        { waiting: recent.map((item) => item.key), soundOn, now: at },
+        CANCEL_RING_EVERY_MS,
+      );
+      cancelRing.current = alarm.next;
+      if (alarm.ring) playCancelledChime(play ? 0.6 : 0);
     };
     step();
     const id = window.setInterval(step, 1_000);
     return () => window.clearInterval(id);
-  }, [waiting, soundOn]);
+  }, [waiting, soundOn, cancelled]);
 
   // SPEC-032-04 R4: when this console saw the pause start — kept on the device, gone once reopened.
   useEffect(() => {
@@ -296,8 +322,18 @@ export default function RestaurantLayout({ children }: { children: React.ReactNo
           mid="rail"
           context={context}
           account={{ name: userName, role: 'Compte restaurant', onSignOut: logout }}
+          bell={{
+            notices: newsNotices(news.memory.news, now),
+            note: 'Les notifications restent 24 heures sur cet appareil.',
+            onRead: news.read,
+          }}
           // FEAT-048 (SPEC-048-04): « Hors connexion » at the top of every page, in view.
-          banner={<OfflineBanner />}
+          banner={
+            <>
+              <OfflineBanner />
+              <CancelledBar items={cancelled} onSeen={news.seen} />
+            </>
+          }
         >
           <Container className={cx(styles['main'])}>
             {notice && (

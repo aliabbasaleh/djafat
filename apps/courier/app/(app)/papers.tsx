@@ -6,6 +6,7 @@ import type { CourierDocumentKind } from '@djafat/core';
 import { ApiClientError, pendingChangeOf, type CourierApplication } from '@djafat/sdk';
 import { Screen } from '../../components/Screen';
 import { BigButton } from '../../components/BigButton';
+import { ContactDjafat } from '../../components/ContactDjafat';
 import { PhotoSourceSheet } from '../../components/PhotoSourceSheet';
 import { IconText } from '../../components/IconText';
 import { api } from '../../lib/api';
@@ -84,7 +85,10 @@ export default function PapersScreen() {
         </>
       )}
       {state === 'none' && (
-        <Text style={styles.subtle}>Vos papiers sont gérés par DJAFAT : contactez-nous.</Text>
+        <>
+          <Text style={styles.subtle}>Vos papiers sont gérés par DJAFAT : contactez-nous.</Text>
+          <ContactDjafat />
+        </>
       )}
 
       {state === 'ready' && application && (

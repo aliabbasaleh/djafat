@@ -55,9 +55,13 @@ const stored = (key: string): string | null => {
 /**
  * FEAT-049: the console's delivery alerts, once for every page (the layout). `userId`: the person
  * signed in, or null when the account does not see them (finance) — nothing is then read nor
- * listened to (SPEC-049-01 R6).
+ * listened to (SPEC-049-01 R6). `onOther`: the room's other events (FEAT-051, the team's bell), so
+ * that one connection serves both.
  */
-export function useDeliveryAlerts(userId: string | null): DeliveryAlerts {
+export function useDeliveryAlerts(
+  userId: string | null,
+  onOther?: (event: string, payload: unknown) => void,
+): DeliveryAlerts {
   const [ready, setReady] = useState<readonly AdminOrderSummary[]>([]);
   const [readySince, setReadySince] = useState<ReadonlyMap<string, number>>(new Map());
   const [failed, setFailed] = useState<FailedList>(NO_FAILED);
@@ -153,11 +157,16 @@ export function useDeliveryAlerts(userId: string | null): DeliveryAlerts {
   }, [userId, read]);
 
   // SPEC-049-02 R1, R2: the failures, live.
+  const other = useRef(onOther);
+  other.current = onOther;
   useEffect(() => {
     if (!userId) return undefined;
     return listenToRoom('admin:ops', (event, payload) => {
       const delivery = failedFrom(event, payload);
-      if (!delivery) return;
+      if (!delivery) {
+        other.current?.(event, payload);
+        return;
+      }
       setNow(Date.now());
       change((current) => addFailed(current, delivery));
     });

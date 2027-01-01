@@ -1,9 +1,10 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { tokens } from '@djafat/tokens';
 import { whatsappNumberText } from '@djafat/sdk';
 import { Screen } from '../../../components/Screen';
 import { Icon } from '../../../components/Icon';
+import { SUPPORT_LINKS } from '../../../lib/api';
 import { useAuth } from '../../../lib/auth-context';
 import { useCourierLive } from '../../../lib/courier-live';
 import { VEHICLE_ICONS, VEHICLE_LABELS } from '../../../lib/application';
@@ -14,7 +15,7 @@ import { initialsOf } from '../../../lib/tabs';
  * (FEAT-022, SPEC-022-07 R6: replace a paper once validated), the vehicle of the sign-up when
  * there is one — none for a courier created by the team — and « Déconnexion », moved from the
  * Accueil. FEAT-033 (SPEC-033-07 R1): the person on an identity card, the vehicle with its own
- * icon.
+ * icon. FEAT-051 (SPEC-051-02 R2): DJAFAT's phone and WhatsApp, always within reach.
  */
 export default function ProfileScreen() {
   const router = useRouter();
@@ -22,6 +23,7 @@ export default function ProfileScreen() {
   const { application } = useCourierLive();
   const name = user?.fullName?.trim() ? user.fullName.trim() : null;
   const letters = initialsOf(name);
+  const { call, whatsapp } = SUPPORT_LINKS;
   const vehicle = application?.vehicle
     ? { label: VEHICLE_LABELS[application.vehicle], icon: VEHICLE_ICONS[application.vehicle] }
     : null;
@@ -66,6 +68,33 @@ export default function ProfileScreen() {
           </View>
         )}
       </View>
+
+      {call || whatsapp ? (
+        <View style={styles.list}>
+          {call ? (
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => void Linking.openURL(call)}
+              style={styles.item}
+            >
+              <Icon name="phone" color={tokens.color.text.secondary} />
+              <Text style={styles.itemText}>Appeler DJAFAT</Text>
+              <Icon name="chevron-right" size={20} color={tokens.color.text.secondary} />
+            </Pressable>
+          ) : null}
+          {whatsapp ? (
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => void Linking.openURL(whatsapp)}
+              style={[styles.item, call ? styles.itemNext : null]}
+            >
+              <Icon name="message-circle" color={tokens.color.text.secondary} />
+              <Text style={styles.itemText}>Écrire à DJAFAT sur WhatsApp</Text>
+              <Icon name="chevron-right" size={20} color={tokens.color.text.secondary} />
+            </Pressable>
+          ) : null}
+        </View>
+      ) : null}
 
       <View style={styles.list}>
         <Pressable accessibilityRole="button" onPress={() => void signOut()} style={styles.item}>

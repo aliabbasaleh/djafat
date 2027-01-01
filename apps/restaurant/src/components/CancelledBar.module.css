@@ -1,0 +1,27 @@
+/* FEAT-051 (SPEC-051-04 R2): the admin console's alert bar (FEAT-049), at the top of the content. It
+   pushes the page down, it never covers it; the frame keeps it in view. */
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  box-sizing: border-box;
+  padding: 10px 16px;
+  border-bottom: 1px solid currentColor;
+  background: var(--djafat-color-state-danger-bg);
+  color: var(--djafat-color-state-danger);
+  line-height: 1.35;
+}
+.bar > svg {
+  flex: none;
+}
+.words {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.words span {
+  font-size: calc(var(--djafat-type-size-small) * 1px);
+}

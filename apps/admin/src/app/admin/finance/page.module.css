@@ -19,3 +19,12 @@
   color: var(--djafat-color-text-secondary);
   overflow-wrap: anywhere;
 }
+
+/* FEAT-051 (SPEC-051-08): the section's title and its button, side by side when there is room. */
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--djafat-space-3) * 1px);
+}

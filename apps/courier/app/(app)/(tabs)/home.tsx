@@ -6,6 +6,7 @@ import type { CourierCashStatus, CourierEarnings } from '@djafat/sdk';
 import { Screen } from '../../../components/Screen';
 import { BigButton } from '../../../components/BigButton';
 import { CashBanner } from '../../../components/CashBanner';
+import { ContactDjafat } from '../../../components/ContactDjafat';
 import { Icon } from '../../../components/Icon';
 import { OnlineSwitch } from '../../../components/OnlineSwitch';
 import { StatTile } from '../../../components/StatTile';
@@ -139,6 +140,12 @@ export default function HomeScreen() {
         note={refusal ?? view.switchNote}
         onToggle={() => void toggleOnline(switchTarget(view))}
       />
+      {/* FEAT-051 (SPEC-051-02 R2): « Compte suspendu : contactez DJAFAT », and how. */}
+      {profile.status === 'suspended' ? (
+        <View style={styles.contact}>
+          <ContactDjafat />
+        </View>
+      ) : null}
 
       {/* SPEC-035-04 R7: blocked, the band replaces « En attente de commandes » (it would say the opposite). */}
       {view.waiting && cashBanner?.kind !== 'blocked' ? (
@@ -205,5 +212,6 @@ const styles = StyleSheet.create({
   waitingHead: { flexDirection: 'row', alignItems: 'center', gap: tokens.space['2'] },
   waitingTitle: { fontSize: 18, fontWeight: '700', color: tokens.color.text.primary },
   waitingText: { fontSize: tokens.type.size.body, color: tokens.color.text.secondary },
+  contact: { marginTop: tokens.space['3'] },
   tiles: { flexDirection: 'row', gap: tokens.space['3'], marginTop: tokens.space['3'] },
 });
