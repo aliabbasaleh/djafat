@@ -25,7 +25,16 @@ no() {
   printf '  FAIL  %s\n' "$1"
   [ $# -gt 1 ] && printf '        %s\n' "$2"
 }
+# A guard that cannot run is NOT a guard that passed. On a host missing a tool
+# (Git Bash has no `flock`) saying so is honest; in CI it would be a lie by
+# omission, so `DEPLOY_TESTS_STRICT=1` turns every skip into a failure. Without
+# it a runner silently losing `flock` would leave the lock guard unproven while
+# the job still reported success.
 skip() {
+  if [ "${DEPLOY_TESTS_STRICT:-0}" = 1 ]; then
+    no "$1" "$2 — et DEPLOY_TESTS_STRICT=1 interdit de laisser un garde-fou non vérifié"
+    return
+  fi
   SKIP=$((SKIP + 1))
   printf '  skip  %s — %s\n' "$1" "$2"
 }
@@ -215,20 +224,36 @@ if ! command -v flock > /dev/null 2>&1; then
   skip "$T" "flock absent de cet hôte"
 else
   mkdir -p "$WORK/backups"
-  (cd "$WORK" && flock -n 9 -c 'sleep 10' 9>> backups/.deploy.lock) &
+  : >> "$WORK/backups/.deploy.lock"
+  # Holds the VERY lock install.sh takes — same path, same inode, so fd-based
+  # and name-based locks exclude each other. Two things this has to get right,
+  # both of which a first version got wrong and Windows hid by skipping:
+  #   - `flock -n 9 -c …` does NOT mean "file descriptor 9": with `-c`, flock
+  #     reads its first argument as a FILE NAME, so it would have locked a file
+  #     literally called `9` and left `.deploy.lock` free;
+  #   - `sleep` resolves through the stub PATH set up above, where it returns at
+  #     once — the holder would have released the lock before install.sh ran.
+  #     Hence the absolute `/bin/sleep`.
+  (cd "$WORK" && flock -n backups/.deploy.lock -c '/bin/sleep 20') &
   holder=$!
   /bin/sleep 1
-  run_install
-  rc=$?
+  # Assert the precondition instead of assuming it: if the holder never took the
+  # lock, install.sh succeeding would prove nothing at all.
+  if flock -n "$WORK/backups/.deploy.lock" -c true 2> /dev/null; then
+    no "$T" "le verrou n'était pas tenu : le test ne prouverait rien"
+  else
+    run_install
+    rc=$?
+    if [ "$rc" -eq 0 ]; then
+      no "$T" "le second déploiement a réussi malgré le verrou"
+    elif deployed; then
+      no "$T" "« up -d » a été lancé malgré le verrou"
+    else
+      ok "$T"
+    fi
+  fi
   kill "$holder" 2> /dev/null
   wait "$holder" 2> /dev/null
-  if [ "$rc" -eq 0 ]; then
-    no "$T" "le second déploiement a réussi malgré le verrou"
-  elif deployed; then
-    no "$T" "« up -d » a été lancé malgré le verrou"
-  else
-    ok "$T"
-  fi
 fi
 teardown
 
