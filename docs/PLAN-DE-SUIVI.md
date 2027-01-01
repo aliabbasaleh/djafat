@@ -213,8 +213,9 @@ nouvel écran ajoute sa fonction au SDK (`packages/sdk`) : jamais d'appel direct
 - [x] **F-89** (P1, confirmée par l'utilisateur le 1er janv.) Dire sous « Créer mon compte » et sous « Commander » que continuer vaut
       acceptation des conditions, avec les deux textes. **Fait (0.59.0, 1er janv., FEAT-051, SPEC-051-11)** : une phrase, lue sur un
       téléphone dans la barre de « Commander » ; « Confidentialité » est donnée à lire, pas à accepter. Les mots restent à relire
-      par les spécialistes (F-03). Pas encore dans l'application client Expo : avec F-60. À savoir : un numéro inconnu
-      qui se connecte par un code SMS reçoit un compte sans passer par « Créer mon compte » ; il lit la phrase à sa première commande.
+      par les spécialistes (F-03). Dans l'application client Expo aussi (0.59.2) : les deux textes s'ouvrent dans le navigateur du
+      téléphone. À savoir : un numéro inconnu qui se connecte par un code SMS reçoit un compte sans passer par « Créer mon compte » ;
+      il lit la phrase à sa première commande.
 - [x] **F-04** (P1) Finir la vérification du message anglais « Failed to fetch » (audit `FE-15` :
       correction sur `main` depuis la 0.40.0, vérifiée en partie). **Fait (0.52.0, 25 déc., FEAT-045)** :
       `scripts/e2e/browser/network-cut.spec.mjs` coupe le serveur dans le navigateur, dans les quatre applications
@@ -416,7 +417,7 @@ Nouveaux écrans, routes déjà là :
 ### 2.5 Application client Expo (`apps/mobile`) — après le pilote
 
 - [ ] **F-60** (P3) Phase 7 : mettre l'application au niveau du site (commande en une page, mobile
-      money, suivi, compte, connexions, notifications, la phrase de F-89), puis l'arabe (audit `I18N-01`). Les
+      money, suivi, compte, connexions, notifications), puis l'arabe (audit `I18N-01`). Les
       notifications sur le téléphone attendent B-14.
 
 ### 2.6 Commun à tous les portails

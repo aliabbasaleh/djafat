@@ -6,6 +6,7 @@ import { ApiClientError, refusalText, type Address, type Cart, type CartQuote } 
 import { Screen } from '../../components/Screen';
 import { Button } from '../../components/Button';
 import { Stepper } from '../../components/Stepper';
+import { TermsNotice } from '../../components/TermsNotice';
 import { api } from '../../lib/api';
 import { useAuth } from '../../lib/auth-context';
 import { newIdempotencyKey } from '../../lib/idempotency';
@@ -240,6 +241,9 @@ export default function CartScreen() {
         disabled={!quote || !selectedAddressId}
         onPress={() => void placeOrder()}
       />
+      <View style={styles.terms}>
+        <TermsNotice act="order" />
+      </View>
     </Screen>
   );
 }
@@ -342,6 +346,7 @@ const styles = StyleSheet.create({
     borderColor: tokens.color.text.brand,
   },
   warningText: { fontSize: tokens.type.size.body, color: tokens.color.state.warning },
+  terms: { marginTop: tokens.space['3'] },
   errorText: {
     fontSize: tokens.type.size.body,
     color: tokens.color.state.danger,

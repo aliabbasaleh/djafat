@@ -1,9 +1,12 @@
 import Constants from 'expo-constants';
-import { createApiClient, type RenewedTokens } from '@djafat/sdk';
+import { createApiClient, djafatAppUrl, type RenewedTokens } from '@djafat/sdk';
 
 const apiBaseUrl =
   (Constants.expoConfig?.extra as { apiBaseUrl?: string } | undefined)?.apiBaseUrl ??
   'http://localhost:3001/v1';
+
+/** The site, for the two legal texts (`TermsNotice`); null (no link) when its address is not known. */
+export const SITE_URL = djafatAppUrl(apiBaseUrl, 'site');
 
 /** Same module-level mutable-token pattern as `apps/courier/lib/api.ts` (Bloc 11). */
 let currentAccessToken: string | null = null;

@@ -1,7 +1,7 @@
 ---
 feature: FEAT-051
 # prettier-ignore
-specs: [SPEC-051-01@1, SPEC-051-02@2, SPEC-051-03@1, SPEC-051-04@1, SPEC-051-05@1, SPEC-051-06@1, SPEC-051-07@1, SPEC-051-08@1, SPEC-051-09@1, SPEC-051-10@1, SPEC-051-11@1]
+specs: [SPEC-051-01@1, SPEC-051-02@2, SPEC-051-03@1, SPEC-051-04@1, SPEC-051-05@1, SPEC-051-06@1, SPEC-051-07@1, SPEC-051-08@1, SPEC-051-09@1, SPEC-051-10@1, SPEC-051-11@2]
 ---
 
 # FEAT-051 — Brief d'exécution
@@ -36,6 +36,7 @@ specs: [SPEC-051-01@1, SPEC-051-02@2, SPEC-051-03@1, SPEC-051-04@1, SPEC-051-05@
 | SPEC-051-09-SC01 à SC06 | `apps/admin/src/lib/team-news.spec.ts`                                                                                                                                  |
 | SPEC-051-10-SC01 à SC02 | Dans le navigateur, sur le site construit                                                                                                                               |
 | SPEC-051-11-SC01 à SC04 | `apps/web/src/components/account/Steps.spec.tsx` (SC01), `apps/web/src/app/panier/Checkout.spec.tsx` (SC02), `scripts/e2e/browser/site-pages.spec.mjs` (SC03, SC04).    |
+| SPEC-051-11-SC05, SC06  | `apps/mobile/lib/terms.spec.ts`                                                                                                                                         |
 
 ## Commandes de vérification
 

@@ -57,8 +57,8 @@ Les applications `web`, `restaurant`, `admin`, `courier` (et le message d'erreur
   livreurs.
 - **FEAT-051-AC09** — L'équipe a une cloche, qui dit aussi un paiement à vérifier et ouvre la commande.
 - **FEAT-051-AC10** — Une adresse inconnue du site ne parle plus d'un restaurant.
-- **FEAT-051-AC11** — Sous « Créer mon compte » et sous « Commander », le site dit que continuer vaut acceptation des conditions, et donne
-  les deux textes à lire (F-89).
+- **FEAT-051-AC11** — Sous « Créer mon compte » et sous « Commander », le site et l'application client disent que continuer vaut
+  acceptation des conditions, et donnent les deux textes à lire (F-89).
 
 ## Dépendances et contraintes
 

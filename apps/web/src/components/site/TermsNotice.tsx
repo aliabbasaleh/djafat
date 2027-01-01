@@ -14,6 +14,7 @@ function TermsLink({ href, children }: { readonly href: string; readonly childre
  * FEAT-051 (SPEC-051-11, F-89): under « Créer mon compte » and « Commander », the two acts that
  * « Conditions d’utilisation » counts as agreeing to it. « Confidentialité » is given to read, not to
  * accept: it informs, and what needs an agreement asks for it where it happens (position, microphone).
+ * The customer app says the same words (`apps/mobile/lib/terms.ts`): change both together.
  */
 export function TermsNotice({
   act,
