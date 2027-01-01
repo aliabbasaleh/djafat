@@ -673,76 +673,140 @@ export class DeliveriesService {
   }
 
   private async doMarkPickedUp(deliveryId: string, courierId: string): Promise<DeliveryDto> {
-    // `POST /deliveries/:id/pickup` collapses TWO machine hops into one call,
-    // because this bloc exposes no separate "arrived at restaurant" endpoint
-    // (docs/25 §45's minimal route list): `courier_accepted ->
-    // pickup_in_progress -> picked_up`. Bloc 6.1 fixed a real break here
-    // (docs/25 §B6.1-5): only the second hop's `from` set was used, so the
-    // guard was `status = 'pickup_in_progress'` — a status NOTHING in the
-    // codebase ever assigned. Every pickup therefore failed with
+    // `POST /deliveries/:id/pickup` collapses THREE machine hops into one call,
+    // because this bloc exposes no separate "arrived at restaurant" nor
+    // "departed" endpoint (docs/25 §45's minimal route list): `courier_accepted
+    // -> pickup_in_progress -> picked_up -> on_the_way`. Bloc 6.1 fixed a real
+    // break here (docs/25 §B6.1-5): only the second hop's `from` set was used,
+    // so the guard was `status = 'pickup_in_progress'` — a status NOTHING in
+    // the codebase ever assigned. Every pickup therefore failed with
     // DELIVERY_INVALID_STATE and the lifecycle was dead after acceptance.
-    // Both hops are still DERIVED from the machine, never hand-listed.
+    // All three hops are DERIVED from the machine, never hand-listed.
+    //
+    // B-60 (DLV-03) added the third hop's `from` set (`picked_up`) to the guard
+    // for a reason, not for symmetry: this method used to perform FOUR separate
+    // writes outside any transaction — `status = 'picked_up'`, then
+    // `status = 'on_the_way'`, then the customer's code, then the outbox event
+    // — and its replay branch returned early. A crash between them left a
+    // delivery stuck at `picked_up`, or `on_the_way` with NO delivery code,
+    // which nobody could then complete: `confirmDelivered` can only answer
+    // INVALID_PROOF when no proof row exists. Both writes now commit together,
+    // and a delivery left at `picked_up` is carried forward by this statement.
     const fromStatuses = [
       ...new Set([
         ...fromStatusesFor('pickup_in_progress', { actorRole: 'courier' }),
         ...fromStatusesFor('picked_up', { actorRole: 'courier' }),
+        ...fromStatusesFor('on_the_way', { actorRole: 'courier' }),
       ]),
     ];
-    // Verifies ownership (courier_id match) atomically, not via a prior read.
-    const affected = await this.prisma.$executeRaw`
-      UPDATE deliveries SET status = 'picked_up'::text, picked_up_at = now()
-      WHERE id = ${deliveryId}::uuid AND courier_id = ${courierId}::uuid
-        AND status = ANY(${fromStatuses}::text[])
-    `;
-    if (affected === 0) {
-      const delivery = await this.prisma.delivery.findUnique({ where: { id: deliveryId } });
-      if (!delivery) {
+    const outcome = await this.prisma.$transaction(async (tx) => {
+      // Verifies ownership (courier_id match) atomically, not via a prior read,
+      // and lands on the END status in ONE write: `picked_up` was only ever an
+      // intermediate value that no reader outside this transaction could
+      // observe. `coalesce` keeps the real pickup time when this statement is
+      // carrying an interrupted pickup forward.
+      const affected = await tx.$executeRaw`
+        UPDATE deliveries
+        SET status = 'on_the_way'::text,
+            picked_up_at = coalesce(picked_up_at, now()),
+            on_the_way_at = now()
+        WHERE id = ${deliveryId}::uuid AND courier_id = ${courierId}::uuid
+          AND status = ANY(${fromStatuses}::text[])
+      `;
+      // Read the row from the SAME transaction, once, for both branches: the
+      // diagnosis below needs its status and owner, and the outbox payload
+      // needs its order id. A read after the transaction would be a different
+      // snapshot.
+      const row = await tx.delivery.findUnique({ where: { id: deliveryId } });
+      if (!row) {
         throw new NotFoundException({ code: 'DELIVERY_NOT_FOUND', message: 'Delivery not found.' });
       }
-      if (delivery.courierId !== courierId) {
-        throw new NotFoundException({ code: 'DELIVERY_NOT_FOUND', message: 'Delivery not found.' });
+      if (affected === 0) {
+        // The UPDATE matched nothing: say WHY, without ever telling a courier
+        // that someone else's delivery exists.
+        if (row.courierId !== courierId) {
+          throw new NotFoundException({
+            code: 'DELIVERY_NOT_FOUND',
+            message: 'Delivery not found.',
+          });
+        }
+        if (row.status === 'on_the_way') {
+          // Idempotent replay — and the one chance to notice that an older,
+          // non-transactional pickup left this delivery with no code at all.
+          return {
+            replayed: true,
+            rawCode: await this.issueCodeIfMissing(tx, deliveryId, courierId),
+          };
+        }
+        throw new ConflictException({
+          code: 'DELIVERY_INVALID_STATE',
+          message: `Cannot mark picked up from status ${row.status}.`,
+        });
       }
-      if (delivery.status === 'picked_up' || delivery.status === 'on_the_way') {
-        return this.getByIdOrThrow(deliveryId); // idempotent replay
-      }
-      throw new ConflictException({
-        code: 'DELIVERY_INVALID_STATE',
-        message: `Cannot mark picked up from status ${delivery.status}.`,
+      // Issue the customer's delivery code NOW (docs/25 §B6.1-7). Bloc 6
+      // defined `issueDeliveryCode` but never called it from ANY production
+      // path, so no `delivery_proofs` row ever existed and `confirmDelivered`
+      // could only ever answer INVALID_PROOF — the lifecycle could not be
+      // completed at all. Pickup is the right moment: the code only has to
+      // exist between leaving the restaurant and handing the order over.
+      const rawCode = await this.issueCodeIfMissing(tx, deliveryId, courierId);
+      await this.outbox.enqueue(tx, {
+        aggregate: 'delivery',
+        aggregateId: deliveryId,
+        eventType: 'delivery.picked_up',
+        payload: { deliveryId, orderId: row.orderId },
+      });
+      return { replayed: false, rawCode };
+    });
+
+    // Everything below is a side effect OUTSIDE the transaction, on purpose:
+    // an in-process event cannot be rolled back, so it must never fire for a
+    // pickup that did not commit.
+    const delivery = await this.getByIdOrThrow(deliveryId);
+    if (outcome.rawCode !== null) {
+      // The code goes to the CUSTOMER and never to the courier — a courier who
+      // knew it could self-confirm a delivery they never made. So it travels on
+      // an in-process event only (consumed by `notifications`), never in this
+      // method's return value, never in the outbox payload (which is
+      // persisted), and never in a log line.
+      this.events.emit('delivery.code_issued', {
+        orderId: delivery.orderId,
+        customerId: (await this.orderAmount.getDeliveryContext(delivery.orderId)).customerId,
+        code: outcome.rawCode,
       });
     }
-    await this.prisma.delivery.update({
-      where: { id: deliveryId },
-      data: { status: 'on_the_way', onTheWayAt: new Date() },
-    });
-    const delivery = await this.getByIdOrThrow(deliveryId);
-
-    // Issue the customer's delivery code NOW (docs/25 §B6.1-7). Bloc 6 defined
-    // `issueDeliveryCode` but never called it from ANY production path, so no
-    // `delivery_proofs` row ever existed and `confirmDelivered` could only ever
-    // answer INVALID_PROOF — the lifecycle could not be completed at all.
-    // Pickup is the right moment: the code only has to exist between leaving
-    // the restaurant and handing the order over.
-    const rawCode = await this.issueDeliveryCode(deliveryId, courierId);
-    // The code goes to the CUSTOMER and never to the courier — a courier who
-    // knew it could self-confirm a delivery they never made. So it travels on
-    // an in-process event only (consumed by `notifications`), never in this
-    // method's return value, never in the outbox payload (which is persisted),
-    // and never in a log line.
-    this.events.emit('delivery.code_issued', {
-      orderId: delivery.orderId,
-      customerId: (await this.orderAmount.getDeliveryContext(delivery.orderId)).customerId,
-      code: rawCode,
-    });
-
-    await this.outbox.enqueue(this.prisma, {
-      aggregate: 'delivery',
-      aggregateId: deliveryId,
-      eventType: 'delivery.picked_up',
-      payload: { deliveryId, orderId: delivery.orderId },
-    });
-    this.events.emit('delivery.picked_up', { orderId: delivery.orderId });
-    this.events.emit('delivery.on_the_way', { orderId: delivery.orderId });
+    if (!outcome.replayed) {
+      this.events.emit('delivery.picked_up', { orderId: delivery.orderId });
+      this.events.emit('delivery.on_the_way', { orderId: delivery.orderId });
+    }
     return delivery;
+  }
+
+  /**
+   * B-60 (DLV-03) — the ONE rule for the customer's delivery code at pickup:
+   * issue one when the delivery carries no code row, and never replace nor
+   * extend a code that is already out there. Returns the RAW code when it
+   * issued one and `null` when a code already existed, so the caller only
+   * notifies the customer in the first case.
+   *
+   * It therefore issues on a normal pickup and on the recovery paths, where a
+   * pickup interrupted before the code was written had left the delivery
+   * uncompletable. It deliberately does NOT re-issue a code that exists but has
+   * expired in flight (`DELIVERY_CODE_TTL_MS`): extending the window a customer
+   * was already given is a team decision that needs a reason and a trace
+   * (B-60 DLV-02), not a silent side effect of a courier's retry.
+   */
+  private async issueCodeIfMissing(
+    tx: Prisma.TransactionClient,
+    deliveryId: string,
+    issuedByUserId: string,
+  ): Promise<string | null> {
+    const existing = await tx.deliveryProof.findFirst({
+      where: { deliveryId, type: 'delivery_code' },
+      orderBy: { createdAt: 'desc' },
+    });
+    if (existing) return null;
+    return this.issueDeliveryCode(deliveryId, issuedByUserId, tx);
   }
 
   // ── delivered + proof (docs/25 §18-19, §25-27) ────────────────────────────
@@ -756,22 +820,31 @@ export class DeliveriesService {
    * `uuid NOT NULL REFERENCES users(id)` and Bloc 6 wrote the literal string
    * `'system'` into it — a guaranteed `invalid input syntax for type uuid`
    * (raw 500) against a real PostgreSQL (docs/25 §B6.1-7).
+   *
+   * `client` lets the caller run this inside its own transaction, so the code
+   * and the status change that makes it necessary commit together (B-60
+   * DLV-03). It defaults to the service's own client for the callers that
+   * issue a code on their own.
    */
-  async issueDeliveryCode(deliveryId: string, issuedByUserId: string): Promise<string> {
+  async issueDeliveryCode(
+    deliveryId: string,
+    issuedByUserId: string,
+    client: Prisma.TransactionClient = this.prisma,
+  ): Promise<string> {
     // FEAT-012: an order taken on the phone already has its code — the operator
     // gave it to the customer during the call (no app to read it from).
-    const delivery = await this.prisma.delivery.findUnique({
+    const delivery = await client.delivery.findUnique({
       where: { id: deliveryId },
       select: { orderId: true },
     });
     const preset = delivery
-      ? await this.prisma.deliveryCodePreset.findUnique({ where: { orderId: delivery.orderId } })
+      ? await client.deliveryCodePreset.findUnique({ where: { orderId: delivery.orderId } })
       : null;
     const code = preset
       ? decryptAtRest(preset.reference, this.deliveryCodeKey(), 'DELIVERY_CODE_ENCRYPTION_KEY')
       : (randomBytes(2).readUInt16BE(0) % 10000).toString().padStart(4, '0');
     const valueHash = this.hashProof(code);
-    await this.prisma.deliveryProof.create({
+    await client.deliveryProof.create({
       data: {
         deliveryId,
         type: 'delivery_code',

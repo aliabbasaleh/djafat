@@ -36,5 +36,15 @@ EXPOSE 3001
 # FEAT-022 (SPEC-022-04): photos live in /data/uploads — a volume in production. Created here,
 # owned by `node`, so a fresh named volume inherits a folder the API can write to.
 RUN mkdir -p /data/uploads && chown node:node /data/uploads
+# Build provenance, surfaced by GET /v1/health. Declared last on purpose: these
+# layers change at every commit, so they must not invalidate the COPY layers
+# above. The container runs `node` directly, never a package script, so
+# npm_package_version is undefined here — DJAFAT_VERSION carries it instead.
+# Defaults keep a plain `docker build` working; infra/deploy/install.sh passes
+# the real values.
+ARG GIT_SHA=unknown
+ARG APP_VERSION=0.0.0
+ENV DJAFAT_GIT_SHA=${GIT_SHA}
+ENV DJAFAT_VERSION=${APP_VERSION}
 USER node
 CMD ["node", "apps/api/dist/main.js"]

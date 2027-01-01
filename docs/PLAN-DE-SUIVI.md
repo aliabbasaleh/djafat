@@ -829,6 +829,11 @@ Détails, preuves et correction attendue : [`docs_2/FINDINGS.md`](../docs_2/FIND
       code bloqué → l'équipe termine ; coupure au milieu de la récupération → un code existe après la reprise. Même
       branche que B-88. `DLV-03` seul resterait P1 : il passe avec `DLV-02` parce que les deux se corrigent dans le
       même code et qu'une coupure pendant la récupération mène à l'impasse de B-88. → F-84
+      **Fait (0.58.14)** : (2) est corrigé — statut, code du client et événement dans une seule transaction, un rejeu
+      réémet un code manquant, et une prise en charge interrompue est reprise en conservant l'heure réelle de départ ;
+      un code déjà donné au client n'est jamais prolongé en silence, cela reste (1). La coupure au milieu de la
+      récupération de (3) est couverte (`apps/api/test/pickup-atomicity.int.spec.ts`). Restent (1) l'action de
+      l'équipe et la moitié de (3) qui en dépend, d'où la case encore ouverte.
 - [ ] **B-61** (P1) Le minimum de commande est affiché mais pas appliqué (`ORD-03`). **Relu le 23 déc. (E11) :**
       `loadAndValidateCartForCheckout` (`apps/api/src/modules/carts/carts.service.ts:393`) ne lit jamais
       `min_order_minor` et le module `carts` n'a aucun contrôle de minimum ; seul le site retient « Commander » sous

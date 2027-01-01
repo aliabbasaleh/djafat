@@ -111,6 +111,37 @@ jobs:
       - name: Spec & traceability check
         run: pnpm check:specs
 
+  # The deployment's own safety net. These are fixture tests on stubs — no
+  # Docker daemon, no repository and no server is touched — and until this job
+  # existed NOTHING ran them: tests for the script that restarts production,
+  # executed only when a human thought to type the command. Needs neither Node
+  # nor pnpm, so it costs seconds.
+  #
+  # Linux matters here, it is not a default: `flock` ships with util-linux and
+  # is absent from Git Bash, so the concurrent-deployment guard can ONLY be
+  # proved on a runner like this one. `DEPLOY_TESTS_STRICT=1` makes a skipped
+  # guard a failure, so this job can never report success on a guard it did not
+  # actually exercise.
+  #
+  # `test-restore-check.sh` is deliberately NOT here: unlike these two it is not
+  # hermetic — it shells out to a real `docker compose`, needs a real
+  # `.env.prod`, and reads the repository's own `infra/deploy/.env.prod`. It
+  # therefore only runs on a machine with the real stack, and saying so is
+  # better than a job that appears to cover it.
+  deploy-guards:
+    name: garde-fous du déploiement
+    needs: scope
+    if: needs.scope.outputs.heavy == 'true'
+    runs-on: ubuntu-latest
+    env:
+      DEPLOY_TESTS_STRICT: 1
+    steps:
+      - uses: actions/checkout@v4
+      - name: install.sh — garde-fous de déploiement
+        run: sh infra/deploy/test/test-install-guards.sh
+      - name: healthcheck.sh
+        run: sh infra/deploy/test/test-healthcheck.sh
+
   integration:
     name: integration (postgres + redis)
     needs: scope

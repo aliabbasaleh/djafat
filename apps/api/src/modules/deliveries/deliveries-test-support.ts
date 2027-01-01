@@ -245,9 +245,10 @@ export function makeDeliveriesRaceDb() {
     throw new Error(`Unhandled top-level $queryRaw: ${text}`);
   });
 
-  function makeClient(
-    txQueryRaw: (s: TemplateStringsArray, ...v: unknown[]) => Promise<unknown[]>,
-  ) {
+  // `Promise<unknown>`, not `Promise<unknown[]>`: the same function backs both
+  // `$queryRaw` (which answers rows) and `$executeRaw` (which answers an
+  // affected-row COUNT, and `doMarkPickedUp` branches on it).
+  function makeClient(txQueryRaw: (s: TemplateStringsArray, ...v: unknown[]) => Promise<unknown>) {
     return {
       delivery: {
         findUnique: vi.fn((args: { where: { id?: string; orderId?: string } }) => {
@@ -554,18 +555,11 @@ export function makeDeliveriesRaceDb() {
         }
         return 1;
       }
-      // `doMarkPickedUp`'s guarded UPDATE — top-level, not inside $transaction.
-      if (text.includes('UPDATE deliveries SET status') && text.includes("'picked_up'")) {
-        const [deliveryId, courierId, fromStatuses] = values as [string, string, string[]];
-        const row = deliveries.find(
-          (d) =>
-            d.id === deliveryId && d.courierId === courierId && fromStatuses.includes(d.status),
-        );
-        if (!row) return 0;
-        row.status = 'picked_up';
-        row.pickedUpAt = new Date();
-        return 1;
-      }
+      // `doMarkPickedUp`'s guarded UPDATE is NOT here any more, on purpose:
+      // since B-60 (DLV-03) it runs inside `$transaction` with the code and the
+      // outbox event, and `txQueryRaw` below handles it. If it ever escapes its
+      // transaction again, this handler throws instead of quietly passing —
+      // that throw is the regression guard for the atomicity fix.
       throw new Error(`Unhandled top-level $executeRaw: ${text}`);
     }),
     $transaction: vi.fn(async (fn: (tx: unknown) => Promise<unknown>) => {
@@ -613,6 +607,26 @@ export function makeDeliveriesRaceDb() {
             row.activeDeliveryId = null;
           }
           return [];
+        }
+        // `doMarkPickedUp`'s guarded UPDATE (B-60 DLV-03): one write landing on
+        // the END status, inside the transaction that also writes the customer's
+        // code and the outbox event. Returns a NUMBER, not a row list, because
+        // the service calls it through `tx.$executeRaw` and branches on the
+        // affected-row count. `picked_up_at` is emulated as the SQL's
+        // `coalesce(picked_up_at, now())`, so carrying an interrupted pickup
+        // forward keeps the real pickup time instead of back-dating it to the
+        // retry — a fake that overwrote it would hide that in production.
+        if (text.includes("SET status = 'on_the_way'")) {
+          const [deliveryId, courierId, fromStatuses] = values as [string, string, string[]];
+          const row = deliveries.find(
+            (d) =>
+              d.id === deliveryId && d.courierId === courierId && fromStatuses.includes(d.status),
+          );
+          if (!row) return 0;
+          row.status = 'on_the_way';
+          row.pickedUpAt = row.pickedUpAt ?? new Date();
+          row.onTheWayAt = new Date();
+          return 1;
         }
         if (text.includes('UPDATE deliveries SET status') && text.includes("'delivered'")) {
           const [deliveryId, courierId] = values as [string, string];
