@@ -8,6 +8,14 @@ Format: date · what changed · affected areas · verification · newly discover
 
 ---
 
+## 2027-01-01 — Sync S-150: alerts leave the live server, and GitHub will watch it from outside
+
+Read on the owner's branch `fix/b-02-sonde-externe-et-alertes` (PR #106, 0.60.1), nothing checked on the server by us: a probe every
+10 minutes from GitHub, the alert address set, the MinIO image pinned to the one in service. `OPS-02` stays open: nobody is subscribed
+to the alerts yet. The probe is free only while the repository is public. Counts unchanged: 52 open, 65 resolved.
+
+---
+
 ## 2027-01-01 — Sync S-149: the search by the start of a word is on `main` (0.60.0)
 
 PR #105 is merged (`84908c5`) on all-green checks. `API-03` is resolved, F-08 and B-40 are ticked in the plan. Counts: 53 → 52 open,

@@ -5,7 +5,7 @@
 # Change these lines ONLY as the last step of an incremental audit sync (docs_2/README.md §3),
 # and name the sync below.
 # Commits that change only docs_2/ are never reported, so recording a review is silent.
-# Last sync: S-149 (2027-01-01)
+# Last sync: S-150 (2027-01-01)
 192488095eaeff1741ff081925986d888b154b1e HEAD
 84908c542785e6cdd1df0b350dbd52363418a783 origin/main
 6581f67b7ee80577f4ed2dad2ac65f56d8ef97bc origin/docs/b-02-surveillance-installee
@@ -28,3 +28,4 @@ b210edea862f1597cb3fb64757a0f2e7061f6293 origin/fix/node-forge-advisories
 72d05586278d0a5e219f41d1a905e96b4cc5cde5 origin/fix/refund-remaining-reserved
 2a77d2d304b77cedb592abcced12f2ac48981ca0 origin/fix/validation-array-guard
 70ca89d385a8be0a702753201d7b47699b5f06fe origin/docs/close-b101-b102
+8eebc34131860e21b0db1c25dbc5d27337e39f6c origin/fix/b-02-sonde-externe-et-alertes

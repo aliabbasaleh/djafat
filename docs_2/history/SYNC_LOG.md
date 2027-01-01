@@ -10,6 +10,25 @@ One entry per review of new commits against this documentation, newest first. Th
 
 ---
 
+## S-150 — 2027-01-01 — the owner: alerts leave the server, and GitHub watches it from outside (B-02, PR #106)
+
+**Trigger:** the reminder after a fetch. **Range:** the new `origin/fix/b-02-sonde-externe-et-alertes`, two commits by `kcerha`:
+`068a9a5`, on top of PR #104, and `8eebc34`, `main` `84908c5` merged into it without a line of its own. Renumbered 0.60.1. All read.
+
+- **Added (BRANCH):** `.github/workflows/uptime.yml`, every 10 minutes from GitHub: `/v1/health` and `/v1/ready` judged on their JSON
+  body (so [`OPS-03`](../FINDINGS.md#ops-03) does not fool it), then the four public addresses. GitHub e-mails a failed run.
+- **Changed (BRANCH):** the production MinIO image is pinned by digest, the one the server has run since 2026-11-29 (CLAIM); the test
+  of the deployment lock leaves no `sleep` behind. **Changed on the server (CLAIM):** `ALERT_NTFY_URL` is set, and a simulated failure
+  sent its alert, then the « back to normal ».
+- **[`OPS-02`](../FINDINGS.md#ops-02) stays open**, partly addressed: nobody receives the alerts until the server's holder subscribes to
+  the topic on a phone, and no full restore was timed on a blank host (plan B-89).
+- **To say to the owner:** the repository is public today, so this probe is free. Private again, it would take about 4,300 minutes a
+  month, more than the 2,000 free ones, and block every check, as on 2026-11-23. His PR #106 contains PR #104, and our 0.61.0 conflicts
+  with both on the version and the journal only.
+- **Removed:** nothing. **Not verified:** the server (no access); the probe has never run, GitHub schedules only what is on `main`;
+  PR #106's build, browser and Windows checks were still running when read.
+- **Counts:** unchanged, 52 open, 65 resolved.
+
 ## S-149 — 2027-01-01 — PR #105 merged: the search by the start of a word is on `main` (0.60.0)
 
 **Trigger:** the merge, asked by the user; our own work. **Range:** `main` `ee811dd..84908c5`: our branch `feat/recherche-debut-de-mot`,
