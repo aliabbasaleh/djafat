@@ -936,7 +936,7 @@ linux/arm64`). The stack started only with MinIO skipped and PostgreSQL forced t
 
 ### OPS-02
 
-**No deployment path, supervision, backups or monitoring** · Not Implemented · High · CODE · Status: Open — deployed with backups; monitoring and restore-check scripts on `main` since pull request #22 (`3e92261`, sync S-034), tested locally, not installed on the server
+**No deployment path, supervision, backups or monitoring** · Not Implemented · High · CODE · Status: Open (partly addressed) — deployed with backups; monitoring and the weekly restore check installed on the server on 2027-01-01 according to the owner (`5255122`, not merged, not checked by us); no alert and no outside check yet _(updated 2027-01-01, sync S-147)_
 
 - **Where:** `infra/deploy/.gitkeep` only; two Dockerfiles (API, worker) and none for the web apps.
 - **Observed (code):** no production compose or infrastructure code, no TLS or reverse proxy, no
@@ -991,6 +991,11 @@ linux/arm64`). The stack started only with MinIO skipped and PostgreSQL forced t
   archives the photos volume (under a temporary name, then renamed) and reports a missing volume;
   `restore-check.sh` fails when a photo referenced by the restored database is missing from the archive of
   the same night. Syntax-checked only; not run on the server. Status unchanged.
+- **Sync S-147 note (2027-01-01), CLAIM, branch `docs/b-02-surveillance-installee` (`5255122`):** on the live server, `healthcheck.sh` runs
+  every 5 minutes and `restore-check.sh` every Monday at 09:30 UTC (`crontab` of `ubuntu`, log lines quoted); neither had ever run there
+  before. The first restore check of a production backup passed: 43 migrations, 13 accounts, a balanced ledger, no photo missing. Left:
+  `ALERT_NTFY_URL` (without it the script only writes a log), an outside check, a timed full restore on a blank host (plan B-89). Not
+  checked by us.
 
 ### SEC-02
 

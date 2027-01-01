@@ -415,6 +415,11 @@ job runs the tests of `install.sh` and `healthcheck.sh`, and a skipped test fail
 pass; the build, browser and Windows jobs were still running when read. `test-restore-check.sh` stays by hand: it needs the real
 stack. Nothing for the front to change.
 
+_(added 2027-01-01, sync S-147)_ **`docs/b-02-surveillance-installee`, new (the owner), no pull request yet** — `5255122`, 0.58.16, on
+`main` `ec14d56`, documents only: the health check and the weekly restore check run on the live server since 2027-01-01, and a
+production backup was restored once ([`OPS-02`](FINDINGS.md#ops-02)). It conflicts with `main` (0.59.2) on the version and the journal
+only. Read; nothing checked on the server by us. Nothing for the front to change.
+
 _(added 2027-01-01, sync S-140; updated 2027-01-01, sync S-146)_ **`feat/front-avant-essais`, ours, PR #103, merged on `main` as `ee811dd`
 (0.59.2), branch deleted** —
 0.59.0 (FEAT-051), from `main` `6249b15`: the front work that waited for nobody, two bugs fixed

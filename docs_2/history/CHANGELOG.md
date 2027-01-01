@@ -8,6 +8,14 @@ Format: date · what changed · affected areas · verification · newly discover
 
 ---
 
+## 2027-01-01 — Sync S-147: the live server is watched, and a real backup was restored
+
+The owner reports (branch `docs/b-02-surveillance-installee`, documents only, not checked by us) that the health check and the weekly
+restore check now run on the server, and that a production backup restores. `OPS-02` stays open: no alert reaches a phone yet, and
+nothing watches the server from outside. Counts unchanged: 53 open, 64 resolved.
+
+---
+
 ## 2027-01-01 — Sync S-146: the front work that waited for nobody is on `main` (0.59.2)
 
 PR #103 is merged (`ee811dd`) on all-green checks: FEAT-051, the four information pages, one search field, the line about the terms on the

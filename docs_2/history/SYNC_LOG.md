@@ -10,6 +10,23 @@ One entry per review of new commits against this documentation, newest first. Th
 
 ---
 
+## S-147 — 2027-01-01 — the owner: the server's monitoring runs, and a real backup was restored (B-02)
+
+**Trigger:** the reminder after a fetch. **Range:** the new `origin/docs/b-02-surveillance-installee`, one commit, `5255122` by `kcerha`,
+on `main` `ec14d56`; documents only, all of it read. `main` is `ee811dd`, unchanged since S-146, and its checks after the merge of PR #103
+pass, browser and integration tests included. No pull request for this branch yet.
+
+- **Changed on the live server (CLAIM, his commands and log lines are quoted):** `healthcheck.sh` runs every 5 minutes and
+  `restore-check.sh` every Monday at 09:30 UTC, after the daily backup; before that, neither had ever run there.
+- **Done once (CLAIM):** the restore check of the production backup of the same day: 43 migrations, 13 accounts, a balanced ledger,
+  PostGIS, 6 photos and none missing; the scratch database dropped, the live one untouched. **Added, removed:** nothing in the code.
+- **[`OPS-02`](../FINDINGS.md#ops-02) stays open**, partly addressed: no alert leaves the server (`ALERT_NTFY_URL`), nothing watches it
+  from outside, no full restore on a blank host. The first two are for the server's holder.
+- **To say to the owner:** his branch calls itself 0.58.16 and `main` is now 0.59.2: it conflicts on `package.json` and the journal of
+  `docs/ROADMAP.md`, nothing else.
+- **Not verified:** anything on the server (we have no access).
+- **Counts:** unchanged, 53 open, 64 resolved.
+
 ## S-146 — 2027-01-01 — PR #103 merged: FEAT-051 is on `main` (0.59.2)
 
 **Trigger:** the merge, asked by the user; our own work. **Range:** `main` `ec14d56..ee811dd`: our branch `feat/front-avant-essais`, every
