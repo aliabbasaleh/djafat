@@ -8,6 +8,30 @@ Format: date · what changed · affected areas · verification · newly discover
 
 ---
 
+## 2027-01-01 — Sync S-148: the search finds a dish from its first letters (0.60.0, our branch)
+
+`API-03` is fixed on `feat/recherche-debut-de-mot`, server and site: « pou » finds « Poulet braisé », accents, apostrophes and « œ » aside.
+On a phone, the magnifier no longer waits for the site's scripts. Full verify passes, 89 browser tests included; 0.1 s on 20,000 dishes.
+Open until it merges. The owner's PR #104 only changed its version number (0.59.3). Counts unchanged: 53 open, 64 resolved.
+
+---
+
+## 2027-01-01 — Sync S-147: the live server is watched, and a real backup was restored
+
+The owner reports (branch `docs/b-02-surveillance-installee`, documents only, not checked by us) that the health check and the weekly
+restore check now run on the server, and that a production backup restores. `OPS-02` stays open: no alert reaches a phone yet, and
+nothing watches the server from outside. Counts unchanged: 53 open, 64 resolved.
+
+---
+
+## 2027-01-01 — Sync S-146: the front work that waited for nobody is on `main` (0.59.2)
+
+PR #103 is merged (`ee811dd`) on all-green checks: FEAT-051, the four information pages, one search field, the line about the terms on the
+site and in the customer phone app, DJAFAT's new contact details. Seven findings are resolved (`FE-04`, `FE-20`, `FE-21`, `FE-22`, `FE-25`,
+`FE-26`, `FE-27`); `FE-23` still has to be seen on screen. Counts: 60 → 53 open, 57 → 64 resolved. Not deployed.
+
+---
+
 ## 2027-01-01 — Sync S-145: the customer phone app says what ordering accepts
 
 0.59.2 gives the Expo customer app the line the site already had: creating an account or ordering accepts the terms. Unit-tested,

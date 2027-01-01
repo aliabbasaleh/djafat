@@ -299,6 +299,20 @@ button.where:hover {
   border: 6px solid var(--djafat-color-text-primary);
 }
 
+/* SPEC-027-02 v4 (R8): a phone, before the site's scripts — the magnifier shows the field under the bar. */
+@media (max-width: 904.98px) {
+  :global(html[data-early-search]) .searchField {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    left: 0;
+    display: block;
+    padding: 8px 16px;
+    border-bottom: 1px solid var(--djafat-color-border-default);
+    background: var(--djafat-color-bg-surface);
+  }
+}
+
 /* ---- from 905 px: one full bar ---- */
 @media (min-width: 905px) {
   .inner {

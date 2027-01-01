@@ -5,7 +5,7 @@ import { RESTAURANT_SORT_KEYS } from '../restaurant-sort';
 /**
  * `GET /v1/restaurants` query (docs/20 §25-§30). `search` is length-capped
  * (docs/20 §28 — never trust an unbounded query string) and passed to
- * PostgreSQL's `websearch_to_tsquery` fully parameterised — no raw string
+ * PostgreSQL (`websearch_to_tsquery`, `search-words.ts`) fully parameterised — no raw string
  * concatenation anywhere, so injection is structurally not possible
  * regardless of content (unicode, punctuation, SQL-looking text all pass
  * through safely — see docs/20 §28 tests).

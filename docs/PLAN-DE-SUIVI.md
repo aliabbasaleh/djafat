@@ -250,8 +250,9 @@ nouvel écran ajoute sa fonction au SDK (`packages/sdk`) : jamais d'appel direct
 - À brancher quand le backend est prêt :
   - [ ] **F-07** (P1) Le nom du restaurant dans « Mes commandes », sans relire la liste publique.
         Attend B-41.
-  - [ ] **F-08** (P1) La recherche par début de mot ; retirer les suggestions faites dans le
-        navigateur. Attend B-40.
+  - [ ] **F-08** (P1) La recherche par début de mot. Fait dans la 0.60.0 (SPEC-027-02 v4), à cocher une fois fusionné : « Au
+        menu » propose les restaurants qui servent ce qu'on tape. Les suggestions par le nom restent dans le navigateur : elles
+        répondent sans attendre le réseau.
   - [ ] **F-09** (P1) Les opérateurs mobile money et les espèces permises, affichés avant « Commander ».
         Attend B-43.
   - [ ] **F-10** (P1) Une note pour le livreur au moment de commander. Attend B-45.
@@ -761,7 +762,8 @@ dossier de la feature citée.
 ### 3.5 Pour le site client
 
 - [ ] **B-40** (P1) La recherche par début de mot (« pou » ne trouve rien, « poulet » trouve ; audit
-      `API-03`). → F-08
+      `API-03`). → F-08 Fait de notre côté dans la 0.60.0, à la demande de l'utilisateur (`catalog/search-words.ts`, sans
+      migration) ; à cocher une fois fusionné.
 - [ ] **B-41** (P1) Le nom du restaurant dans `GET /orders/mine`. → F-07
 - [ ] **B-42** (P2) L'heure d'arrivée estimée d'une commande. → F-13
 - [ ] **B-43** (P1) Avant la commande : les moyens de paiement d'un restaurant (`GET /config/payment-methods`

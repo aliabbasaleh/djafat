@@ -2,9 +2,9 @@
 
 import type { Route } from 'next';
 import { PageLink as Link } from '@djafat/ui';
-import { highlightRange, type Suggestions } from '@/lib/site-search';
+import { highlightRange, type SearchRestaurant } from '@/lib/site-search';
 import { Icon } from '@/components/ui-client';
-import { resultsHref, type KeptFilters } from './useSuggestions';
+import { resultsHref, type KeptFilters, type ShownSuggestions } from './useSuggestions';
 import styles from './SiteSearch.module.css';
 
 /** R2: what a restaurant's line says about now. */
@@ -38,9 +38,53 @@ function Chevron() {
   );
 }
 
+/** A group of restaurants: « Restaurants » (by their name), « Au menu » (by what they serve). */
+function RestaurantGroup({
+  title,
+  restaurants,
+  query,
+  onPick,
+}: {
+  readonly title: string;
+  readonly restaurants: readonly SearchRestaurant[];
+  readonly query: string;
+  readonly onPick: () => void;
+}) {
+  if (restaurants.length === 0) return null;
+  return (
+    <section aria-label={title}>
+      <h3 className={styles['groupTitle']}>{title}</h3>
+      <ul className={styles['list']}>
+        {restaurants.map((restaurant) => (
+          <li key={restaurant.id}>
+            <Link
+              href={`/restaurants/${restaurant.slug}` as Route}
+              className={styles['option']}
+              onClick={onPick}
+            >
+              <span className={styles['optionIcon']} aria-hidden="true">
+                <Icon name="store" size={20} />
+              </span>
+              <span className={styles['optionText']}>
+                <span className={styles['optionName']}>
+                  <Highlighted text={restaurant.name} query={query} />
+                </span>
+                <span className={styles['optionMeta']}>
+                  {availabilityText(restaurant.availability)}
+                </span>
+              </span>
+              <Chevron />
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 /**
- * FEAT-027 (SPEC-027-02 R2, R3, R7): the suggestions under a search field — restaurants, then
- * categories, then « Tous les résultats pour « … » », which stays when nothing matches (the API may
+ * FEAT-027 (SPEC-027-02 R2, R3, R7, R9): the suggestions under a search field — restaurants, then
+ * categories, then the restaurants that serve it (« Au menu »), then « Tous les résultats pour « … » », which stays when nothing matches (the API may
  * still find a dish). Shared by the bar's field and the phone's search window.
  */
 export function SuggestionList({
@@ -50,43 +94,24 @@ export function SuggestionList({
   onPick,
 }: {
   readonly query: string;
-  readonly suggestions: Suggestions;
+  readonly suggestions: ShownSuggestions;
   readonly keep: KeptFilters;
   readonly onPick: () => void;
 }) {
   const text = query.trim();
-  const none = suggestions.restaurants.length === 0 && suggestions.categories.length === 0;
+  const none =
+    !suggestions.asking &&
+    suggestions.restaurants.length === 0 &&
+    suggestions.categories.length === 0 &&
+    suggestions.menu.length === 0;
   return (
     <div className={styles['suggestions']}>
-      {suggestions.restaurants.length > 0 && (
-        <section aria-label="Restaurants">
-          <h3 className={styles['groupTitle']}>Restaurants</h3>
-          <ul className={styles['list']}>
-            {suggestions.restaurants.map((restaurant) => (
-              <li key={restaurant.id}>
-                <Link
-                  href={`/restaurants/${restaurant.slug}` as Route}
-                  className={styles['option']}
-                  onClick={onPick}
-                >
-                  <span className={styles['optionIcon']} aria-hidden="true">
-                    <Icon name="store" size={20} />
-                  </span>
-                  <span className={styles['optionText']}>
-                    <span className={styles['optionName']}>
-                      <Highlighted text={restaurant.name} query={text} />
-                    </span>
-                    <span className={styles['optionMeta']}>
-                      {availabilityText(restaurant.availability)}
-                    </span>
-                  </span>
-                  <Chevron />
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
+      <RestaurantGroup
+        title="Restaurants"
+        restaurants={suggestions.restaurants}
+        query={text}
+        onPick={onPick}
+      />
       {suggestions.categories.length > 0 && (
         <section aria-label="Catégories">
           <h3 className={styles['groupTitle']}>Catégories</h3>
@@ -116,6 +141,12 @@ export function SuggestionList({
           </ul>
         </section>
       )}
+      <RestaurantGroup
+        title="Au menu"
+        restaurants={suggestions.menu}
+        query={text}
+        onPick={onPick}
+      />
       {none && <p className={styles['none']}>Aucun restaurant ni catégorie pour « {text} »</p>}
       <Link href={resultsHref(text, keep) as Route} className={styles['all']} onClick={onPick}>
         <Icon name="search" size={16} />

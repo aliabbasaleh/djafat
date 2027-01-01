@@ -8,7 +8,7 @@ import { SiteFooter } from '@/components/site/SiteFooter';
 import { SiteHeader } from '@/components/site/SiteHeader';
 import { SITE_TABS } from '@/components/site/site-tabs';
 import { icon, logo } from '@/components/brand';
-import { prePaintScript } from '@/lib/pre-paint';
+import { earlySearchScript, prePaintScript } from '@/lib/pre-paint';
 import { brandFont } from './fonts';
 import './globals.css';
 
@@ -49,6 +49,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <head>
         <style dangerouslySetInnerHTML={{ __html: toCssRootBlock() }} />
         <script dangerouslySetInnerHTML={{ __html: prePaintScript() }} />
+        {/* SPEC-027-02 v4 (R8): a phone's search works before the site's scripts arrive. */}
+        <script dangerouslySetInnerHTML={{ __html: earlySearchScript() }} />
       </head>
       <body>
         {/* FEAT-041 (SPEC-041-02 point 4): « Ajouté au panier · Annuler », one at a time. */}
