@@ -938,7 +938,7 @@ linux/arm64`). The stack started only with MinIO skipped and PostgreSQL forced t
 
 ### OPS-02
 
-**No deployment path, supervision, backups or monitoring** · Not Implemented · High · CODE · Status: Open (partly addressed) — deployed with backups; monitoring and the weekly restore check installed on the server on 2027-01-01 according to the owner (`5255122`, not merged, not checked by us); no alert and no outside check yet _(updated 2027-01-01, sync S-147)_
+**No deployment path, supervision, backups or monitoring** · Not Implemented · High · CODE · Status: Open (partly addressed) — deployed with backups; monitoring and the weekly restore check installed on the server on 2027-01-01 according to the owner (`5255122`, not merged, not checked by us); alerts set there too and an outside check written, not merged (PR #106); nobody subscribed to the alerts yet _(updated 2027-01-01, sync S-150)_
 
 - **Where:** `infra/deploy/.gitkeep` only; two Dockerfiles (API, worker) and none for the web apps.
 - **Observed (code):** no production compose or infrastructure code, no TLS or reverse proxy, no
@@ -998,6 +998,10 @@ linux/arm64`). The stack started only with MinIO skipped and PostgreSQL forced t
   before. The first restore check of a production backup passed: 43 migrations, 13 accounts, a balanced ledger, no photo missing. Left:
   `ALERT_NTFY_URL` (without it the script only writes a log), an outside check, a timed full restore on a blank host (plan B-89). Not
   checked by us.
+- **Sync S-150 note (2027-01-01), BRANCH and CLAIM, `fix/b-02-sonde-externe-et-alertes` (`068a9a5`, PR #106):** a GitHub workflow asks the
+  API and the four sites every 10 minutes and e-mails a failure (read, never run: GitHub schedules only what is on `main`); on the
+  server, `ALERT_NTFY_URL` is set and a simulated failure sent its alert. Left: a phone subscribed to the topic, a full restore timed
+  on a blank host (B-89). The probe would take about 4,300 GitHub minutes a month if the repository became private again.
 
 ### SEC-02
 

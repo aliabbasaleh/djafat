@@ -39,16 +39,18 @@ describe('SPEC-031-03 — le pied de page et ses pages', () => {
           screen.getByText(/DJAFAT livre les repas des restaurants de N’Djamena/),
         ).toBeVisible();
         expect(screen.queryByRole('heading', { name: 'Travailler avec DJAFAT' })).toBeNull();
-        expect(screen.queryByRole('link')).toBeNull();
+        // v3 (FEAT-053, SPEC-053-01 R5, R8): the footer alone leads to the other pages.
+        expect(screen.queryAllByRole('link')).toEqual([]);
         expect(screen.queryByText(/devenir livreur|inscrire mon restaurant/i)).toBeNull();
       }
       if (title === 'Contact') {
-        // WhatsApp, and the phone (the order number when no call number is set).
+        // The phone (the order number when no call number is set), then WhatsApp: a live order
+        // comes first (FEAT-053, SPEC-053-01 R4).
         expect(
           screen
             .getAllByRole('link', { name: '+235 66 86 89 73' })
             .map((a) => a.getAttribute('href')),
-        ).toEqual(['https://wa.me/23566868973', 'tel:+23566868973']);
+        ).toEqual(['tel:+23566868973', 'https://wa.me/23566868973']);
       }
       unmount();
     }

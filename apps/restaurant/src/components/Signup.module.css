@@ -57,6 +57,12 @@
   display: grid;
   justify-items: start;
 }
+.texts {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: calc(var(--djafat-space-5) * 1px);
+  margin: 0;
+}
 .fieldError {
   display: flex;
   align-items: flex-start;

@@ -420,6 +420,18 @@ _(added 2027-01-01, sync S-147)_ **`docs/b-02-surveillance-installee`, new (the 
 production backup was restored once ([`OPS-02`](FINDINGS.md#ops-02)). It conflicts with `main` (0.59.2) on the version and the journal
 only. Read; nothing checked on the server by us. Nothing for the front to change.
 _(updated 2027-01-01, sync S-148)_ Now pull request #104, `6581f67`: `main` merged into it, renumbered 0.59.3.
+_(updated 2027-01-01, sync S-150)_ Its commits are all in PR #106 below.
+
+_(added 2027-01-01, sync S-151)_ **`feat/inscriptions-et-categories` (ours), PR #107** — `1bf8e9d`, 0.61.1, on `main` `84908c5` and
+S-149: DJAFAT's categories, the pages after a sign-up, the courier app at every width; migrations `0046` and `0047`. Conflicts to
+expect: the version and the journal with PR #104 and #106, the dishes (`products-management.service.ts`) with PR #58.
+_(updated 2027-01-02, sync S-151)_ Merged as `c6eb031` (PR #107) and deleted, every check green on Linux and Windows.
+**`feat/pages-d-information` (ours), pushed on 2027-01-02** — 0.62.0, on top of it: the information pages, frontends only.
+
+_(added 2027-01-01, sync S-150)_ **`fix/b-02-sonde-externe-et-alertes`, new (the owner), PR #106** — `8eebc34`, 0.60.1, on `main`
+`84908c5`: the probe from GitHub, the MinIO image pinned by digest, the test of the deployment lock
+([`OPS-02`](FINDINGS.md#ops-02)). Read, not run by us. Nothing for the front to change; it conflicts with our 0.61.0 on the version
+and the journal only.
 
 _(added 2027-01-01, sync S-148)_ **`feat/recherche-debut-de-mot`, new (ours)** — `34ad8f4`, 0.60.0, on `main` `ee811dd`: the search by the
 start of a word ([`API-03`](FINDINGS.md#api-03)) and the phone magnifier before the scripts. It and PR #104 both edit `package.json` and

@@ -193,7 +193,7 @@ nouvel écran ajoute sa fonction au SDK (`packages/sdk`) : jamais d'appel direct
       restaurant ne la reprenaient jamais. Corrigé pour le site et la console restaurant (la console admin l'avait déjà).
       L'application livreur et l'application client Expo gardent l'ancien code : lu, pas essayé.
 - [ ] **F-03** (P0) Mettre les textes définitifs dans `/conditions`, `/confidentialite`, `/a-propos` et
-      `/contact` (textes provisoires aujourd'hui). Attend A-08. **Brouillons complets écrits le 1er janv. (FEAT-051,
+      `/contact`, et dans ceux des livreurs et des restaurants. Attend A-08. **Brouillons complets écrits le 1er janv. (FEAT-051,
       0.59.0)**, à la demande de l'utilisateur : généraux, conformes à ce que le service fait aujourd'hui, et marqués
       « Texte provisoire » jusqu'à l'accord des spécialistes. « Au cas par cas » est écrit là où rien n'est décidé
       (A-15, A-16). **À fournir ou à vérifier par les spécialistes :**
@@ -208,8 +208,16 @@ nouvel écran ajoute sa fonction au SDK (`packages/sdk`) : jamais d'appel direct
       déclaration à l'autorité. Références trouvées, à confirmer sur les textes officiels : loi n° 007/PR/2015
       (données personnelles) et son décret n° 075/PR/2019, loi n° 008/PR/2015 (transactions électroniques), autorité :
       ANSICE. Aucune n'est citée dans les pages.
-      **Ensuite**, dans `apps/web/src/components/site/InfoPage.tsx` et les deux pages : enlever « Texte provisoire »
-      et changer la date de la version. Les contrats des livreurs et des restaurants restent A-07.
+      **La mention « Texte provisoire » est partie (0.62.0, F-92), à la demande de l'utilisateur : les textes ne sont
+      toujours pas relus.** À relire aussi : les deux textes des livreurs (`apps/courier/lib/legal.ts`) et les deux des
+      restaurants (`apps/restaurant/src/app/{terms,privacy}/page.tsx`), dont (7) le statut du livreur. Ensuite, changer la
+      date de la version dans chaque texte. Les contrats des livreurs et des restaurants restent A-07.
+- [ ] **F-92** (P1) Les pages d'information, chaque portail avec les siennes (demande de l'utilisateur du 1er janv.).
+      **Fait (FEAT-053, 0.62.0), à cocher une fois sur `main` :** les cinq pages du site ont le même dessin et ne parlent
+      qu'aux clients ; « Contact » a quatre petites cartes, dont la ville ; « À propos » dit DJAFAT,
+      pourquoi il existe, sa mission, sa vision et ses valeurs. Le livreur et le restaurant ont leurs conditions et leur page
+      de confidentialité dans leur portail ; l'inscription n'ouvre plus celles du site. **À confirmer par l'utilisateur :**
+      les mots de la mission, de la vision et des valeurs (FEAT-053-Q10).
 - [x] **F-89** (P1, confirmée par l'utilisateur le 1er janv.) Dire sous « Créer mon compte » et sous « Commander » que continuer vaut
       acceptation des conditions, avec les deux textes. **Fait (0.59.0, 1er janv., FEAT-051, SPEC-051-11)** : une phrase, lue sur un
       téléphone dans la barre de « Commander » ; « Confidentialité » est donnée à lire, pas à accepter. Les mots restent à relire

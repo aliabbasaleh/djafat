@@ -59,6 +59,9 @@ export * from './navigation/MobileNav.js';
 export * from './navigation/PageLink.js';
 export * from './navigation/Tabs.js';
 
+// Texts to read (FEAT-053)
+export * from './reading/Reading.js';
+
 // Overlay
 export * from './overlay/AdaptiveDialog.js';
 export * from './overlay/Drawer.js';

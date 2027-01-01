@@ -24,7 +24,6 @@ import {
   type TeamSessionKeeper,
 } from '@djafat/sdk';
 import { tokens } from '@djafat/tokens';
-import { TERMS_URL } from '../lib/api';
 import {
   BECOME_TITLE,
   COURIER_RELOGIN_MESSAGE,
@@ -597,7 +596,6 @@ export function BecomeCourier({
                 neighbourhood: choiceRefs.neighbourhood!,
                 acceptTerms: choiceRefs.acceptTerms!,
               }}
-              termsUrl={TERMS_URL}
             />
             <BigButton label="Devenir livreur" onPress={submitBecome} loading={busy} />
             {cancelButton}

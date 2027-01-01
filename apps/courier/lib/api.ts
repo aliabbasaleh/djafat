@@ -1,7 +1,6 @@
 import Constants from 'expo-constants';
 import {
   createApiClient,
-  djafatAppUrl,
   supportLinks,
   watchedFetch,
   whatsappHelpHref,
@@ -13,14 +12,6 @@ import {
 const apiBaseUrl =
   (Constants.expoConfig?.extra as { apiBaseUrl?: string } | undefined)?.apiBaseUrl ??
   'http://localhost:3001/v1';
-
-/**
- * FEAT-046 (SPEC-046-01 R3, FEAT-046-Q21): « Lire les conditions d’utilisation » — the site's
- * terms, the app's one link to the site; null (no link) when the site's address is not known.
- * The sign-up itself is the app's own (`/signup`): no link to the site's form any more (R1).
- */
-const SITE_URL = djafatAppUrl(apiBaseUrl, 'site');
-export const TERMS_URL = SITE_URL ? `${SITE_URL}/conditions` : null;
 
 const numbers = Constants.expoConfig?.extra as
   | { orderNumber?: string; callNumber?: string }
