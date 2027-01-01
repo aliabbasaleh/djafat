@@ -62,6 +62,8 @@ const config: ExpoConfig = {
     apiBaseUrl: process.env['EXPO_PUBLIC_API_BASE_URL'] ?? 'http://localhost:3001/v1',
     // FEAT-029 (SPEC-029-01 R4): DJAFAT's WhatsApp number for the sign-in help line ('' = no line).
     orderNumber: process.env['EXPO_PUBLIC_DJAFAT_ORDER_NUMBER'] ?? '',
+    // FEAT-051 (SPEC-051-02 R1): the number « Appeler DJAFAT » dials ('' = the order number above).
+    callNumber: process.env['EXPO_PUBLIC_DJAFAT_CALL_NUMBER'] ?? '',
     router: { origin: false },
   },
   experiments: { typedRoutes: true },

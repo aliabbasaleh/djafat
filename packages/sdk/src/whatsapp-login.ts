@@ -45,7 +45,7 @@ export const WHATSAPP_ICON = {
 } as const;
 
 /**
- * A number written for people: `+235 66 86 89 73` (Chad), `+33 6 12 34 56 78`
+ * A number written for people: `+235 67 38 63 46` (Chad), `+33 6 12 34 56 78`
  * (France); any other number stays as the API gives it (E.164).
  */
 export function whatsappNumberText(e164: string): string {

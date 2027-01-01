@@ -2,7 +2,6 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import {
-  ApiClientError,
   DIAL_CODE,
   phoneFieldShowsDialCode,
   type MenuCategoryWithProducts,
@@ -15,6 +14,7 @@ import { Alert, Button, Input, Select } from '@/components/ui-client';
 import { api } from '@/lib/api';
 import { formatMoney } from '@/lib/format';
 import styles from './page.module.css';
+import { adminRefusal } from '@/lib/refusals';
 
 interface Line {
   readonly quantity: number;
@@ -166,9 +166,10 @@ export default function PhoneOrderPage() {
       setTxRef('');
     } catch (err) {
       setError(
-        err instanceof ApiClientError
-          ? err.message
-          : 'La commande n’a pas pu être envoyée. Réessayez : elle ne sera pas créée deux fois.',
+        adminRefusal(
+          err,
+          'La commande n’a pas pu être envoyée. Réessayez : elle ne sera pas créée deux fois.',
+        ),
       );
     } finally {
       setBusy(false);
@@ -184,7 +185,7 @@ export default function PhoneOrderPage() {
       const res = await api.admin.phoneOrders.confirmTransfer(done.order.id, txRef.trim());
       setDone({ ...done, order: res.order, transfer: res.transfer });
     } catch (err) {
-      setError(err instanceof ApiClientError ? err.message : 'Vérification impossible.');
+      setError(adminRefusal(err, 'Vérification impossible.'));
     } finally {
       setBusy(false);
     }

@@ -1,4 +1,5 @@
 import { ApiClientError, type Delivery, type DeliveryStatus } from '@djafat/sdk';
+import { collectOf, type Collect } from './collect';
 import { formatMoney } from './format';
 
 /**
@@ -68,6 +69,8 @@ export interface StepView {
   readonly voiceNote: 'Écouter la note du client' | null;
   /** « Nouveau client — appelez-le avant de partir » at steps 1-2, else null. */
   readonly newCustomer: string | null;
+  /** FEAT-051 (SPEC-051-01): the money at the customer's door, above the one big action. */
+  readonly collect: Collect | null;
   readonly fee: string;
   readonly action: StepAction;
 }
@@ -104,9 +107,15 @@ export function stepView(delivery: Delivery, arrivals: Arrivals): StepView | nul
       atRestaurant && context?.customerIsNew === true
         ? 'Nouveau client — appelez-le avant de partir'
         : null,
+    collect: collectOf(delivery, atRestaurant),
     fee: formatMoney(delivery.courierFee),
     action: ACTIONS[step],
   };
+}
+
+/** FEAT-051 (SPEC-051-02 R2): the refusals only DJAFAT can lift — « Appeler DJAFAT » is beside them. */
+export function needsDjafat(err: unknown): boolean {
+  return err instanceof ApiClientError && err.code === 'PROOF_RATE_LIMITED';
 }
 
 /** R4: what a refused code says — the courier stays on the step. */

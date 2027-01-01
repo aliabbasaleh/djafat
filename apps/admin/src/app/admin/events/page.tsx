@@ -9,6 +9,7 @@ import { api } from '@/lib/api';
 import { clearSession } from '@/lib/auth-storage';
 import { eventLine, eventsHeading, type EventLine } from '@/lib/events';
 import styles from './page.module.css';
+import { readingRefusal } from '@/lib/refusals';
 
 type LoadState = 'loading' | 'ready' | 'error';
 /** R3: 20 per page. */
@@ -75,8 +76,8 @@ export default function AdminEventsPage() {
           router.replace('/login');
           return;
         }
-        // R4: its own message (the server's, or the network's in French since FE-15)
-        setLoadError(err instanceof ApiClientError ? err.message : null);
+        // R4: its own message, in French (FEAT-051).
+        setLoadError(readingRefusal(err));
         setState('error');
       }
     },

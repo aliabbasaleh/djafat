@@ -1,8 +1,9 @@
 // FEAT-041: a restaurant's page in a real browser, on the production build — the category row kept
 // under the bar, the dish's panel over the menu, the cart column, the mini-cart, and no page wider
 // than the screen at the seven test sizes. A visitor: the cart is the browser's, nothing on the server.
+// The last test signs a new customer in: their cart is the real server's.
 import { expect, test } from '@playwright/test';
-import { API, ORIGIN, PORTS } from './support.mjs';
+import { API, ORIGIN, PORTS, call, newIdentity, signIn, signedInContext } from './support.mjs';
 
 const SITE = ORIGIN(PORTS.web);
 const PAGE = `${SITE}/restaurants/chez-fatime`;
@@ -226,4 +227,52 @@ test('SPEC-041-03-SC11, SPEC-041-03-SC10 (FEAT-041-AC09) — 1366 px : la colonn
   const narrow = await visitor(browser, 1024);
   await expect(narrow.page.getByRole('complementary', { name: 'Votre panier' })).toHaveCount(0);
   await narrow.ctx.close();
+});
+
+// The server makes a new line at each add, even for a dish already in the cart. The unit tests' pretend
+// server used to add to the line instead, so only the real one can tell.
+test('SPEC-041-02-SC11, SPEC-041-02-SC02, SPEC-041-02-SC08 (FEAT-041-AC03) — client connecté, vrai serveur : « + » trois fois, une seule ligne et le compteur à 3 ; « Annuler » revient à 2 ; un plat à options, les mêmes choix sur une ligne, d’autres choix sur une autre', async ({
+  browser,
+}) => {
+  const customer = await signIn(newIdentity('panier').phone);
+  const ctx = await signedInContext(browser, 'web', customer, {
+    viewport: { width: 390, height: 844 },
+  });
+  const page = await ctx.newPage();
+  const inCart = (quantity) =>
+    expect(page.getByText(`Poisson braisé, ${quantity} dans le panier`).first()).toBeAttached();
+  /** The cart as the server keeps it: each line, its choices and its quantity. */
+  const kept = async () =>
+    ((await call(customer.access, 'GET', '/carts')).cart?.items ?? [])
+      .map((line) => [line.name, ...line.options.map((o) => o.name), line.quantity].join(' · '))
+      .sort();
+
+  await page.goto(PAGE);
+  await page.getByRole('button', { name: 'Ajouter Poisson braisé' }).click();
+  await inCart(1);
+  const plus = page.getByRole('button', { name: 'Ajouter un Poisson braisé' });
+  await plus.click();
+  await inCart(2);
+  await plus.click();
+  await inCart(3);
+  expect(await kept()).toEqual(['Poisson braisé · 3']);
+
+  await page.getByRole('button', { name: 'Annuler' }).click();
+  await inCart(2);
+  expect(await kept()).toEqual(['Poisson braisé · 2']);
+
+  // From the dish's own page: twice without sauce, then once with one.
+  await page.goto(`${PAGE}/products/${await dishId('Frites')}`);
+  const add = page.getByRole('button', { name: 'Ajouter au panier' }).first();
+  for (const expected of [
+    ['Frites · 1', 'Poisson braisé · 2'],
+    ['Frites · 2', 'Poisson braisé · 2'],
+  ]) {
+    await add.click();
+    await expect.poll(kept).toEqual(expected);
+  }
+  await page.getByLabel(/^Mayonnaise/).check();
+  await add.click();
+  await expect.poll(kept).toEqual(['Frites · 2', 'Frites · Mayonnaise · 1', 'Poisson braisé · 2']);
+  await ctx.close();
 });

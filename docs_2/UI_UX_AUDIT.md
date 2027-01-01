@@ -40,7 +40,7 @@ throughout.
 | Cart                                      | ✅    | Lines with options, quantity controls, remove, clear; subtotal, delivery fee, total; address selection; **Commander**                      |
 | Address book                              | ✅    | List, add, edit, delete, default. Landmark field present. No map — coordinates cannot be set by a person                                   |
 | Order page                                | ⚠️    | Shows the order and "Suivi en direct activé". With status "En attente de paiement" the only action is "Continuer mes achats"               |
-| Order history                             | ❌    | `/commandes` is the generic 404, worded for a missing restaurant or dish ([`FE-04`](FINDINGS.md#fe-04))                                    |
+| Order history                             | ✅    | _(updated 2027-01-01, sync S-138)_ « Mes commandes » and « Profil » exist; the 404 wording is left ([`FE-04`](FINDINGS.md#fe-04))          |
 | Profile, logout-everywhere, notifications | ❌    | Do not exist                                                                                                                               |
 
 ### The journey stops at payment

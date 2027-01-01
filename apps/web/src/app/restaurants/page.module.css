@@ -2,6 +2,26 @@
   padding-block: calc(var(--djafat-space-6) * 1px) calc(var(--djafat-space-10) * 1px);
 }
 
+.searched {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: calc(var(--djafat-space-3) * 1px);
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.clearSearch {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--djafat-color-text-brand);
+  font-weight: var(--djafat-type-weight-bold);
+}
+.clearSearch:focus-visible {
+  outline: 3px solid var(--djafat-color-focus-ring);
+  outline-offset: 2px;
+}
+
 .count {
   display: block;
 }

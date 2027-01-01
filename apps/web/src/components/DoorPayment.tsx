@@ -1,11 +1,12 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { ApiClientError, type DoorPanel } from '@djafat/sdk';
+import type { DoorPanel } from '@djafat/sdk';
 import { Icon, cx } from '@djafat/ui';
 import { Alert, Button, Input } from '@/components/ui-client';
 import { api } from '@/lib/api';
 import { getStoredUser } from '@/lib/auth-storage';
+import { doorPaymentFailure } from '@/lib/payment-change';
 import styles from './PaymentPicker.module.css';
 
 const WALLET_NAMES: Record<string, string> = {
@@ -83,9 +84,7 @@ export function DoorPayment({ orderId }: { orderId: string }) {
         setWaiting(true);
       }
     } catch (err) {
-      setError(
-        err instanceof ApiClientError ? err.message : 'Vérification impossible pour le moment.',
-      );
+      setError(doorPaymentFailure(err));
     } finally {
       setBusy(false);
     }

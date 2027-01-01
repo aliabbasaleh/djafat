@@ -16,6 +16,7 @@ import {
   type OrderRulesSettings,
   type SettingsChange,
 } from '@djafat/sdk';
+import { adminRefusal } from './refusals';
 
 /**
  * FEAT-030 (SPEC-030-01, SPEC-030-02): the admin « Paramètres » page's logic —
@@ -368,7 +369,7 @@ export function serverProblems<F extends string>(
   const mapped = fieldErrorsFromApi(err, fields, SAVE_ERROR);
   const general =
     mapped.general === SAVE_ERROR && err instanceof ApiClientError && err.status !== 422
-      ? `${SAVE_ERROR} ${err.message}`.trim()
+      ? `${SAVE_ERROR} ${adminRefusal(err, '')}`.trim()
       : mapped.general;
   return { fields: mapped.fields, general };
 }

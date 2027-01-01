@@ -8,6 +8,77 @@ Format: date · what changed · affected areas · verification · newly discover
 
 ---
 
+## 2027-01-01 — Sync S-145: the customer phone app says what ordering accepts
+
+0.59.2 gives the Expo customer app the line the site already had: creating an account or ordering accepts the terms. Unit-tested,
+bundled for both systems, seen in a browser, never on a phone. Counts unchanged: 60 open, 57 resolved.
+
+---
+
+## 2027-01-01 — Sync S-144: `main` is merged into our branch
+
+0.59.1 now contains the owner's 0.58.15. The full verify passes on the merged code, 13 of 13, with the integration tests and the 85
+browser tests. No finding changes.
+
+---
+
+## 2027-01-01 — Sync S-143: the owner's four fixes are on `main`, and our branch is on GitHub
+
+`main` is 0.58.15: a pickup that a cut can no longer block (`DLV-03` resolved by its CI test), deployment guards in CI, and an audit
+check that passes again. Our branch 0.59.0 is pushed, without a pull request yet; it now has one search field, in the bar. Found
+and fixed on it: on a small phone, the checkout's button covered the end of the total (`FE-27`). Counts: 60 open, 57 resolved.
+
+---
+
+## 2027-01-01 — Sync S-142: ordering or creating an account accepts the terms, and the site says it
+
+On our local branch, one line under « Créer mon compte » and « Commander » says it and opens the two legal texts (plan F-89);
+checked by unit and browser tests. `FE-24` was seen once on the checkout too. Counts unchanged: 60 open, 56 resolved.
+
+---
+
+## 2027-01-01 — Sync S-141: the deployment guards now run in CI
+
+The owner's PR #102 runs the tests of the deployment scripts on every pull request with code, and corrects the lock's test
+(`TEST-20`, BRANCH, run by us on Linux: 7 of 7). Counts unchanged: 60 open, 56 resolved.
+
+---
+
+## 2027-01-01 — Sync S-140: a pickup that a cut can no longer block, and two older front bugs
+
+The owner's PR #101 writes the pickup, the customer's code and the event together (`DLV-03`, BRANCH; its tests on a real
+PostgreSQL pass in its CI). On our local branch, 0.59.0 is committed: a signed-in customer's « + » raises the dish's line
+instead of adding one (`FE-25`), the courier app opens « Accueil » at its own address (`FE-26`), the four information pages have
+complete drafts for the specialists, and DJAFAT's new numbers and e-mail replace the old ones. Counts 58 → 60 open, 56 resolved.
+
+---
+
+## 2027-01-01 — Sync S-139: the owner's PR #100, a deployment that stops instead of lying
+
+`install.sh` no longer restarts the old code when the update failed, and the API says which version and commit it runs
+(BRANCH; its guards run by us on Linux). Its lock works; the test written for it does not (`TEST-20`, on that branch only). On
+our local branch, FEAT-051 fixes `FE-20` to `FE-23` and the rest of `FE-04`, open until it merges. Counts unchanged: 58 open,
+56 resolved.
+
+---
+
+## 2027-01-01 — Sync S-138: eight pull requests of the owner on `main` (0.58.7), every portal checked
+
+The courier's delivery now carries the cash to collect (B-10), the worker survives a lost database connection (`WRK-02`
+resolved, run by us), a refund in progress reserves its amount, oversized requests are refused early. Every page of the four
+portals opened under every role: nothing crashes. New findings `FE-20` to `FE-24` (the cart's messages, a cancelled order
+that disappears without a word, « appelez DJAFAT » without a number, English refusals in the admin console, a rare React
+error on the home page). `check:audit` fails on `main` until PR #99 is merged. Counts 54 → 58 open, 55 → 56 resolved.
+
+---
+
+## 2026-12-27 — Sync S-137: PR #91 merged (0.57.0 on `main`), the admin order panel
+
+The panel is ready for the address, the payment and the history of an order (FEAT-050); it shows them once the server has the
+routes of B-22, and looks as before until then. Not tried against a real server. Counts unchanged.
+
+---
+
 ## 2026-12-27 — Sync S-136: PR #90 merged (0.56.4 on `main`), `FE-19` resolved
 
 After a long sleep, the site and the two consoles renew the session and go back live by themselves. Counts 55 → 54 open,

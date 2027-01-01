@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import type { AdminOrderSummary } from '@djafat/sdk';
 import {
   Badge,
@@ -15,9 +15,8 @@ import {
 import { OrderPanel } from '@/components/OrderPanel';
 import { Button, Drawer } from '@/components/ui-client';
 import type { DeliveryAlerts } from '@/components/useDeliveryAlerts';
-import { api } from '@/lib/api';
+import { useRestaurantNames } from '@/components/useRestaurantNames';
 import { alertOrder, alertWhen, barWords } from '@/lib/delivery-alerts';
-import { restaurantNames } from '@/lib/paging';
 import styles from './DeliveryAlerts.module.css';
 
 const OPEN_BUTTON = 'alertes-voir';
@@ -85,19 +84,8 @@ export function DeliveryAlertsList({
   readonly onClose: () => void;
 }) {
   const wide = useMediaQuery(WIDE_QUERY);
-  const [names, setNames] = useState<ReadonlyMap<string, string> | null>(null);
+  const nameOf = useRestaurantNames(fullAdmin);
   const [order, setOrder] = useState<AdminOrderSummary | null>(null);
-
-  useEffect(() => {
-    void restaurantNames(fullAdmin, {
-      admin: (page) => api.admin.restaurants.list({ page, limit: 50 }),
-      catalogue: (page) => api.catalog.listRestaurants({ page, limit: 50 }),
-    }).then(
-      (all) => setNames(new Map(all.map((restaurant) => [restaurant.id, restaurant.name]))),
-      () => setNames(new Map()),
-    );
-  }, [fullAdmin]);
-  const nameOf = (id: string) => (names ? (names.get(id) ?? 'Restaurant inconnu') : '…');
 
   /** The focus goes back to « Voir », or to the page once the bar is gone. */
   function close() {

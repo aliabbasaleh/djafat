@@ -13,7 +13,6 @@ import {
 } from '@djafat/ui';
 import { Button, Icon } from '@/components/ui-client';
 import { api } from '@/lib/api';
-import { SearchForm } from '@/components/SearchForm';
 import { CategoryChipRow } from '@/components/CategoryChipRow';
 import { HomeGreeting } from '@/components/HomeGreeting';
 import { LastOrderCard } from '@/components/LastOrderCard';
@@ -53,6 +52,8 @@ async function loadHomeData(): Promise<HomeData | null> {
  * strong visual hierarchy). Everything below the hero is PostgreSQL data
  * fetched through `@djafat/sdk`; nothing here is hardcoded.
  *
+ * The site has one search, the bar's (SPEC-027-02 v3, FEAT-051-Q15): none here.
+ *
  * FEAT-045 (SPEC-045-01 R1): it ends with « Voir tous les restaurants » — no
  * « Travailler avec DJAFAT » band any more: the site speaks to customers.
  */
@@ -75,7 +76,6 @@ export default async function HomePage() {
         <Heading level={1} size="display">
           Vos restaurants préférés, livrés à N&rsquo;Djamena
         </Heading>
-        <SearchForm action="/restaurants" />
       </Stack>
 
       {/* SPEC-043-01 points 1, 2: three lines on a phone, three columns from 905 px. */}

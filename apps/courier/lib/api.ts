@@ -2,6 +2,7 @@ import Constants from 'expo-constants';
 import {
   createApiClient,
   djafatAppUrl,
+  supportLinks,
   watchedFetch,
   whatsappHelpHref,
   type ApiClient,
@@ -21,10 +22,18 @@ const apiBaseUrl =
 const SITE_URL = djafatAppUrl(apiBaseUrl, 'site');
 export const TERMS_URL = SITE_URL ? `${SITE_URL}/conditions` : null;
 
+const numbers = Constants.expoConfig?.extra as
+  | { orderNumber?: string; callNumber?: string }
+  | undefined;
+
 /** FEAT-029 (SPEC-029-01 R4): the sign-in help line's WhatsApp link, or null (no line). */
-export const HELP_HREF = whatsappHelpHref(
-  (Constants.expoConfig?.extra as { orderNumber?: string } | undefined)?.orderNumber,
-);
+export const HELP_HREF = whatsappHelpHref(numbers?.orderNumber);
+
+/** FEAT-051 (SPEC-051-02 R2): « Appeler DJAFAT » and WhatsApp, wherever the app says to call. */
+export const SUPPORT_LINKS = supportLinks({
+  order: numbers?.orderNumber,
+  call: numbers?.callNumber,
+});
 
 /**
  * A module-level mutable slot, not React state: the `ApiClient` singleton is

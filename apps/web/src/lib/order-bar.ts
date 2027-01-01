@@ -36,9 +36,14 @@ export function followedOrderId(items: readonly CustomerOrderSummary[]): string 
   return splitOrders(items).current[0]?.id ?? null;
 }
 
+/** The order whose own page this is (`/commandes/<id>`), or null. */
+export function trackedOrderId(pathname: string): string | null {
+  return /^\/commandes\/([^/]+)\/?$/.exec(pathname)?.[1] ?? null;
+}
+
 /** SC04: an order's own page (`/commandes/<id>`) shows the order itself, not the bar. */
 export function isTrackingPage(pathname: string): boolean {
-  return /^\/commandes\/[^/]+\/?$/.test(pathname);
+  return trackedOrderId(pathname) !== null;
 }
 
 /** R2: a change of page reads the list again at most every 15 s. */

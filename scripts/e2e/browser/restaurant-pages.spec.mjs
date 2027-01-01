@@ -336,6 +336,11 @@ test('SPEC-048-06-SC02 (FEAT-048-AC07) — chaque page de la console, ouverte à
         await expect(main.getByText('toute la journée', { exact: true })).toHaveCount(2);
         await expect(main.getByText('(lendemain)', { exact: true })).toHaveCount(2);
       }
+      if (screen.path === '/restaurant/support') {
+        // In writing too: a computer cannot call. The e-mail needs no setting, the numbers do.
+        const details = page.getByRole('list', { name: 'Coordonnées de DJAFAT' });
+        await expect(details.getByRole('link')).toHaveAttribute('href', /^mailto:.+@.+/);
+      }
       found.push(...(await measureInPlace(page, screen.name, ready, NARROWEST)));
     }
   } finally {

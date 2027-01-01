@@ -9,7 +9,13 @@ these IDs instead of repeating the detail.
   their production builds, HTTP scenarios with `curl`, the three web apps in headless Chrome, and
   the hosted CI logs. Environment details: [`TESTING_AND_QUALITY_ASSURANCE.md`](TESTING_AND_QUALITY_ASSURANCE.md) §1.
 - **Vocabulary:** classification and evidence levels are defined in [`README.md`](README.md).
-- **Counts:** 3 Critical · 9 High · 25 Medium · 17 Low = 54 open findings, plus 55 resolved
+- **Counts:** 3 Critical · 9 High · 27 Medium · 21 Low = 60 open findings, plus 57 resolved
+  _(updated 2027-01-01, sync S-145: our branch, pull request #103 open; `MOB-01` re-checked for the customer app, which still bundles; counts unchanged)_
+  _(updated 2027-01-01, sync S-143: the owner's PR #97 to #102 merged on `main` (`ec14d56`, 0.58.15) — `DLV-03` resolved, its test passes in `main`'s CI; `TEST-20` closed with them; `check:audit` passes again on `main`, `DEP-01` stays open; new `FE-27` (Low), on `main` since 0.34.0, fixed on our branch, open until it merges; counts 60 → 60 open, 56 → 57 resolved)_
+  _(updated 2027-01-01, sync S-141: the owner's PR #102 read and run by us — `TEST-20` fixed before it reached `main`; counts unchanged)_
+  _(updated 2027-01-01, sync S-140: the owner's PR #101 read — it fixes `DLV-03` on its branch, tests on a real PostgreSQL in its CI; FEAT-051 committed on our branch `feat/front-avant-essais`; two older front bugs found while the user started testing, `FE-25` (Medium) and `FE-26` (Low), both on `main`, fixed on our branch, open until it merges; counts 58 → 60 open)_
+  _(updated 2027-01-01, sync S-139: the owner's PR #100 read, its deployment guards run by us — new `TEST-20`, Low, on that branch only, not counted; `FE-20` to `FE-23` and the rest of `FE-04` fixed on our branch `feat/front-avant-essais` (FEAT-051, 0.59.0), open until it merges; counts unchanged)_
+  _(updated 2027-01-01, sync S-138: eight pull requests of the owner merged on `main` (`6249b15`, 0.58.7) — `WRK-02` resolved, run by us; `TEST-12` closed with PR #61; five new front findings from our check of every portal: `FE-20`, `FE-21` and `FE-22` (Medium), `FE-23` and `FE-24` (Low); `FE-04` partly addressed; counts 54 → 58 open, 55 → 56 resolved)_
   _(updated 2026-12-27, sync S-136: PR #90 merged on `main` (`288f2fa`, 0.56.4) — `FE-19` resolved; counts 55 → 54 open, 54 → 55 resolved)_
   _(updated 2026-12-27, sync S-134: new `FE-19`, Medium, on `main` — a refused live connection never comes back; fixed on `fix/resto-temps-reel` (0.56.4), open until merged; counts 54 → 55 open)_
   _(updated 2026-12-27, sync S-133: new `WRK-03`, Medium, on `main` — the worker's courier search never sends `delivery.searching_no_courier`; new `DLV-05`, Low, a race of `POST /deliveries`; counts 52 → 54 open)_
@@ -133,7 +139,7 @@ verified.
 | [NOTIF-01](#notif-01) | Notifications are stored but never shown or pushed                                          | Partially Completed | Medium   | LIVE     |
 | [STOR-01](#stor-01)   | No file upload: object storage is a stub                                                    | Not Implemented     | Medium   | CODE     |
 | [OBS-01](#obs-01)     | No error tracking, metrics or tracing; request IDs are not propagated                       | Not Implemented     | Medium   | LIVE     |
-| [FE-04](#fe-04)       | Customer web has no order history or profile page                                           | Not Implemented     | Medium   | LIVE     |
+| [FE-04](#fe-04)       | Customer web has no order history or profile page                                           | Partially Completed | Medium   | RUN      |
 | [PAY-08](#pay-08)     | Cash settlement posts ledger groups in the wrong order                                      | Needs Verification  | Medium   | CODE     |
 | [API-01](#api-01)     | Several client mistakes are answered with HTTP 500                                          | Needs Improvement   | Medium   | LIVE     |
 | [API-02](#api-02)     | Browsers cannot send PUT, PATCH or DELETE to the API from another origin                    | Broken              | High     | LIVE     |
@@ -178,12 +184,23 @@ verified.
 | [FE-17](#fe-17)       | A kit `Input` with an error still points its description at the hidden help text            | Needs Improvement   | Low      | RUN      |
 | [FE-18](#fe-18)       | Every page's first load is too heavy for slow 3G: main content after 11–15 s                | Needs Improvement   | Medium   | RUN      |
 | [FE-19](#fe-19)       | After a long sleep, the live connection is refused once and never comes back                | Broken              | Medium   | RUN      |
+| [FE-20](#fe-20)       | The cart answers in English for a sold-out dish, and never says the restaurant closed       | Broken              | Medium   | RUN      |
+| [FE-21](#fe-21)       | A cancelled order leaves the restaurant's board without a word or a sound                   | Broken              | Medium   | RUN      |
+| [FE-22](#fe-22)       | « Appelez DJAFAT » without a number: courier app, restaurant Support page                   | Needs Improvement   | Medium   | RUN      |
+| [FE-23](#fe-23)       | The admin console shows the server's English refusals as they are                           | Needs Improvement   | Low      | CODE     |
+| [FE-24](#fe-24)       | The site's home page rarely raises React error #418 and redraws itself                      | Needs Verification  | Low      | RUN      |
+| [FE-25](#fe-25)       | Signed in, « + » on a dish adds a new cart line each time; its counter stays at 1           | Broken              | Medium   | RUN      |
+| [FE-26](#fe-26)       | In a browser, the courier app shows « Accueil » at the address of « Gains »                 | Broken              | Low      | RUN      |
+| [FE-27](#fe-27)       | On a small phone, after a network cut, the checkout's button covers the end of the total    | Broken              | Low      | RUN      |
 | [TEST-13](#test-13)   | The browser journey fails between 22:00 and 06:00 N'Djamena: no cash for a new customer     | Broken              | Medium   | RUN      |
 | [TEST-16](#test-16)   | In CI, the home page's long-order browser test loses its re-fetched API answer              | Needs Improvement   | Medium   | RUN      |
 | [API-05](#api-05)     | The API never lets browsers keep a CORS permission: an extra round trip before most calls   | Needs Improvement   | Low      | RUN      |
 | [TEST-14](#test-14)   | `verify --full` gives two test suites one database: the admin journey fails                 | Broken              | Low      | RUN      |
 | [TEST-15](#test-15)   | The order bar's unit test can read the page spacing before the bar has set it               | Needs Improvement   | Low      | RUN      |
 | [TEST-17](#test-17)   | In CI, the offline browser test can miss « Vous êtes hors connexion »                       | Needs Improvement   | Low      | RUN      |
+| [TEST-18](#test-18)   | In CI, the restaurant page's tab test can miss « Plats » after scrolling back up            | Needs Improvement   | Low      | RUN      |
+| [TEST-19](#test-19)   | On macOS, the browser runner's own test fails on a temporary folder's resolved path         | Needs Improvement   | Low      | RUN      |
+| [TEST-20](#test-20)   | The deployment lock's own test never holds the lock: it fails where `flock` exists          | Needs Improvement   | Low      | RUN      |
 
 ---
 
@@ -512,6 +529,15 @@ verified.
   exception, not a fix — and `plist` 5.0.1 came with it (PR #79, shown merged through #80). `main`'s CI and Security
   runs on `50e7a1b` and `97ac125` passed; locally, `pnpm check:audit` on our branch up to date with `main`
   (2026-12-26, 16:22 UTC): 69 advisories, all in the baseline, no error, no warning. Open.
+- _(updated 2027-01-01, sync S-138)_ **New advisories again against an unchanged lock file, RUN (local):** `pnpm check:audit` on
+  `main` (`6249b15`) ends with 36 errors (`tar`, `ws`, `glob`, `minimatch`, `js-yaml`, `ua-parser-js`), so every new pull
+  request fails its « pnpm audit » job, as PR #96 does. The owner's PR #99 (BRANCH, 0.58.12, all its checks pass; it contains
+  #97 and #98) updates what it can and accepts thirteen for now (eleven `tar`, two `glob`; `docs/adr/0002`), to review by
+  2027-01-05 like the seven of 0.51.3. Most come with Expo SDK 53. `react-native-svg` 15.16.2, the newest, still asks for the
+  old `css-select`: the six `domutils` advisories have no fix yet, with or without the Expo upgrade.
+- _(updated 2027-01-01, sync S-143)_ **PR #99 merged on `main` (`c09496a`, with #97 and #98), RUN (GitHub):** the Security run passes on
+  `c09496a`, `f6df42f` and `ec14d56`, so pull requests are no longer stopped by it. Thirteen more exceptions to review by 2027-01-05,
+  with the seven of 0.51.3. Open.
 
 ### MOB-01
 
@@ -548,9 +574,16 @@ regenerator-runtime/runtime` from `react-native`. Because `turbo run build` incl
   for the mobile app, the courier's build) is green on `main` (`8ceb437`), and the courier's web
   export built locally on 2026-11-17. Neither app has run on an Android device: that half of Verify
   is still to do.
+- **Sync S-145 re-check (2027-01-01), RUN:** the customer app still bundles for iOS and Android (`expo export`), and its sign-up and cart
+  screens render in Chrome from a throwaway web copy with a fake server. Still no device.
 - **Sync S-025 note (2026-11-18), RUN:** `turbo run build` for `@djafat/mobile` and `@djafat/courier` succeeded
   locally (`expo export`: "Exported: dist" for both), so their 2026-11-06 entries in `known-failures.json`
   ("Metro cannot resolve `invariant`") were stale; removed on `fix/mobile-typed-routes` (0.21.8).
+- _(updated 2027-01-01, sync S-138)_ **Before an Android build (plan F-50, A-11), CODE and the publisher's page:** no `eas.json`
+  in the repository, both apps still at version `0.0.0`. They target Android 15 (`targetSdk` 35, React Native 0.79.2, no
+  override); Google Play has asked new apps for Android 16 (API 36) since 2026-08-31
+  ([Google](https://developer.android.com/google/play/requirements/target-sdk)). An APK file and the web version are not
+  concerned.
 
 ---
 
@@ -825,6 +858,8 @@ properties of undefined (reading 'get')` in `new RedisService(undefined)` — Vi
 - _(updated 2026-12-13, sync S-103)_ **On `main`:** PR #66 merged as `b1f49ea` (0.44.1); the CI job « parcours dans un
   navigateur (e2e) » passed on its first hosted run (`49154819301`). The UI is now checked end to end for the order
   journey and an admin cancel; other journeys and the mobile app still are not.
+- _(updated 2027-01-01, sync S-138)_ **RUN:** the 79 browser tests pass locally on 0.57.0 (2026-12-28), and their CI job on
+  `main` at `6249b15`. Left: the **Verify** step, a bug put back on purpose to see the suites fail.
 
 ### CI-01
 
@@ -1319,17 +1354,27 @@ linux/arm64`). The stack started only with MinIO skipped and PostgreSQL forced t
 - **Where:** `deliveries.service.ts` (`MAX_PROOF_ATTEMPTS = 5`, 4-hour TTL; message says "contact support").
 - **Fix:** staff action to re-issue a code or force-complete, audited and step-up protected.
 - **Verify:** locked delivery can be completed by support.
+- _(updated 2027-01-01, sync S-140)_ PR #101 leaves this open on purpose, and a unit test says so: a courier's retry never
+  replaces nor extends a code that expired or locked. The team's action is still to build (B-60, F-84).
 - _(updated 2026-12-25, sync S-122)_ **Plan, BRANCH (PR #81, not merged):** B-60 raised from P1 to P0 by the CTO review
   of 2026-12-23; the support screen becomes plan F-84 (from the admin order panel: reissue the code or finish the
   delivery), which waits B-60 — until then a procedure (A-19). Code unchanged on `main`.
 
 ### DLV-03
 
-**Pickup is not atomic; a retry can leave a delivery without a code** · Needs Improvement · Medium · CODE
+**Pickup is not atomic; a retry can leave a delivery without a code** · Needs Improvement · Medium · CODE · Status: Resolved on `main` — PR #101 merged as `f6df42f` (0.58.14) _(updated 2027-01-01, sync S-143)_
 
 - **Where:** `deliveries.service.ts` `doMarkPickedUp` (L666–737): status update, second update, code issue and outbox write are separate statements; the replay branch returns early without issuing a code.
 - **Fix:** one transaction; issue the code if none exists on replay.
 - **Verify:** fault-injection test between the statements.
+- _(updated 2027-01-01, sync S-140)_ **Fix present on the owner's branch `fix/delivery-unblock-and-atomic-pickup` (PR #101, `6f9463d`,
+  0.58.14), BRANCH:** the status, the customer's code and the outbox event are written in one transaction; a retry finishes an
+  interrupted pickup with its real time, and issues a code when none exists. The Verify step exists
+  (`apps/api/test/pickup-atomicity.int.spec.ts`: a code that cannot be written rolls everything back) and passes on a real
+  PostgreSQL in the pull request's CI; not run by us. Open until merged. Left, rare: two retries at the same instant on a
+  delivery without a code can write two codes, since neither locks the row; only the newest works.
+- _(updated 2027-01-01, sync S-143)_ **Resolved, RUN (GitHub):** merged on `main`; in the CI of `ec14d56`, on a real PostgreSQL,
+  `pickup-atomicity.int.spec.ts` passes (3 of 3, 252 of 252 integration tests). Not run by us. The rare case above stays.
 
 ### OPS-03
 
@@ -1351,7 +1396,7 @@ linux/arm64`). The stack started only with MinIO skipped and PostgreSQL forced t
 
 ### WRK-02
 
-**The worker stops when its PostgreSQL connection dies during a job** · Broken · Medium · CODE · Status: Open on `main` — fix present on `origin/fix/worker-pg-resilience` (`0ba4036`), unverified by us _(added 2026-12-27, sync S-130; updated 2026-12-27, sync S-131: pull request #86, its checks passed on GitHub)_
+**The worker stops when its PostgreSQL connection dies during a job** · Broken · Medium · RUN · Status: Resolved on `main` — PR #86 merged as `281ad03` (0.58.1) _(added 2026-12-27, sync S-130; updated 2027-01-01, sync S-138)_
 
 - **Where:** `apps/worker/src/db.ts` (`withTransaction`), `apps/worker/src/processors/dispatch.processor.ts` (`retrySearching`).
 - **Observed (read, not run):** `pg-pool` listens for `error` on a client only while it is idle. A connection lost while
@@ -1363,6 +1408,10 @@ linux/arm64`). The stack started only with MinIO skipped and PostgreSQL forced t
   connection time limit and TCP keepalive; `error` listeners on every BullMQ worker and queue.
 - **Verify:** the branch's `db.spec.ts` and `processors.int.spec.ts` pass, and fail without the listener; the worker
   survives `pg_terminate_backend` during a job.
+- _(updated 2027-01-01, sync S-138)_ **RUN locally on `main` (`6249b15`), real PostgreSQL and Redis:** the four resilience
+  tests of `processors.int.spec.ts` pass (a backend terminated during a job: nothing written, the worker stays up, the next
+  ticks complete). In a copy without `client.on('error', …)`, the same run ends with the unhandled « Connection terminated
+  unexpectedly » that used to stop the worker. Only `db.spec.ts` (19 tests) runs in CI, not this suite (`TEST-03`).
 
 ### WRK-03
 
@@ -1387,6 +1436,8 @@ linux/arm64`). The stack started only with MinIO skipped and PostgreSQL forced t
 - **Observed:** 6 passed, 3 failed with `duplicate key … ledger_accounts_uk` (the tests insert accounts the seed already created). CI never runs this suite.
 - **Fix:** isolate the fixtures; add the suite to CI.
 - **Verify:** 9/9 on a seeded database, in CI.
+- _(updated 2027-01-01, sync S-138)_ **RUN on `main` (`6249b15`), freshly seeded database:** 10 passed of 13; the same three
+  tests fail on `ledger_accounts_uk`. Still not in CI.
 
 ### ARCH-02
 
@@ -1464,6 +1515,9 @@ linux/arm64`). The stack started only with MinIO skipped and PostgreSQL forced t
 - **Why it matters:** users cannot set a name; account deletion is a legal and app-store requirement.
 - **Fix:** `PATCH /me`, phone change with re-verification, account deletion.
 - **Verify:** each flow end to end.
+- _(updated 2027-01-01, sync S-140)_ The site's new « Confidentialité » page (a draft, on our branch) tells people that they can ask
+  for the deletion of their data. Nothing on the server does it yet: `deleteAndAnonymize` has no caller and leaves the
+  addresses, the devices and the papers. Plan B-106, before the opening.
 
 ### NOTIF-01
 
@@ -1503,12 +1557,17 @@ linux/arm64`). The stack started only with MinIO skipped and PostgreSQL forced t
 
 ### FE-04
 
-**Customer web has no order history or profile page** · Not Implemented · Medium · LIVE
+**Customer web has no order history or profile page** · Partially Completed · Medium · RUN · Status: Open (partly addressed) — only the 404 wording is left _(updated 2027-01-01, sync S-138)_
 
 - **Where:** `apps/web/src/app` (routes: home, restaurants, restaurant, product, cart, addresses, order detail, login).
 - **Observed:** `/commandes` → the generic 404, whose text speaks of a missing restaurant or dish. `GET /orders/mine` exists and works.
 - **Fix:** history list, profile page, accurate 404 copy.
 - **Verify:** the history lists past orders.
+- _(updated 2027-01-01, sync S-138)_ **RUN on our bench (production builds):** « Mes commandes » lists the orders in progress
+  and the past ones, each opens its page, and « Profil » exists. Left: an unknown address of the site
+  (`/page-qui-n-existe-pas`) still answers « Ce restaurant ou ce plat n’existe pas ».
+- _(updated 2027-01-01, sync S-139)_ **Fixed on our branch `feat/front-avant-essais` (FEAT-051), RUN on the bench:** an unknown
+  address says « Cette adresse n’existe pas sur DJAFAT »; an unknown restaurant or dish keeps its own words. Open until merged.
 
 ### PAY-08
 
@@ -1776,7 +1835,7 @@ is missing … but required in type 'ManagementOptionGroup'`. Not run by us: the
 
 ### TEST-12
 
-**The owner's PR #61 requires `amountToCollect`; a courier test's offer omits it** · Broken · Medium · RUN · Status: Fixed on the owner's branch — `fc1f8be` adds `amountToCollect: null` to the test's context; PR #61's « lint · typecheck · test · build » and Windows checks passed on it (run `49152025123`), open there until merged _(updated 2026-12-13, sync S-101)_; never on `main`, not counted as open _(added 2026-12-13, sync S-094)_
+**The owner's PR #61 requires `amountToCollect`; a courier test's offer omits it** · Broken · Medium · RUN · Status: Fixed on the owner's branch — `fc1f8be` adds `amountToCollect: null` to the test's context; PR #61's « lint · typecheck · test · build » and Windows checks passed on it (run `49152025123`), merged with its fix (PR #61, `c9cee04`) _(updated 2027-01-01, sync S-138)_; never broken on `main`, not counted as open _(added 2026-12-13, sync S-094)_
 
 - **Where:** commit `1414633` (kcerha, 2026-12-13, B-10) adds a required `readonly amountToCollect: MoneyJson | null` to
   `DeliveryContext` in `packages/sdk/src/courier.ts`; `apps/courier/lib/offer.spec.ts` builds an offer with
@@ -1904,7 +1963,54 @@ is missing … but required in type 'ManagementOptionGroup'`. Not run by us: the
   `main`, `cd00c9e`, the job at 04:33 UTC, 05:33 in N'Djamena), `50928504298` (PR #78, 00:47), `51209277390` (PR #79,
   01:33) and `51222015909` (PR #80, 02:49). Resolved.
 
+### FE-20
+
+**The cart answers in English for a sold-out dish, and never says the restaurant closed** · Broken · Medium · RUN · Status: Open on `main` _(added 2027-01-01, sync S-138)_
+
+- **Where:** `apps/web/src/app/panier/page.tsx`, line 170 (the total's refusal) and line 371 (the order's).
+- **Observed (RUN, our bench):** the restaurant marks a dish of the cart « épuisé »: « Total indisponible — "Frites" is no longer
+  available — remove it from your cart to continue. » The restaurant closes after the dish was added: the cart says nothing,
+  « Commander » stays active, then « Impossible de créer la commande. Vérifiez votre panier et réessayez. » — the cart is
+  fine, the restaurant is closed.
+- **Why it matters:** two ordinary moments of a restaurant's day, on the page where the customer pays.
+- **Fix:** French texts for the codes the server already sends (`CART_ITEM_UNAVAILABLE`, `CART_ITEM_INVALID_OPTIONS`,
+  `RESTAURANT_CLOSED`). No server change.
+- **Verify:** both situations on the bench, in French, each saying what to do.
+- _(updated 2027-01-01, sync S-139)_ **Fixed on our branch `feat/front-avant-essais` (FEAT-051, SPEC-051-03), RUN on the bench:** the
+  sold-out dish is named, with « Retirer » beside it; « Restaurant fermé » is said before ordering. Open until merged.
+
+### FE-21
+
+**A cancelled order leaves the restaurant's board without a word or a sound** · Broken · Medium · RUN · Status: Open on `main` _(added 2027-01-01, sync S-138)_
+
+- **Where:** the board of `apps/restaurant`; plan F-21 (its B-30 says the server already sends the events).
+- **Observed (RUN, our bench):** the administrator cancels an accepted order: its card leaves the board 1.8 s later, no message,
+  no sound. « Historique » opens on « Livrée »: the order shows only after « Annulée », then « Filtrer ».
+- **Why it matters:** the kitchen may go on cooking, or look for an order that no longer exists.
+- **Fix:** say it on the board until someone has read it.
+- **Verify:** the same steps on the bench.
+- _(updated 2027-01-01, sync S-139)_ **Fixed on our branch `feat/front-avant-essais` (FEAT-051, SPEC-051-04), RUN on the bench:** a bar
+  and a sound on every page until « Vu », and a bell that keeps the day's news. Open until merged.
+
+### FE-22
+
+**« Appelez DJAFAT » without a number: courier app, restaurant Support page** · Needs Improvement · Medium · RUN · Status: Open on `main` _(added 2027-01-01, sync S-138)_
+
+- **Where:** signed-in courier app: `lib/steps.ts:123`, `lib/errors.ts:17`, `lib/home.ts:128`, `app/(app)/papers.tsx:87`;
+  restaurant console: `app/restaurant/support/page.tsx`.
+- **Observed (RUN, our bench):** after five wrong delivery codes, the courier reads « Trop de codes faux : appelez DJAFAT pour
+  terminer la livraison. », with no number and no link. The restaurant's Support page says the online support is « pas encore
+  disponible », and to call the customer « via les coordonnées fournies à la commande », which the console never shows (CODE).
+- **Why it matters:** the courier is at the door with the food, and the team has no screen to finish the delivery either
+  (plan B-60).
+- **Fix:** the help link both apps already have on their sign-in pages.
+- **Verify:** each message carries a link that opens WhatsApp or the phone.
+
 ## Low
+
+- _(updated 2027-01-01, sync S-139)_ **Fixed on our branch `feat/front-avant-essais` (FEAT-051, SPEC-051-02), RUN on the bench:** « Appeler
+  DJAFAT » and WhatsApp in the courier app and on the restaurant's Support page. In production they dial the order number until
+  B-104. Open until merged.
 
 ### API-05
 
@@ -2051,6 +2157,24 @@ total: 1 }`); the customer has no delivered order, so nothing real is lost. Keep
   runs the Windows fix's tests automatically either.
 - **Fix:** compare `fs.realpathSync` of both paths; decide whether `verify` or CI should run the file.
 - **Verify:** the test passes on macOS, Linux and Windows.
+
+### TEST-20
+
+**The deployment lock's own test never holds the lock: it fails where `flock` exists** · Needs Improvement · Low · RUN · Status: Fixed — PR #102 merged on `main` as `ec14d56` (0.58.15), together with PR #100 that had it; never counted as open _(added 2027-01-01, sync S-139; updated 2027-01-01, sync S-143)_
+
+- **Where:** `infra/deploy/test/test-install-guards.sh`, the seventh case, « deux déploiements simultanés : le second refuse de
+  démarrer ».
+- **Observed (RUN, 2027-01-01, a Linux container without network, `flock` from util-linux):** 6 pass, this one fails — « le second
+  déploiement a réussi malgré le verrou ». Skipped on the owner's computer (no `flock`), and he says so in his message.
+- **Why:** `flock -n 9 -c 'sleep 10'` with a command locks a file named `9`, not the file descriptor; and the `sleep` it runs is
+  the test's own stub, which ends at once. Nothing holds `backups/.deploy.lock`.
+- **The lock itself works (RUN):** with the holder written `exec flock -n backups/.deploy.lock /bin/sleep 10`, 7 of 7 pass: the
+  second deployment stops before touching anything.
+- **Fix:** that line. No CI job runs this file.
+- **Verify:** 7 of 7 on Linux.
+- _(updated 2027-01-01, sync S-141)_ **Done (RUN by us, the same Linux container without network, no skip allowed): 7 of 7.** PR #102
+  found the same two causes; the test now checks that the lock is held before it concludes, and a CI job runs the guards on every
+  pull request with code. PR #100 must not be merged without it, or its own test stays wrong.
 
 ### FE-16
 
@@ -2425,3 +2549,70 @@ Last updated: 2026-11-17 (sync S-014)
   passed — SPEC-029-03-SC01 432 ms, the slowest sign-in test SPEC-029-04-SC01 at 1,478 ms; `Helpers.spec.tsx` 7 tests
   in 1,540 ms, `Errors.spec.tsx` 7 in 1,630 ms, `Steps.spec.tsx` 11 in 6,359 ms. Three runs in a row, the slowest test
   well under the limit: the **Verify** step holds. Resolved on `main` (PR #83 merged as `7b0484a`).
+
+### FE-23
+
+**The admin console shows the server's English refusals as they are** · Needs Improvement · Low · CODE · Status: Open on `main` _(added 2027-01-01, sync S-138)_
+
+- **Where:** about twenty places print `err.message`: refunds, payouts, users, couriers, orders, applications, phone order,
+  settings, security, events (`apps/admin/src`); on the site, `panier/page.tsx:323`, `DoorPayment.tsx:87`,
+  `lib/payment-change.ts:168`.
+- **Observed:** most of the API's texts are in English (RUN, asked directly: « You cannot grant or revoke a role on your own
+  account — ask another admin. », « Illegal order transition: on_the_way -> cancelled »). That the console prints them was read
+  in its code, not seen on screen.
+- **Also:** Finance still says « Virements — Non disponible dans cette version » for couriers too, although « Versements
+  livreurs » exists.
+- **Fix:** French texts from the codes; the server's text only as a last resort.
+- **Verify:** the two refusals above, on screen, in French.
+- _(updated 2027-01-01, sync S-139)_ **Fixed on our branch `feat/front-avant-essais` (FEAT-051, SPEC-051-06), unit tests only:** the
+  refusals are said in French, from their code or the server's sentence. Open until merged.
+
+### FE-24
+
+**The site's home page rarely raises React error #418 and redraws itself** · Needs Verification · Low · RUN · Status: Open on `main`, cause not found _(added 2027-01-01, sync S-138)_
+
+- **Where:** `/`, production build of `main`.
+- **Observed (RUN, our bench):** 2 loads out of about 260: one while opening every page, one in 56 loads on purpose, none in
+  160 more (half of them on a restaurant's page). The server's page and the browser's first drawing differ; React draws the
+  page again, and it looks normal.
+- **Why it matters:** the page is drawn twice, slower on a modest phone; nothing is lost.
+- **Verify:** the cause found, then a few hundred loads without the error.
+- _(updated 2027-01-01, sync S-142)_ Seen once on `/panier` too, a signed-in customer, in about 50 loads of our branch's production
+  build: not only the home page.
+
+### FE-25
+
+**Signed in, « + » on a dish adds a new cart line each time; its counter stays at 1** · Broken · Medium · RUN · Status: Open on `main` _(added 2027-01-01, sync S-140)_
+
+- **Where:** `apps/web/src/lib/site-cart-store.ts` (`add`), since FEAT-041 (0.48.0); `POST /carts/items` always creates a line
+  (`carts.service.ts`).
+- **Observed (RUN, production build, signed-in customer):** three touches on « + » make three lines of one; the card still
+  says 1. A visitor's cart, kept in the browser, was right. The total was right in both cases.
+- **Why the tests missed it:** the pretend server in the unit tests added to the existing line; the real one does not.
+- **Fix:** on our branch, the site raises the line that holds the same dish with the same options, up to 99, and the pretend
+  server now does as the real one. On the server: plan B-105 (the Expo customer app, and two devices at once, still meet it).
+- **Verify:** signed in, three touches on « + »: one line of three, the card says 3. Done on our branch by unit and browser
+  tests; open until merged.
+
+### FE-26
+
+**In a browser, the courier app shows « Accueil » at the address of « Gains »** · Broken · Low · RUN · Status: Open on `main` _(added 2027-01-01, sync S-140)_
+
+- **Where:** `apps/courier/app/(app)/_layout.tsx`: expo-router writes the address while the tabs are not on screen yet, and
+  takes the first file of the folder, `earnings`.
+- **Observed (RUN, web build):** after the sign-in the address is `/earnings`; the page reloaded opens « Gains » instead of
+  « Accueil ». The Android app shows no address.
+- **Fix:** on our branch, the tabs are drawn one step after the session check, so the address is written again with them.
+- **Verify:** sign in, read the address, reload: « Accueil » at `/home` both times. Done on our branch by a browser test and a
+  real sign-in; open until merged.
+
+### FE-27
+
+**On a small phone, after a network cut, the checkout's button covers the end of the total** · Broken · Low · RUN · Status: Open on `main` _(added 2027-01-01, sync S-143)_
+
+- **Where:** `apps/web/src/app/panier/Checkout.module.css` (`.orderBar`), since FEAT-028 (0.34.0).
+- **Observed (RUN, production build, Chrome):** when the order cannot leave, the button says « Réessayer l'envoi par Internet »: it
+  covers 24 px of the amount at 360 px, 64 px at 320 px. « Il manque 3 500 FCFA » covers 8 px at 320 px.
+- **Fix:** on our branch, the amount keeps its width and the button's text takes two lines; the bar is not taller.
+- **Verify:** at 320 and 360 px, the order's request cut: the whole amount can be read. Done on our branch by a browser test that
+  fails without the correction; open until merged.

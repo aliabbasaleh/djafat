@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { RING_START, ringStep, type RingState } from './ring';
+import { CANCEL_RING_EVERY_MS, RING_START, ringStep, type RingState } from './ring';
 
 /** Runs the console's one-second steps from `from` to `to` (seconds), and returns when the chime played. */
 function run(
@@ -85,5 +85,18 @@ describe('SPEC-032-02 — la sonnerie', () => {
         10,
       ),
     ).toEqual([6, 10]);
+  });
+
+  // FEAT-051 (SPEC-051-04 R2): a cancelled order rings by the same rule, more slowly.
+  it('SPEC-051-04-SC07 — une commande annulée : tout de suite, puis toutes les 10 s, jusqu’à « Vu »', () => {
+    let state: RingState = RING_START;
+    const rings: number[] = [];
+    for (let t = 0; t <= 30; t += 1) {
+      const waiting = t < 3 || t >= 25 ? [] : ['cancelled:a'];
+      const step = ringStep(state, { waiting, soundOn: true, now: t * 1000 }, CANCEL_RING_EVERY_MS);
+      if (step.ring) rings.push(t);
+      state = step.next;
+    }
+    expect(rings).toEqual([3, 13, 23]);
   });
 });

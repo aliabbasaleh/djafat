@@ -172,6 +172,22 @@ export interface Settlement {
   readonly reconciliationNotes: string | null;
 }
 
+/** FEAT-051 (SPEC-051-08, F-35): what an operator's statement says it paid DJAFAT for a period. */
+export interface RecordSettlementInput {
+  readonly providerCode: string;
+  /** ISO in UTC (`…Z`): the server refuses an offset. */
+  readonly periodStart: string;
+  readonly periodEnd: string;
+  readonly currency: string;
+  /** Minor units, digits only; the net must be the gross less the fees. */
+  readonly grossMinor: string;
+  readonly feesMinor: string;
+  readonly netMinor: string;
+  readonly providerReference?: string;
+  /** What DJAFAT expected: when it is not the net, the statement is marked `discrepancy`. */
+  readonly expectedNetMinor?: string;
+}
+
 /** FEAT-011: an order taken on the phone for a customer who called DJAFAT. */
 export interface PhoneOrderInput {
   readonly customerPhone: string;
@@ -471,6 +487,12 @@ export function createAdminClient(http: ApiHttp) {
     finance: {
       balances: () => http.get<FinanceBalances>('/admin/finance/balances'),
       settlements: () => http.get<Settlement[]>('/admin/settlements'),
+      /** FEAT-051 (F-35): admins and finance, after the second factor (428 until then). */
+      recordSettlement: (idempotencyKey: string, input: RecordSettlementInput) =>
+        http.post<{ readonly status: 'created' | 'replayed'; readonly settlement: Settlement }>(
+          '/admin/settlements',
+          { body: input, idempotencyKey },
+        ),
     },
     /**
      * FEAT-016 / FEAT-036: the merchant phones that forward the operator's SMS, adding one (its

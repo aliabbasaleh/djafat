@@ -3,6 +3,7 @@ import { toCssRootBlock } from '@djafat/tokens';
 import { brandIcons } from '@djafat/ui';
 import { MobileNav, ToastProvider } from '@/components/ui-client';
 import { CartBar } from '@/components/site/CartBar';
+import { CourierLeftMessage } from '@/components/site/CourierLeftMessage';
 import { SiteFooter } from '@/components/site/SiteFooter';
 import { SiteHeader } from '@/components/site/SiteHeader';
 import { SITE_TABS } from '@/components/site/site-tabs';
@@ -37,6 +38,7 @@ export const viewport: Viewport = {
  * comes after the footer, so the room it keeps is the end of the document.
  * FEAT-031 (SPEC-031-03): the footer is five links, nothing else.
  * FEAT-041: the kit's messages around the site (`useToast`), for « Ajouté au panier ».
+ * FEAT-051 (SPEC-051-05): and for « Le livreur est parti avec votre commande ».
  * FEAT-043 (SPEC-043-01 v2 point 6): a signed-in visit is marked on `<html>` before the first paint
  * (`lib/pre-paint.ts`), so the home page keeps the greeting's line; the mark is set by that script,
  * not by React, hence `suppressHydrationWarning` on `<html>` (that element only).
@@ -59,6 +61,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <SiteFooter />
           <CartBar />
           <MobileNav items={SITE_TABS} />
+          <CourierLeftMessage />
         </ToastProvider>
       </body>
     </html>

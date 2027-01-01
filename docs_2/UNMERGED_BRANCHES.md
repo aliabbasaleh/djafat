@@ -370,7 +370,57 @@ sync S-105)_ `8dec4f1` (the same commit, its integration test's repair reworked)
 the owner's answer to a review of `payment.door_claimed`): `DeliveryContext.doorTransferDeclared` (types and SDK) tells
 the courier when « nothing to collect » means « declared, not yet verified »; `getCancellationFacts` now ignores the
 `fromStatus = toStatus` marker rows; three unit tests. Checks of `d9d1ee8`: integration passes now; the browser job
-fails at night ([`TEST-13`](FINDINGS.md#test-13), run started 22:08 UTC).
+fails at night ([`TEST-13`](FINDINGS.md#test-13), run started 22:08 UTC). _(updated 2026-12-28, sync S-138)_
+Two merges of `main` (`3d2df1f`, `938fb25`: conflicts in the version and the ROADMAP only) and `5f4f439` (« 0.58.0 »), the
+review's request: the customer's declaration and the event `payment.door_claimed` are written in one transaction (outbox),
+`orders` handles the relayed event too, and the order row is locked so one payment leaves one mark even when the event
+arrives twice; a malformed event is dropped with an error line. An integration test loses the in-memory event, then plays
+the relayed one twice. No route, no migration. Every check of `5f4f439` passed on GitHub, integration, browser and Windows
+included. **Merged as `c9cee04`, 2026-12-28.** RUN on our bench (2027-01-01): for a cash order of 2,000 FCFA the courier's
+delivery carries `amountToCollect` 2,000 at the hand-over, `null` in the offer. For F-53: this event is not sent to the
+courier's live room, so the courier's screen must read the delivery again before the hand-over.
+
+_(added 2027-01-01, sync S-138)_ **Merged by the owner, 28 and 29 December:** PR #61 (`c9cee04`, B-10), #86 (`281ad03`, the
+worker), #65 (`34e200f`, B-02's scripts), #67 (`c8d2d4f`, the contract of B-20), #93 (`a496324`, `node-forge`), #92
+(`cee2e8a`, B-101), #94 (`a358f8b`, B-102) and #95 (`6249b15`, the plan). Their branches are still on GitHub, nothing left on
+them.
+
+_(updated 2027-01-01, sync S-143)_ **Merged on `main` on 2027-01-01 (`ec14d56`, 0.58.15):** PR #99 (`c09496a`, with #97 and #98), PR #100
+and #101 (`f6df42f`), PR #102 (`ec14d56`); the four entries below describe them as they were read. Left open, the owner's: PR #96
+(documentation), #53, #58 and #89.
+
+_(added 2027-01-01, sync S-138)_ **Open, all by the owner:** `fix/audit-cumulative-0-58-10` (`a18b093`, **PR #99**, 0.58.12, all
+checks pass): dependency updates and thirteen dated exceptions ([`DEP-01`](FINDINGS.md#dep-01)); it contains
+`fix/ua-parser-js-1-0-42` (`73d92d5`, PR #97) and `fix/minimatch-11-0-25` (`d0822db`, PR #98).
+`docs/whatsapp-sortant-cible` (`f5bd154`, **PR #96**, 0.58.8, documentation): the pilot signs in by e-mail and password,
+WhatsApp codes come after it (B-103); it is not in PR #99, so its version number will have to change. PR #53, #58 and #89
+have not moved; #58 and #89 conflict with `main`.
+
+_(added 2027-01-01, sync S-139)_ **`fix/deploy-safety-and-sha`, new (the owner), PR #100** — `4ba784e`, 0.58.13, on top of PR #99;
+every check passes. `install.sh` stops instead of going on with the old code when `git pull` fails, when another deployment
+runs, or when the API does not answer with the commit just deployed (`SKIP_PULL`, `SKIP_HEALTH_GATE`, `HEALTH_GATE_TIMEOUT` to
+pass over them); `GET /v1/health` gives the version and the commit. RUN by us in a Linux container, without network: 6 of its
+7 guard tests pass, the seventh is wrong, not the lock ([`TEST-20`](FINDINGS.md#test-20)). Not run: a real deployment.
+To merge after PR #99, before our 0.59.0.
+
+_(added 2027-01-01, sync S-140)_ **`fix/delivery-unblock-and-atomic-pickup`, new (the owner), PR #101** — `6f9463d`, 0.58.14, on top
+of PR #100; every check passes, integration, browser and Windows included. The pickup is one transaction
+([`DLV-03`](FINDINGS.md#dlv-03)); an order that loses its delivery after the pickup, and cannot follow it to « cancelled », is now
+written as an error in the server's log instead of a hidden debug line. What happens to the money stays undecided (A-15 to
+A-17). No route, no migration, nothing for the front to change. Read, not run by us.
+
+_(added 2027-01-01, sync S-141)_ **`ci/deploy-guards-on-linux`, new (the owner), PR #102** — `0ffbf3d`, 0.58.15, on top of PR #101. A CI
+job runs the tests of `install.sh` and `healthcheck.sh`, and a skipped test fails it; the test of the lock is corrected
+([`TEST-20`](FINDINGS.md#test-20)). Run by us on Linux: 7 of 7 and 16 of 16. Its own CI: that job, integration, gitleaks and the audit
+pass; the build, browser and Windows jobs were still running when read. `test-restore-check.sh` stays by hand: it needs the real
+stack. Nothing for the front to change.
+
+_(added 2027-01-01, sync S-140; updated 2027-01-01, sync S-145)_ **`feat/front-avant-essais`, ours, PR #103, opened on 2027-01-01** —
+0.59.0 (FEAT-051), from `main` `6249b15`: the front work that waited for nobody, two bugs fixed
+([`FE-25`](FINDINGS.md#fe-25), [`FE-26`](FINDINGS.md#fe-26)), the texts of four pages, DJAFAT's new contact details, the line that
+says what ordering or signing up accepts (F-89), one search field instead of two (FEAT-051-Q15). Then 0.59.1: the checkout's
+total ([`FE-27`](FINDINGS.md#fe-27)). `main` (0.58.15) is merged into it (`c7c2ca3`), and the full check passes on the result. Then 0.59.2,
+not pushed yet: the line of F-89 in the customer phone app too.
 
 _(updated 2026-12-13, sync S-098)_ **`fix/b-02-monitoring-restore`, new (the owner, 2026-12-13), PR #65** — BRANCH, read,
 not run by us: `2eace77` from `f18809e` (6 files, « version 0.42.3 »). Plan B-02: `infra/deploy/healthcheck.sh` (the

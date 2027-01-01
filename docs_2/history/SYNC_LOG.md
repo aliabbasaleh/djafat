@@ -10,6 +10,152 @@ One entry per review of new commits against this documentation, newest first. Th
 
 ---
 
+## S-145 — 2027-01-01 — our own work: the customer phone app says what signing up or ordering accepts (0.59.2)
+
+**Trigger:** our own commit. **Range:** `4af1cd3`, local, on top of `bbe70a0`, the head of our branch `feat/front-avant-essais` and of pull
+request #103, opened the same day. Nobody else's commit; `main` and the other branches unchanged.
+
+- **Added (BRANCH):** the line of F-89 under « Créer mon compte » and « Commander » in the Expo app (`TermsNotice`, `lib/terms.ts`), with
+  three unit tests; the two texts open in the phone's browser. **Removed, fixed:** nothing.
+- **RUN:** the app bundles for iOS and Android; both screens seen in Chrome at 390 and 320 px, from a throwaway web copy with a fake
+  server. [`MOBILE.md`](../applications/MOBILE.md) still said that the app cannot be bundled: corrected.
+  [`MOB-01`](../FINDINGS.md#mob-01) stays open: no device.
+- **Not verified:** a real phone or a simulator; the app against a real server; the checks of pull request #103, still running.
+- **Counts:** unchanged, 60 open, 57 resolved.
+
+## S-144 — 2027-01-01 — `main` merged into our branch, the full verify passes on the result
+
+**Trigger:** our own merge, before the pull request. **Range:** `c7c2ca3` (`main` `ec14d56` into `feat/front-avant-essais`) and
+`168fb35` (its results in FEAT-051). Both sides were read in S-137 to S-143; the merge adds no line of its own.
+
+- **Changed:** two conflicts, `package.json` (0.59.1 kept) and `docs/ROADMAP.md` (the rows of both sides kept). `apps/api`, `apps/worker` and
+  the lock file are `main`'s, unchanged.
+- **Verified (RUN):** the full verify on `c7c2ca3`, in two parts on fresh private databases: 13 of 13, with `check:audit`, the integration
+  tests and the 85 browser tests. The merged code of DLV-03 is part of it.
+- **Not verified:** a real phone; the live server; the Linux and Windows checks of the pull request, which start with it.
+- **Counts:** unchanged, 60 open, 57 resolved.
+
+## S-143 — 2027-01-01 — the owner's PR #97 to #102 on `main` (0.58.15); our branch pushed; one search field; the checkout's total
+
+**Trigger:** the reminder, after the merges and the push of our branch. **Range:** `main` `6249b15..ec14d56`, the owner's (`kcerha`): each
+commit was read in S-138 to S-141, and the merges add no line of their own. Our branch `feat/front-avant-essais`: `55571cc`, written
+for the user in another session, all of it read; then our `699439b` (0.59.1, local). PR #96, #53, #58 and #89 unchanged.
+
+- **Fixed on `main`:** the pickup is one transaction ([`DLV-03`](../FINDINGS.md#dlv-03) resolved: its test passes on a real PostgreSQL in
+  the CI of `ec14d56`); the deployment guards run in CI, 7 of 7 ([`TEST-20`](../FINDINGS.md#test-20)); the audit check passes again
+  ([`DEP-01`](../FINDINGS.md#dep-01) stays open: exceptions to review by 2027-01-05).
+- **Changed (BRANCH):** the bar's field is the site's only search; on the list it shows the current search, keeps « Ouvert maintenant » and
+  the sort, and clears; the page says what was searched. **Removed (BRANCH):** the big field of the home page and the list (`SearchForm`,
+  `SearchSuggestField`); no test deleted without its replacement.
+- **Seen (CODE):** under 905 px the search is a button that needs the page's scripts. The old big field was a plain form that worked before
+  they arrived; on a slow phone, the first seconds now have no search. The user's choice; not counted.
+- **Found and fixed (BRANCH):** [`FE-27`](../FINDINGS.md#fe-27), the checkout's button over the end of the total on a small phone.
+- **Not verified:** DLV-03 and the merged commits by us; `main` merged into our branch, which has not been done; a real phone; the live server.
+- **Counts:** 60 → 60 open (`DLV-03` closed, `FE-27` added), 56 → 57 resolved.
+
+## S-142 — 2027-01-01 — our own work: the site says that ordering or creating an account accepts the terms (F-89)
+
+**Trigger:** our own commit. **Range:** our local branch `feat/front-avant-essais`, `21708a8`; nobody else's commit. Nothing pushed.
+
+- **Added:** one line under « Créer mon compte » and « Commander », with the two texts opened in another tab (`TermsNotice`, plan
+  F-89, confirmed by the user); two unit tests, two browser tests. **Removed:** nothing.
+- **Fixed:** on a small phone, what the keyboard reached could stay behind the checkout's fixed bar; possible before, more often
+  with the taller bar. The new browser test fails without the correction.
+- **Seen:** [`FE-24`](../FINDINGS.md#fe-24) once more, on `/panier` this time: it is not only the home page. Cause still not found.
+- **Not verified:** the words (the user's specialists, F-03); a real phone. Not read: the single search field (FEAT-051-Q15),
+  another session's work on the same branch, not committed yet; next sync.
+- **Counts:** unchanged, 60 open, 56 resolved.
+
+## S-141 — 2027-01-01 — the owner's PR #102: the deployment guards run in CI
+
+**Trigger:** the reminder after a fetch. **Range:** `origin/ci/deploy-guards-on-linux`, one commit, `0ffbf3d` by `kcerha`, on top of
+PR #101. `main` and the other branches unchanged. All of it read.
+
+- **Added (BRANCH):** a CI job for the tests of `install.sh` and `healthcheck.sh`, `pnpm test:deploy`, and
+  `DEPLOY_TESTS_STRICT=1`, which makes a skipped test fail. **Removed:** nothing.
+- **Fixed (BRANCH, run by us in a Linux container without network):** [`TEST-20`](../FINDINGS.md#test-20), 7 of 7; and 16 of 16 for
+  `healthcheck.sh`.
+- **Seen:** the message says PR #65 still changes `test-restore-check.sh`; that pull request is merged and already in this branch.
+- **Not verified:** a real deployment; the build, browser and Windows jobs of this pull request, still running when read.
+- **Counts:** unchanged, 60 open, 56 resolved.
+
+## S-140 — 2027-01-01 — the owner's PR #101: the pickup in one transaction; our 0.59.0 committed, two older front bugs
+
+**Trigger:** the reminder after a fetch, and our own commits. **Range:** `origin/fix/delivery-unblock-and-atomic-pickup`, one commit,
+`6f9463d` by `kcerha`, on top of PR #100; our local branch `feat/front-avant-essais`, `6249b15..b3a4f41` (`60ded52`, documents only;
+`db6a48f`, 0.59.0; `1881eba`, the two bugs; `b3a4f41`, the four pages and the contact details). `main` and the other branches
+unchanged. All of the owner's commit read.
+
+- **Fixed (BRANCH, not merged):** [`DLV-03`](../FINDINGS.md#dlv-03): the status, the customer's code and the event are written
+  together; a cut in the middle of a pickup can be finished. Its three tests on a real PostgreSQL pass in its CI.
+- **Changed (BRANCH):** an order that cannot follow its lost delivery to « cancelled » is written as an error in the log, no longer
+  a hidden debug line. [`DLV-02`](../FINDINGS.md#dlv-02) stays open, on purpose. **Added:** 12 unit tests, 3 integration tests.
+  **Removed:** nothing.
+- **Our own work:** FEAT-051 (0.59.0), described by S-139, is committed. Since then: two bugs already on `main`, found at the start
+  of the user's own testing, new [`FE-25`](../FINDINGS.md#fe-25) and [`FE-26`](../FINDINGS.md#fe-26), fixed on our branch; complete
+  drafts of « Conditions », « Confidentialité », « À propos » and « Contact » (F-03); DJAFAT's new numbers and e-mail.
+- **Seen while writing the texts:** the privacy page promises a deletion on request that the server cannot do yet
+  ([`AUTH-02`](../FINDINGS.md#auth-02), [`DB-01`](../FINDINGS.md#db-01); plan B-106), and the customer's sign-up never asks to accept
+  the terms (plan F-89, for the user to decide).
+- **Not verified:** PR #101 by us (read, not run); the legal value of the texts (the user's specialists); the live server, which
+  keeps the old numbers until plan B-107; a real phone.
+- **Counts:** 58 → 60 open, 56 resolved.
+
+## S-139 — 2027-01-01 — the owner's PR #100: deployment guards, the version and the commit in `/v1/health`
+
+**Trigger:** the reminder after a fetch. **Range:** `origin/fix/deploy-safety-and-sha`, one commit, `4ba784e` by `kcerha`, on top of
+PR #99. `main` and the other branches unchanged. All of it read.
+
+- **Added (BRANCH):** `commit` in `GET /v1/health`, two build arguments of the API image, a lock and a final check in
+  `install.sh`, six unit tests, seven guard tests in shell.
+- **Changed (BRANCH):** `install.sh` stops when `git pull` fails; it used to go on with the old code. The health answer's
+  `version` is the real one; production answered `0.0.0`. **Removed:** nothing.
+- **RUN by us (Linux container, no network, everything stubbed):** 6 of 7 guard tests pass; the seventh fails because it never
+  takes the lock. With a correct holder, 7 of 7: the lock works. New [`TEST-20`](../FINDINGS.md#test-20), on that branch only.
+- **Our own work, not committed:** FEAT-051 on `feat/front-avant-essais` fixes [`FE-20`](../FINDINGS.md#fe-20) to
+  [`FE-23`](../FINDINGS.md#fe-23) and the rest of [`FE-04`](../FINDINGS.md#fe-04); they stay open until it merges.
+- **Not verified:** a real deployment, the live server; his six unit tests were read, not run by us (they pass in his CI).
+- **Counts:** unchanged, 58 open, 56 resolved.
+
+## S-138 — 2027-01-01 — eight pull requests of the owner on `main` (0.58.7); every portal checked
+
+**Trigger:** the user asked what is left on the front side, then to count the owner's new commits. **Range:** `main`
+`19f1da5..6249b15` (PR #61, #86, #65, #67, #93, #92, #94, #95) and the open `fix/audit-cumulative-0-58-10` (PR #99),
+`fix/ua-parser-js-1-0-42` (#97), `fix/minimatch-11-0-25` (#98), `docs/whatsapp-sortant-cible` (#96), all by `kcerha`. PR #53,
+#58 and #89 unchanged. All read.
+
+- **Added:** `amountToCollect` and `doorTransferDeclared` in the courier's delivery (B-10); the monitoring and restore-check
+  scripts (B-02); the contract of `courierId` for the team (B-20: text only, nothing coded).
+- **Fixed:** the worker survives a lost PostgreSQL connection ([`WRK-02`](../FINDINGS.md#wrk-02) resolved, RUN by us with and without
+  the fix); a refund in progress reserves its amount (B-101); too large a body or too long a list is refused before its
+  validation (B-102); `node-forge` 1.5.0.
+- **Removed:** nothing: no test, route or migration.
+- **Changed (BRANCH):** PR #99 updates `ws`, `js-yaml`, `glob`, `minimatch` and `ua-parser-js`, and accepts thirteen advisories
+  until 2027-01-05; PR #96 writes that the pilot signs in by e-mail and password.
+- **Front, RUN:** 1,746 unit tests; the 79 browser tests (0.57.0 here, 0.58.7 in CI); every page of the four portals, each
+  role, 390 and 1,366 px: no crash, no broken image. New: [`FE-20`](../FINDINGS.md#fe-20) to [`FE-24`](../FINDINGS.md#fe-24);
+  [`FE-04`](../FINDINGS.md#fe-04) partly addressed. F-38's screen is already written: it waits for B-22 only (RUN, the contract's
+  answer simulated).
+- **RUN, failing on `main`:** `check:audit`, 36 errors ([`DEP-01`](../FINDINGS.md#dep-01)), until PR #99 is merged; three worker tests,
+  already known ([`TEST-03`](../FINDINGS.md#test-03)).
+- **Not verified:** the live server and a real phone; B-02's scripts on the server (`OPS-02` unchanged); B-101 and B-102 by us (their
+  tests pass in CI); PR #96 to #99 were read, not run.
+- **Counts:** 54 → 58 open, 55 → 56 resolved.
+
+## S-137 — 2026-12-27 — PR #91 merged: the admin order panel ready for the address, the payment and the history (0.57.0)
+
+**Trigger:** the merge, asked by the user; our own work. **Range:** `main` `288f2fa..19f1da5` — `ee48fd6` (S-136), `908df93`
+(FEAT-050) and the merge. The branch is deleted; the other branches unchanged.
+
+- **Added:** in the SDK, `admin.orders.get` and `admin.payments.ofOrder`, on the contract of PR #89; in the admin console, the
+  address, the payment (read only) and the folded history of an order; four browser tests. **Removed:** nothing.
+- **Changed:** the panel asks the two new routes first and falls back on `GET /orders/:id` when they answer 404, so today it
+  looks as before. SPEC-034-03 is v3. No finding opened or resolved.
+- **Verified (RUN):** `verify --full` 13/13; PR #91's checks, Linux and Windows; a real order on the bench, both routes 404.
+- **Not verified:** the new parts against a real server, which has no such routes until B-22 (F-40 stays unticked); the live
+  server; a real phone.
+- **Counts:** unchanged, 54 open, 55 resolved.
+
 ## S-136 — 2026-12-27 — PR #90 merged: the live connection comes back after a long sleep (0.56.4 on `main`)
 
 **Trigger:** the merge, asked by the user; our own work. **Range:** `main` `f1ab843..288f2fa` — `f25b62d` (S-134, S-135),

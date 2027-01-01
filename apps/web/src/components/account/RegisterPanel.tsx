@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type ChangeEvent } from 'react';
 import { WHATSAPP_TEXT, afterSignup, whatsappForeignIntro, type SignedIn } from '@djafat/sdk';
 import { StepIn, SuccessCheck, Text } from '@djafat/ui';
+import { TermsNotice } from '@/components/site/TermsNotice';
 import { Alert, Button, ErrorSummary, FieldSuggestion, Icon, Input } from '@/components/ui-client';
 import { api } from '@/lib/api';
 import {
@@ -414,6 +415,7 @@ export function RegisterPanel({
         <Button type="submit" loading={busy} fullWidth>
           Créer mon compte
         </Button>
+        <TermsNotice act="signup" />
         <p className={styles['hint']}>
           Un code de confirmation sera envoyé à votre adresse e-mail.
         </p>

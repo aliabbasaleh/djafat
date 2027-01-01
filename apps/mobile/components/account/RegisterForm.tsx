@@ -8,6 +8,7 @@ import {
   type SignedIn,
 } from '@djafat/sdk';
 import { Button } from '../Button';
+import { TermsNotice } from '../TermsNotice';
 import { api } from '../../lib/api';
 import {
   DIAL_CODE,
@@ -282,6 +283,7 @@ export function RegisterForm({
       />
 
       <Button label="Créer mon compte" loading={busy} fullWidth onPress={() => void submit()} />
+      <TermsNotice act="signup" />
       <Text style={s.hint}>Un code de confirmation sera envoyé à votre adresse e-mail.</Text>
     </View>
   );

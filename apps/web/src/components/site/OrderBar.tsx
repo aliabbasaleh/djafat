@@ -6,7 +6,14 @@ import { usePathname } from 'next/navigation';
 import { ApiClientError, type CustomerOrderSummary } from '@djafat/sdk';
 import { Icon, PageLink as Link } from '@djafat/ui';
 import { api } from '@/lib/api';
-import { followedOrderId, isTrackingPage, orderBarView, rereadOnNavigation } from '@/lib/order-bar';
+import { announceCourierLeft, courierLeft } from '@/lib/courier-left';
+import {
+  followedOrderId,
+  isTrackingPage,
+  orderBarView,
+  rereadOnNavigation,
+  trackedOrderId,
+} from '@/lib/order-bar';
 import { useRoomRealtime, type RealtimeChange } from '@/lib/realtime';
 import { useSession } from './useSession';
 import styles from './OrderBar.module.css';
@@ -24,6 +31,9 @@ const CONNECT_AFTER_READ_MS = 2_000;
  * What it shows always comes from `GET /orders/mine` (R3): read at the start, on a signal from the
  * most recent order's live room, when the tab comes back, and on a change of page — at most every
  * 15 s, except when leaving an order's page (an order was just placed or changed there).
+ *
+ * FEAT-051 (SPEC-051-05, F-11): a read that finds the courier gone with an order says so to the
+ * page (`CourierLeftMessage`).
  */
 export function OrderBar() {
   const pathname = usePathname();
@@ -35,28 +45,43 @@ export function OrderBar() {
   const latestRead = useRef(0);
   const currentPath = useRef(pathname);
   currentPath.current = pathname;
+  /** FEAT-051: the list as last read, and the orders whose own page was open since. */
+  const known = useRef<readonly CustomerOrderSummary[] | null>(null);
+  const watched = useRef(new Set<string>());
+
+  const show = useCallback((next: readonly CustomerOrderSummary[] | null) => {
+    const left = next ? courierLeft(known.current, next, watched.current) : [];
+    known.current = next;
+    // The page open now stays watched: this read may have left before it opened.
+    const open = trackedOrderId(currentPath.current);
+    watched.current = new Set(open ? [open] : []);
+    setItems(next);
+    left.forEach(announceCourierLeft);
+  }, []);
 
   const read = useCallback(async (): Promise<void> => {
     lastReadAt.current = Date.now();
     const mine = ++latestRead.current;
     try {
       const page = await api.orders.listMine({ page: 1, limit: 20 });
-      if (mine === latestRead.current) setItems(page.items);
+      if (mine === latestRead.current) show(page.items);
     } catch (err) {
       // R4: a session that is over removes the bar; anything else keeps what it showed.
       if (mine === latestRead.current && err instanceof ApiClientError && err.status === 401) {
-        setItems(null);
+        show(null);
       }
     }
-  }, []);
+  }, [show]);
 
   // The session, and a change of page (R2, `rereadOnNavigation`).
   useEffect(() => {
     const previous = previousPath.current;
     previousPath.current = pathname;
+    const open = trackedOrderId(pathname);
+    if (open) watched.current.add(open);
     if (!authed) {
       latestRead.current++;
-      setItems(null);
+      show(null);
       lastReadAt.current = null;
       return;
     }
@@ -70,7 +95,7 @@ export function OrderBar() {
     ) {
       void read();
     }
-  }, [authed, pathname, read]);
+  }, [authed, pathname, read, show]);
 
   // Back on the tab — not on an order's own page, where the bar does not show.
   useEffect(() => {

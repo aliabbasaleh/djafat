@@ -68,6 +68,19 @@ export function playNewOrderChime(): void {
   beep(ctx, now + 0.18, 1175, 0.2);
 }
 
+/**
+ * FEAT-051 (SPEC-051-04 R2): an order was cancelled — three falling tones, never taken for the rising « nouvelle
+ * commande ». `afterSec`: later, when that chime plays at the same moment.
+ */
+export function playCancelledChime(afterSec = 0): void {
+  const ctx = getContext();
+  if (!ctx || ctx.state !== 'running') return;
+  const now = ctx.currentTime + afterSec;
+  beep(ctx, now, 784, 0.18);
+  beep(ctx, now + 0.22, 587, 0.18);
+  beep(ctx, now + 0.44, 392, 0.4);
+}
+
 export interface SoundView {
   readonly on: boolean;
   readonly label: 'Son activé' | 'Son coupé';

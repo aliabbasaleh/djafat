@@ -20,6 +20,7 @@ import { api } from '@/lib/api';
 import { clearSession } from '@/lib/auth-storage';
 import { formatMoney } from '@/lib/format';
 import { PAYMENT_PROVIDER, REFUND_STATUS, wordsOf } from '@/lib/labels';
+import { adminRefusal } from '@/lib/refusals';
 import { phoneText } from '@/lib/settings';
 import { StepUpCancelled } from '@/lib/step-up-flow';
 import styles from '../phone-order/page.module.css';
@@ -77,7 +78,7 @@ export default function RefundsPage() {
       if (err instanceof StepUpCancelled) return;
       setMessage({
         tone: 'danger',
-        text: err instanceof ApiClientError ? err.message : 'Enregistrement impossible.',
+        text: adminRefusal(err, 'Enregistrement impossible.'),
       });
     } finally {
       setBusyId(null);

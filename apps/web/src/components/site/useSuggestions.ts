@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { api } from '@/lib/api';
 import { loadCatalogIndex, type CatalogIndex } from '@/lib/catalog-index';
+import { listHref, type ListFilters } from '@/lib/restaurant-filters';
 import { suggest, type Suggestions } from '@/lib/site-search';
 
 /**
@@ -37,7 +38,11 @@ export function useSuggestions(query: string, wanted: boolean): Suggestions | nu
   );
 }
 
+/** What a new search keeps from the list it starts from (SPEC-043-04 point 1). */
+export type KeptFilters = Pick<ListFilters, 'openNow' | 'sort'>;
+
 /** SPEC-027-02 R3: where Enter and « Tous les résultats » lead. */
-export function resultsHref(query: string): string {
-  return `/restaurants?search=${encodeURIComponent(query.trim())}`;
+export function resultsHref(query: string, keep: KeptFilters): string {
+  const list = listHref({ openNow: keep.openNow, sort: keep.sort });
+  return `${list}${list.includes('?') ? '&' : '?'}search=${encodeURIComponent(query.trim())}`;
 }

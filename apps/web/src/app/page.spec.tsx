@@ -72,7 +72,7 @@ afterEach(() => {
 });
 
 describe('SPEC-043-01 — les points de confiance de l’accueil', () => {
-  it('SPEC-043-01-SC01 — trois points, dans l’ordre, chacun avec une icône décorative, après la recherche et avant « Catégories »', async () => {
+  it('SPEC-043-01-SC01 — trois points, dans l’ordre, chacun avec une icône décorative, après le titre et avant « Catégories »', async () => {
     render(await HomePage());
 
     const list = pointsList();
@@ -83,10 +83,16 @@ describe('SPEC-043-01 — les points de confiance de l’accueil', () => {
       expect(icon).not.toBeNull();
       expect(icon).toHaveAttribute('aria-hidden', 'true');
     }
-    const search = screen.getByRole('searchbox');
+    const title = screen.getByRole('heading', { level: 1 });
     const categories = screen.getByRole('heading', { level: 2, name: 'Catégories' });
-    expect(before(search, list)).toBe(true);
+    expect(before(title, list)).toBe(true);
     expect(before(list, categories)).toBe(true);
+  });
+
+  it('SPEC-027-02-SC07 — l’accueil n’a pas de champ de recherche : celui de la barre est le seul', async () => {
+    render(await HomePage());
+    expect(screen.queryByRole('searchbox')).toBeNull();
+    expect(screen.queryByRole('search')).toBeNull();
   });
 
   // FEAT-045 (SPEC-043-01 v4, SPEC-045-01 R1): the band « Travailler avec DJAFAT » went.
