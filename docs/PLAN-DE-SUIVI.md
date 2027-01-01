@@ -584,11 +584,33 @@ dossier de la feature citée.
       sauvegarde de production a réussi** : `djafat-2027-01-01T0843.dump`, 43 migrations restaurées (43 en
       service), 13 comptes, **0 groupe de grand livre déséquilibré**, PostGIS 3.5.2, 6 photos référencées et 0
       manquante dans `uploads-2027-01-01T0843.tar.gz` ; base temporaire supprimée et base en service intacte (la
-      liste des bases est identique avant et après). Restent ouverts, d'où la case non cochée : `ALERT_NTFY_URL`
-      (le sujet ntfy sert de mot de passe et l'abonnement se fait depuis le téléphone de son titulaire : à lui de
-      le choisir — sans lui `healthcheck.sh` journalise sans alerter), le contrôle externe
-      ([`38`](38-exploitation-demo.md) §1, un compte UptimeRobot), et la restauration complète chronométrée sur un
-      hôte vierge, qui dépend de la copie et des clés de B-89.
+      liste des bases est identique avant et après).
+      **Fait (0.59.4), 1er janv. 2027 :** les alertes et la sonde externe. (a) `ALERT_NTFY_URL` est posé dans
+      `.env.prod` (sujet de 24 lettres tiré sur le serveur ; il sert de mot de passe, donc il n'est écrit nulle
+      part ailleurs — le lire avec `sudo grep ALERT_NTFY_URL …/.env.prod`). Chaîne prouvée de bout en bout, pas
+      seulement la publication : une panne simulée par `CHECK_URLS` sur une adresse inexistante a fait passer
+      `healthcheck.sh` en `PROBLEM` (code 1) et **l'alerte est partie** — le script n'a imprimé ni
+      « (no ALERT_NTFY_URL) » ni « alert could not be sent », ses deux messages d'échec ; le passage de cron suivant
+      a revu `OK` et envoyé l'alerte « rétabli », sans intervention. (b) La sonde externe est
+      `.github/workflows/uptime.yml`, pas un prestataire tiers : toutes les 10 min, depuis GitHub, `/v1/health`,
+      `/v1/ready` (jugés sur leur corps JSON, B-64 étant ouvert) et les quatre sites publics ; GitHub prévient par
+      courriel quand un passage échoue. Aucun compte à ouvrir, et la sonde se relit en pull request. (c) Au
+      passage, l'image MinIO modifiée à la main sur le serveur depuis le 29 nov. et jamais versionnée — qui faisait
+      refuser `git pull` à chaque déploiement — est **épinglée par empreinte** dans
+      `infra/deploy/docker-compose.prod.yml`, sur celle qui tourne déjà : le dépôt décrit enfin ce qui est déployé,
+      et `:latest` ne peut plus changer le magasin d'objets en silence.
+      **Chronométrage du rétablissement (1er janv. 2027, sur le serveur, acompte sur B-89) :** restauration de la
+      base **et** de tous les contrôles d'intégrité, **4 s** ; extraction de l'archive photos, **moins d'1 s**
+      (6 fichiers, 632 Ko) ; reconstruction des images et démarrage, **~25 min** (relevé du déploiement du soir).
+      Conclusion utile pour le feu vert : **le temps de rétablissement n'est pas dominé par les données mais par le
+      `docker build`** — à ce stade la base et les photos se restaurent en quelques secondes. Sur un hôte vierge, ce
+      serait donc le poste principal, et il est réductible en publiant des images déjà construites dans un registre
+      au lieu de reconstruire sur place (piste pour A-02 / B-90, non engagée).
+      Restent ouverts, d'où la case non cochée : **l'abonnement au sujet ntfy depuis le téléphone du titulaire**
+      (les alertes partent, mais personne ne les reçoit tant que ce n'est pas fait — c'est la seule action qui ne
+      peut pas être faite à sa place, ni contournée par un renvoi vers son adresse e-mail, qui la confierait à un
+      service tiers), et la restauration complète sur un **hôte vierge**, qui dépend de la copie et des clés de
+      B-89 : le chronométrage ci-dessus a été fait sur le serveur lui-même, faute de second hôte.
 - [ ] **B-88** (P0) **La fin d'une livraison échouée ou annulée après la récupération** (revue du 23 déc., E1 ; la
       dette n'était écrite que dans le code et dans [`25`](25-bloc-6-delivery-dispatch.md) §23). **Ce que fait le
       code** : le livreur peut déclarer l'échec depuis `picked_up` ou `on_the_way`
@@ -862,6 +884,15 @@ Détails, preuves et correction attendue : [`docs_2/FINDINGS.md`](../docs_2/FIND
       aussi `0.0.0` dans le conteneur (`health.controller.ts:8` lit `npm_package_version`, absent quand l'API est
       lancée par `node`, `infra/docker/api.Dockerfile:40` ; lecture du code, à vérifier sur le serveur) : exposer le
       SHA déployé, que A-02 note après chaque déploiement.
+      **Fait en partie (0.58.13, vérifié en production le 1er janv. 2027) :** la lecture du code était juste et le
+      défaut bien réel — `https://api.djafat.com/v1/health` répondait encore `"version":"0.0.0"` sans commit le
+      1er janvier au matin. `install.sh` passe désormais `GIT_SHA` et `APP_VERSION` en arguments de build et la
+      route les expose : la production annonce maintenant `"version":"0.59.x"` et son `"commit"`. **Attention :**
+      un `docker compose up --build` lancé à la main ne transmet pas ces arguments et ferait réapparaître `0.0.0` —
+      déployer par `install.sh`. Restent ouverts : le suivi des erreurs (`OBS-01`) et surtout `/v1/ready` qui
+      répond toujours 200 même en `not_ready` (`OPS-03`) — `healthcheck.sh` et la sonde externe
+      (`.github/workflows/uptime.yml`) contournent tous deux cette limite en jugeant le corps JSON, mais un
+      contrôle qui ne lirait que le code HTTP serait trompé : c'est pour cela que la case reste ouverte.
 - [ ] **B-65** (P0, était P1 : requalifié à la revue du 23 déc., E3) **Le règlement des espèces d'une commande
       livrée** (`PAY-08`). **Confirmé dans le code : le défaut est réel et atteignable** (`PAY-08` le disait
       inatteignable tant que `PAY-02` était ouvert ; `PAY-02` est résolu sur `main`). À la livraison, le groupe

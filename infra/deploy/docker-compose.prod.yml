@@ -30,7 +30,19 @@ services:
 
   minio:
     # S3-compatible store required by the API configuration (ObjectStoragePort).
-    image: quay.io/minio/minio:RELEASE.2024-12-18T13-15-44Z
+    #
+    # Chainguard rather than quay.io/minio: the server was switched over BY HAND
+    # on 2026-11-29 and the change was never committed, so for five weeks the
+    # deployed stack did not match this file — `git pull` refused to run on the
+    # server until the line was put aside and re-applied, at every deployment.
+    # Pinned here by DIGEST, not by `:latest` as the server had it: a floating
+    # tag means a rebuild can silently change the object store holding the
+    # photos, and nothing in the repository would say which version ran. This
+    # digest is the image ALREADY RUNNING in production (read back with
+    # `docker inspect djafat-minio-1`), so committing it changes nothing that is
+    # live — it only writes down what is there. To move it, change the digest in
+    # a pull request; never edit the file on the server again.
+    image: cgr.dev/chainguard/minio@sha256:37919418497f2f8ac6ef5c18760fcd01d1c8f2d17d36723fae0cb2fae67d8093
     restart: unless-stopped
     command: ['server', '/data']
     environment:
