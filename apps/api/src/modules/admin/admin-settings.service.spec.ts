@@ -3,6 +3,7 @@ import { AdminSettingsService } from './admin-settings.service';
 import type { PrismaService } from '../../infra/prisma/prisma.service';
 import type { AuditService } from '../../common/audit/audit.service';
 import type { PlatformService } from '../platform/platform.service';
+import type { PhotoStorage } from '../../infra/storage/photo-storage';
 
 interface CompanyRow {
   id: string;
@@ -12,6 +13,10 @@ interface CompanyRow {
   email: string | null;
   rccmNumber: string | null;
   nifNumber: string | null;
+  rccmDocumentKey?: string | null;
+  rccmDocumentUploadedAt?: Date | null;
+  nifDocumentKey?: string | null;
+  nifDocumentUploadedAt?: Date | null;
   updatedByUserId: string | null;
   createdAt: Date;
   updatedAt: Date;
@@ -71,10 +76,23 @@ function platformStub(
   } as unknown as PlatformService;
 }
 
+function photoStorageStub(nextKey = 'private-doc-1.pdf') {
+  return {
+    storeDocument: vi.fn(() => Promise.resolve({ key: nextKey })),
+    link: vi.fn((key: string) => Promise.resolve(`https://files.test/${key}`)),
+    remove: vi.fn(() => Promise.resolve(undefined)),
+  } as unknown as PhotoStorage;
+}
+
 describe('AdminSettingsService — company profile (FEAT-030.A)', () => {
   describe('getCompany()', () => {
     it('returns nulls (never configured) when no row exists', async () => {
-      const svc = new AdminSettingsService(prismaStub(null), auditStub(), platformStub());
+      const svc = new AdminSettingsService(
+        prismaStub(null),
+        auditStub(),
+        platformStub(),
+        photoStorageStub(),
+      );
       const company = await svc.getCompany();
       expect(company).toEqual({
         legalName: null,
@@ -101,7 +119,7 @@ describe('AdminSettingsService — company profile (FEAT-030.A)', () => {
         createdAt: new Date('2026-12-01T00:00:00Z'),
         updatedAt: new Date('2026-12-01T00:00:00Z'),
       });
-      const svc = new AdminSettingsService(prisma, auditStub(), platformStub());
+      const svc = new AdminSettingsService(prisma, auditStub(), platformStub(), photoStorageStub());
       const company = await svc.getCompany();
       expect(company.legalName).toBe('DJAFAT SARL');
       expect(company.rccmNumber).toBe('TD-NDJ-2026-B-1234');
@@ -115,7 +133,7 @@ describe('AdminSettingsService — company profile (FEAT-030.A)', () => {
     it('creates the row on first write and audits actorUserId, before=null, after=the new values', async () => {
       const prisma = prismaStub(null);
       const audit = auditStub();
-      const svc = new AdminSettingsService(prisma, audit, platformStub());
+      const svc = new AdminSettingsService(prisma, audit, platformStub(), photoStorageStub());
 
       const result = await svc.updateCompany('admin-1', {
         legalName: 'DJAFAT SARL',
@@ -157,7 +175,7 @@ describe('AdminSettingsService — company profile (FEAT-030.A)', () => {
         updatedAt: new Date('2026-12-01T00:00:00Z'),
       });
       const audit = auditStub();
-      const svc = new AdminSettingsService(prisma, audit, platformStub());
+      const svc = new AdminSettingsService(prisma, audit, platformStub(), photoStorageStub());
 
       const result = await svc.updateCompany('admin-2', {
         legalName: 'DJAFAT SARL',
@@ -186,7 +204,12 @@ describe('AdminSettingsService — company profile (FEAT-030.A)', () => {
 
   describe('getCompanyLastChange()', () => {
     it('is undefined before any write ever happened', async () => {
-      const svc = new AdminSettingsService(prismaStub(null), auditStub(), platformStub());
+      const svc = new AdminSettingsService(
+        prismaStub(null),
+        auditStub(),
+        platformStub(),
+        photoStorageStub(),
+      );
       expect(await svc.getCompanyLastChange()).toBeUndefined();
     });
 
@@ -207,7 +230,7 @@ describe('AdminSettingsService — company profile (FEAT-030.A)', () => {
         },
         { 'admin-1': { fullName: 'Fatimé Admin' } },
       );
-      const svc = new AdminSettingsService(prisma, auditStub(), platformStub());
+      const svc = new AdminSettingsService(prisma, auditStub(), platformStub(), photoStorageStub());
       const change = await svc.getCompanyLastChange();
       expect(change).toEqual({
         at: at.toISOString(),
@@ -224,6 +247,7 @@ describe('AdminSettingsService — order rules (FEAT-030.C)', () => {
         prismaStub(null),
         auditStub(),
         platformStub({ unpaidOrderTtlSeconds: 900, t1: 10_000n, t2: 25_000n, t3: 60_000n }),
+        photoStorageStub(),
       );
       expect(await svc.getOrderRules()).toEqual({
         codCapsMinor: { t1: '10000', t2: '25000', t3: '60000' },
@@ -235,7 +259,12 @@ describe('AdminSettingsService — order rules (FEAT-030.C)', () => {
   describe('updateOrderRules()', () => {
     it('writes through PlatformService.setOrderRules() and returns the new values', async () => {
       const platform = platformStub();
-      const svc = new AdminSettingsService(prismaStub(null), auditStub(), platform);
+      const svc = new AdminSettingsService(
+        prismaStub(null),
+        auditStub(),
+        platform,
+        photoStorageStub(),
+      );
 
       const result = await svc.updateOrderRules('admin-1', {
         unpaidOrderTtlSeconds: 1200,
@@ -262,6 +291,7 @@ describe('AdminSettingsService — order rules (FEAT-030.C)', () => {
         prismaStub(null),
         audit,
         platformStub({ unpaidOrderTtlSeconds: 900, t1: 10_000n, t2: 25_000n, t3: 60_000n }),
+        photoStorageStub(),
       );
 
       await svc.updateOrderRules('admin-1', {
@@ -283,6 +313,143 @@ describe('AdminSettingsService — order rules (FEAT-030.C)', () => {
           codCapsMinor: { t1: '15000', t2: '25000', t3: '60000' },
           unpaidOrderTtlSeconds: 600,
         },
+      });
+    });
+  });
+});
+
+describe('AdminSettingsService — company documents (FEAT-030.B)', () => {
+  const PDF_BYTES = Uint8Array.of(0x25, 0x50, 0x44, 0x46);
+
+  describe('uploadCompanyDocument()', () => {
+    it('stores the file, points the row at it, and reflects it via getCompany()', async () => {
+      const prisma = prismaStub({
+        id: 'global',
+        legalName: 'DJAFAT SARL',
+        address: null,
+        phone: null,
+        email: null,
+        rccmNumber: null,
+        nifNumber: null,
+        updatedByUserId: null,
+        createdAt: new Date('2026-12-01T00:00:00Z'),
+        updatedAt: new Date('2026-12-01T00:00:00Z'),
+      });
+      const photos = photoStorageStub('private-abc.pdf');
+      const svc = new AdminSettingsService(prisma, auditStub(), platformStub(), photos);
+
+      const result = await svc.uploadCompanyDocument('admin-1', 'rccm', PDF_BYTES);
+
+      expect(photos.storeDocument).toHaveBeenCalledWith('private', PDF_BYTES);
+      expect(result.rccmDocument).toEqual({ uploadedAt: expect.any(String) });
+      expect(result.nifDocument).toBeNull(); // untouched — only rccm was uploaded
+
+      const again = await svc.getCompany();
+      expect(again.rccmDocument).not.toBeNull();
+    });
+
+    it('deletes the PREVIOUS file for this kind once the new one is written, never before', async () => {
+      const prisma = prismaStub({
+        id: 'global',
+        legalName: 'DJAFAT SARL',
+        address: null,
+        phone: null,
+        email: null,
+        rccmNumber: null,
+        nifNumber: null,
+        rccmDocumentKey: 'private-old.pdf',
+        rccmDocumentUploadedAt: new Date('2026-12-01T00:00:00Z'),
+        updatedByUserId: null,
+        createdAt: new Date('2026-12-01T00:00:00Z'),
+        updatedAt: new Date('2026-12-01T00:00:00Z'),
+      });
+      const photos = photoStorageStub('private-new.pdf');
+      const svc = new AdminSettingsService(prisma, auditStub(), platformStub(), photos);
+
+      await svc.uploadCompanyDocument('admin-1', 'rccm', PDF_BYTES);
+
+      expect(photos.remove).toHaveBeenCalledWith('private-old.pdf');
+      expect(photos.remove).not.toHaveBeenCalledWith('private-new.pdf');
+    });
+
+    it('never deletes the OTHER document (nif) when uploading rccm', async () => {
+      const prisma = prismaStub({
+        id: 'global',
+        legalName: 'DJAFAT SARL',
+        address: null,
+        phone: null,
+        email: null,
+        rccmNumber: null,
+        nifNumber: null,
+        nifDocumentKey: 'private-nif.pdf',
+        nifDocumentUploadedAt: new Date('2026-12-01T00:00:00Z'),
+        updatedByUserId: null,
+        createdAt: new Date('2026-12-01T00:00:00Z'),
+        updatedAt: new Date('2026-12-01T00:00:00Z'),
+      });
+      const photos = photoStorageStub('private-new.pdf');
+      const svc = new AdminSettingsService(prisma, auditStub(), platformStub(), photos);
+
+      const result = await svc.uploadCompanyDocument('admin-1', 'rccm', PDF_BYTES);
+
+      expect(photos.remove).not.toHaveBeenCalled();
+      expect(result.nifDocument).toEqual({ uploadedAt: expect.any(String) });
+    });
+
+    it('audits the actor and the kind, never the file bytes or the storage key', async () => {
+      const audit = auditStub();
+      const prisma = prismaStub(null);
+      const svc = new AdminSettingsService(prisma, audit, platformStub(), photoStorageStub());
+
+      await svc.uploadCompanyDocument('admin-1', 'nif', PDF_BYTES);
+
+      expect(audit.log).toHaveBeenCalledWith({
+        actorUserId: 'admin-1',
+        action: 'ADMIN_SETTINGS_COMPANY_DOCUMENT_UPLOADED',
+        entityType: 'company_profile',
+        metadata: { kind: 'nif' },
+      });
+    });
+  });
+
+  describe('companyDocumentLink()', () => {
+    it('returns a 5-minute link when a document was uploaded', async () => {
+      const prisma = prismaStub({
+        id: 'global',
+        legalName: 'DJAFAT SARL',
+        address: null,
+        phone: null,
+        email: null,
+        rccmNumber: null,
+        nifNumber: null,
+        rccmDocumentKey: 'private-abc.pdf',
+        rccmDocumentUploadedAt: new Date(),
+        updatedByUserId: null,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      });
+      const photos = photoStorageStub();
+      const svc = new AdminSettingsService(prisma, auditStub(), platformStub(), photos);
+
+      const link = await svc.companyDocumentLink('rccm');
+
+      expect(photos.link).toHaveBeenCalledWith('private-abc.pdf');
+      expect(link).toEqual({
+        url: expect.stringContaining('private-abc.pdf'),
+        expiresInSeconds: 300,
+      });
+    });
+
+    it('404s when no document was ever uploaded for that kind', async () => {
+      const svc = new AdminSettingsService(
+        prismaStub(null),
+        auditStub(),
+        platformStub(),
+        photoStorageStub(),
+      );
+
+      await expect(svc.companyDocumentLink('nif')).rejects.toMatchObject({
+        response: { code: 'NOT_FOUND' },
       });
     });
   });

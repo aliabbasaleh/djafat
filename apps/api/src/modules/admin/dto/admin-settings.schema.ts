@@ -78,3 +78,7 @@ export const OrderRulesInputSchema = z
     path: ['codCapT3Minor'],
   });
 export type OrderRulesInput = z.infer<typeof OrderRulesInputSchema>;
+
+/** FEAT-030.B: `:kind` of `/admin/settings/company/documents/:kind` — DJAFAT's own RCCM or NIF certificate. */
+export const CompanyDocumentKindSchema = z.enum(['rccm', 'nif']);
+export type CompanyDocumentKind = z.infer<typeof CompanyDocumentKindSchema>;

@@ -71,7 +71,9 @@ export type AuditAction =
   // FEAT-030.A — DJAFAT's own company profile (SPEC-030-03).
   | 'ADMIN_SETTINGS_COMPANY_UPDATED'
   // FEAT-030.C — order rules (COD caps, unpaid-order TTL).
-  | 'ADMIN_SETTINGS_ORDER_RULES_UPDATED';
+  | 'ADMIN_SETTINGS_ORDER_RULES_UPDATED'
+  // FEAT-030.B — DJAFAT's own RCCM/NIF document.
+  | 'ADMIN_SETTINGS_COMPANY_DOCUMENT_UPLOADED';
 
 export interface AuditLogEntry {
   readonly actorUserId?: string | null;
