@@ -8,6 +8,13 @@ Format: date · what changed · affected areas · verification · newly discover
 
 ---
 
+## 2027-01-01 — Sync S-141: the deployment guards now run in CI
+
+The owner's PR #102 runs the tests of the deployment scripts on every pull request with code, and corrects the lock's test
+(`TEST-20`, BRANCH, run by us on Linux: 7 of 7). Counts unchanged: 60 open, 56 resolved.
+
+---
+
 ## 2027-01-01 — Sync S-140: a pickup that a cut can no longer block, and two older front bugs
 
 The owner's PR #101 writes the pickup, the customer's code and the event together (`DLV-03`, BRANCH; its tests on a real

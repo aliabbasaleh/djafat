@@ -10,6 +10,19 @@ One entry per review of new commits against this documentation, newest first. Th
 
 ---
 
+## S-141 — 2027-01-01 — the owner's PR #102: the deployment guards run in CI
+
+**Trigger:** the reminder after a fetch. **Range:** `origin/ci/deploy-guards-on-linux`, one commit, `0ffbf3d` by `kcerha`, on top of
+PR #101. `main` and the other branches unchanged. All of it read.
+
+- **Added (BRANCH):** a CI job for the tests of `install.sh` and `healthcheck.sh`, `pnpm test:deploy`, and
+  `DEPLOY_TESTS_STRICT=1`, which makes a skipped test fail. **Removed:** nothing.
+- **Fixed (BRANCH, run by us in a Linux container without network):** [`TEST-20`](../FINDINGS.md#test-20), 7 of 7; and 16 of 16 for
+  `healthcheck.sh`.
+- **Seen:** the message says PR #65 still changes `test-restore-check.sh`; that pull request is merged and already in this branch.
+- **Not verified:** a real deployment; the build, browser and Windows jobs of this pull request, still running when read.
+- **Counts:** unchanged, 60 open, 56 resolved.
+
 ## S-140 — 2027-01-01 — the owner's PR #101: the pickup in one transaction; our 0.59.0 committed, two older front bugs
 
 **Trigger:** the reminder after a fetch, and our own commits. **Range:** `origin/fix/delivery-unblock-and-atomic-pickup`, one commit,

@@ -405,9 +405,15 @@ of PR #100; every check passes, integration, browser and Windows included. The p
 written as an error in the server's log instead of a hidden debug line. What happens to the money stays undecided (A-15 to
 A-17). No route, no migration, nothing for the front to change. Read, not run by us.
 
+_(added 2027-01-01, sync S-141)_ **`ci/deploy-guards-on-linux`, new (the owner), PR #102** — `0ffbf3d`, 0.58.15, on top of PR #101. A CI
+job runs the tests of `install.sh` and `healthcheck.sh`, and a skipped test fails it; the test of the lock is corrected
+([`TEST-20`](FINDINGS.md#test-20)). Run by us on Linux: 7 of 7 and 16 of 16. Its own CI: that job, integration, gitleaks and the audit
+pass; the build, browser and Windows jobs were still running when read. `test-restore-check.sh` stays by hand: it needs the real
+stack. Nothing for the front to change.
+
 _(added 2027-01-01, sync S-140)_ **`feat/front-avant-essais`, ours, local, nothing pushed** — 0.59.0 (FEAT-051), on `main` `6249b15`:
 the front work that waited for nobody, two bugs fixed ([`FE-25`](FINDINGS.md#fe-25), [`FE-26`](FINDINGS.md#fe-26)), the texts of four
-pages, DJAFAT's new contact details. To merge after PR #99, #100 and #101, which edit the same three files
+pages, DJAFAT's new contact details. To merge after PR #99, #100, #101 and #102, which edit the same files
 (`docs/PLAN-DE-SUIVI.md`, `docs/ROADMAP.md`, `package.json`).
 
 _(updated 2026-12-13, sync S-098)_ **`fix/b-02-monitoring-restore`, new (the owner, 2026-12-13), PR #65** — BRANCH, read,

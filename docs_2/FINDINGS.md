@@ -10,6 +10,7 @@ these IDs instead of repeating the detail.
   the hosted CI logs. Environment details: [`TESTING_AND_QUALITY_ASSURANCE.md`](TESTING_AND_QUALITY_ASSURANCE.md) §1.
 - **Vocabulary:** classification and evidence levels are defined in [`README.md`](README.md).
 - **Counts:** 3 Critical · 9 High · 28 Medium · 20 Low = 60 open findings, plus 56 resolved
+  _(updated 2027-01-01, sync S-141: the owner's PR #102 read and run by us — `TEST-20` fixed before it reached `main`; counts unchanged)_
   _(updated 2027-01-01, sync S-140: the owner's PR #101 read — it fixes `DLV-03` on its branch, tests on a real PostgreSQL in its CI; FEAT-051 committed on our branch `feat/front-avant-essais`; two older front bugs found while the user started testing, `FE-25` (Medium) and `FE-26` (Low), both on `main`, fixed on our branch, open until it merges; counts 58 → 60 open)_
   _(updated 2027-01-01, sync S-139: the owner's PR #100 read, its deployment guards run by us — new `TEST-20`, Low, on that branch only, not counted; `FE-20` to `FE-23` and the rest of `FE-04` fixed on our branch `feat/front-avant-essais` (FEAT-051, 0.59.0), open until it merges; counts unchanged)_
   _(updated 2027-01-01, sync S-138: eight pull requests of the owner merged on `main` (`6249b15`, 0.58.7) — `WRK-02` resolved, run by us; `TEST-12` closed with PR #61; five new front findings from our check of every portal: `FE-20`, `FE-21` and `FE-22` (Medium), `FE-23` and `FE-24` (Low); `FE-04` partly addressed; counts 54 → 58 open, 55 → 56 resolved)_
@@ -2149,7 +2150,7 @@ total: 1 }`); the customer has no delivered order, so nothing real is lost. Keep
 
 ### TEST-20
 
-**The deployment lock's own test never holds the lock: it fails where `flock` exists** · Needs Improvement · Low · RUN · Status: On the owner's branch `fix/deploy-safety-and-sha` only (PR #100, `4ba784e`), not counted as open _(added 2027-01-01, sync S-139)_
+**The deployment lock's own test never holds the lock: it fails where `flock` exists** · Needs Improvement · Low · RUN · Status: Fixed on the owner's branch `ci/deploy-guards-on-linux` (PR #102, `0ffbf3d`), run by us; it was only ever on his branches (PR #100, `4ba784e`), not counted as open _(added 2027-01-01, sync S-139; updated 2027-01-01, sync S-141)_
 
 - **Where:** `infra/deploy/test/test-install-guards.sh`, the seventh case, « deux déploiements simultanés : le second refuse de
   démarrer ».
@@ -2161,6 +2162,9 @@ total: 1 }`); the customer has no delivered order, so nothing real is lost. Keep
   second deployment stops before touching anything.
 - **Fix:** that line. No CI job runs this file.
 - **Verify:** 7 of 7 on Linux.
+- _(updated 2027-01-01, sync S-141)_ **Done (RUN by us, the same Linux container without network, no skip allowed): 7 of 7.** PR #102
+  found the same two causes; the test now checks that the lock is held before it concludes, and a CI job runs the guards on every
+  pull request with code. PR #100 must not be merged without it, or its own test stays wrong.
 
 ### FE-16
 
