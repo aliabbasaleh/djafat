@@ -9,7 +9,8 @@ these IDs instead of repeating the detail.
   their production builds, HTTP scenarios with `curl`, the three web apps in headless Chrome, and
   the hosted CI logs. Environment details: [`TESTING_AND_QUALITY_ASSURANCE.md`](TESTING_AND_QUALITY_ASSURANCE.md) §1.
 - **Vocabulary:** classification and evidence levels are defined in [`README.md`](README.md).
-- **Counts:** 3 Critical · 9 High · 22 Medium · 18 Low = 52 open findings, plus 65 resolved
+- **Counts:** 3 Critical · 9 High · 22 Medium · 19 Low = 53 open findings, plus 65 resolved
+  _(updated 2027-01-02, sync S-152: our PR #107 and #108 merged on `main` (`0d32daa`, 0.62.0); `main`'s CI failed once on `c6eb031` on a browser test that still fetches an answer again — new `TEST-21`, Low, fixed on our branch `docs/audit-sync-s152` (0.62.1), open until it merges; `TEST-18`'s fix is on `main`; counts 52 → 53 open)_
   _(updated 2027-01-01, sync S-149: our PR #105 merged on `main` (`84908c5`, 0.60.0) — `API-03` resolved; counts 53 → 52 open, 64 → 65 resolved)_
   _(updated 2027-01-01, sync S-148: `API-03` fixed and verified on our branch `feat/recherche-debut-de-mot` (0.60.0), open until it merges; counts unchanged)_
   _(updated 2027-01-01, sync S-146: our PR #103 merged on `main` (`ee811dd`, 0.59.2) — `FE-04`, `FE-20`, `FE-21`, `FE-22`, `FE-25`, `FE-26` and `FE-27` resolved; `FE-23` fixed there too, not yet seen on screen, stays open; counts 60 → 53 open, 57 → 64 resolved)_
@@ -204,6 +205,7 @@ verified.
 | [TEST-18](#test-18)   | In CI, the restaurant page's tab test can miss « Plats » after scrolling back up            | Needs Improvement   | Low      | RUN      |
 | [TEST-19](#test-19)   | On macOS, the browser runner's own test fails on a temporary folder's resolved path         | Needs Improvement   | Low      | RUN      |
 | [TEST-20](#test-20)   | The deployment lock's own test never holds the lock: it fails where `flock` exists          | Needs Improvement   | Low      | RUN      |
+| [TEST-21](#test-21)   | In CI, the courier sign-up browser test can lose the request it sends on itself             | Needs Improvement   | Low      | RUN      |
 
 ---
 
@@ -2153,6 +2155,9 @@ total: 1 }`); the customer has no delivered order, so nothing real is lost. Keep
   `verify --full` on our branch's `729ce82` and `9601d7b`. Not fixed; open.
 - _(updated 2026-12-27, sync S-128)_ **Passed** again in PR #83's browser job on `7ace2ed` (run `52058077904`) and in
   `main`'s CI on `7b0484a` (run `52059061694`). Not fixed; open.
+- _(updated 2027-01-02, sync S-152)_ **Fix on `main`** (`1bf8e9d`, 0.61.1, PR #107): the test waits until the page has stopped before
+  it turns the wheel; the expected values are the same. The browser job's test passed on PR #107, on `main` at `c6eb031` and on PR #108.
+  Open until more green runs, as its Verify step asks.
 
 ### TEST-19
 
@@ -2187,6 +2192,25 @@ total: 1 }`); the customer has no delivered order, so nothing real is lost. Keep
 - _(updated 2027-01-01, sync S-141)_ **Done (RUN by us, the same Linux container without network, no skip allowed): 7 of 7.** PR #102
   found the same two causes; the test now checks that the lock is held before it concludes, and a CI job runs the guards on every
   pull request with code. PR #100 must not be merged without it, or its own test stays wrong.
+
+### TEST-21
+
+**In CI, the courier sign-up browser test can lose the request it sends on itself (« socket hang up »)** · Needs Improvement · Low · RUN · Status: Open on `main` since FEAT-046 (0.53.0); fixed on our branch `docs/audit-sync-s152` (0.62.1), open until it merges _(added 2027-01-02, sync S-152)_
+
+- **Where:** `scripts/e2e/browser/courier-signup.spec.mjs` (SPEC-046-02-SC06, « la réponse perdue »): `page.route` catches
+  « Devenir livreur », sends it on with `route.fetch()`, then drops the answer.
+- **Observed (RUN, GitHub, 2027-01-02):** `main`'s CI on `c6eb031`, browser job `164789469643`: `route.fetch: socket hang up`, 90 tests
+  passed, this one failed. The same files had passed this job on PR #107, and passed it again on PR #108. In that run's API log, no
+  « Devenir livreur » of this test completed, and the API served the tests after it (read by our other session).
+- **Why:** the same weakness as [`TEST-16`](#test-16): the connection between Playwright and the local Caddy is dropped. No application code is
+  involved. This test was left out of that fix because the server must really take the request.
+- **Why it matters:** a red check on `main` without a defect.
+- **Fix:** `route.fetch({ maxRetries: 1 })`: Playwright sends again only when the connection was reset. If the server had already taken the first
+  request, the second would answer 409 and the test would fail on its own `[201]`: the expected value is unchanged.
+- **Verify:** the test passes locally, then the browser job stays green on several CI runs in a row.
+- _(updated 2027-01-02, sync S-152)_ **Checked on our branch (RUN):** a small server that drops the first connection gives the same
+  `route.fetch: socket hang up` without the option, and a 201 on the second request with it; the four tests of the file pass on a private
+  database and production builds. The CI runs are still to come.
 
 ### FE-16
 
