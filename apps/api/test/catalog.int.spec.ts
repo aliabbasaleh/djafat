@@ -207,6 +207,41 @@ describe('search — validation and injection safety (docs/20 §28, §52)', () =
   });
 });
 
+/** The restaurants a search finds, in a stable order. */
+async function found(search: string): Promise<string[]> {
+  const res = await request(server).get('/v1/restaurants').query({ search, limit: 50 }).expect(200);
+  return (res.body.items as Array<{ slug: string }>).map((r) => r.slug).sort();
+}
+
+describe('search — the start of a word is enough (B-40, SPEC-027-02 v4)', () => {
+  it('SPEC-027-02-SC10 — « po », « pou » and « poul » find what « poulet » finds', async () => {
+    const whole = await found('poulet');
+    expect(whole).toEqual(expect.arrayContaining(['chez-fatime', 'snack-rapide']));
+    for (const part of ['po', 'pou', 'poul'])
+      expect(await found(part)).toEqual(expect.arrayContaining(whole));
+  });
+
+  it.each([
+    ['fat', 'chez-fatime'], // a restaurant's name
+    ['brais', 'chez-fatime'], // « Poulet braisé »
+    ['BRAISE', 'chez-fatime'], // no accent, capitals
+    ['brais poul', 'chez-fatime'], // in any order
+    ['boeuf', 'le-sahel-grill'], // « Brochettes de bœuf »
+    ['ndjam', 'pizza-ndjam'],
+    ["n'djam", 'pizza-ndjam'],
+    ['sa', 'le-sahel-grill'], // a word the full-text search drops
+    ['dess', 'pizza-ndjam'], // a category, « Desserts »
+  ])('SPEC-027-02-SC11 — « %s » finds %s', async (search, slug) => {
+    expect(await found(search)).toContain(slug);
+  });
+
+  it('SPEC-027-02-SC12 — every word must match ; « % », « _ » and the middle of a dish find nothing', async () => {
+    expect(await found('poulet zzz')).not.toContain('chez-fatime');
+    expect(await found('oulet')).not.toContain('chez-fatime');
+    for (const sign of ['%', '_', '🍗']) expect(await found(sign)).toEqual([]);
+  });
+});
+
 describe('pagination bounds (docs/20 §26, §52 abuse)', () => {
   it('rejects limit above the maximum', async () => {
     const res = await request(server).get('/v1/restaurants').query({ limit: 9999 }).expect(422);

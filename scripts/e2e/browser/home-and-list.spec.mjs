@@ -379,3 +379,81 @@ test('SPEC-043-04-SC03, SPEC-043-04-SC04 (FEAT-043-AC08) — « Trier » : la fe
     await ctx.close();
   }
 });
+
+const SEARCH_FIELD = { name: 'Rechercher un restaurant ou un plat' };
+
+/** A phone on a slow network: the page is there, the site's scripts wait for `arrive()`. */
+async function phoneBeforeScripts(browser, route) {
+  const ctx = await browser.newContext({
+    baseURL: ORIGIN(PORTS.web),
+    ignoreHTTPSErrors: true,
+    locale: 'fr-FR',
+    viewport: { width: 390, height: 844 },
+  });
+  const page = await ctx.newPage();
+  let arrive;
+  const arrived = new Promise((resolve) => (arrive = resolve));
+  await page.route('**/_next/static/**/*.js', async (route_) => {
+    await arrived;
+    await route_.continue().catch(() => {}); // the page may have been left meanwhile
+  });
+  await page.goto(route, { waitUntil: 'commit' });
+  const magnifier = page.getByRole('button', { name: 'Rechercher', exact: true });
+  await expect(magnifier).toBeVisible({ timeout: 30_000 });
+  return { ctx, page, magnifier, arrive };
+}
+
+test('SPEC-027-02-SC14 — à 390 px, avant les scripts du site : la loupe montre le champ, « pou » et Entrée ouvrent les résultats', async ({
+  browser,
+}) => {
+  const { ctx, page, magnifier, arrive } = await phoneBeforeScripts(browser, '/');
+  const field = page.getByRole('searchbox', SEARCH_FIELD);
+  await expect(field).toBeHidden();
+  await magnifier.click();
+  await expect(field).toBeFocused();
+  expect(await overflow(page)).toBeLessThanOrEqual(0);
+  await field.fill('pou');
+  await field.press('Enter');
+  await page.waitForURL((url) => url.search === '?search=pou', { waitUntil: 'commit' });
+  await expect(page.getByText('Résultats pour « pou »')).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByRole('heading', { level: 2, name: 'Chez Fatimé' })).toBeVisible();
+  arrive();
+  await ctx.close();
+});
+
+// `/` is rendered on demand; `/conditions` is built ahead of time, its field replaced when React comes.
+for (const route of ['/', '/conditions']) {
+  test(`SPEC-027-02-SC14 — à 390 px, sur ${route}, les scripts arrivent pendant la frappe : la fenêtre « Rechercher » s’ouvre avec le texte`, async ({
+    browser,
+  }) => {
+    const { ctx, page, magnifier, arrive } = await phoneBeforeScripts(browser, route);
+    await magnifier.click();
+    await page.getByRole('searchbox', SEARCH_FIELD).fill('pou');
+    arrive();
+    const sheet = page.getByRole('dialog', { name: 'Rechercher' });
+    const field = sheet.getByRole('searchbox', SEARCH_FIELD);
+    await expect(field).toHaveValue('pou', { timeout: 30_000 });
+    await expect(field).toBeFocused();
+    await page.keyboard.type('l');
+    await expect(field).toHaveValue('poul');
+    await ctx.close();
+  });
+}
+
+test('SPEC-027-02-SC13 — à 1366 px, « pou » : « Au menu » propose Chez Fatimé, Entrée le liste', async ({
+  browser,
+}) => {
+  const { ctx, page } = await visitorPage(browser, 1366, '/');
+  const field = page.getByRole('searchbox', SEARCH_FIELD);
+  await expect(async () => {
+    await field.fill('');
+    await field.pressSequentially('pou');
+    await expect(
+      page.getByRole('region', { name: 'Au menu' }).getByRole('link', { name: /Chez Fatimé/ }),
+    ).toBeVisible({ timeout: 3_000 });
+  }).toPass({ timeout: 30_000 });
+  await field.press('Enter');
+  await page.waitForURL((url) => url.search === '?search=pou');
+  await expect(page.getByRole('heading', { level: 2, name: 'Chez Fatimé' })).toBeVisible();
+  await ctx.close();
+});

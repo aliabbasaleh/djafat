@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { clearSession, getAccessToken, setSession } from './auth-storage';
-import { prePaintScript } from './pre-paint';
+import { earlySearchScript, prePaintScript } from './pre-paint';
 
 const root = document.documentElement;
 
@@ -74,5 +74,52 @@ describe('SPEC-043-01 v2 point 6 — la marque posée avant le premier affichage
 
   it('SPEC-043-01 point 6 — le script ne peut pas fermer la balise qui le porte', () => {
     expect(prePaintScript()).not.toMatch(/<\/script/i);
+  });
+});
+
+describe('SPEC-027-02-SC14 — la loupe avant les scripts du site', () => {
+  /** The bar as the server sends it, then the script of the `<head>`. */
+  function openPage(): { magnifier: HTMLElement; field: HTMLInputElement } {
+    document.body.innerHTML =
+      '<div data-site-search=""><form><input type="search" value="grill"></form></div>' +
+      '<button type="button" data-search-open=""><svg></svg></button>';
+    return {
+      magnifier: document.querySelector<HTMLElement>('[data-search-open]')!,
+      field: document.querySelector('input')!,
+    };
+  }
+  // One document for the file: its listeners are added once, as in a page.
+  const evaluate: (code: string) => unknown = globalThis.eval;
+  evaluate(earlySearchScript());
+
+  afterEach(() => {
+    root.removeAttribute('data-early-search');
+    root.removeAttribute('data-search-ready');
+    document.body.innerHTML = '';
+  });
+
+  it('la toucher montre le champ, avec le focus, et garde ce qui est tapé ; la retoucher le cache', () => {
+    const { magnifier, field } = openPage();
+    magnifier.querySelector('svg')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    expect(root.getAttribute('data-early-search')).toBe('grill');
+    expect(document.activeElement).toBe(field);
+
+    field.value = 'pou';
+    field.dispatchEvent(new Event('input', { bubbles: true }));
+    expect(root.getAttribute('data-early-search')).toBe('pou');
+
+    magnifier.click();
+    expect(root.hasAttribute('data-early-search')).toBe(false);
+  });
+
+  it('les scripts du site arrivés, il ne fait plus rien', () => {
+    const { magnifier } = openPage();
+    root.setAttribute('data-search-ready', '');
+    magnifier.click();
+    expect(root.hasAttribute('data-early-search')).toBe(false);
+  });
+
+  it('le script ne peut pas fermer la balise qui le porte', () => {
+    expect(earlySearchScript()).not.toMatch(/<\/script/i);
   });
 });

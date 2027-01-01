@@ -112,12 +112,16 @@ export function resetFakeApi(): void {
   fakeApi.payments.claimTransfer.mockRejectedValue(new Error('no claim in this test'));
   fakeApi.payments.cancel.mockRejectedValue(new Error('no cancel in this test'));
   fakeApi.payments.get.mockRejectedValue(new Error('no payment read in this test'));
-  fakeApi.catalog.listRestaurants.mockResolvedValue({
-    items: CATALOG,
-    page: 1,
-    limit: 50,
-    total: CATALOG.length,
-    totalPages: 1,
+  // A search finds names, and « poulet » on two menus (SPEC-027-02 R9).
+  fakeApi.catalog.listRestaurants.mockImplementation((params?: { readonly search?: string }) => {
+    const text = params?.search?.toLowerCase();
+    const items = CATALOG.filter(
+      (r) =>
+        text === undefined ||
+        r.name.toLowerCase().includes(text) ||
+        ('poulet braisé'.includes(text) && r.id !== 'r-pizza'),
+    );
+    return Promise.resolve({ items, page: 1, limit: 50, total: items.length, totalPages: 1 });
   });
   fakeApi.catalog.listCategories.mockResolvedValue(CATEGORIES);
   fakeApi.catalog.getProduct.mockRejectedValue(new Error('no product in this test'));
