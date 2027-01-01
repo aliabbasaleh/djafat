@@ -5,6 +5,7 @@ import { RESTAURANT_PUBLIC_STATUSES } from '@djafat/types';
 import { PrismaService } from '../../infra/prisma/prisma.service';
 import { toMoneyJson } from '../../common/money/money.mapper';
 import { RestaurantAvailabilityService } from './restaurant-availability.service';
+import { nameStartsWithWords, searchWords } from './search-words';
 import {
   sortRestaurants,
   type RestaurantSortKey,
@@ -299,6 +300,7 @@ export class CatalogService {
     query: ListRestaurantsQuery,
   ): Promise<PaginatedResult<RestaurantListItemDto>> {
     const searchTerm = query.search?.trim();
+    const words = searchWords(searchTerm ?? '');
     const rows = await this.prisma.$queryRaw<RawRestaurantRow[]>(Prisma.sql`
       SELECT r.id, r.slug, r.name, r.description, r.logo_url, r.cover_url,
              r.rating_avg, r.rating_count, r.prep_time_min, r.min_order_minor,
@@ -318,17 +320,26 @@ export class CatalogService {
         AND (
           ${searchTerm ?? null}::text IS NULL
           OR r.search_vector @@ websearch_to_tsquery('french', ${searchTerm ?? null})
+          -- B-40: the start of a word is enough, here and for the names below.
+          OR ${nameStartsWithWords(Prisma.sql`r.name`, words)}
           -- docs/20 §27: search also matches a PRODUCT or CATEGORY name, not
           -- just the restaurant's own name/description.
           OR EXISTS (
             SELECT 1 FROM products p
             WHERE p.restaurant_id = r.id AND p.is_active
-              AND p.search_vector @@ websearch_to_tsquery('french', ${searchTerm ?? null})
+              AND (
+                p.search_vector @@ websearch_to_tsquery('french', ${searchTerm ?? null})
+                OR ${nameStartsWithWords(Prisma.sql`p.name`, words)}
+              )
           )
           OR EXISTS (
             SELECT 1 FROM menu_categories mc2
             WHERE mc2.restaurant_id = r.id AND mc2.is_active
-              AND mc2.name ILIKE '%' || ${searchTerm ?? null} || '%'
+              AND (
+                -- Any part of it, as before; not ILIKE, whose « % » would find everything.
+                strpos(lower(mc2.name), lower(${searchTerm ?? null})) > 0
+                OR ${nameStartsWithWords(Prisma.sql`mc2.name`, words)}
+              )
           )
         )
     `);

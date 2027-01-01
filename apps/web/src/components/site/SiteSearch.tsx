@@ -17,19 +17,27 @@ import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { VisuallyHidden, useOverlay } from '@djafat/ui';
 import { Icon } from '@/components/ui-client';
 import { listHref, parseSort, type SortKey } from '@/lib/restaurant-filters';
-import { suggestionsLabel, type Suggestions } from '@/lib/site-search';
+import { EARLY_SEARCH, SEARCH_READY } from '@/lib/pre-paint';
+import { suggestionsLabel } from '@/lib/site-search';
 import { SuggestionList } from './SuggestionList';
-import { resultsHref, useSuggestions, type KeptFilters } from './useSuggestions';
+import {
+  resultsHref,
+  useSuggestions,
+  type KeptFilters,
+  type ShownSuggestions,
+} from './useSuggestions';
 import headerStyles from './SiteHeader.module.css';
 import styles from './SiteSearch.module.css';
 
 export const SEARCH_LABEL = 'Rechercher un restaurant ou un plat';
 
 /** « 2 suggestions » for the polite zone; nothing before 2 characters. */
-function announce(suggestions: Suggestions | null): string {
-  return suggestions
-    ? suggestionsLabel(suggestions.restaurants.length + suggestions.categories.length)
-    : '';
+function announce(suggestions: ShownSuggestions | null): string {
+  if (!suggestions) return '';
+  const count =
+    suggestions.restaurants.length + suggestions.categories.length + suggestions.menu.length;
+  // Nothing yet is not « Aucune suggestion » while the server is still asked for the dishes.
+  return count === 0 && suggestions.asking ? '' : suggestionsLabel(count);
 }
 
 /**
@@ -86,6 +94,17 @@ function BarSearch({
   const [sheetOpen, setSheetOpen] = useState(false);
   const suggestions = useSuggestions(query, showList || sheetOpen);
 
+  // R8: the magnifier was touched before this script came — its window takes over, with the text.
+  useEffect(() => {
+    const root = document.documentElement;
+    root.setAttribute(SEARCH_READY, '');
+    const typed = root.getAttribute(EARLY_SEARCH);
+    if (typed === null) return;
+    root.removeAttribute(EARLY_SEARCH);
+    setQuery(typed);
+    setSheetOpen(true);
+  }, []);
+
   const go = useCallback(
     (event: FormEvent<HTMLFormElement>) => {
       event.preventDefault();
@@ -112,6 +131,7 @@ function BarSearch({
     <>
       <div
         className={headerStyles['searchField']}
+        data-site-search=""
         onBlur={(event) => {
           if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setShowList(false);
         }}
@@ -142,6 +162,7 @@ function BarSearch({
       <button
         type="button"
         className={`${headerStyles['iconButton']} ${headerStyles['searchButton']}`}
+        data-search-open=""
         aria-label="Rechercher"
         aria-haspopup="dialog"
         aria-expanded={sheetOpen}
@@ -252,7 +273,7 @@ function SearchSheet({
 }: {
   readonly query: string;
   readonly onQuery: (text: string) => void;
-  readonly suggestions: Suggestions | null;
+  readonly suggestions: ShownSuggestions | null;
   readonly keep: KeptFilters;
   readonly onSubmit: (event: FormEvent<HTMLFormElement>) => void;
   readonly onPick: () => void;

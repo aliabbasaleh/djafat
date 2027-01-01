@@ -15,3 +15,29 @@ export function prePaintScript(): string {
   const args = [USER_KEY, SESSION_MARK].map((value) => JSON.stringify(value)).join(',');
   return `(function(k,m){try{if(window.localStorage.getItem(k))document.documentElement.setAttribute(m,'')}catch(e){}})(${args});`;
 }
+
+/** On `<html>`: the field opened before the site's scripts came, with the text typed in it. */
+export const EARLY_SEARCH = 'data-early-search';
+/** On `<html>`: the search's own script is there; the early one has nothing left to do. */
+export const SEARCH_READY = 'data-search-ready';
+
+/**
+ * SPEC-027-02 v4 (R8): on a phone the bar shows a magnifier, whose window needs the site's scripts —
+ * seconds away on a slow network. This small script comes with the page: until then, the magnifier
+ * shows the bar's own field (a plain form, already in the page, `SiteHeader.module.css`) and the mark
+ * keeps what is typed, for `SiteSearch` to open its window with.
+ */
+export function earlySearchScript(): string {
+  const args = [EARLY_SEARCH, SEARCH_READY].map((value) => JSON.stringify(value)).join(',');
+  return (
+    `(function(m,r){var h=document.documentElement;` +
+    `function near(e,s){return e.target&&e.target.closest&&e.target.closest(s)}` +
+    `document.addEventListener('click',function(e){` +
+    `if(h.hasAttribute(r)||!near(e,'[data-search-open]'))return;` +
+    `if(h.hasAttribute(m)){h.removeAttribute(m);return}` +
+    `var i=document.querySelector('[data-site-search] input[type=search]');` +
+    `if(i){h.setAttribute(m,i.value);i.focus()}});` +
+    `document.addEventListener('input',function(e){` +
+    `if(h.hasAttribute(m)&&near(e,'[data-site-search]'))h.setAttribute(m,e.target.value)})})(${args});`
+  );
+}

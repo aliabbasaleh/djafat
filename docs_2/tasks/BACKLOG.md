@@ -532,7 +532,7 @@ Every known task, grouped by roadmap phase. Order of execution and the reasoning
 
 ### T-603 · Deployment stack
 
-- **Area:** `infra/` · **Priority:** High · **Why:** [`OPS-02`](../FINDINGS.md#ops-02), [`OPS-06`](../FINDINGS.md#ops-06) · **Status:** In progress — restore drill passed locally; `healthcheck.sh` and `restore-check.sh` on `main` (#22 `3e92261`), to install on the server; hosting decision before the Oracle trial ends _(sync S-030)_
+- **Area:** `infra/` · **Priority:** High · **Why:** [`OPS-02`](../FINDINGS.md#ops-02), [`OPS-06`](../FINDINGS.md#ops-06) · **Status:** In progress — restore drill passed locally; `healthcheck.sh` and `restore-check.sh` on `main` (#22 `3e92261`), installed on the server on 2027-01-01 according to the owner; left: the alerts, an outside check, a full restore on a blank host; hosting decision before the Oracle trial ends _(sync S-030; updated 2027-01-01, sync S-147)_
 - **Done when:** staging deploys from a clean host by following the runbook; backups restore in a drill.
 
 ### T-604 · Observability

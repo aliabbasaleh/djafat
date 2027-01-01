@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
-import { render, screen, within } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { resetBrowser, resetFakeApi } from '@/test/fake-api';
+import { fakeApi, resetBrowser, resetFakeApi } from '@/test/fake-api';
 import { SiteSearch } from './SiteSearch';
 
 const nav = vi.hoisted(() => ({
@@ -162,5 +162,57 @@ describe('SPEC-027-02 — la recherche de la barre', () => {
     expect(field).toHaveFocus();
     await user.keyboard('{Enter}');
     expect(nav.router.push).toHaveBeenCalledWith('/restaurants?openNow=true');
+  });
+
+  it('SPEC-027-02-SC13 — « pou » : « Au menu » propose les restaurants qui en servent ; le serveur est demandé une fois, quand la frappe s’arrête', async () => {
+    const user = userEvent.setup();
+    render(<SiteSearch />);
+    await user.type(screen.getByRole('searchbox', { name: FIELD }), 'pou');
+
+    const menu = await screen.findByRole('region', { name: 'Au menu' });
+    expect(
+      within(menu)
+        .getAllByRole('link')
+        .map((link) => link.getAttribute('href')),
+    ).toEqual(['/restaurants/chez-fatime', '/restaurants/sahel-grill']);
+    expect(screen.getByText('2 suggestions')).toBeInTheDocument();
+    expect(screen.queryByText(/^Aucun restaurant ni catégorie/)).toBeNull();
+    const searches = fakeApi.catalog.listRestaurants.mock.calls.filter(
+      ([params]) => (params as { search?: string }).search !== undefined,
+    );
+    expect(searches).toEqual([[{ search: 'pou', limit: 10 }]]);
+  });
+
+  it('SPEC-027-02 R9 — un restaurant déjà proposé par son nom n’est pas répété « Au menu » ; le serveur muet : les noms restent', async () => {
+    const user = userEvent.setup();
+    const { unmount } = render(<SiteSearch />);
+    await user.type(screen.getByRole('searchbox', { name: FIELD }), 'grill');
+    await screen.findByRole('link', { name: /Sahel Grill/ });
+    await waitFor(() =>
+      expect(fakeApi.catalog.listRestaurants).toHaveBeenCalledWith({ search: 'grill', limit: 10 }),
+    );
+    expect(screen.queryByRole('region', { name: 'Au menu' })).toBeNull();
+    unmount();
+
+    fakeApi.catalog.listRestaurants.mockRejectedValue(new Error('offline'));
+    render(<SiteSearch />);
+    await user.type(screen.getByRole('searchbox', { name: FIELD }), 'zzz');
+    expect(
+      await screen.findByText('Aucun restaurant ni catégorie pour « zzz »'),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
+  it('SPEC-027-02-SC14 — le champ ouvert avant les scripts du site : la fenêtre « Rechercher » prend la suite avec le texte tapé', async () => {
+    const root = document.documentElement;
+    root.setAttribute('data-early-search', 'pou');
+    render(<SiteSearch />);
+
+    const sheet = await screen.findByRole('dialog', { name: 'Rechercher' });
+    const field = within(sheet).getByRole('searchbox', { name: FIELD });
+    expect(field).toHaveValue('pou');
+    expect(field).toHaveFocus();
+    expect(root.hasAttribute('data-early-search')).toBe(false);
+    expect(root.hasAttribute('data-search-ready')).toBe(true);
   });
 });

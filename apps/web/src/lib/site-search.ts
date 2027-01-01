@@ -61,6 +61,15 @@ export function suggest(
   return { restaurants: pick(restaurants, folded), categories: pick(categories, folded) };
 }
 
+/** R9: what the server found by a dish or a category — not by the name, already proposed. */
+export function menuMatches(
+  found: readonly SearchRestaurant[],
+  query: string,
+): readonly SearchRestaurant[] {
+  const folded = foldText(query);
+  return found.filter((item) => !contains(item.name, folded)).slice(0, MAX_PER_KIND);
+}
+
 /** The characters between two words of a name (as `rank` splits them). */
 const WORD_GAP = /[\s'’-]/;
 

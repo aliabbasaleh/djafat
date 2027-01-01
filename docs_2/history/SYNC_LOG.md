@@ -10,6 +10,53 @@ One entry per review of new commits against this documentation, newest first. Th
 
 ---
 
+## S-148 — 2027-01-01 — our own work: the search by the start of a word (0.60.0), and the owner's PR #104 renumbered
+
+**Trigger:** our own commit, and the reminder after a fetch. **Range:** `34ad8f4`, on our branch `feat/recherche-debut-de-mot`, and
+`6581f67` by `kcerha` on `origin/docs/b-02-surveillance-installee`: `main` `ee811dd` merged into it, the version 0.58.16 become 0.59.3,
+nothing else. That branch is now pull request #104. `main` unchanged.
+
+- **Fixed (RUN, BRANCH):** [`API-03`](../FINDINGS.md#api-03), the user asking for it although the backend is the owner's: « pou » finds what
+  « poulet » finds, in the names of restaurants, dishes and categories. No migration, same answer format. Open until it merges.
+- **Added (BRANCH):** on the site, « Au menu » while typing; on a phone, the magnifier works before the site's scripts load
+  (SPEC-027-02 v4, SC10 to SC14). **Changed:** « % » typed alone finds nothing; it found every restaurant.
+- **Learned:** the first version folded the accents of every dish and took 0.8 s on 500 restaurants and 20,000 dishes. Putting the
+  accents in the pattern takes 0.1 s (whole words only, before: 0.01 to 0.04 s).
+- **RUN:** the full verify, 13 checks of 13, on a database of its own: integration tests, and 89 browser tests, none skipped.
+- **Not verified:** a real phone on a slow network; the live server, not deployed; the checks of the pull request.
+- **Counts:** unchanged, 53 open, 64 resolved.
+
+## S-147 — 2027-01-01 — the owner: the server's monitoring runs, and a real backup was restored (B-02)
+
+**Trigger:** the reminder after a fetch. **Range:** the new `origin/docs/b-02-surveillance-installee`, one commit, `5255122` by `kcerha`,
+on `main` `ec14d56`; documents only, all of it read. `main` is `ee811dd`, unchanged since S-146, and its checks after the merge of PR #103
+pass, browser and integration tests included. No pull request for this branch yet.
+
+- **Changed on the live server (CLAIM, his commands and log lines are quoted):** `healthcheck.sh` runs every 5 minutes and
+  `restore-check.sh` every Monday at 09:30 UTC, after the daily backup; before that, neither had ever run there.
+- **Done once (CLAIM):** the restore check of the production backup of the same day: 43 migrations, 13 accounts, a balanced ledger,
+  PostGIS, 6 photos and none missing; the scratch database dropped, the live one untouched. **Added, removed:** nothing in the code.
+- **[`OPS-02`](../FINDINGS.md#ops-02) stays open**, partly addressed: no alert leaves the server (`ALERT_NTFY_URL`), nothing watches it
+  from outside, no full restore on a blank host. The first two are for the server's holder.
+- **To say to the owner:** his branch calls itself 0.58.16 and `main` is now 0.59.2: it conflicts on `package.json` and the journal of
+  `docs/ROADMAP.md`, nothing else.
+- **Not verified:** anything on the server (we have no access).
+- **Counts:** unchanged, 53 open, 64 resolved.
+
+## S-146 — 2027-01-01 — PR #103 merged: FEAT-051 is on `main` (0.59.2)
+
+**Trigger:** the merge, asked by the user; our own work. **Range:** `main` `ec14d56..ee811dd`: our branch `feat/front-avant-essais`, every
+commit read in S-137 to S-145, and the merge, which adds no line of its own. The branch is deleted; the other branches unchanged.
+
+- **Fixed (RUN), resolved on `main`:** [`FE-04`](../FINDINGS.md#fe-04), [`FE-20`](../FINDINGS.md#fe-20), [`FE-21`](../FINDINGS.md#fe-21), [`FE-22`](../FINDINGS.md#fe-22),
+  [`FE-25`](../FINDINGS.md#fe-25), [`FE-26`](../FINDINGS.md#fe-26) and [`FE-27`](../FINDINGS.md#fe-27). Their Verify steps were run on our bench (S-139, S-140,
+  S-143).
+- **Still open:** [`FE-23`](../FINDINGS.md#fe-23), fixed on `main` too, but by unit tests only: the two refusals were not seen on screen. In production,
+  « Appeler DJAFAT » of the restaurant and the courier dials the order number until plan B-104.
+- **Verified (GitHub):** every check of PR #103 on `9a461dd`, Linux and Windows, with the integration and the browser tests.
+- **Not verified:** the live server, not deployed since; a real phone; the legal value of the texts (the user's specialists, F-03).
+- **Counts:** 60 → 53 open, 57 → 64 resolved.
+
 ## S-145 — 2027-01-01 — our own work: the customer phone app says what signing up or ordering accepts (0.59.2)
 
 **Trigger:** our own commit. **Range:** `4af1cd3`, local, on top of `bbe70a0`, the head of our branch `feat/front-avant-essais` and of pull
