@@ -1,9 +1,10 @@
-import type { Metadata } from 'next';
+import type { Metadata, Route } from 'next';
 import type { CategoryOption } from '@djafat/sdk';
 import {
   Container,
   Stack,
   Heading,
+  PageLink,
   Text,
   EmptyState,
   ErrorState,
@@ -15,9 +16,14 @@ import {
 import { Alert, Button } from '@/components/ui-client';
 import { api } from '@/lib/api';
 import { fetchAllRestaurants, type RestaurantSummary } from '@/lib/catalog-index';
-import { hasFilters, parseSort, type SortKey } from '@/lib/restaurant-filters';
+import {
+  hasFilters,
+  isCategorySelected,
+  listHref,
+  parseSort,
+  type SortKey,
+} from '@/lib/restaurant-filters';
 import { mergeResults } from '@/lib/site-search';
-import { SearchForm } from '@/components/SearchForm';
 import { Pagination } from '@/components/Pagination';
 import { RestaurantFilters } from '@/components/RestaurantFilters';
 import styles from './page.module.css';
@@ -80,10 +86,10 @@ async function loadCategories(): Promise<readonly CategoryOption[]> {
 
 /**
  * `/restaurants` — search + filter + paginated listing (docs/20 §26-§30,
- * §41). Filters live entirely in the URL query string: a plain `GET` form
- * (`SearchForm`) searches, no client JS required. FEAT-043 (SPEC-043-04):
- * the filters are a row of chips under it — links that change the address,
- * and « Trier », which opens the four sorts.
+ * §41). Filters live entirely in the URL query string. The bar's field is the
+ * site's only search (SPEC-027-02 v3); FEAT-043 (SPEC-043-04): the filters are
+ * a row of chips — links that change the address, and « Trier », which opens
+ * the four sorts.
  */
 export default async function RestaurantsPage({
   searchParams,
@@ -120,17 +126,23 @@ export default async function RestaurantsPage({
     <Container as="main" className={cx(styles['main'])}>
       <Stack gap="md">
         <Heading level={1}>Restaurants</Heading>
-        {/*
-          A chip is a link within the site: the page changes without reloading and the field would
-          keep the text typed before (SPEC-043-04 point 5). A new search, a new field.
-        */}
-        <SearchForm
-          key={search ?? ''}
-          action="/restaurants"
-          defaultSearch={search}
-          keep={{ openNow, sort }}
-        />
         <RestaurantFilters filters={filters} categories={categories} />
+
+        {/*
+          SPEC-043-04 v4 point 1: what was searched, and the way out of it — on a phone the bar shows
+          only its magnifier. A category needs none: its chip is chosen, and takes itself out.
+        */}
+        {search !== undefined && !categories.some((c) => isCategorySelected(filters, c.name)) && (
+          <p className={cx(styles['searched'])}>
+            <span>Résultats pour « {search} »</span>
+            <PageLink
+              href={listHref({ openNow, sort }) as Route}
+              className={cx(styles['clearSearch'])}
+            >
+              Effacer la recherche
+            </PageLink>
+          </p>
+        )}
 
         {!result && (
           <ErrorState

@@ -1,6 +1,5 @@
 // @vitest-environment jsdom
 import { render, screen, within } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { CATEGORIES, fakeApi, resetFakeApi } from '@/test/fake-api';
 import RestaurantsPage from './page';
@@ -11,8 +10,6 @@ vi.mock('next/navigation', () => ({
   useSearchParams: () => new URLSearchParams(),
 }));
 vi.mock('@/lib/api', async () => ({ api: (await import('@/test/fake-api')).fakeApi }));
-
-const FIELD = 'Rechercher un restaurant ou un plat';
 
 function restaurant(id: string, name: string, availability = 'OPEN') {
   return {
@@ -64,9 +61,9 @@ describe('SPEC-043-04 — la liste des restaurants et ses filtres', () => {
       'Trier : Recommandés',
       ...CATEGORIES.map((c) => c.name),
     ]);
-    // Point 2: under the search.
-    const search = screen.getByRole('search');
-    expect(search.compareDocumentPosition(row) & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(0);
+    // Point 2 (v4): under the title; the search is the bar's.
+    const title = screen.getByRole('heading', { level: 1, name: 'Restaurants' });
+    expect(title.compareDocumentPosition(row) & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(0);
   });
 
   it('SPEC-043-04-SC12 (v2, « UI et accessibilité ») — les titres se suivent sans saut : « Restaurants », puis chaque nom en niveau 2', async () => {
@@ -114,45 +111,41 @@ describe('SPEC-043-04 — la liste des restaurants et ses filtres', () => {
     );
   });
 
-  it('SPEC-043-04-SC05 — sur /restaurants?openNow=true&search=Pizzas : « Pizzas » choisie, le champ montre « Pizzas »', async () => {
+  it('SPEC-043-04-SC05 — sur /restaurants?openNow=true&search=Pizzas : « Pizzas » choisie', async () => {
     fakeApi.catalog.listRestaurants.mockResolvedValue(
       page([restaurant('r-pizza', 'Pizza N’Djam')]),
     );
     await renderList({ openNow: 'true', search: 'Pizzas' });
 
     expect(screen.getByRole('link', { name: 'Pizzas' })).toHaveAttribute('aria-current', 'true');
-    expect(screen.getByRole('searchbox', { name: FIELD })).toHaveValue('Pizzas');
     expect(screen.getByRole('link', { name: 'Ouvert maintenant' })).toHaveAttribute(
       'aria-current',
       'true',
     );
   });
 
-  it('SPEC-043-04-SC07 — une nouvelle recherche garde « Ouvert maintenant » et le tri', async () => {
-    const user = userEvent.setup();
-    await renderList({ openNow: 'true', sort: 'delivery_time' });
-
-    const form = screen.getByRole<HTMLFormElement>('search');
-    expect(form.getAttribute('action')).toBe('/restaurants');
-    expect(form.getAttribute('method')).toBe('get');
-    await user.type(screen.getByRole('searchbox', { name: FIELD }), 'grill');
-    const sent = Object.fromEntries(
-      [...new FormData(form).entries()].map(([key, value]) => [
-        key,
-        typeof value === 'string' ? value : value.name,
-      ]),
-    );
-    expect(sent).toEqual({
-      search: 'grill',
-      openNow: 'true',
-      sort: 'delivery_time',
-    });
+  it('SPEC-027-02-SC07 — la liste n’a pas de champ de recherche : celui de la barre est le seul', async () => {
+    await renderList({ search: 'poulet' });
+    expect(screen.queryByRole('searchbox')).toBeNull();
+    expect(screen.queryByRole('search')).toBeNull();
   });
 
-  it('SPEC-043-04 point 1 — sans filtre, la recherche n’envoie que le texte', async () => {
-    await renderList();
-    const form = screen.getByRole<HTMLFormElement>('search');
-    expect([...new FormData(form).keys()]).toEqual(['search']);
+  it('SPEC-043-04-SC13 — « Résultats pour « poulet » », et « Effacer la recherche » garde « Ouvert maintenant » et le tri', async () => {
+    await renderList({ search: 'poulet', openNow: 'true', sort: 'rating' });
+    expect(screen.getByText('Résultats pour « poulet »')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Effacer la recherche' })).toHaveAttribute(
+      'href',
+      '/restaurants?openNow=true&sort=rating',
+    );
+  });
+
+  it.each([
+    ['sans recherche', {}],
+    ['une catégorie (sa puce est choisie)', { search: 'Pizzas' }],
+  ])('SPEC-043-04-SC13 — %s : ni « Résultats pour », ni « Effacer »', async (_case, query) => {
+    await renderList(query);
+    expect(screen.queryByText(/^Résultats pour/)).toBeNull();
+    expect(screen.queryByRole('link', { name: 'Effacer la recherche' })).toBeNull();
   });
 
   it('SPEC-043-04-SC08 — la page suivante garde openNow=true et sort=rating', async () => {

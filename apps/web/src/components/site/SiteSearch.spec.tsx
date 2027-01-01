@@ -6,21 +6,25 @@ import { resetBrowser, resetFakeApi } from '@/test/fake-api';
 import { SiteSearch } from './SiteSearch';
 
 const nav = vi.hoisted(() => ({
+  pathname: '/',
+  search: '',
   router: { push: vi.fn(), replace: vi.fn(), prefetch: vi.fn(), back: vi.fn(), refresh: vi.fn() },
 }));
 vi.mock('next/navigation', () => ({
-  usePathname: () => '/',
+  usePathname: () => nav.pathname,
   useRouter: () => nav.router,
-  useSearchParams: () => new URLSearchParams(),
+  useSearchParams: () => new URLSearchParams(nav.search),
 }));
 vi.mock('@/lib/api', async () => ({ api: (await import('@/test/fake-api')).fakeApi }));
 
-const FIELD = 'Rechercher un restaurant ou une catégorie';
+const FIELD = 'Rechercher un restaurant ou un plat';
 
 beforeEach(() => {
   resetFakeApi();
   resetBrowser();
   nav.router.push.mockReset();
+  nav.pathname = '/';
+  nav.search = '';
 });
 afterEach(() => {
   resetBrowser();
@@ -95,5 +99,68 @@ describe('SPEC-027-02 — la recherche de la barre', () => {
     await user.keyboard('{Escape}');
     expect(screen.queryByRole('dialog', { name: 'Rechercher' })).toBeNull();
     expect(magnifier).toHaveFocus();
+  });
+
+  it('SPEC-027-02 R1 (v3) — la loupe du champ lance la recherche', async () => {
+    const user = userEvent.setup();
+    render(<SiteSearch />);
+    await user.type(screen.getByRole('searchbox', { name: FIELD }), 'grill');
+    await user.click(screen.getByRole('button', { name: 'Lancer la recherche' }));
+    expect(nav.router.push).toHaveBeenCalledWith('/restaurants?search=grill');
+  });
+
+  it('SPEC-027-02-SC08, SPEC-043-04-SC07 — sur des résultats, le champ montre la recherche ; une nouvelle garde « Ouvert maintenant » et le tri, avec ou sans JavaScript', async () => {
+    const user = userEvent.setup();
+    nav.pathname = '/restaurants';
+    nav.search = 'search=poulet&openNow=true&sort=rating';
+    render(<SiteSearch />);
+    const field = screen.getByRole('searchbox', { name: FIELD });
+    expect(field).toHaveValue('poulet');
+
+    await user.clear(field);
+    await user.type(field, 'grill');
+    const form = screen.getByRole<HTMLFormElement>('search');
+    expect(form.getAttribute('action')).toBe('/restaurants');
+    expect(Object.fromEntries(new FormData(form))).toEqual({
+      search: 'grill',
+      openNow: 'true',
+      sort: 'rating',
+    });
+    expect(
+      await screen.findByRole('link', { name: 'Tous les résultats pour « grill »' }),
+    ).toHaveAttribute('href', '/restaurants?openNow=true&sort=rating&search=grill');
+
+    await user.type(field, '{Enter}');
+    expect(nav.router.push).toHaveBeenCalledWith(
+      '/restaurants?openNow=true&sort=rating&search=grill',
+    );
+  });
+
+  it('SPEC-027-02 R6, SPEC-043-04-SC05 — l’adresse change (une puce, retour arrière, une autre page) : le champ la suit', () => {
+    nav.pathname = '/restaurants';
+    nav.search = 'search=poulet';
+    const { rerender } = render(<SiteSearch />);
+    const field = screen.getByRole('searchbox', { name: FIELD });
+    nav.search = 'search=Pizzas';
+    rerender(<SiteSearch />);
+    expect(field).toHaveValue('Pizzas');
+    nav.pathname = '/commandes';
+    nav.search = '';
+    rerender(<SiteSearch />);
+    expect(field).toHaveValue('');
+  });
+
+  it('SPEC-027-02-SC09 — la croix efface le texte, Entrée retire la recherche et garde « Ouvert maintenant »', async () => {
+    const user = userEvent.setup();
+    nav.pathname = '/restaurants';
+    nav.search = 'search=poulet&openNow=true';
+    render(<SiteSearch />);
+    const field = screen.getByRole('searchbox', { name: FIELD });
+
+    await user.click(screen.getByRole('button', { name: 'Effacer la recherche' }));
+    expect(field).toHaveValue('');
+    expect(field).toHaveFocus();
+    await user.keyboard('{Enter}');
+    expect(nav.router.push).toHaveBeenCalledWith('/restaurants?openNow=true');
   });
 });

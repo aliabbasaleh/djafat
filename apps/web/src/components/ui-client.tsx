@@ -13,7 +13,6 @@
 export {
   Button,
   MobileNav,
-  SearchInput,
   Checkbox,
   Select,
   Input,

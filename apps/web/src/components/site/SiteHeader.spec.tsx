@@ -175,7 +175,7 @@ describe('SPEC-027-01 — la barre du site', () => {
       'page',
     );
     expect(
-      within(bar).getByRole('searchbox', { name: 'Rechercher un restaurant ou une catégorie' }),
+      within(bar).getByRole('searchbox', { name: 'Rechercher un restaurant ou un plat' }),
     ).toBeInTheDocument();
     expect(within(bar).getByRole('button', { name: /^Notifications/ })).toBeInTheDocument();
     expect(await within(bar).findByRole('link', { name: /^Panier/ })).toBeInTheDocument();

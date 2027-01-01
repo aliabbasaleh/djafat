@@ -4,7 +4,7 @@ import type { Route } from 'next';
 import { PageLink as Link } from '@djafat/ui';
 import { highlightRange, type Suggestions } from '@/lib/site-search';
 import { Icon } from '@/components/ui-client';
-import { resultsHref } from './useSuggestions';
+import { resultsHref, type KeptFilters } from './useSuggestions';
 import styles from './SiteSearch.module.css';
 
 /** R2: what a restaurant's line says about now. */
@@ -41,15 +41,17 @@ function Chevron() {
 /**
  * FEAT-027 (SPEC-027-02 R2, R3, R7): the suggestions under a search field — restaurants, then
  * categories, then « Tous les résultats pour « … » », which stays when nothing matches (the API may
- * still find a dish). Shared by the bar's field, the phone's search window and the big fields.
+ * still find a dish). Shared by the bar's field and the phone's search window.
  */
 export function SuggestionList({
   query,
   suggestions,
+  keep,
   onPick,
 }: {
   readonly query: string;
   readonly suggestions: Suggestions;
+  readonly keep: KeptFilters;
   readonly onPick: () => void;
 }) {
   const text = query.trim();
@@ -92,7 +94,7 @@ export function SuggestionList({
             {suggestions.categories.map((category) => (
               <li key={category.name}>
                 <Link
-                  href={resultsHref(category.name) as Route}
+                  href={resultsHref(category.name, keep) as Route}
                   className={styles['option']}
                   onClick={onPick}
                 >
@@ -115,7 +117,7 @@ export function SuggestionList({
         </section>
       )}
       {none && <p className={styles['none']}>Aucun restaurant ni catégorie pour « {text} »</p>}
-      <Link href={resultsHref(text) as Route} className={styles['all']} onClick={onPick}>
+      <Link href={resultsHref(text, keep) as Route} className={styles['all']} onClick={onPick}>
         <Icon name="search" size={16} />
         <span>Tous les résultats pour « {text} »</span>
       </Link>

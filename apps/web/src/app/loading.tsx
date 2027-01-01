@@ -5,7 +5,7 @@ import styles from './loading.module.css';
 export default function Loading() {
   return (
     <Container as="main" className={cx(styles['main'])} aria-busy="true" aria-label="Chargement">
-      <Skeleton height={56} radius="16px" className={cx(styles['skeletonSearch'])} />
+      <Skeleton height={56} radius="16px" className={cx(styles['skeletonTitle'])} />
       <div className={cx(styles['chipsRow'])}>
         {Array.from({ length: 4 }).map((_, i) => (
           <Skeleton key={i} width={88} height={44} radius="999px" />

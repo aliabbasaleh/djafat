@@ -315,7 +315,8 @@ test('SPEC-043-04-SC05 (point 6, FEAT-043-AC09) — à 390 px, la catégorie cho
 test('SPEC-043-04-SC05, SPEC-043-04-SC06 (FEAT-043-AC09) — toucher « Pizzas » sur ?openNow=true&search=poulet : le champ montre « Pizzas » ; la retoucher : le champ est vide', async ({
   browser,
 }) => {
-  const { ctx, page } = await visitorPage(browser, 390, '/restaurants?openNow=true&search=poulet');
+  // SPEC-027-02 v3: the site's only search field is the bar's, shown from 905 px.
+  const { ctx, page } = await visitorPage(browser, 1366, '/restaurants?openNow=true&search=poulet');
   const field = page.getByRole('searchbox', { name: 'Rechercher un restaurant ou un plat' });
   await expect(field).toHaveValue('poulet', { timeout: 30_000 });
   const pizzas = page.getByRole('navigation', { name: 'Filtres' }).getByRole('link', {
