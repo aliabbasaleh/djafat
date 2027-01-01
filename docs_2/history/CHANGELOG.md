@@ -8,6 +8,14 @@ Format: date · what changed · affected areas · verification · newly discover
 
 ---
 
+## 2027-01-01 — Sync S-148: the search finds a dish from its first letters (0.60.0, our branch)
+
+`API-03` is fixed on `feat/recherche-debut-de-mot`, server and site: « pou » finds « Poulet braisé », accents, apostrophes and « œ » aside.
+On a phone, the magnifier no longer waits for the site's scripts. Full verify passes, 89 browser tests included; 0.1 s on 20,000 dishes.
+Open until it merges. The owner's PR #104 only changed its version number (0.59.3). Counts unchanged: 53 open, 64 resolved.
+
+---
+
 ## 2027-01-01 — Sync S-147: the live server is watched, and a real backup was restored
 
 The owner reports (branch `docs/b-02-surveillance-installee`, documents only, not checked by us) that the health check and the weekly

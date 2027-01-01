@@ -419,6 +419,11 @@ _(added 2027-01-01, sync S-147)_ **`docs/b-02-surveillance-installee`, new (the 
 `main` `ec14d56`, documents only: the health check and the weekly restore check run on the live server since 2027-01-01, and a
 production backup was restored once ([`OPS-02`](FINDINGS.md#ops-02)). It conflicts with `main` (0.59.2) on the version and the journal
 only. Read; nothing checked on the server by us. Nothing for the front to change.
+_(updated 2027-01-01, sync S-148)_ Now pull request #104, `6581f67`: `main` merged into it, renumbered 0.59.3.
+
+_(added 2027-01-01, sync S-148)_ **`feat/recherche-debut-de-mot`, new (ours)** — `34ad8f4`, 0.60.0, on `main` `ee811dd`: the search by the
+start of a word ([`API-03`](FINDINGS.md#api-03)) and the phone magnifier before the scripts. It and PR #104 both edit `package.json` and
+`docs/ROADMAP.md`: whichever merges second has a small conflict there.
 
 _(added 2027-01-01, sync S-140; updated 2027-01-01, sync S-146)_ **`feat/front-avant-essais`, ours, PR #103, merged on `main` as `ee811dd`
 (0.59.2), branch deleted** —

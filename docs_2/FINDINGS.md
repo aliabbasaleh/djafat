@@ -10,6 +10,7 @@ these IDs instead of repeating the detail.
   the hosted CI logs. Environment details: [`TESTING_AND_QUALITY_ASSURANCE.md`](TESTING_AND_QUALITY_ASSURANCE.md) §1.
 - **Vocabulary:** classification and evidence levels are defined in [`README.md`](README.md).
 - **Counts:** 3 Critical · 9 High · 22 Medium · 19 Low = 53 open findings, plus 64 resolved
+  _(updated 2027-01-01, sync S-148: `API-03` fixed and verified on our branch `feat/recherche-debut-de-mot` (0.60.0), open until it merges; counts unchanged)_
   _(updated 2027-01-01, sync S-146: our PR #103 merged on `main` (`ee811dd`, 0.59.2) — `FE-04`, `FE-20`, `FE-21`, `FE-22`, `FE-25`, `FE-26` and `FE-27` resolved; `FE-23` fixed there too, not yet seen on screen, stays open; counts 60 → 53 open, 57 → 64 resolved)_
   _(updated 2027-01-01, sync S-145: our branch, pull request #103 open; `MOB-01` re-checked for the customer app, which still bundles; counts unchanged)_
   _(updated 2027-01-01, sync S-143: the owner's PR #97 to #102 merged on `main` (`ec14d56`, 0.58.15) — `DLV-03` resolved, its test passes in `main`'s CI; `TEST-20` closed with them; `check:audit` passes again on `main`, `DEP-01` stays open; new `FE-27` (Low), on `main` since 0.34.0, fixed on our branch, open until it merges; counts 60 → 60 open, 56 → 57 resolved)_
@@ -2408,6 +2409,10 @@ Last updated: 2026-11-17 (sync S-014)
   in the browser from the public lists, and the results page adds the restaurants whose name contains the text. The API
   itself still matches whole words, so a dish typed in part (« pou ») is still not found. Open, for the repository's
   owner.
+- **Sync S-148 note (2027-01-01), RUN, BRANCH:** fixed by us, at the user's request, on `feat/recherche-debut-de-mot` (`34ad8f4`, 0.60.0):
+  `search-words.ts`, a word-start pattern beside the full-text search, no migration. The Verify step was run: « pou » finds the two
+  restaurants of « poulet »; 0.1 s with 500 restaurants and 20,000 dishes, each search reading every dish name. Much beyond that, a
+  trigram index (`pg_trgm` is installed) would be the next step. Open on `main` until the pull request merges.
 
 ### DOC-04
 

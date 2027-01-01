@@ -10,6 +10,22 @@ One entry per review of new commits against this documentation, newest first. Th
 
 ---
 
+## S-148 — 2027-01-01 — our own work: the search by the start of a word (0.60.0), and the owner's PR #104 renumbered
+
+**Trigger:** our own commit, and the reminder after a fetch. **Range:** `34ad8f4`, on our branch `feat/recherche-debut-de-mot`, and
+`6581f67` by `kcerha` on `origin/docs/b-02-surveillance-installee`: `main` `ee811dd` merged into it, the version 0.58.16 become 0.59.3,
+nothing else. That branch is now pull request #104. `main` unchanged.
+
+- **Fixed (RUN, BRANCH):** [`API-03`](../FINDINGS.md#api-03), the user asking for it although the backend is the owner's: « pou » finds what
+  « poulet » finds, in the names of restaurants, dishes and categories. No migration, same answer format. Open until it merges.
+- **Added (BRANCH):** on the site, « Au menu » while typing; on a phone, the magnifier works before the site's scripts load
+  (SPEC-027-02 v4, SC10 to SC14). **Changed:** « % » typed alone finds nothing; it found every restaurant.
+- **Learned:** the first version folded the accents of every dish and took 0.8 s on 500 restaurants and 20,000 dishes. Putting the
+  accents in the pattern takes 0.1 s (whole words only, before: 0.01 to 0.04 s).
+- **RUN:** the full verify, 13 checks of 13, on a database of its own: integration tests, and 89 browser tests, none skipped.
+- **Not verified:** a real phone on a slow network; the live server, not deployed; the checks of the pull request.
+- **Counts:** unchanged, 53 open, 64 resolved.
+
 ## S-147 — 2027-01-01 — the owner: the server's monitoring runs, and a real backup was restored (B-02)
 
 **Trigger:** the reminder after a fetch. **Range:** the new `origin/docs/b-02-surveillance-installee`, one commit, `5255122` by `kcerha`,
