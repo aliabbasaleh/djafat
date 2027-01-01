@@ -10,6 +10,18 @@ One entry per review of new commits against this documentation, newest first. Th
 
 ---
 
+## S-144 — 2027-01-01 — `main` merged into our branch, the full verify passes on the result
+
+**Trigger:** our own merge, before the pull request. **Range:** `c7c2ca3` (`main` `ec14d56` into `feat/front-avant-essais`) and
+`168fb35` (its results in FEAT-051). Both sides were read in S-137 to S-143; the merge adds no line of its own.
+
+- **Changed:** two conflicts, `package.json` (0.59.1 kept) and `docs/ROADMAP.md` (the rows of both sides kept). `apps/api`, `apps/worker` and
+  the lock file are `main`'s, unchanged.
+- **Verified (RUN):** the full verify on `c7c2ca3`, in two parts on fresh private databases: 13 of 13, with `check:audit`, the integration
+  tests and the 85 browser tests. The merged code of DLV-03 is part of it.
+- **Not verified:** a real phone; the live server; the Linux and Windows checks of the pull request, which start with it.
+- **Counts:** unchanged, 60 open, 57 resolved.
+
 ## S-143 — 2027-01-01 — the owner's PR #97 to #102 on `main` (0.58.15); our branch pushed; one search field; the checkout's total
 
 **Trigger:** the reminder, after the merges and the push of our branch. **Range:** `main` `6249b15..ec14d56`, the owner's (`kcerha`): each

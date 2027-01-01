@@ -8,6 +8,13 @@ Format: date · what changed · affected areas · verification · newly discover
 
 ---
 
+## 2027-01-01 — Sync S-144: `main` is merged into our branch
+
+0.59.1 now contains the owner's 0.58.15. The full verify passes on the merged code, 13 of 13, with the integration tests and the 85
+browser tests. No finding changes.
+
+---
+
 ## 2027-01-01 — Sync S-143: the owner's four fixes are on `main`, and our branch is on GitHub
 
 `main` is 0.58.15: a pickup that a cut can no longer block (`DLV-03` resolved by its CI test), deployment guards in CI, and an audit
