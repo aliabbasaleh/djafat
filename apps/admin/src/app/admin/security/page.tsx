@@ -7,6 +7,7 @@ import { Badge, ErrorState, Heading, Inline, Skeleton, Stack, Text } from '@djaf
 import { Alert, Button, CodeInput, Input, Modal } from '@/components/ui-client';
 import { api } from '@/lib/api';
 import { clearSession, getStoredUser } from '@/lib/auth-storage';
+import { adminRefusal } from '@/lib/refusals';
 import {
   SECURITY_TEXTS,
   SIGNED_OUT_EVERYWHERE_HREF,
@@ -100,7 +101,7 @@ export default function SecurityPage() {
     } catch (err) {
       setMessage({
         tone: 'danger',
-        text: err instanceof ApiClientError ? err.message : 'Impossible de démarrer l’activation.',
+        text: adminRefusal(err, 'Impossible de démarrer l’activation.'),
       });
     } finally {
       setBusy(false);
@@ -124,12 +125,9 @@ export default function SecurityPage() {
     } catch (err) {
       setMessage({
         tone: 'danger',
-        text:
-          err instanceof ApiClientError && err.code === 'MFA_INVALID'
-            ? SECURITY_TEXTS.invalidCode
-            : err instanceof ApiClientError
-              ? err.message
-              : 'La vérification n’a pas abouti.',
+        text: adminRefusal(err, 'La vérification n’a pas abouti.', {
+          MFA_INVALID: SECURITY_TEXTS.invalidCode,
+        }),
       });
     } finally {
       setBusy(false);

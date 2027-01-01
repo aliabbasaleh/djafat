@@ -2,12 +2,14 @@
 
 import { useEffect, useState } from 'react';
 import type { Route } from 'next';
+import type { RestaurantAvailabilityStatus } from '@djafat/sdk';
 import { PageLink as Link } from '@djafat/ui';
 import { Container, Heading, Text, Stack, EmptyState, Skeleton, cx } from '@djafat/ui';
-import { Button, Icon } from '@/components/ui-client';
+import { Alert, Button, Icon } from '@/components/ui-client';
 import { ConfirmDialog, firstControlOfMain, lineTitle } from '@/components/cart/ConfirmDialog';
 import { MinimumBar } from '@/components/cart/MinimumBar';
 import { api } from '@/lib/api';
+import { closedCartText } from '@/lib/cart-refusal';
 import { loadCatalogIndex } from '@/lib/catalog-index';
 import { formatMoney } from '@/lib/format';
 import { minimumState, minimumTexts } from '@/lib/minimum';
@@ -46,16 +48,20 @@ export function GuestCartView() {
   >(null);
   /** SPEC-041-03 R1: the restaurant's public minimum, `null` while unknown (R2: nothing blocks). */
   const [minOrderMinor, setMinOrderMinor] = useState<bigint | null>(null);
+  /** FEAT-051 (SPEC-051-03 R3): said before the visitor signs in to order; « Commander » stays. */
+  const [availability, setAvailability] = useState<RestaurantAvailabilityStatus | undefined>();
   const restaurantId = cart?.restaurant.id ?? null;
 
   useEffect(() => {
     setMinOrderMinor(null);
+    setAvailability(undefined);
     if (!restaurantId) return;
     let live = true;
     loadCatalogIndex(api)
       .then((catalog) => {
         const minOrder = catalog.minOrderById[restaurantId];
         if (live && minOrder) setMinOrderMinor(BigInt(minOrder.minor));
+        if (live) setAvailability(catalog.availabilityById[restaurantId]);
       })
       .catch(() => {
         // R2: unknown — no bar, nothing held back.
@@ -116,6 +122,7 @@ export function GuestCartView() {
   }
 
   const minimum = minimumState(guestSubtotalMinor(cart), minOrderMinor);
+  const closedText = closedCartText(cart.restaurant.name, availability);
 
   return (
     <Container as="main" maxWidth={720} className={cx(styles['main'])}>
@@ -128,6 +135,11 @@ export function GuestCartView() {
           <Icon name="store" size={20} />
           {cart.restaurant.name}
         </Link>
+        {closedText && (
+          <Alert tone="warning" title="Restaurant fermé">
+            {closedText}
+          </Alert>
+        )}
 
         <ul className={cx(styles['items'])}>
           {cart.items.map((item) => {

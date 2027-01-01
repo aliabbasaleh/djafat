@@ -170,9 +170,12 @@
   );
   left: 0;
   z-index: var(--djafat-z-sticky);
-  display: flex;
+  display: grid;
+  /* The amount is never cut: on a small phone, a long button text (« Réessayer l’envoi par
+     Internet ») takes two lines instead (SPEC-028-01 R7). */
+  grid-template-columns: minmax(max-content, 1fr) minmax(150px, auto);
   align-items: center;
-  gap: 12px;
+  gap: 8px 12px;
   box-sizing: border-box;
   padding: 10px 16px;
   border-top: 1px solid var(--djafat-color-border-default);
@@ -181,9 +184,7 @@
 }
 .orderBarTotal {
   display: flex;
-  flex: 1;
   flex-direction: column;
-  min-width: 0;
 }
 .orderBarTotal small {
   color: var(--djafat-color-text-secondary);
@@ -193,13 +194,17 @@
   font-size: 18px;
   font-variant-numeric: tabular-nums;
 }
-.orderBarButton {
-  flex: none;
-  min-width: 150px;
+/* FEAT-051 (SPEC-051-11): in the bar, a line of its own — on a phone it is read with « Commander ».
+   As wide as the bar, whatever its length: it must not widen the two columns. */
+.orderBarTerms {
+  grid-column: 1 / -1;
+  width: 0;
+  min-width: 100%;
 }
 @media (min-width: 905px) {
   .orderBar {
     position: static;
+    grid-template-columns: minmax(0, 1fr);
     padding: 0;
     border: 0;
     background: transparent;
@@ -208,8 +213,14 @@
   .orderBarTotal {
     display: none;
   }
-  .orderBarButton {
-    flex: 1;
+}
+/* FEAT-051 (SPEC-051-11): with the keyboard, what takes the focus comes above the fixed bar and the
+   tabs, not behind them (`--djafat-toast-offset`: their height, globals.css). */
+@media (max-width: 904.98px) {
+  .primary a,
+  .primary button,
+  .primary input {
+    scroll-margin-bottom: calc(var(--djafat-toast-offset) + 12px);
   }
 }
 .reason {

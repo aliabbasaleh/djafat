@@ -1,8 +1,10 @@
 'use client';
 
 import {
+  Suspense,
   useCallback,
   useEffect,
+  useMemo,
   useRef,
   useState,
   type FormEvent,
@@ -11,16 +13,17 @@ import {
 } from 'react';
 import { createPortal } from 'react-dom';
 import type { Route } from 'next';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { VisuallyHidden, useOverlay } from '@djafat/ui';
 import { Icon } from '@/components/ui-client';
+import { listHref, parseSort, type SortKey } from '@/lib/restaurant-filters';
 import { suggestionsLabel, type Suggestions } from '@/lib/site-search';
 import { SuggestionList } from './SuggestionList';
-import { resultsHref, useSuggestions } from './useSuggestions';
+import { resultsHref, useSuggestions, type KeptFilters } from './useSuggestions';
 import headerStyles from './SiteHeader.module.css';
 import styles from './SiteSearch.module.css';
 
-export const SEARCH_LABEL = 'Rechercher un restaurant ou une catégorie';
+export const SEARCH_LABEL = 'Rechercher un restaurant ou un plat';
 
 /** « 2 suggestions » for the polite zone; nothing before 2 characters. */
 function announce(suggestions: Suggestions | null): string {
@@ -30,14 +33,55 @@ function announce(suggestions: Suggestions | null): string {
 }
 
 /**
+ * SPEC-027-02 v3 (FEAT-051-Q15): the site's only search. On the list, the field shows the address's
+ * search, and a new one keeps « Ouvert maintenant » and the sort (SPEC-043-04 point 1).
+ * The boundary: a page built ahead of time does not know its query; it gets the same field, empty.
+ */
+export function SiteSearch() {
+  return (
+    <Suspense fallback={<BarSearch search="" openNow={false} sort={undefined} />}>
+      <AddressSearch />
+    </Suspense>
+  );
+}
+
+function AddressSearch() {
+  const onList = usePathname() === '/restaurants';
+  const params = useSearchParams();
+  return (
+    <BarSearch
+      search={onList ? (params.get('search')?.trim() ?? '') : ''}
+      openNow={onList && params.get('openNow') === 'true'}
+      sort={onList ? parseSort(params.get('sort') ?? undefined) : undefined}
+    />
+  );
+}
+
+/**
  * FEAT-027 (SPEC-027-02 R1): the bar's search. From 905 px, a field in the bar with the suggestions
  * under it; under 905 px, a magnifier that opens the « Rechercher » window over the page (back
  * button, the field with the focus, a button to clear). Without JavaScript the field stays a form
  * that opens the results.
  */
-export function SiteSearch() {
+function BarSearch({
+  search,
+  openNow,
+  sort,
+}: {
+  /** The search in the list's address; empty everywhere else. */
+  readonly search: string;
+  readonly openNow: boolean;
+  readonly sort: SortKey | undefined;
+}) {
   const router = useRouter();
-  const [query, setQuery] = useState('');
+  const keep = useMemo<KeptFilters>(() => ({ openNow, sort }), [openNow, sort]);
+  const [query, setQuery] = useState(search);
+  // The address changed (a chip, back, another page): the field follows it.
+  const [shown, setShown] = useState(search);
+  if (shown !== search) {
+    setShown(search);
+    setQuery(search);
+  }
   const [showList, setShowList] = useState(false);
   const [sheetOpen, setSheetOpen] = useState(false);
   const suggestions = useSuggestions(query, showList || sheetOpen);
@@ -45,19 +89,21 @@ export function SiteSearch() {
   const go = useCallback(
     (event: FormEvent<HTMLFormElement>) => {
       event.preventDefault();
-      if (query.trim() === '') return; // « Erreurs »: an empty text searches nothing.
+      const text = query.trim();
+      // « Erreurs »: an empty text searches nothing; on results, it takes their search out.
+      if (text === '' && search === '') return;
       setShowList(false);
       setSheetOpen(false);
-      router.push(resultsHref(query) as Route);
+      router.push((text === '' ? listHref(keep) : resultsHref(text, keep)) as Route);
     },
-    [query, router],
+    [query, search, keep, router],
   );
 
   const picked = useCallback(() => {
     setShowList(false);
     setSheetOpen(false);
-    setQuery('');
-  }, []);
+    setQuery(search);
+  }, [search]);
 
   // Stable: the overlay's focus trap starts again whenever its `onClose` changes.
   const closeSheet = useCallback(() => setSheetOpen(false), []);
@@ -79,14 +125,16 @@ export function SiteSearch() {
             }}
             onFocus={() => setShowList(true)}
             onEscape={() => setShowList(false)}
+            clearable
           />
+          <KeptFields keep={keep} />
         </form>
         <VisuallyHidden>
           <span aria-live="polite">{showList ? announce(suggestions) : ''}</span>
         </VisuallyHidden>
         {showList && suggestions && (
           <div className={styles['dropdown']}>
-            <SuggestionList query={query} suggestions={suggestions} onPick={picked} />
+            <SuggestionList query={query} suggestions={suggestions} keep={keep} onPick={picked} />
           </div>
         )}
       </div>
@@ -106,6 +154,7 @@ export function SiteSearch() {
           query={query}
           onQuery={setQuery}
           suggestions={suggestions}
+          keep={keep}
           onSubmit={go}
           onPick={picked}
           onClose={closeSheet}
@@ -115,32 +164,51 @@ export function SiteSearch() {
   );
 }
 
-/** The search field itself: an `input type="search"` named for what it finds. */
+/** Without JavaScript too, a new search keeps the list's filters. */
+function KeptFields({ keep }: { readonly keep: KeptFilters }) {
+  return (
+    <>
+      {keep.openNow && <input type="hidden" name="openNow" value="true" />}
+      {keep.sort && keep.sort !== 'recommended' && (
+        <input type="hidden" name="sort" value={keep.sort} />
+      )}
+    </>
+  );
+}
+
+/**
+ * The search field itself: an `input type="search"` named for what it finds, its magnifier, which
+ * sends the search, and (`clearable`) a cross — the phone's window has its own beside the field.
+ */
 function SearchBox({
   query,
   onQuery,
   onFocus,
   onEscape,
   inputRef,
+  clearable = false,
 }: {
   readonly query: string;
   readonly onQuery: (text: string) => void;
   readonly onFocus?: () => void;
   readonly onEscape?: () => void;
   readonly inputRef?: RefObject<HTMLInputElement | null>;
+  readonly clearable?: boolean;
 }) {
+  const ownRef = useRef<HTMLInputElement>(null);
+  const ref = inputRef ?? ownRef;
   return (
     <span className={styles['box']}>
-      <span className={styles['boxIcon']} aria-hidden="true">
+      <button type="submit" className={styles['boxButton']} aria-label="Lancer la recherche">
         <Icon name="search" size={20} />
-      </span>
+      </button>
       <input
-        ref={inputRef}
+        ref={ref}
         type="search"
         name="search"
         className={styles['input']}
         aria-label={SEARCH_LABEL}
-        placeholder="Rechercher un restaurant, une catégorie"
+        placeholder={SEARCH_LABEL}
         autoComplete="off"
         spellCheck={false}
         enterKeyHint="search"
@@ -155,6 +223,19 @@ function SearchBox({
           }
         }}
       />
+      {clearable && query !== '' && (
+        <button
+          type="button"
+          className={styles['boxButton']}
+          aria-label="Effacer la recherche"
+          onClick={() => {
+            onQuery('');
+            ref.current?.focus();
+          }}
+        >
+          <Icon name="x" size={20} />
+        </button>
+      )}
     </span>
   );
 }
@@ -164,6 +245,7 @@ function SearchSheet({
   query,
   onQuery,
   suggestions,
+  keep,
   onSubmit,
   onPick,
   onClose,
@@ -171,6 +253,7 @@ function SearchSheet({
   readonly query: string;
   readonly onQuery: (text: string) => void;
   readonly suggestions: Suggestions | null;
+  readonly keep: KeptFilters;
   readonly onSubmit: (event: FormEvent<HTMLFormElement>) => void;
   readonly onPick: () => void;
   readonly onClose: () => void;
@@ -214,6 +297,7 @@ function SearchSheet({
           <Icon name="arrow-left" size={24} />
         </button>
         <SearchBox query={query} onQuery={onQuery} inputRef={inputRef} />
+        <KeptFields keep={keep} />
         {query !== '' && (
           <button
             type="button"
@@ -233,7 +317,7 @@ function SearchSheet({
       </VisuallyHidden>
       <div className={styles['sheetBody']}>
         {suggestions ? (
-          <SuggestionList query={query} suggestions={suggestions} onPick={onPick} />
+          <SuggestionList query={query} suggestions={suggestions} keep={keep} onPick={onPick} />
         ) : (
           <p className={styles['hint']}>
             Tapez au moins 2 lettres : un restaurant, un plat, une catégorie.

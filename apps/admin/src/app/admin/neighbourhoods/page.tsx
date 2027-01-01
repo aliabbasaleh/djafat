@@ -7,6 +7,7 @@ import { Heading, Stack, Inline, ErrorState, Skeleton, Text, Badge, cx } from '@
 import { Alert, Button, Input, Modal, DataTable } from '@/components/ui-client';
 import { api } from '@/lib/api';
 import { clearSession } from '@/lib/auth-storage';
+import { adminRefusal } from '@/lib/refusals';
 import styles from '@/components/ListPage.module.css';
 
 type LoadState = 'loading' | 'ready' | 'error';
@@ -19,13 +20,7 @@ function nameError(name: string): string | null {
   return null;
 }
 
-function apiMessage(err: unknown): string {
-  if (err instanceof ApiClientError) {
-    if (err.code === 'NEIGHBOURHOOD_EXISTS') return 'Ce quartier existe déjà dans la liste.';
-    return err.message;
-  }
-  return 'Action impossible : réessayez.';
-}
+const apiMessage = (err: unknown): string => adminRefusal(err, 'Action impossible : réessayez.');
 
 /**
  * FEAT-022 (SPEC-022-09 R3, R4): « Quartiers » — N'Djamena's list that the

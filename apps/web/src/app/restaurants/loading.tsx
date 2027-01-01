@@ -10,7 +10,7 @@ export default function Loading() {
       aria-label="Chargement des restaurants"
     >
       <Skeleton width={160} height={28} className={cx(styles['skeletonTitle'])} />
-      <Skeleton height={56} radius="16px" className={cx(styles['skeletonSearch'])} />
+      <Skeleton height={44} radius="999px" className={cx(styles['skeletonFilters'])} />
       <div className={cx(styles['grid'])}>
         {Array.from({ length: 8 }).map((_, i) => (
           <Skeleton key={i} height={260} radius="16px" />

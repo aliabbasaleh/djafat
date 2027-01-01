@@ -2,14 +2,14 @@
 
 The customer's phone app, built on the same API and SDK as the website.
 
-|              |                                                                                                                          |
-| ------------ | ------------------------------------------------------------------------------------------------------------------------ |
-| **State**    | **Broken** — cannot be bundled ([`MOB-01`](../FINDINGS.md#mob-01)); journey incomplete ([`FE-01`](../FINDINGS.md#fe-01)) |
-| **Stack**    | Expo 53 · React Native 0.79.2 · expo-router · expo-secure-store · `@djafat/sdk` · socket.io-client                       |
-| **Size**     | 27 files, ≈2 160 lines                                                                                                   |
-| **Tests**    | 5 unit tests (helpers)                                                                                                   |
-| **Build**    | ❌ `expo export` fails, same cause as the courier app; it is the failing step of the root build and of CI                |
-| **Evidence** | Read in source; **nothing was run on a device or simulator**                                                             |
+|              |                                                                                                                                                                                 |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **State**    | Bundles for iOS and Android, never run on a device ([`MOB-01`](../FINDINGS.md#mob-01)); journey incomplete ([`FE-01`](../FINDINGS.md#fe-01)) _(updated 2027-01-01, sync S-145)_ |
+| **Stack**    | Expo 53 · React Native 0.79.2 · expo-router · expo-secure-store · `@djafat/sdk` · socket.io-client                                                                              |
+| **Size**     | 27 files, ≈2 160 lines                                                                                                                                                          |
+| **Tests**    | 20 unit tests (helpers) _(updated 2027-01-01, sync S-145)_                                                                                                                      |
+| **Build**    | `expo export` passes for iOS and Android _(updated 2027-01-01, sync S-145)_                                                                                                     |
+| **Evidence** | Read in source; sign-up and cart seen in Chrome from a throwaway web copy, fake server; **nothing was run on a device or simulator** _(updated 2027-01-01, sync S-145)_         |
 
 _(updated 2026-12-04, sync S-065)_ **FEAT-025, on `main` and on the server since 0.31.0 (PR #42):** `djafat/icon.png` as the app icon and splash screen, the logo's colours, chosen options readable without the orange alone; button colours live in `lib/button-colours.ts` and a test measures each. The font stays the system's until the app's own phase. Not run on a phone.
 
@@ -54,6 +54,10 @@ login calls. Nothing else.
 
 **FEAT-020** _(updated 2026-11-21, sync S-035)_: on the branch `feat/compte-email-password`, the signed-out screen becomes « Mon compte » (sign-in by password or code, registration, forgotten password). Its logic is unit-tested (shared with the site through `@djafat/sdk`); the screen itself could not be seen — no Expo build exists yet ([`MOB-01`](../FINDINGS.md#mob-01)).
 
+**F-89** _(added 2027-01-01, sync S-145)_: on our branch (0.59.2), one line under « Créer mon compte » and « Commander » says that continuing
+accepts the terms; the two texts open in the phone's browser. Seen on the way: the password field's eye is still an emoji, unlike on the
+site (the app's own phase, F-60).
+
 ## 3. Assessment
 
 This app is a thinner copy of the website and shares its dead end at payment. Since the website is
@@ -66,4 +70,4 @@ alternative and should get the bundling fix first.
 T-210 (bundle, device build) → T-201 (payment) → T-208 (delivery code) → T-207 (token refresh) →
 T-217 (history, profile) → T-502 (push).
 
-Last updated: 2026-11-21 (sync S-035)
+Last updated: 2027-01-01 (sync S-145)

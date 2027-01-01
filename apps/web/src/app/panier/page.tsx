@@ -4,13 +4,27 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Route } from 'next';
 import { PageLink as Link } from '@djafat/ui';
 import { useRouter } from 'next/navigation';
-import { ApiClientError, type Address, type Cart, type CartQuote, type Order } from '@djafat/sdk';
+import {
+  ApiClientError,
+  type Address,
+  type Cart,
+  type CartQuote,
+  type Order,
+  type RestaurantAvailabilityStatus,
+} from '@djafat/sdk';
 import type { MoneyJson } from '@djafat/types';
 import { Container, Heading, Text, Stack, EmptyState, ErrorState, Skeleton, cx } from '@djafat/ui';
 import { Button, Radio, Alert, Icon } from '@/components/ui-client';
 import { api } from '@/lib/api';
 import { isAuthenticated, clearSession } from '@/lib/auth-storage';
 import { takeHandoverNotice, type HandoverOutcome } from '@/lib/cart-handover';
+import {
+  ORDER_FAILED,
+  TOTAL_FAILED,
+  cartRefusal,
+  closedCartText,
+  type CartRefusal,
+} from '@/lib/cart-refusal';
 import { serverCartSummary } from '@/lib/cart-summary';
 import { loadCatalogIndex } from '@/lib/catalog-index';
 import { minimumState, minimumTexts } from '@/lib/minimum';
@@ -28,6 +42,7 @@ import {
   type PaymentChoice as Choice,
 } from '@/lib/checkout';
 import { formatMoney } from '@/lib/format';
+import { paymentStartFailure } from '@/lib/payment-change';
 import { handoverGuestCart } from '@/lib/site-cart';
 import {
   RETRY_DELAYS_S,
@@ -39,6 +54,7 @@ import {
 import { ConfirmDialog, firstControlOfMain, lineTitle } from '@/components/cart/ConfirmDialog';
 import { MinimumBar } from '@/components/cart/MinimumBar';
 import { CHANGE_FAILED } from '@/components/cart/useConfirmRemove';
+import { TermsNotice } from '@/components/site/TermsNotice';
 import { DeliverTo, deliveryAddress } from './DeliverTo';
 import { GuestCartView } from './GuestCartView';
 import { MobileMoneyStep } from './MobileMoneyStep';
@@ -52,6 +68,9 @@ const ORDER_NUMBER = process.env['NEXT_PUBLIC_DJAFAT_ORDER_NUMBER'] ?? '';
 /** Number to call (may differ from the WhatsApp/SMS one). */
 const CALL_NUMBER = process.env['NEXT_PUBLIC_DJAFAT_CALL_NUMBER'] || ORDER_NUMBER;
 const sleep = (s: number) => new Promise((r) => setTimeout(r, s * 1000));
+/** FEAT-051 (SPEC-051-03 R3): a closed restaurant is looked at again each minute, on a fresh read. */
+const CLOSED_REREAD_MS = 60_000;
+const CART_CATALOG_MAX_AGE_MS = 50_000;
 
 /** FEAT-027: a visitor's cart is the browser's (`GuestCartView`). */
 type LoadState = 'loading' | 'ready' | 'error' | 'visitor';
@@ -83,6 +102,9 @@ type Stage =
  * FEAT-041 (SPEC-041-03 points 1, 2): « Retirer », « − » at 1 and « Vider le panier » ask first;
  * below the restaurant's minimum order, a bar says what is missing and « Commander » is held back
  * (« Il manque 500 FCFA ») — the server does not check the minimum yet (audit ORD-03).
+ *
+ * FEAT-051 (SPEC-051-03): a dish sold out or whose options changed is named, with « Retirer » beside
+ * the sentence; a closed restaurant is said before ordering, and « Commander » waits for it to open.
  */
 export default function PanierPage() {
   const router = useRouter();
@@ -90,16 +112,17 @@ export default function PanierPage() {
   const [stage, setStage] = useState<Stage>({ kind: 'cart' });
   const [cart, setCart] = useState<Cart | null>(null);
   const [quote, setQuote] = useState<CartQuote | null>(null);
-  const [quoteError, setQuoteError] = useState<string | null>(null);
+  const [quoteRefusal, setQuoteRefusal] = useState<CartRefusal | null>(null);
   const [busyItemId, setBusyItemId] = useState<string | null>(null);
   const [ordering, setOrdering] = useState(false);
-  const [orderError, setOrderError] = useState<string | null>(null);
+  const [orderRefusal, setOrderRefusal] = useState<CartRefusal | null>(null);
   const [addresses, setAddresses] = useState<Address[] | null>(null);
   const [addressesFailed, setAddressesFailed] = useState(false);
   const [restaurant, setRestaurant] = useState<{
     name: string;
     slug: string;
     minOrder: MoneyJson | null;
+    availability: RestaurantAvailabilityStatus | undefined;
   } | null>(null);
   /** FEAT-041 (SPEC-041-03 point 1): « Retirer ce plat ? », « Vider le panier ? » before the change. */
   const [confirm, setConfirm] = useState<
@@ -117,6 +140,12 @@ export default function PanierPage() {
   /** FEAT-028 (SPEC-028-01 R4): the payment chosen last time, read in the browser. */
   const [memory, setMemory] = useState<CheckoutMemory>({ payment: 'cash' });
   const [choice, setChoice] = useState<Choice>('cash');
+
+  // SPEC-051-03 R2: on a phone « Commander » is fixed at the bottom: the refusal comes into view.
+  const refusalBox = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    if (orderRefusal) refusalBox.current?.scrollIntoView?.({ block: 'center' });
+  }, [orderRefusal]);
 
   useEffect(() => {
     const kept = readMemory();
@@ -162,18 +191,14 @@ export default function PanierPage() {
           try {
             const fetchedQuote = await api.cart.quote();
             setQuote(fetchedQuote);
-            setQuoteError(null);
+            setQuoteRefusal(null);
           } catch (err) {
             setQuote(null);
-            setQuoteError(
-              err instanceof ApiClientError
-                ? err.message
-                : 'Impossible de calculer le total pour le moment.',
-            );
+            setQuoteRefusal(cartRefusal(err, fetchedCart, null, TOTAL_FAILED));
           }
         } else {
           setQuote(null);
-          setQuoteError(null);
+          setQuoteRefusal(null);
         }
         setState('ready');
       } catch (err) {
@@ -212,24 +237,43 @@ export default function PanierPage() {
 
   // SPEC-028-01 R1: the restaurant's name, from the public list (as « Mes commandes » does).
   const restaurantId = cart?.restaurantId ?? null;
-  useEffect(() => {
-    if (!restaurantId) return;
-    let live = true;
-    loadCatalogIndex(api)
-      .then((catalog) => {
+  /** Its state now (`undefined`: not known); the page simply does not name it when unread. */
+  const readRestaurant = useCallback(
+    async (maxAgeMs: number): Promise<RestaurantAvailabilityStatus | undefined> => {
+      if (!restaurantId) return undefined;
+      try {
+        const catalog = await loadCatalogIndex(api, maxAgeMs);
         const name = catalog.nameById[restaurantId];
         const slug = catalog.slugById[restaurantId];
         // FEAT-041 (SPEC-041-03 R1): its public minimum too.
         const minOrder = catalog.minOrderById[restaurantId] ?? null;
-        if (live && name && slug) setRestaurant({ name, slug, minOrder });
-      })
-      .catch(() => {
-        // The page simply does not name it.
-      });
-    return () => {
-      live = false;
+        const availability = catalog.availabilityById[restaurantId];
+        if (name && slug) setRestaurant({ name, slug, minOrder, availability });
+        return availability;
+      } catch {
+        return undefined;
+      }
+    },
+    [restaurantId],
+  );
+  // FEAT-051 (SPEC-051-03 R3): closed, it is read again each minute and on coming back to the tab,
+  // so « Commander » comes back by itself when it opens.
+  const closedText = restaurant ? closedCartText(restaurant.name, restaurant.availability) : null;
+  const closed = closedText !== null;
+  useEffect(() => {
+    void readRestaurant(CART_CATALOG_MAX_AGE_MS);
+    const timer = closed
+      ? setInterval(() => void readRestaurant(CART_CATALOG_MAX_AGE_MS), CLOSED_REREAD_MS)
+      : null;
+    const onVisibility = () => {
+      if (document.visibilityState === 'visible') void readRestaurant(CART_CATALOG_MAX_AGE_MS);
     };
-  }, [restaurantId]);
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => {
+      if (timer) clearInterval(timer);
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
+  }, [readRestaurant, closed]);
 
   // SPEC-028-01 R7 (FEAT-028-Q06): while the fixed bar is there, the page keeps room for it.
   const showsBar = state === 'ready' && stage.kind === 'cart' && !!cart && cart.items.length > 0;
@@ -256,6 +300,7 @@ export default function PanierPage() {
   async function change(busyId: string, work: () => Promise<unknown>) {
     setBusyItemId(busyId);
     setChangeError(null);
+    setOrderRefusal(null);
     try {
       await work();
       window.dispatchEvent(new Event('djafat:cart-changed'));
@@ -314,15 +359,11 @@ export default function PanierPage() {
           });
           return;
         }
-        setStage({
-          kind: 'pay-failed',
-          order,
-          skewMs,
-          message:
-            err instanceof ApiClientError
-              ? err.message
-              : 'Le paiement n’a pas pu être lancé. Réessayez dans un instant.',
-        });
+        // FEAT-051 (audit FE-23): said in French, or the order moved on meanwhile (paid, expired).
+        const failure = await paymentStartFailure(order.id, err);
+        if (failure.kind === 'paid') router.push(`/commandes/${order.id}` as Route);
+        else if (failure.kind === 'expired') setStage({ kind: 'expired', order });
+        else setStage({ kind: 'pay-failed', order, skewMs, message: failure.message });
       }
       return;
     }
@@ -330,8 +371,15 @@ export default function PanierPage() {
     setStage({ kind: 'pay', order, skewMs, step });
   }
 
+  /** When ordering, `NOT_FOUND` is the address or the restaurant: the cart's total knows which. */
+  const restaurantGone = () =>
+    api.cart.quote().then(
+      () => false,
+      (err: unknown) => err instanceof ApiClientError && err.code === 'NOT_FOUND',
+    );
+
   async function placeOrder() {
-    setOrderError(null);
+    setOrderRefusal(null);
     setOffline(false);
     setOrdering(true);
     orderKey.current ??= newOrderKey();
@@ -358,18 +406,26 @@ export default function PanierPage() {
       if (isTransient(err)) {
         setOfflinePayment(offlinePaymentFor(choice)); // SPEC-028-02 R11
         setOffline(true); // same key: "Commander" again, or send it by message
-      } else if (err instanceof ApiClientError && err.code === 'NOT_FOUND') {
-        orderKey.current = null;
-        setOrderError('Cette adresse n’existe plus — choisissez-en une autre.');
-        void readAddresses();
-      } else {
-        orderKey.current = null;
-        setOrderError(
-          err instanceof ApiClientError && err.code === 'CART_EMPTY'
-            ? 'Votre panier est vide.'
-            : 'Impossible de créer la commande. Vérifiez votre panier et réessayez.',
-        );
+        return;
       }
+      orderKey.current = null;
+      const code = err instanceof ApiClientError ? err.code : null;
+      if (code === 'NOT_FOUND' && !(await restaurantGone())) {
+        setOrderRefusal({
+          message: 'Cette adresse n’existe plus — choisissez-en une autre.',
+          itemId: null,
+        });
+        void readAddresses();
+        return;
+      }
+      // FEAT-051 (SPEC-051-03 R3): it closed meanwhile — the page says so above, and on the button.
+      if (code === 'RESTAURANT_CLOSED') {
+        const now = await readRestaurant(0);
+        if (closedCartText(null, now) !== null) return;
+      }
+      setOrderRefusal(cartRefusal(err, cart, restaurant?.name ?? null, ORDER_FAILED));
+      // A dish sold out, a cart changed in another tab: the rest of the page follows.
+      void load({ quiet: true });
     } finally {
       setRetryIn(null);
       setOrdering(false);
@@ -474,13 +530,27 @@ export default function PanierPage() {
     restaurant?.minOrder ? BigInt(restaurant.minOrder.minor) : null,
   );
   const address = deliveryAddress(addresses);
-  const blocked = addressesFailed
-    ? 'Impossible de charger vos adresses.'
-    : addresses !== null && !address
-      ? 'Ajoutez une adresse de livraison pour commander.'
-      : !quote
-        ? 'Le total n’est pas disponible pour le moment.'
-        : null;
+  const blocked = closed
+    ? 'Le restaurant est fermé pour le moment.'
+    : addressesFailed
+      ? 'Impossible de charger vos adresses.'
+      : addresses !== null && !address
+        ? 'Ajoutez une adresse de livraison pour commander.'
+        : !quote
+          ? quoteRefusal?.itemId
+            ? 'Un plat du panier est à revoir.'
+            : 'Le total n’est pas disponible pour le moment.'
+          : null;
+  const faultyId = orderRefusal?.itemId ?? quoteRefusal?.itemId ?? null;
+  /** SPEC-051-03 R2: the way out beside the sentence — the same question as the line's « Retirer ». */
+  const wayOut = (refusal: CartRefusal) => {
+    const item = cart.items.find((i) => i.id === refusal.itemId);
+    return item ? (
+      <Button variant="secondary" onClick={() => setConfirm({ kind: 'remove', item })}>
+        Retirer {item.name}
+      </Button>
+    ) : undefined;
+  };
 
   return (
     <Container as="main" maxWidth={1120} className={cx(checkout['main'])}>
@@ -497,7 +567,19 @@ export default function PanierPage() {
               {restaurant.name}
             </Link>
           )}
-          {quoteError && <ErrorState title="Total indisponible" message={quoteError} />}
+          {closedText && (
+            <Alert tone="warning" title="Restaurant fermé">
+              {closedText}
+            </Alert>
+          )}
+          {/* Refused on « Commander » for the same reason: said once, beside the button. */}
+          {quoteRefusal && quoteRefusal.message !== orderRefusal?.message && (
+            <ErrorState
+              title="Total indisponible"
+              message={quoteRefusal.message}
+              action={wayOut(quoteRefusal)}
+            />
+          )}
 
           <ul className={cx(styles['items'])}>
             {cart.items.map((item) => {
@@ -515,6 +597,11 @@ export default function PanierPage() {
                     <Text size="small" tone="secondary">
                       {item.options.map((o) => o.name).join(', ')}
                     </Text>
+                  )}
+                  {item.id === faultyId && (
+                    <p className={cx(styles['itemFault'])}>
+                      <Icon name="circle-alert" size={16} /> À retirer pour commander
+                    </p>
                   )}
                   <div className={cx(styles['itemFooter'])}>
                     <div className={cx(styles['stepper'])}>
@@ -593,7 +680,15 @@ export default function PanierPage() {
           />
           <PaymentChoice value={choice} memory={memory} onChange={setChoice} />
 
-          {orderError && <ErrorState title="Commande impossible" message={orderError} />}
+          {orderRefusal && (
+            <div ref={refusalBox}>
+              <ErrorState
+                title="Commande impossible"
+                message={orderRefusal.message}
+                action={wayOut(orderRefusal)}
+              />
+            </div>
+          )}
           {retryIn !== null && (
             <Alert tone="info">Connexion instable — nouvel essai dans {retryIn} s…</Alert>
           )}
@@ -639,7 +734,7 @@ export default function PanierPage() {
               <small>Total</small>
               <strong>{quote ? formatMoney(quote.total) : '—'}</strong>
             </span>
-            <span className={checkout['orderBarButton']}>
+            <span>
               <Button
                 fullWidth
                 loading={ordering}
@@ -648,13 +743,16 @@ export default function PanierPage() {
               >
                 {ordering
                   ? 'Un instant…'
-                  : minimum
-                    ? minimumTexts(minimum, currency).missing
-                    : offline
-                      ? 'Réessayer l’envoi par Internet'
-                      : 'Commander'}
+                  : closed
+                    ? 'Restaurant fermé'
+                    : minimum
+                      ? minimumTexts(minimum, currency).missing
+                      : offline
+                        ? 'Réessayer l’envoi par Internet'
+                        : 'Commander'}
               </Button>
             </span>
+            <TermsNotice act="order" className={checkout['orderBarTerms']} />
           </div>
         </aside>
       </div>

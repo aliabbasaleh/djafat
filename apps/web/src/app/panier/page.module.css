@@ -35,6 +35,17 @@
   margin-top: calc(var(--djafat-space-2) * 1px);
 }
 
+/* FEAT-051 (SPEC-051-03 R2): the dish that keeps the cart from being ordered. */
+.itemFault {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--djafat-space-1) * 1px);
+  margin: calc(var(--djafat-space-1) * 1px) 0 0;
+  color: var(--djafat-color-state-danger);
+  font-size: calc(var(--djafat-type-size-label) * 1px);
+  font-weight: var(--djafat-type-weight-bold);
+}
+
 .stepper {
   display: flex;
   align-items: center;

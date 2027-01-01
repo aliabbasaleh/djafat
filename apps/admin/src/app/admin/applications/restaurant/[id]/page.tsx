@@ -22,6 +22,7 @@ import {
   paperAlt,
   sentOn,
 } from '@/lib/applications';
+import { adminRefusal } from '@/lib/refusals';
 import styles from '@/components/ApplicationDetail.module.css';
 
 type LoadState = 'loading' | 'ready' | 'error' | 'missing';
@@ -92,7 +93,7 @@ export default function RestaurantApplicationPage() {
       const link = await api.admin.applications.restaurantPaperLink(id, kind);
       setPaper({ kind, url: link.url });
     } catch (err) {
-      setActionError(err instanceof ApiClientError ? err.message : 'Photo introuvable.');
+      setActionError(adminRefusal(err, 'Photo introuvable.'));
     }
   }
 

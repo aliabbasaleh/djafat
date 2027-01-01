@@ -62,9 +62,15 @@ export const CATALOG_INDEX_MAX_AGE_MS = 5 * 60_000;
 let pending: Promise<CatalogIndex> | null = null;
 let readAt = 0;
 
-/** Read once, kept `CATALOG_INDEX_MAX_AGE_MS`; a failed read is tried again next time. */
-export function loadCatalogIndex(client: CatalogClient): Promise<CatalogIndex> {
-  if (pending && Date.now() - readAt > CATALOG_INDEX_MAX_AGE_MS) pending = null;
+/**
+ * Read once, kept `CATALOG_INDEX_MAX_AGE_MS` — or `maxAgeMs`, for a page where a restaurant that
+ * opens or closes matters sooner (the cart, FEAT-051); a failed read is tried again next time.
+ */
+export function loadCatalogIndex(
+  client: CatalogClient,
+  maxAgeMs: number = CATALOG_INDEX_MAX_AGE_MS,
+): Promise<CatalogIndex> {
+  if (pending && Date.now() - readAt > maxAgeMs) pending = null;
   if (!pending) readAt = Date.now();
   pending ??= (async () => {
     const [restaurants, categories] = await Promise.all([

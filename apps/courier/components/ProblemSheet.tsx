@@ -19,12 +19,14 @@ import {
   type ProblemReason,
 } from '../lib/problems';
 import { BigButton } from './BigButton';
+import { ContactDjafat } from './ContactDjafat';
 
 /**
  * FEAT-033 (SPEC-033-05): « Signaler un problème » — a reason to touch (« Autre » asks for a
  * text), then a confirmation before the delivery is declared failed. Before the pickup the server
  * takes no failure: the sheet says so and offers to call the restaurant (R1, FEAT-033-Q28).
  * Escape closes it in the browser; the Android back button too; « Annuler » and « Fermer » always.
+ * FEAT-051 (SPEC-051-02 R2): DJAFAT can be called from here, before declaring anything.
  */
 export function ProblemSheet({
   visible,
@@ -101,7 +103,8 @@ export function ProblemSheet({
                     onPress={onCallRestaurant}
                   />
                 ) : null}
-                <BigButton label="Fermer" variant="secondary" onPress={onClose} />
+                <ContactDjafat />
+                <BigButton label="Fermer" variant="ghost" onPress={onClose} />
               </>
             ) : confirming === null ? (
               <>
@@ -156,6 +159,7 @@ export function ProblemSheet({
                   </Text>
                 ) : null}
                 <BigButton label="Continuer" onPress={next} />
+                <ContactDjafat />
                 <BigButton label="Annuler" variant="ghost" onPress={onClose} />
               </>
             ) : (

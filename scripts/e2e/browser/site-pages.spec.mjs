@@ -2,6 +2,9 @@
 // measured, on the production build — none wider than the window at the 7 sizes, each showing its title;
 // and an address's instructions really cleared by the server. The customer is this journey's own number
 // (SPEC-045-05 R6); its address, its cancelled order and its cart are made through the existing routes.
+// FEAT-051: the long texts' table of contents and the links between the information pages (F-03); the line
+// under « Commander » and « Créer mon compte » that leads to the two legal ones (F-89). FEAT-028: the total in
+// the same bar, whatever the button says.
 // The owner opens the demo restaurant all day first, as the order journeys do, so that the order can be
 // placed at any hour (a session shared with `restaurant-pages`: three codes in a full suite, not four).
 import { randomUUID } from 'node:crypto';
@@ -124,6 +127,41 @@ test('SPEC-045-05-SC01 (FEAT-045-AC09) — pages des visiteurs : rien de plus la
   expect(wider).toEqual([]);
 });
 
+test('SPEC-031-03 R3 — le sommaire des conditions et les liens de « Contact » amènent le titre de l’article sous la barre du site', async ({
+  browser,
+}) => {
+  for (const width of [390, 1366]) {
+    const ctx = await browser.newContext({
+      baseURL: ORIGIN(PORTS.web),
+      viewport: viewport(width),
+    });
+    const page = await ctx.newPage();
+    /** In the window, and not behind the sticky bar. */
+    const shown = async (name) => {
+      const title = page.getByRole('heading', { level: 2, name });
+      await expect(title, `${name} à ${width} px`).toBeInViewport({ ratio: 1 });
+      const onTop = () =>
+        title.evaluate((node) => {
+          const box = node.getBoundingClientRect();
+          return node === document.elementFromPoint(box.left + 4, box.top + 2);
+        });
+      await expect.poll(onTop, `${name} à ${width} px`).toBe(true);
+    };
+
+    await page.goto('/conditions');
+    await page.getByText('Sommaire', { exact: true }).click();
+    const contents = page.getByRole('navigation', { name: 'Sommaire' });
+    await contents.getByRole('link', { name: 'Les remboursements' }).click();
+    await shown(/Les remboursements$/);
+
+    await page.goto('/contact');
+    await page.getByRole('main').getByRole('link', { name: 'Confidentialité' }).click();
+    await expect(page).toHaveURL(/\/confidentialite#droits$/);
+    await shown(/Vos droits$/);
+    await ctx.close();
+  }
+});
+
 test('SPEC-045-05-SC02 (FEAT-045-AC09) — pages d’un client : rien de plus large que l’écran aux 7 tailles, chacune avec son titre', async ({
   browser,
 }) => {
@@ -154,6 +192,111 @@ test('SPEC-045-05-SC02 (FEAT-045-AC09) — pages d’un client : rien de plus la
     }
   }
   expect(wider).toEqual([]);
+});
+
+test('SPEC-051-11-SC03 (FEAT-051-AC11) — sur un téléphone, la phrase se lit avec « Commander » sans défiler ; la barre ne cache ni la fin de la page, ni ce que le clavier atteint', async ({
+  browser,
+}) => {
+  /** Under a finger, at the element's centre and at its lower edge, something else answers. */
+  const covered = (locator) =>
+    locator.evaluate((node) => {
+      const box = node.getBoundingClientRect();
+      return [box.top + box.height / 2, box.bottom - 2].some((y) => {
+        const top = document.elementFromPoint(box.left + box.width / 2, y);
+        return !top || !(node.contains(top) || top.contains(node));
+      });
+    });
+  for (const size of [
+    { width: 320, height: 568 },
+    { width: 390, height: 844 },
+  ]) {
+    const at = `à ${size.width} px`;
+    const ctx = await signedInContext(browser, 'web', customer, { viewport: size });
+    const page = await ctx.newPage();
+    await page.goto('/panier');
+    await expect(page.getByRole('button', { name: 'Commander', exact: true })).toBeInViewport({
+      ratio: 1,
+      timeout: 30_000,
+    });
+    const line = page.getByText(/^En commandant, vous acceptez les/);
+    await expect(line, at).toBeInViewport({ ratio: 1 });
+    expect(await covered(line), `la phrase ${at}`).toBe(false);
+
+    await page.getByRole('button', { name: 'Vider le panier' }).focus();
+    for (const name of ['Changer l’adresse de livraison', 'Espèces à la livraison']) {
+      await page.keyboard.press('Tab');
+      const control = page.locator(':focus');
+      await expect(control, at).toHaveAccessibleName(new RegExp(name));
+      expect(await covered(control), `${name} ${at}`).toBe(false);
+    }
+
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    const last = page.getByRole('contentinfo').getByRole('link').last();
+    await expect(last, at).toBeInViewport({ ratio: 1 });
+    expect(await covered(last), `le dernier lien ${at}`).toBe(false);
+    await ctx.close();
+  }
+});
+
+test('SPEC-028-01-SC07 (FEAT-028-AC02) — réseau coupé sur un petit téléphone : le texte long du bouton ne cache rien du total', async ({
+  browser,
+}) => {
+  const ctx = await signedInContext(browser, 'web', customer, {
+    viewport: { width: 320, height: 568 },
+  });
+  const page = await ctx.newPage();
+  // The order never leaves the phone: nothing is created.
+  await page.route('**/v1/orders', (route) =>
+    route.request().method() === 'POST' ? route.abort('connectionrefused') : route.continue(),
+  );
+  await page.goto('/panier');
+  await page.getByRole('button', { name: 'Commander', exact: true }).click({ timeout: 30_000 });
+  // The page first tries again by itself, a few times.
+  const button = page.getByRole('button', { name: 'Réessayer l’envoi par Internet' });
+  await expect(button).toBeVisible({ timeout: 40_000 });
+  const amount = button.locator('xpath=../..').locator('strong');
+  for (const size of [
+    { width: 320, height: 568 },
+    { width: 360, height: 640 },
+  ]) {
+    const at = `à ${size.width} px`;
+    await page.setViewportSize(size);
+    await expect(button, at).toBeInViewport({ ratio: 1 });
+    await expect(amount, at).toBeInViewport({ ratio: 1 });
+    const text = await amount.evaluate((node) => {
+      const range = document.createRange();
+      range.selectNodeContents(node);
+      const box = range.getBoundingClientRect();
+      const top = document.elementFromPoint(box.right - 2, box.top + box.height / 2);
+      return { right: box.right, lines: range.getClientRects().length, readable: top === node };
+    });
+    expect(text, at).toMatchObject({ lines: 1, readable: true });
+    expect(text.right, at).toBeLessThanOrEqual((await button.boundingBox()).x);
+  }
+  await ctx.close();
+});
+
+test('SPEC-051-11-SC04 (FEAT-051-AC11) — lire les conditions pendant l’inscription : un autre onglet, et ce qui est écrit reste', async ({
+  browser,
+}) => {
+  const ctx = await browser.newContext({
+    baseURL: ORIGIN(PORTS.web),
+    viewport: viewport(390),
+  });
+  const page = await ctx.newPage();
+  await page.goto('/compte');
+  await page.getByRole('tab', { name: 'Créer un compte' }).click();
+  const name = page.getByLabel('Nom complet');
+  await name.fill('Hawa Brahim');
+  for (const title of ['Conditions d’utilisation', 'Confidentialité']) {
+    const opened = ctx.waitForEvent('page');
+    await page.getByRole('link', { name: `${title} (nouvel onglet)` }).click();
+    const text = await opened;
+    await expect(text.getByRole('heading', { level: 1, name: title })).toBeVisible();
+    await text.close();
+  }
+  await expect(name).toHaveValue('Hawa Brahim');
+  await ctx.close();
 });
 
 test('SPEC-045-03-SC04 (FEAT-045-AC07) — vider les instructions d’une adresse : le serveur les efface vraiment', async ({

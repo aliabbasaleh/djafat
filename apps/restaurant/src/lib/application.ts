@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { ApiClientError, type RestaurantApplication } from '@djafat/sdk';
+import { ApiClientError, refusalText, type RestaurantApplication } from '@djafat/sdk';
 import { api } from './api';
 
 /**
@@ -45,7 +45,5 @@ export function underReview(application: RestaurantApplication | null | undefine
 export const UNDER_REVIEW_TEXT =
   'Votre dossier est en vérification par DJAFAT : cette étape se lit, mais ne se modifie plus pour le moment.';
 
-/** The message of a refused request: the API's own when it gave one. */
-export function errorText(err: unknown, fallback: string): string {
-  return err instanceof ApiClientError && err.message ? err.message : fallback;
-}
+/** The message of a refused request, in French: the API's own when it wrote it so (FEAT-051, SPEC-051-06). */
+export const errorText = (err: unknown, fallback: string): string => refusalText(err, fallback);

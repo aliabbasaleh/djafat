@@ -77,13 +77,15 @@ body {
 }
 
 /* FEAT-028 (SPEC-028-01 R7): the checkout's fixed bar sits above the tabs; the page keeps room for
-   both, so its end stays visible (the bar is about 72 px tall). */
+   both, so its end stays visible, and the messages rise above it. FEAT-051 (SPEC-051-11): with the
+   line about the terms, the bar is 112 px tall, 130 px when that line needs three. */
 @media (max-width: 904.98px) {
   body[data-checkout-bar='on'] {
-    padding-bottom: calc(
-      var(--djafat-touch-target-primary, 48) * 1px + 84px + var(--djafat-order-bar-space, 0px) +
+    --djafat-toast-offset: calc(
+      var(--djafat-touch-target-primary, 48) * 1px + 130px + var(--djafat-order-bar-space, 0px) +
         env(safe-area-inset-bottom, 0px)
     );
+    padding-bottom: calc(var(--djafat-toast-offset) + 12px);
   }
 }
 

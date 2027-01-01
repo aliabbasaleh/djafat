@@ -19,7 +19,7 @@ import styles from './RestaurantFilters.module.css';
 const SORT_TITLE = 'Trier les restaurants';
 
 /**
- * FEAT-043 (SPEC-043-04 points 2 to 6): the list's row of chips, under the search — « Ouvert
+ * FEAT-043 (SPEC-043-04 points 2 to 6): the list's row of chips, under the title — « Ouvert
  * maintenant », « Trier : … », then the categories, in the server's order. The chips are links
  * (they work without JavaScript, R3); « Trier » opens a sheet from the bottom under 905 px and a
  * menu under the chip above, whose choices are links too. What is chosen looks chosen and is

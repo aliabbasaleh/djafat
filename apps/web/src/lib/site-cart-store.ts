@@ -468,19 +468,41 @@ export function createSiteCartStore(deps: SiteCartDeps): SiteCartStore {
       };
     }
 
+    const accountLines = () =>
+      state.status === 'ready' && state.owner === 'account' ? state.lines : null;
     // The cart of before is known only once read: before that, no « Annuler » (FEAT-041-Q14, Q25), which
     // would remove a line that was already there.
-    const beforeLines = state.status === 'ready' && state.owner === 'account' ? state.lines : null;
+    const known = accountLines() !== null;
+    // Not read yet: read now, the dish may be in it. A read that fails changes nothing: the dish is added.
+    if (!known && !input.replace) await refresh();
+    let before = input.replace
+      ? undefined
+      : findLine(accountLines() ?? [], input.productId, input.optionIds);
+    if (before && before.quantity >= MAX_GUEST_QUANTITY) return { kind: 'full' };
     try {
-      const reply = await deps.cart.addItem({
+      let reply: { readonly cart?: Cart | null } | undefined;
+      if (before) {
+        // The server makes a new line at each add, even for this dish with these choices: its line's
+        // quantity goes up instead, as in the browser's cart. One line, so the counter and « Annuler »
+        // are right.
+        try {
+          reply = await deps.cart.updateItem(before.key, {
+            quantity: Math.min(MAX_GUEST_QUANTITY, before.quantity + input.quantity),
+          });
+        } catch (err) {
+          // The line has left the cart since (another device): the dish is added again.
+          if (!(err instanceof ApiClientError && err.status === 404)) throw err;
+          before = undefined;
+        }
+      }
+      reply ??= await deps.cart.addItem({
         productId: input.productId,
         quantity: input.quantity,
         selectedOptionIds: input.optionIds,
         ...(input.replace ? { replaceCart: true } : {}),
       });
       await applyReply(reply);
-      if (input.replace || beforeLines === null) return { kind: 'added', undo: null };
-      const before = findLine(beforeLines, input.productId, input.optionIds);
+      if (input.replace || !known) return { kind: 'added', undo: null };
       return {
         kind: 'added',
         undo: undoFor(before, findLine(state.lines, input.productId, input.optionIds)),

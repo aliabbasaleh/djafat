@@ -86,7 +86,12 @@ function customer(initial: Cart | null = null) {
   const cart = {
     getCart: vi.fn(async () => reply()),
     addItem: vi.fn(
-      async (params: { productId: string; quantity: number; replaceCart?: boolean }) => {
+      async (params: {
+        productId: string;
+        quantity: number;
+        selectedOptionIds?: readonly string[];
+        replaceCart?: boolean;
+      }) => {
         const restaurantId = params.productId === 'p-broch' ? 'r2' : 'r1';
         if (
           server &&
@@ -102,30 +107,38 @@ function customer(initial: Cart | null = null) {
         }
         const items =
           server && server.restaurantId === restaurantId && !params.replaceCart ? server.items : [];
-        const existing = items.find((item) => item.productId === params.productId);
-        const nextItems = existing
-          ? items.map((item) =>
-              item === existing ? { ...item, quantity: item.quantity + params.quantity } : item,
-            )
-          : [
-              ...items,
-              {
-                id: `i${nextId++}`,
-                productId: params.productId,
-                name: params.productId,
-                quantity: params.quantity,
-                unitPrice: money('1000'),
-                options: [],
-              },
-            ];
-        server = { id: 'c1', restaurantId, currency: 'XAF', status: 'ACTIVE', items: nextItems };
+        // As the real server does (`carts.service.ts`): a new line at each add, even for a dish already
+        // there. This one used to add to the line, which hid a counter stuck at 1.
+        const line = {
+          id: `i${nextId++}`,
+          productId: params.productId,
+          name: params.productId,
+          quantity: params.quantity,
+          unitPrice: money('1000'),
+          options: (params.selectedOptionIds ?? []).map((optionId) => ({
+            optionId,
+            optionGroupId: 'g1',
+            name: optionId,
+            priceDelta: money('0'),
+          })),
+        };
+        server = {
+          id: 'c1',
+          restaurantId,
+          currency: 'XAF',
+          status: 'ACTIVE',
+          items: [...items, line],
+        };
         return { cart: server };
       },
     ),
     updateItem: vi.fn(async (id: string, params: { quantity?: number }) => {
+      if (!server?.items.some((item) => item.id === id)) {
+        throw new ApiClientError({ status: 404, code: 'NOT_FOUND', message: `Cart item ${id}` });
+      }
       server = {
-        ...server!,
-        items: server!.items.map((item) =>
+        ...server,
+        items: server.items.map((item) =>
           item.id === id ? { ...item, quantity: params.quantity ?? item.quantity } : item,
         ),
       };
@@ -295,6 +308,55 @@ describe('site-cart-store — un seul panier pour la page (FEAT-041)', () => {
     expect(store.getSnapshot().count).toBe(0);
   });
 
+  it('SPEC-041-02-SC11, SPEC-041-02-SC02 — client connecté, « + » trois fois : une seule ligne, le compteur suit ; « Annuler » revient à 2', async () => {
+    const c = customer();
+    const { store } = await started(c.deps);
+    await store.add(frites);
+    await store.add(frites);
+    const third = await store.add(frites);
+    expect(store.getSnapshot().lines).toMatchObject([{ key: 'i1', quantity: 3 }]);
+    expect(c.cart.addItem).toHaveBeenCalledTimes(1);
+    if (third.kind !== 'added' || !third.undo) throw new Error('no undo');
+    expect(await third.undo.run()).toBe(true);
+    expect(store.getSnapshot().lines).toMatchObject([{ key: 'i1', quantity: 2 }]);
+  });
+
+  it('SPEC-041-02-SC11 — client connecté, un plat à options : les mêmes choix sur une ligne, d’autres choix sur une autre', async () => {
+    const c = customer();
+    const { store } = await started(c.deps);
+    await store.add({ ...frites, optionIds: ['o-mayo', 'o-piment'], quantity: 2 });
+    await store.add({ ...frites, optionIds: ['o-piment', 'o-mayo'] });
+    await store.add(frites);
+    expect(store.getSnapshot().lines.map((l) => [l.optionIds, l.quantity])).toEqual([
+      [['o-mayo', 'o-piment'], 3],
+      [[], 1],
+    ]);
+  });
+
+  it('SPEC-041-02 « Erreurs » — client connecté : déjà à 99, « full » sans rien demander au serveur ; à 98, deux de plus s’arrêtent à 99', async () => {
+    const full = customer(serverCart('r1', 'p-frites', 99));
+    const store = (await started(full.deps)).store;
+    expect(await store.add(frites)).toEqual({ kind: 'full' });
+    expect(full.cart.updateItem).not.toHaveBeenCalled();
+    expect(full.cart.addItem).not.toHaveBeenCalled();
+
+    const near = customer(serverCart('r1', 'p-frites', 98));
+    const other = (await started(near.deps)).store;
+    expect((await other.add({ ...frites, quantity: 2 })).kind).toBe('added');
+    expect(other.getSnapshot().count).toBe(99);
+  });
+
+  it('SPEC-041-02-SC11 — client connecté, la ligne partie entre-temps (autre appareil) : le plat est ajouté, « Annuler » le retire', async () => {
+    const c = customer(serverCart('r1', 'p-frites', 2));
+    const { store } = await started(c.deps);
+    c.setServer(null);
+    const added = await store.add(frites);
+    expect(store.getSnapshot().lines).toMatchObject([{ key: 'i1', quantity: 1 }]);
+    if (added.kind !== 'added' || !added.undo) throw new Error('no undo');
+    expect(await added.undo.run()).toBe(true);
+    expect(store.getSnapshot().count).toBe(0);
+  });
+
   it('SPEC-041-02-SC11, FEAT-041-Q25 — client connecté, « + » avant la première lecture, plat déjà à 2 : ajouté, sans « Annuler » qui retirerait les 2 d’avant', async () => {
     const c = customer(serverCart('r1', 'p-frites', 2));
     let answer: (value: { cart: Cart | null }) => void = () => {};
@@ -310,6 +372,7 @@ describe('site-cart-store — un seul panier pour la page (FEAT-041)', () => {
     const added = await store.add(frites);
     expect(added).toEqual({ kind: 'added', undo: null });
     expect(store.getSnapshot()).toMatchObject({ status: 'ready', count: 3 });
+    expect(store.getSnapshot().lines).toHaveLength(1);
     expect(c.cart.removeItem).not.toHaveBeenCalled();
 
     // Review FEAT-041 #3: the first read, sent before the add, answers late with the cart of before.
@@ -321,10 +384,14 @@ describe('site-cart-store — un seul panier pour la page (FEAT-041)', () => {
   it('SPEC-041-02-SC12 — le serveur refuse l’ajout : rien ne change, « failed »', async () => {
     const c = customer(serverCart('r1', 'p-frites', 2));
     const { store } = await started(c.deps);
-    c.cart.addItem.mockRejectedValueOnce(
-      new ApiClientError({ status: 0, code: 'NETWORK', message: 'offline' }),
-    );
+    const offline = new ApiClientError({ status: 0, code: 'NETWORK', message: 'offline' });
+    // A dish already in the cart, then a new one (another choice).
+    c.cart.updateItem.mockRejectedValueOnce(offline);
     expect(await store.add(frites)).toEqual({ kind: 'failed' });
+    expect(c.cart.addItem).not.toHaveBeenCalled();
+    expect(store.getSnapshot().count).toBe(2);
+    c.cart.addItem.mockRejectedValueOnce(offline);
+    expect(await store.add({ ...frites, optionIds: ['o-piment'] })).toEqual({ kind: 'failed' });
     expect(store.getSnapshot().count).toBe(2);
   });
 

@@ -325,6 +325,7 @@ button.where:hover {
     position: relative;
     display: block;
     flex: 1;
+    min-width: 0;
     max-width: 440px;
     margin-left: auto;
   }

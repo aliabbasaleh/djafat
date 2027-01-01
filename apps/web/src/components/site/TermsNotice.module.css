@@ -1,0 +1,7 @@
+/* FEAT-051 (SPEC-051-11): the line under « Créer mon compte » and « Commander ». */
+.notice {
+  margin: 0;
+  color: var(--djafat-color-text-secondary);
+  font-size: calc(var(--djafat-type-size-small) * 1px);
+  line-height: 1.4;
+}

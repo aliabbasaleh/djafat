@@ -1,12 +1,13 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { ApiClientError, mobileMoneyText, type CourierPayout, type MobileMoney } from '@djafat/sdk';
+import { mobileMoneyText, type CourierPayout, type MobileMoney } from '@djafat/sdk';
 import { Badge, EmptyState, Heading, Icon, Skeleton, Stack, Text, cx } from '@djafat/ui';
 import { Alert, Button, Input } from '@/components/ui-client';
 import { api } from '@/lib/api';
 import { formatMoney } from '@/lib/format';
 import { PAYOUT_STATUS, wordsOf } from '@/lib/labels';
+import { adminRefusal } from '@/lib/refusals';
 import styles from '../phone-order/page.module.css';
 
 type StaffPayout = CourierPayout & {
@@ -37,7 +38,7 @@ export default function PayoutsPage() {
     try {
       setRows(await api.admin.payouts.list('requested'));
     } catch (err) {
-      setError(err instanceof ApiClientError ? err.message : 'Chargement impossible.');
+      setError(adminRefusal(err, 'Chargement impossible.'));
     }
   }, []);
 
@@ -53,7 +54,7 @@ export default function PayoutsPage() {
       setInfo(`${r.created} versement(s) de la semaine préparé(s).`);
       await load();
     } catch (err) {
-      setError(err instanceof ApiClientError ? err.message : 'Préparation impossible.');
+      setError(adminRefusal(err, 'Préparation impossible.'));
     } finally {
       setBusy(false);
     }
@@ -74,7 +75,7 @@ export default function PayoutsPage() {
       );
       await load();
     } catch (err) {
-      setError(err instanceof ApiClientError ? err.message : 'Enregistrement impossible.');
+      setError(adminRefusal(err, 'Enregistrement impossible.'));
     } finally {
       setBusy(false);
     }

@@ -78,9 +78,10 @@ WHATSAPP_PROVIDER=mock
 # Merchant wallets customers pay to (FEAT-009). DEMO: fictitious number.
 MOBILE_MONEY_WALLETS=airtel_money=$([ "$MODE" = demo ] && echo "+23560000010" || echo "REPLACE_WITH_AIRTEL_MERCHANT_NUMBER")
 
-# Shown on the site for orders without data (FEAT-017).
-DJAFAT_ORDER_NUMBER=+23566868973
-DJAFAT_CALL_NUMBER=+23530109090
+# DJAFAT's own numbers, shown to everyone: WhatsApp and orders without data (FEAT-017; this number
+# takes calls too), then the number to call. Built into the apps: a change needs a new build.
+DJAFAT_ORDER_NUMBER=+23567386346
+DJAFAT_CALL_NUMBER=+23531341740
 
 # Server alerts (healthcheck.sh, docs/38): an ntfy.sh topic only the team knows,
 # e.g. https://ntfy.sh/djafat-ops-<long random suffix>. Empty = log only.

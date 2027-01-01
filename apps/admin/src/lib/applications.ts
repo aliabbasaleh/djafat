@@ -7,6 +7,7 @@ import {
   type CourierApplicationReview,
   type RestaurantPaperKind,
 } from '@djafat/sdk';
+import { adminRefusal } from './refusals';
 
 /**
  * FEAT-022 (SPEC-022-07, FEAT-022-VIS06): what « Demandes à vérifier » shows.
@@ -123,11 +124,10 @@ export function decisionErrorMessage(err: unknown): string {
       const missing = missingSteps(err.details);
       return missing.length > 0
         ? `Une étape du dossier ne tient plus : ${missing.join(', ')}. Le restaurant doit la compléter.`
-        : err.message;
+        : adminRefusal(err, 'Une étape du dossier ne tient plus : rechargez la page.');
     }
-    return err.message;
   }
-  return 'Action impossible : réessayez.';
+  return adminRefusal(err, 'Action impossible : réessayez.');
 }
 
 /** The steps an `APPLICATION_INCOMPLETE` refusal lists (`details.missing`), by their console name. */

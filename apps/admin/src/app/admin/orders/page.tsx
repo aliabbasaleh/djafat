@@ -33,6 +33,7 @@ import {
   type TabKey,
 } from '@/lib/orders';
 import styles from './page.module.css';
+import { readingRefusal } from '@/lib/refusals';
 
 /** The server's page size for the admin list (`limit` ≤ 50). */
 const PAGE = 50;
@@ -49,10 +50,6 @@ function statesOf(key: TabKey): readonly string[] {
 }
 
 const EVERY_STATE = [ALL, ...new Set(ORDER_TABS.flatMap((tab) => tab.statuses))];
-
-/** The server's words when it gave some, else the network's (FE-15: in French since 0.40). */
-const messageOf = (err: unknown): string | null =>
-  err instanceof ApiClientError ? err.message : null;
 
 /**
  * « Commandes » (FEAT-034, SPEC-034-02, SPEC-034-03): tabs by step with their number, each order
@@ -160,7 +157,7 @@ export default function AdminOrdersPage() {
       } catch (err) {
         if (mine !== tabTicket.current) return;
         if (signedOut(err)) return;
-        setLoadError(messageOf(err));
+        setLoadError(readingRefusal(err));
         setState('error');
       }
     },
@@ -205,7 +202,10 @@ export default function AdminOrdersPage() {
       if (mine === tabTicket.current) setReadings(next);
     } catch (err) {
       if (mine === tabTicket.current && !signedOut(err)) {
-        setMessage({ tone: 'danger', text: messageOf(err) ?? 'Lecture impossible : réessayez.' });
+        setMessage({
+          tone: 'danger',
+          text: readingRefusal(err) ?? 'Lecture impossible : réessayez.',
+        });
       }
     } finally {
       setLoadingMore(false);

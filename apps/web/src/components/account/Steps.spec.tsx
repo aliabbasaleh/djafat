@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiClientError } from '@djafat/sdk';
@@ -114,5 +114,24 @@ describe('SPEC-029-04 — l’inscription d’un client', () => {
     expect(created.closest('[role="status"]')?.querySelector('svg')).not.toBeNull();
     expect(onSignedIn).not.toHaveBeenCalled();
     await waitFor(() => expect(onSignedIn).toHaveBeenCalledWith(SIGNED_IN), { timeout: 2000 });
+  });
+});
+
+describe('SPEC-051-11 — accepter les conditions en créant un compte', () => {
+  it('SPEC-051-11-SC01 — juste sous « Créer mon compte » : la phrase, et les deux textes dans un autre onglet', () => {
+    renderSignup();
+    const line = screen.getByText(/^En créant votre compte, vous acceptez les/);
+    expect(line.textContent?.replace(/\s/g, ' ')).toBe(
+      'En créant votre compte, vous acceptez les Conditions d’utilisation. À lire aussi : Confidentialité.',
+    );
+    expect(screen.getByRole('button', { name: 'Créer mon compte' }).nextElementSibling).toBe(line);
+    for (const [name, href] of [
+      ['Conditions d’utilisation (nouvel onglet)', '/conditions'],
+      ['Confidentialité (nouvel onglet)', '/confidentialite'],
+    ] as const) {
+      const link = within(line).getByRole('link', { name });
+      expect(link).toHaveAttribute('href', href);
+      expect(link).toHaveAttribute('target', '_blank');
+    }
   });
 });

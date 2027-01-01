@@ -12,6 +12,7 @@ import { clearSession } from '@/lib/auth-storage';
 import { ACCOUNT_STATUS, wordsOf } from '@/lib/labels';
 import { StepUpCancelled } from '@/lib/step-up-flow';
 import styles from './page.module.css';
+import { adminRefusal } from '@/lib/refusals';
 
 type LoadState = 'loading' | 'ready' | 'error' | 'not-found';
 
@@ -90,9 +91,7 @@ export default function AdminUserDetailPage() {
       await load();
     } catch (err) {
       if (err instanceof StepUpCancelled) return;
-      setActionError(
-        err instanceof ApiClientError ? err.message : 'Impossible d’attribuer ce rôle.',
-      );
+      setActionError(adminRefusal(err, 'Impossible d’attribuer ce rôle.'));
     } finally {
       setBusy(false);
     }
@@ -110,9 +109,7 @@ export default function AdminUserDetailPage() {
       await load();
     } catch (err) {
       if (err instanceof StepUpCancelled) return;
-      setActionError(
-        err instanceof ApiClientError ? err.message : 'Impossible de révoquer ce rôle.',
-      );
+      setActionError(adminRefusal(err, 'Impossible de révoquer ce rôle.'));
     } finally {
       setBusy(false);
     }
@@ -136,7 +133,7 @@ export default function AdminUserDetailPage() {
       await load();
     } catch (err) {
       if (err instanceof StepUpCancelled) return;
-      setActionError(err instanceof ApiClientError ? err.message : 'Action impossible.');
+      setActionError(adminRefusal(err, 'Action impossible.'));
     } finally {
       setBusy(false);
     }

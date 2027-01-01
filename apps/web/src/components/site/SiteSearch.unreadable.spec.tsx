@@ -15,7 +15,7 @@ vi.mock('next/navigation', () => ({
 }));
 vi.mock('@/lib/api', async () => ({ api: (await import('@/test/fake-api')).fakeApi }));
 
-const FIELD = 'Rechercher un restaurant ou une catégorie';
+const FIELD = 'Rechercher un restaurant ou un plat';
 
 beforeEach(() => {
   resetFakeApi();
