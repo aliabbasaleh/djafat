@@ -10,6 +10,17 @@ One entry per review of new commits against this documentation, newest first. Th
 
 ---
 
+## S-149 — 2027-01-01 — PR #105 merged: the search by the start of a word is on `main` (0.60.0)
+
+**Trigger:** the merge, asked by the user; our own work. **Range:** `main` `ee811dd..84908c5`: our branch `feat/recherche-debut-de-mot`,
+read in S-146 to S-148, and the merge, which adds no line of its own. The branch is deleted; the other branches unchanged.
+
+- **Fixed (RUN), resolved on `main`:** [`API-03`](../FINDINGS.md#api-03). Its Verify step was run in S-148, speed included. Plan: F-08 and B-40
+  ticked. **Added, removed:** nothing else.
+- **Verified (GitHub):** every check of PR #105 on `3e767a9`, Linux and Windows, with the integration and the browser tests.
+- **Not verified:** the live server, not deployed since; a real phone on a slow network.
+- **Counts:** 53 → 52 open, 64 → 65 resolved.
+
 ## S-148 — 2027-01-01 — our own work: the search by the start of a word (0.60.0), and the owner's PR #104 renumbered
 
 **Trigger:** our own commit, and the reminder after a fetch. **Range:** `34ad8f4`, on our branch `feat/recherche-debut-de-mot`, and
