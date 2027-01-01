@@ -555,6 +555,7 @@ function pagesToMeasure(customerId) {
     },
     { path: '/admin/refunds', name: 'les remboursements', title: 'Remboursements à faire' },
     { path: '/admin/payouts', name: 'les versements', title: 'Versements livreurs' },
+    { path: '/admin/categories', name: 'les catégories', title: 'Catégories' },
     { path: '/admin/neighbourhoods', name: 'les quartiers', title: 'Quartiers' },
     { path: '/admin/security', name: 'la sécurité', title: 'Sécurité' },
     { path: '/admin/events', name: 'les événements bloqués', title: 'Événements bloqués' },

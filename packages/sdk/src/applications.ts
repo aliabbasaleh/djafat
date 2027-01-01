@@ -185,6 +185,12 @@ export interface RestaurantApplicationReview {
   readonly location: RestaurantLocation;
   readonly hasOpeningHours: boolean;
   readonly pricedProducts: number;
+  /** FEAT-052: the active sections of the menu, each with its icon and its dishes. */
+  readonly categories: ReadonlyArray<{
+    readonly name: string;
+    readonly icon: string | null;
+    readonly products: number;
+  }>;
   readonly logoUrl: string | null;
   readonly coverUrl: string | null;
   readonly registryNumber: string | null;

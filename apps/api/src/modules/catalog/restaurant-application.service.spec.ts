@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { FOUR_STEPS, dish, restaurantWorld } from './restaurant-application-test-support';
 
 // FEAT-022 — docs/features/FEAT-022-inscription-par-type-de-compte (SPEC-022-05, SPEC-022-07).
@@ -54,6 +54,20 @@ describe('SPEC-022-05 — the owner completes four steps, then sends', () => {
     await expect(world.service.submit('u-owner')).rejects.toMatchObject(locked);
     // The refused photo is not kept.
     expect(world.removed).toEqual(world.stored);
+  });
+
+  it('SPEC-052-03-SC01 — sent: « dossier reçu » to the owner, naming the restaurant', async () => {
+    const world = restaurantWorld();
+    ready(world);
+
+    await world.service.submit('u-owner');
+
+    await vi.waitFor(() => expect(world.sentNotices).toHaveLength(1));
+    expect(world.sentNotices[0]).toMatchObject({
+      kind: 'application_received',
+      to: 'u-owner@example.td',
+      applicant: { type: 'restaurant', restaurantName: 'Chez Fatimé' },
+    });
   });
 
   it('SPEC-022-05-SC03, D1.3.3 — hours and menu are independent steps; the map point; both photos; the four papers', async () => {
@@ -329,6 +343,8 @@ describe('SPEC-022-07 — DJAFAT decides a restaurant', () => {
       owner: { name: 'Fatimé Abdelkerim' },
       hasOpeningHours: true,
       pricedProducts: 1,
+      // FEAT-052 (SPEC-052-01 R5)
+      categories: [{ name: 'Nos grillades', icon: 'flame', products: 1 }],
       registryNumber: 'TD-NDJ-2026-B-1234',
       papers: { registryPhoto: true, ownerIdPhoto: true },
       mobileMoney: { provider: 'airtel' },

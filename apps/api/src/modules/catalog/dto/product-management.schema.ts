@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { UuidSchema } from '@djafat/validation';
 import { OPTION_SELECTION_TYPES } from '@djafat/types';
+import { CategoryKeySchema } from './category-type.schema';
 import { boundedArray } from '../../../common/validation/bounded-array';
 
 const MoneyMinorSchema = z
@@ -13,21 +14,29 @@ const MoneyDeltaMinorSchema = z
   .regex(/^-?\d+$/, 'must be a plain integer string')
   .transform((v) => BigInt(v));
 
+/** FEAT-052 (SPEC-052-01 R3): a category of DJAFAT's list or a section of the restaurant — not both. */
+const onePlace = (v: { readonly kind?: unknown; readonly categoryId?: unknown }) =>
+  v.kind === undefined || v.categoryId === undefined;
+const ONE_PLACE = { message: 'Choisissez une seule catégorie.', path: ['kind'] };
+
 export const CreateProductSchema = z
   .object({
     categoryId: UuidSchema.optional(),
+    kind: CategoryKeySchema.optional(),
     name: z.string().trim().min(1).max(120),
     description: z.string().trim().max(1000).optional(),
     imageUrl: z.string().url().max(500).optional(),
     priceMinor: MoneyMinorSchema,
     sortOrder: z.number().int().min(0).max(999).optional(),
   })
-  .strict();
+  .strict()
+  .refine(onePlace, ONE_PLACE);
 export type CreateProductInput = z.infer<typeof CreateProductSchema>;
 
 export const UpdateProductSchema = z
   .object({
     categoryId: UuidSchema.nullable().optional(),
+    kind: CategoryKeySchema.optional(),
     name: z.string().trim().min(1).max(120).optional(),
     description: z.string().trim().max(1000).optional(),
     imageUrl: z.string().url().max(500).optional(),
@@ -35,7 +44,8 @@ export const UpdateProductSchema = z
     sortOrder: z.number().int().min(0).max(999).optional(),
     isActive: z.boolean().optional(),
   })
-  .strict();
+  .strict()
+  .refine(onePlace, ONE_PLACE);
 export type UpdateProductInput = z.infer<typeof UpdateProductSchema>;
 
 export const UpdateProductAvailabilitySchema = z.object({ isAvailable: z.boolean() }).strict();

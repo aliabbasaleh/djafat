@@ -93,6 +93,7 @@ export interface PaginatedResult<T> {
 export interface ListRestaurantsQuery {
   readonly cityId?: string | undefined;
   readonly categoryId?: string | undefined;
+  readonly kind?: string | undefined;
   readonly search?: string | undefined;
   readonly openNow?: boolean | undefined;
   readonly sort?: RestaurantSortKey | undefined;
@@ -116,6 +117,9 @@ export interface MenuCategoryDto {
   readonly name: string;
   readonly description: string | null;
   readonly imageUrl: string | null;
+  /** FEAT-052: its category in DJAFAT's list and that category's icon; null for a section named before it. */
+  readonly kind: string | null;
+  readonly icon: string | null;
   readonly sortOrder: number;
   readonly products: readonly ProductSummaryDto[];
 }
@@ -145,6 +149,9 @@ export interface ProductDetailDto extends ProductSummaryDto {
 
 export interface CategoryOptionDto {
   readonly name: string;
+  /** FEAT-052: its key in DJAFAT's list (`GET /restaurants?kind=`) and its icon; null for a name of a restaurant's own. */
+  readonly kind: string | null;
+  readonly icon: string | null;
   readonly restaurantCount: number;
 }
 
@@ -318,6 +325,15 @@ export class CatalogService {
           )
         )
         AND (
+          -- FEAT-052 (SPEC-052-01 R4): dishes in this category of DJAFAT's list.
+          ${query.kind ?? null}::text IS NULL
+          OR EXISTS (
+            SELECT 1 FROM menu_categories mc3
+            JOIN products p3 ON p3.category_id = mc3.id AND p3.is_active
+            WHERE mc3.restaurant_id = r.id AND mc3.is_active AND mc3.kind = ${query.kind ?? null}::text
+          )
+        )
+        AND (
           ${searchTerm ?? null}::text IS NULL
           OR r.search_vector @@ websearch_to_tsquery('french', ${searchTerm ?? null})
           -- B-40: the start of a word is enough, here and for the names below.
@@ -364,26 +380,35 @@ export class CatalogService {
   }
 
   /**
-   * Distinct category names in use across publicly-visible restaurants
-   * (docs/20 §11, §24) — `MenuCategory` is restaurant-scoped, so "the list
-   * of categories" is necessarily an aggregate, not a lookup of one table.
-   * Ordered by how many restaurants carry the name, then alphabetically —
-   * deterministic, same principle as `sortRestaurants` (docs/20 §30).
+   * The categories customers browse by, across publicly-visible restaurants (docs/20 §11, §24) —
+   * `MenuCategory` is restaurant-scoped, so this is an aggregate, not a lookup of one table.
+   * FEAT-052 (SPEC-052-01 R4): the sections of one category of DJAFAT's list count as one, under its
+   * name and icon; a section named before the list keeps its own name. Only those with a dish, so
+   * that none leads to an empty list. Ordered by how many restaurants carry it, then alphabetically
+   * — deterministic, same principle as `sortRestaurants` (docs/20 §30).
    */
   async listCategories(query: { cityId?: string | undefined }): Promise<CategoryOptionDto[]> {
     const rows = await this.prisma.$queryRaw<
-      Array<{ name: string; restaurant_count: bigint }>
+      Array<{ kind: string | null; name: string; icon: string | null; restaurant_count: bigint }>
     >(Prisma.sql`
-      SELECT mc.name, COUNT(DISTINCT mc.restaurant_id)::bigint AS restaurant_count
+      SELECT mc.kind, COALESCE(t.label, mc.name) AS name, t.icon,
+             COUNT(DISTINCT mc.restaurant_id)::bigint AS restaurant_count
       FROM menu_categories mc
+      LEFT JOIN category_types t ON t.key = mc.kind
       JOIN restaurants r ON r.id = mc.restaurant_id
       WHERE mc.is_active
+        AND EXISTS (SELECT 1 FROM products p WHERE p.category_id = mc.id AND p.is_active)
         AND r.status = ANY(${RESTAURANT_PUBLIC_STATUSES}::text[])
         AND (${query.cityId ?? null}::uuid IS NULL OR r.city_id = ${query.cityId ?? null}::uuid)
-      GROUP BY mc.name
-      ORDER BY restaurant_count DESC, mc.name ASC
+      GROUP BY mc.kind, COALESCE(t.label, mc.name), t.icon
+      ORDER BY restaurant_count DESC, name ASC
     `);
-    return rows.map((r) => ({ name: r.name, restaurantCount: Number(r.restaurant_count) }));
+    return rows.map((r) => ({
+      name: r.name,
+      kind: r.kind,
+      icon: r.icon,
+      restaurantCount: Number(r.restaurant_count),
+    }));
   }
 
   async getRestaurantBySlug(slug: string): Promise<RestaurantDetailDto> {
@@ -419,6 +444,7 @@ export class CatalogService {
       where: { restaurantId, isActive: true },
       orderBy: { sortOrder: 'asc' },
       include: {
+        type: { select: { icon: true } },
         products: {
           where: { isActive: true },
           orderBy: { sortOrder: 'asc' },
@@ -431,6 +457,8 @@ export class CatalogService {
       name: c.name,
       description: c.description,
       imageUrl: c.imageUrl,
+      kind: c.kind,
+      icon: c.type?.icon ?? null,
       sortOrder: c.sortOrder,
       products: c.products.map((p) => toProductSummary(p, p._count.optionGroups > 0)),
     }));

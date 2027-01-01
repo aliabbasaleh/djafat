@@ -59,7 +59,7 @@ test.beforeAll(async () => {
   ]);
 });
 
-test('SPEC-037-01-SC01 (FEAT-037-AC02), SPEC-041-04-SC04 (FEAT-041-AC12) — commande en espèces, acceptée, prête, livrée avec le code, « Livrée » chez le client', async ({
+test('SPEC-037-01-SC01 (FEAT-037-AC02), SPEC-041-04-SC04 (FEAT-041-AC12), SPEC-052-05-SC07 (FEAT-052-AC07) — commande en espèces, acceptée, prête, livrée avec le code, « Livrée » chez le client', async ({
   browser,
 }) => {
   test.setTimeout(5 * 60_000);
@@ -124,8 +124,23 @@ test('SPEC-037-01-SC01 (FEAT-037-AC02), SPEC-041-04-SC04 (FEAT-041-AC12) — com
       timestamp: new Date().toISOString(),
     },
   ]);
-  await phone.getByRole('button', { name: 'Accepter' }).click({ timeout: 60_000 });
-  await phone.getByRole('button', { name: 'Je suis au restaurant' }).click({ timeout: 30_000 });
+  // FEAT-052: the offer, the delivery and its problem sheet, on a phone, a tablet and a computer.
+  const accept = phone.getByRole('button', { name: 'Accepter' });
+  await expect(accept).toBeVisible({ timeout: 60_000 });
+  const fits = (where, ready) =>
+    measureInPlace(phone, where, () => expect(ready).toBeVisible(), { width: 390, height: 844 });
+  const found = await fits('l’offre', accept);
+  await accept.click();
+  const arrived = phone.getByRole('button', { name: 'Je suis au restaurant' });
+  await expect(arrived).toBeVisible({ timeout: 30_000 });
+  found.push(...(await fits('la livraison', arrived)));
+  await phone.getByRole('button', { name: 'Signaler un problème' }).click();
+  const close = phone.getByRole('button', { name: 'Fermer' });
+  await expect(close).toBeVisible();
+  found.push(...(await fits('la fenêtre du problème', close)));
+  await close.click();
+  expect(found).toEqual([]);
+  await arrived.click();
   await phone.getByRole('button', { name: 'Commande récupérée' }).click();
   await phone.getByRole('button', { name: 'Je suis arrivé' }).click({ timeout: 30_000 });
 

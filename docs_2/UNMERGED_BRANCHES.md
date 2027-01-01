@@ -424,6 +424,7 @@ _(updated 2027-01-01, sync S-148)_ Now pull request #104, `6581f67`: `main` merg
 _(added 2027-01-01, sync S-148)_ **`feat/recherche-debut-de-mot`, new (ours)** — `34ad8f4`, 0.60.0, on `main` `ee811dd`: the search by the
 start of a word ([`API-03`](FINDINGS.md#api-03)) and the phone magnifier before the scripts. It and PR #104 both edit `package.json` and
 `docs/ROADMAP.md`: whichever merges second has a small conflict there.
+_(updated 2027-01-01, sync S-149)_ Merged as `84908c5` (PR #105) and deleted; the conflict is now for PR #104.
 
 _(added 2027-01-01, sync S-140; updated 2027-01-01, sync S-146)_ **`feat/front-avant-essais`, ours, PR #103, merged on `main` as `ee811dd`
 (0.59.2), branch deleted** —

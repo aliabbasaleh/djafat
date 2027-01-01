@@ -9,7 +9,8 @@ these IDs instead of repeating the detail.
   their production builds, HTTP scenarios with `curl`, the three web apps in headless Chrome, and
   the hosted CI logs. Environment details: [`TESTING_AND_QUALITY_ASSURANCE.md`](TESTING_AND_QUALITY_ASSURANCE.md) §1.
 - **Vocabulary:** classification and evidence levels are defined in [`README.md`](README.md).
-- **Counts:** 3 Critical · 9 High · 22 Medium · 19 Low = 53 open findings, plus 64 resolved
+- **Counts:** 3 Critical · 9 High · 22 Medium · 18 Low = 52 open findings, plus 65 resolved
+  _(updated 2027-01-01, sync S-149: our PR #105 merged on `main` (`84908c5`, 0.60.0) — `API-03` resolved; counts 53 → 52 open, 64 → 65 resolved)_
   _(updated 2027-01-01, sync S-148: `API-03` fixed and verified on our branch `feat/recherche-debut-de-mot` (0.60.0), open until it merges; counts unchanged)_
   _(updated 2027-01-01, sync S-146: our PR #103 merged on `main` (`ee811dd`, 0.59.2) — `FE-04`, `FE-20`, `FE-21`, `FE-22`, `FE-25`, `FE-26` and `FE-27` resolved; `FE-23` fixed there too, not yet seen on screen, stays open; counts 60 → 53 open, 57 → 64 resolved)_
   _(updated 2027-01-01, sync S-145: our branch, pull request #103 open; `MOB-01` re-checked for the customer app, which still bundles; counts unchanged)_
@@ -2394,7 +2395,7 @@ Last updated: 2026-11-17 (sync S-014)
 
 ### API-03
 
-**The restaurant search finds whole words only: « pou » finds nothing** · Needs Improvement · Low · LIVE · Status: Open _(added 2026-12-04, sync S-065)_
+**The restaurant search finds whole words only: « pou » finds nothing** · Needs Improvement · Low · LIVE · Status: Resolved on `main` — PR #105 merged as `84908c5` (0.60.0); its Verify step run in S-148 _(added 2026-12-04, sync S-065; updated 2027-01-01, sync S-149)_
 
 - **Where:** `apps/api/src/modules/catalog/catalog.service.ts` (`websearch_to_tsquery('french', …)` on restaurants and
   products, lines 320 and 326): full-text search without a prefix match. Category names match in part (`ILIKE`).

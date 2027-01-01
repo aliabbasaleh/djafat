@@ -431,6 +431,11 @@ test('SPEC-046-01-SC01 à SC09, SPEC-046-07-SC03 (FEAT-046-AC01, FEAT-046-AC03, 
     await expect(
       page.getByText(/complétez votre dossier : photo, pièce d’identité, permis/),
     ).toBeVisible();
+    // SPEC-052-02-SC01: a welcome by the first name, and the three steps to come.
+    await expect(page.getByText('Bienvenue chez DJAFAT, Moussa !')).toBeVisible();
+    await expect(
+      page.getByRole('list', { name: 'Et maintenant' }).getByRole('listitem'),
+    ).toHaveCount(3);
     const session = await stored(page);
     expect(session.djafat_courier_access).toBeTruthy();
     expect(session.djafat_courier_device).toBeTruthy();

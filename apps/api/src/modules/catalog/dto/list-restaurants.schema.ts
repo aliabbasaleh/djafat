@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { UuidSchema } from '@djafat/validation';
 import { RESTAURANT_SORT_KEYS } from '../restaurant-sort';
+import { CategoryKeySchema } from './category-type.schema';
 
 /**
  * `GET /v1/restaurants` query (docs/20 §25-§30). `search` is length-capped
@@ -14,6 +15,8 @@ export const ListRestaurantsQuerySchema = z
   .object({
     cityId: UuidSchema.optional(),
     categoryId: UuidSchema.optional(),
+    // FEAT-052 (SPEC-052-01 R4): the restaurants with dishes in this category of DJAFAT's list.
+    kind: CategoryKeySchema.optional(),
     search: z.string().trim().min(1).max(80).optional(),
     // Booleans never arrive as real booleans over a query string — accept
     // the literal 'true'/'false' text, nothing else (avoids the classic

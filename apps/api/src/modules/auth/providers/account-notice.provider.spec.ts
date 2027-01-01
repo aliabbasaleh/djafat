@@ -255,6 +255,43 @@ describe('SPEC-022-02 R8, SPEC-022-03 R6 — « Bienvenue sur DJAFAT »', () => 
   });
 });
 
+// FEAT-052 — docs/features/FEAT-052-inscriptions-et-categories (SPEC-052-03).
+describe('SPEC-052-03 — « dossier reçu »', () => {
+  const at = new Date('2027-01-01T20:40:00Z');
+
+  it('SPEC-052-03-SC03 — the courier: when it arrived, the three stages, nothing to do meanwhile', () => {
+    const { subject, text } = accountNoticeMessage({
+      kind: 'application_received',
+      to: 'awa@example.td',
+      applicant: { type: 'courier' },
+      at,
+    });
+    expect(subject).toBe('Votre dossier de livreur DJAFAT est bien arrivé');
+    for (const part of [
+      '1 janvier 2027',
+      '21:40',
+      '1. Dossier envoyé : fait',
+      '2. Vérification par DJAFAT : en cours',
+      '3. Validation : à venir',
+      "l'application DJAFAT Livreur",
+    ]) {
+      expect(text).toContain(part);
+    }
+  });
+
+  it('SPEC-052-03-SC03 — the restaurant: named, and told where to follow it', () => {
+    const { subject, text } = accountNoticeMessage({
+      kind: 'application_received',
+      to: 'awa@example.td',
+      applicant: { type: 'restaurant', restaurantName: 'Chez Fatimé' },
+      at,
+    });
+    expect(subject).toBe('Le dossier de « Chez Fatimé » est bien arrivé');
+    expect(text).toContain('Votre restaurant sera alors visible des clients.');
+    expect(text).toContain('la console restaurant');
+  });
+});
+
 // FEAT-023 — docs/features/FEAT-023-whatsapp-gratuit (SPEC-023-04 R3, R4).
 describe('SPEC-023-04 — « Nouvelle connexion par WhatsApp »', () => {
   // SPEC-023-04-SC01

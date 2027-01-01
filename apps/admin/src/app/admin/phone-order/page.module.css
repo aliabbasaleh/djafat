@@ -80,3 +80,14 @@
   letter-spacing: 10px;
   color: var(--djafat-color-text-brand);
 }
+
+/* FEAT-052 (SPEC-052-01 R5): a category with its icon. */
+.categoryName {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--djafat-space-2) * 1px);
+  color: var(--djafat-color-text-brand);
+}
+.categoryName > * {
+  margin: 0;
+}

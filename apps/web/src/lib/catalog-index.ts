@@ -84,7 +84,11 @@ export function loadCatalogIndex(
         name: r.name,
         availability: r.availability,
       })),
-      categories: categories.map((c) => ({ name: c.name, restaurantCount: c.restaurantCount })),
+      categories: categories.map((c) => ({
+        name: c.name,
+        kind: c.kind,
+        restaurantCount: c.restaurantCount,
+      })),
       nameById: Object.fromEntries(restaurants.map((r) => [r.id, r.name])),
       slugById: Object.fromEntries(restaurants.map((r) => [r.id, r.slug])),
       minOrderById: Object.fromEntries(restaurants.map((r) => [r.id, r.minOrder])),

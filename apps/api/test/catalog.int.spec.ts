@@ -143,6 +143,125 @@ describe('public catalogue reads (docs/20 §24, §32-§34)', () => {
     expect(res.body[0]).toHaveProperty('name');
     expect(res.body[0]).toHaveProperty('restaurantCount');
   });
+
+  it('SPEC-052-01-SC05 — one category of the list counts once, with its name and icon, and filters the restaurants', async () => {
+    const categories = (await request(server).get('/v1/categories').expect(200)).body as Array<{
+      name: string;
+      kind: string | null;
+      icon: string | null;
+      restaurantCount: number;
+    }>;
+    const pizzas = categories.filter((c) => c.kind === 'pizzas');
+    expect(pizzas).toHaveLength(1);
+    expect(pizzas[0]).toMatchObject({ name: 'Pizzas', icon: 'pizza' });
+
+    const list = await request(server).get('/v1/restaurants?kind=pizzas&limit=50').expect(200);
+    expect(list.body.total).toBe(pizzas[0]?.restaurantCount);
+    expect((list.body.items as Array<{ slug: string }>).map((r) => r.slug)).toContain(
+      'pizza-ndjam',
+    );
+    const unknown = await request(server).get('/v1/restaurants?kind=inconnue').expect(200);
+    expect(unknown.body.total).toBe(0);
+    await request(server).get('/v1/restaurants?kind=Pas%20une%20cl%C3%A9').expect(422);
+  });
+
+  it('SPEC-052-01-SC02 — the list a restaurant chooses from is public: sixty categories and more, each with its icon', async () => {
+    const res = await request(server).get('/v1/category-types').expect(200);
+    const categories = res.body.categories as Array<Record<string, string>>;
+    expect(categories.length).toBeGreaterThanOrEqual(60);
+    expect(categories).toContainEqual({
+      key: 'pizzas',
+      label: 'Pizzas',
+      group: 'plats',
+      icon: 'pizza',
+    });
+  });
+});
+
+describe('SPEC-052-01 — categories come from DJAFAT’s list (FEAT-052)', () => {
+  it('SPEC-052-01-SC03, SPEC-052-01-SC07, SPEC-052-01-SC08 — an admin adds a category, a restaurant puts a dish in it, customers find it; renamed, hidden', async () => {
+    const admin = await loginViaOtp(ADMIN_PHONE);
+    const owner = await loginViaOtp(RESTAURANT_OWNER_PHONE);
+    const fatime = await prisma.restaurant.findFirstOrThrow({ where: { slug: 'chez-fatime' } });
+    const label = `Essai ${randomUUID().slice(0, 8)}`;
+    const body = { label, group: 'plats', icon: 'rabbit' };
+    const as = (who: { access: string }) => ({ Authorization: `Bearer ${who.access}` });
+
+    await request(server).post('/v1/admin/category-types').send(body).expect(401);
+    await request(server).post('/v1/admin/category-types').set(as(owner)).send(body).expect(403);
+    const added = await request(server)
+      .post('/v1/admin/category-types')
+      .set(as(admin))
+      .send(body)
+      .expect(201);
+    const key = added.body.key as string;
+    await request(server)
+      .post('/v1/admin/category-types')
+      .set(as(admin))
+      .send({ ...body, label: label.toUpperCase() })
+      .expect(409);
+
+    let productIds: string[] = [];
+    try {
+      const dishes = await Promise.all(
+        ['Un', 'Deux'].map((name) =>
+          request(server)
+            .post(`/v1/restaurants/${fatime.id}/products`)
+            .set(as(owner))
+            .send({ name: `${label} ${name}`, priceMinor: '1500', kind: key })
+            .expect(201),
+        ),
+      );
+      productIds = dishes.map((dish) => dish.body.id as string);
+      // Saved together, they share one section.
+      expect(new Set(dishes.map((dish) => dish.body.categoryId as string)).size).toBe(1);
+
+      const listed = await request(server).get(`/v1/restaurants?kind=${key}`).expect(200);
+      expect((listed.body.items as Array<{ slug: string }>).map((r) => r.slug)).toEqual([
+        'chez-fatime',
+      ]);
+
+      await request(server)
+        .patch(`/v1/admin/category-types/${key}`)
+        .set(as(admin))
+        .send({ label: `${label} bis`, active: false })
+        .expect(200);
+      const menu = await request(server).get('/v1/restaurants/chez-fatime/menu').expect(200);
+      expect(menu.body).toContainEqual(
+        expect.objectContaining({ kind: key, name: `${label} bis`, icon: 'rabbit' }),
+      );
+      const offered = await request(server).get('/v1/category-types').expect(200);
+      expect((offered.body.categories as Array<{ key: string }>).some((c) => c.key === key)).toBe(
+        false,
+      );
+      // Hidden: no longer for a restaurant that does not have it.
+      const sahel = await prisma.restaurant.findFirstOrThrow({
+        where: { slug: 'le-sahel-grill' },
+      });
+      await request(server)
+        .post(`/v1/restaurants/${sahel.id}/products`)
+        .set(as(admin))
+        .send({ name: 'Essai', priceMinor: '1500', kind: key })
+        .expect(422);
+    } finally {
+      await prisma.product.deleteMany({ where: { id: { in: productIds } } });
+      await prisma.menuCategory.deleteMany({ where: { kind: key } });
+      await prisma.categoryType.deleteMany({ where: { key } });
+    }
+  });
+
+  it('SPEC-052-01-SC03 — a dish never goes into the section of another restaurant', async () => {
+    const owner = await loginViaOtp(RESTAURANT_OWNER_PHONE);
+    const fatime = await prisma.restaurant.findFirstOrThrow({ where: { slug: 'chez-fatime' } });
+    const theirs = await prisma.menuCategory.findFirstOrThrow({
+      where: { restaurant: { slug: 'pizza-ndjam' } },
+    });
+    await request(server)
+      .post(`/v1/restaurants/${fatime.id}/products`)
+      .set('Authorization', `Bearer ${owner.access}`)
+      .send({ name: 'Intrus', priceMinor: '1500', categoryId: theirs.id })
+      .expect(404);
+  });
 });
 
 describe('security — visibility of non-public restaurants (docs/20 §3, §52 IDOR)', () => {
@@ -334,7 +453,7 @@ describe('full flow — owner creates restaurant -> category -> product -> optio
     const createdCategory = await request(server)
       .post(`/v1/restaurants/${restaurantId}/categories`)
       .set('Authorization', `Bearer ${owner.access}`)
-      .send({ name: 'Plats test' })
+      .send({ kind: 'plats_tchadiens' })
       .expect(201);
     const categoryId = createdCategory.body.id as string;
 
@@ -430,11 +549,11 @@ describe('ownership & RBAC (docs/20 §10, §21, §51)', () => {
     const res = await request(server)
       .post(`/v1/restaurants/${chezFatime.id}/categories`)
       .set('Authorization', `Bearer ${staffReloaded.access}`)
-      .send({ name: 'Intrusion' });
+      .send({ kind: 'epicerie' });
     expect(res.status).toBe(403);
 
     const leaked = await prisma.menuCategory.findFirst({
-      where: { restaurantId: chezFatime.id, name: 'Intrusion' },
+      where: { restaurantId: chezFatime.id, kind: 'epicerie' },
     });
     expect(leaked).toBeNull();
   });
@@ -477,7 +596,7 @@ describe('ownership & RBAC (docs/20 §10, §21, §51)', () => {
     await request(server)
       .post(`/v1/restaurants/${chezFatime.id}/categories`)
       .set('Authorization', `Bearer ${staffReloaded.access}`)
-      .send({ name: `Staff Category ${randomUUID().slice(0, 8)}` })
+      .send({ kind: 'plats_du_jour' })
       .expect(201);
   });
 

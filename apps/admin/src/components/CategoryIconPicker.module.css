@@ -1,0 +1,92 @@
+/* FEAT-052 (SPEC-052-01 R6): the library's icons, as tiles that fill the dialog. */
+
+.picker {
+  display: grid;
+  gap: calc(var(--djafat-space-2) * 1px);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.legend {
+  padding: 0 0 calc(var(--djafat-space-2) * 1px);
+  color: var(--djafat-color-text-secondary);
+  font-size: calc(var(--djafat-type-size-label) * 1px);
+  font-weight: 600;
+}
+
+/* Scrolls by itself, so that the name and « Enregistrer » stay close. */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  align-content: start;
+  gap: calc(var(--djafat-space-2) * 1px);
+  height: min(300px, 38vh);
+  padding: calc(var(--djafat-space-3) * 1px);
+  border: 1px solid var(--djafat-color-border-default);
+  border-radius: calc(var(--djafat-radius-md) * 1px);
+  background: var(--djafat-color-bg-canvas);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--djafat-space-1) * 1px);
+  min-height: 84px;
+  padding: calc(var(--djafat-space-2) * 1px) 4px;
+  border: 1px solid var(--djafat-color-border-default);
+  border-radius: calc(var(--djafat-radius-md) * 1px);
+  background: var(--djafat-color-bg-surface);
+  color: var(--djafat-color-text-primary);
+  text-align: center;
+  cursor: pointer;
+}
+.tile:hover {
+  border-color: var(--djafat-color-brand-primary);
+}
+/* The radio fills its tile, unseen: a finger, the keyboard and a screen reader all meet it. */
+.radio {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.name {
+  max-width: 100%;
+  font-size: calc(var(--djafat-type-size-caption) * 1px);
+  font-weight: 600;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.tile:has(.radio:checked) {
+  border-color: var(--djafat-color-text-brand);
+  background: var(--djafat-color-text-brand);
+  color: var(--djafat-color-text-inverse);
+}
+.tile:has(.radio:focus-visible) {
+  outline: 3px solid var(--djafat-color-focus-ring);
+  outline-offset: 2px;
+}
+
+.none {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--djafat-color-text-secondary);
+}
+.error {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--djafat-space-1) * 1px);
+  margin: 0;
+  color: var(--djafat-color-state-danger);
+  font-size: calc(var(--djafat-type-size-label) * 1px);
+  font-weight: 600;
+}

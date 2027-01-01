@@ -1,9 +1,10 @@
 import * as ImagePicker from 'expo-image-picker';
-import { Modal, StyleSheet, Text, View } from 'react-native';
+import { Modal, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { tokens } from '@djafat/tokens';
 import type { CourierDocumentKind } from '@djafat/core';
 import { PHOTO_LABELS, pickedPhoto } from '../lib/application';
 import { BigButton } from './BigButton';
+import { sheetStyles } from './Page';
 
 const PICKER_OPTIONS: ImagePicker.ImagePickerOptions = {
   mediaTypes: ['images'],
@@ -32,6 +33,8 @@ export function PhotoSourceSheet({
   readonly onPicked: (kind: CourierDocumentKind, photo: Blob) => void;
   readonly onError: (message: string) => void;
 }) {
+  const wide = sheetStyles(useWindowDimensions().width);
+
   async function pick(source: 'camera' | 'library') {
     if (!kind) return;
     const forKind = kind;
@@ -61,8 +64,8 @@ export function PhotoSourceSheet({
 
   return (
     <Modal visible={kind !== null} transparent animationType="slide" onRequestClose={onClose}>
-      <View style={styles.backdrop}>
-        <View style={styles.sheet} accessibilityViewIsModal>
+      <View style={[styles.backdrop, wide.veil]}>
+        <View style={[styles.sheet, wide.sheet]} accessibilityViewIsModal>
           <Text accessibilityRole="header" style={styles.title}>
             {kind ? PHOTO_LABELS[kind] : ''}
           </Text>

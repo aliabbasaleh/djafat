@@ -1,0 +1,74 @@
+/* FEAT-052 (SPEC-052-01 R6): DJAFAT's categories, by group, as cards that fill the page. */
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--djafat-space-3) * 1px);
+}
+.search {
+  max-width: 420px;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  gap: calc(var(--djafat-space-3) * 1px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(var(--djafat-space-3) * 1px);
+  padding: calc(var(--djafat-space-3) * 1px);
+  border: 1px solid var(--djafat-color-border-default);
+  border-radius: calc(var(--djafat-radius-lg) * 1px);
+  background: var(--djafat-color-bg-surface);
+}
+.drawing {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: calc(var(--djafat-radius-md) * 1px);
+  background: var(--djafat-color-brand-soft);
+  color: var(--djafat-color-text-brand);
+}
+/* Said by « Masquée » too, never by the colour alone. */
+.hidden .drawing {
+  background: var(--djafat-color-bg-canvas);
+  color: var(--djafat-color-text-secondary);
+}
+.text {
+  display: grid;
+  flex: 1 1 120px;
+  justify-items: start;
+  min-width: 0;
+}
+.name {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.used {
+  color: var(--djafat-color-text-secondary);
+  font-size: calc(var(--djafat-type-size-small) * 1px);
+}
+.actions {
+  display: flex;
+  margin-inline-start: auto;
+}
+
+.dialog {
+  width: min(680px, 100%);
+  max-width: 680px;
+}
+.fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  align-items: start;
+  gap: calc(var(--djafat-space-3) * 1px);
+}

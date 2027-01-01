@@ -9,6 +9,7 @@ import {
   Text,
   TextInput,
   View,
+  useWindowDimensions,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { tokens } from '@djafat/tokens';
@@ -20,6 +21,7 @@ import {
 } from '../lib/problems';
 import { BigButton } from './BigButton';
 import { ContactDjafat } from './ContactDjafat';
+import { sheetStyles } from './Page';
 
 /**
  * FEAT-033 (SPEC-033-05): « Signaler un problème » — a reason to touch (« Autre » asks for a
@@ -27,6 +29,7 @@ import { ContactDjafat } from './ContactDjafat';
  * takes no failure: the sheet says so and offers to call the restaurant (R1, FEAT-033-Q28).
  * Escape closes it in the browser; the Android back button too; « Annuler » and « Fermer » always.
  * FEAT-051 (SPEC-051-02 R2): DJAFAT can be called from here, before declaring anything.
+ * FEAT-052 (SPEC-052-05 R4): a box in the middle of a tablet or a computer.
  */
 export function ProblemSheet({
   visible,
@@ -50,6 +53,7 @@ export function ProblemSheet({
   onConfirm: (reason: string) => void;
 }) {
   const insets = useSafeAreaInsets();
+  const wide = sheetStyles(useWindowDimensions().width);
   const [choice, setChoice] = useState<ProblemReason | null>(null);
   const [other, setOther] = useState('');
   const [message, setMessage] = useState<string | null>(null);
@@ -85,10 +89,12 @@ export function ProblemSheet({
       {/* No « tap beside to close »: the browser's focus trap would land on that unnamed area. */}
       {/* On an iPhone the keyboard (« Précisez ») would cover the field and « Continuer ». */}
       <KeyboardAvoidingView
-        style={styles.backdrop}
+        style={[styles.backdrop, wide.veil]}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
-        <View style={[styles.sheet, { paddingBottom: insets.bottom + tokens.space['4'] }]}>
+        <View
+          style={[styles.sheet, wide.sheet, { paddingBottom: insets.bottom + tokens.space['4'] }]}
+        >
           <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content}>
             {!canDeclare ? (
               <>
@@ -198,9 +204,7 @@ const styles = StyleSheet.create({
   },
   sheet: {
     width: '100%',
-    maxWidth: 480,
     maxHeight: '90%',
-    alignSelf: 'center',
     borderTopLeftRadius: 20,
     borderTopRightRadius: 20,
     backgroundColor: tokens.color.bg.surface,

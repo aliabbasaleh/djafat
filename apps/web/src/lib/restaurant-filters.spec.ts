@@ -9,7 +9,12 @@ import {
   parseSort,
   sortHref,
   sortLabel,
+  parseKind,
 } from './restaurant-filters';
+
+/** A category a restaurant named itself: a search of its name. */
+const named = (name: string) => ({ name, kind: null });
+const PIZZAS = { name: 'Pizzas', kind: 'pizzas' };
 
 describe('SPEC-043-04 — les liens des filtres de la liste', () => {
   it('SPEC-043-04-SC02 — « Ouvert maintenant » met openNow=true en gardant le tri, puis l’enlève', () => {
@@ -45,20 +50,20 @@ describe('SPEC-043-04 — les liens des filtres de la liste', () => {
   });
 
   it('SPEC-043-04-SC05 — une catégorie remplace la recherche par son nom et garde « Ouvert maintenant »', () => {
-    expect(categoryHref({ openNow: true, search: 'poulet' }, 'Pizzas')).toBe(
+    expect(categoryHref({ openNow: true, search: 'poulet' }, named('Pizzas'))).toBe(
       '/restaurants?openNow=true&search=Pizzas',
     );
-    expect(isCategorySelected({ openNow: true, search: 'Pizzas' }, 'Pizzas')).toBe(true);
+    expect(isCategorySelected({ openNow: true, search: 'Pizzas' }, named('Pizzas'))).toBe(true);
   });
 
   it('SPEC-043-04 « Erreurs » — la catégorie n’est choisie que pour son nom exact', () => {
-    expect(isCategorySelected({ openNow: false, search: 'pizzas' }, 'Pizzas')).toBe(false);
-    expect(isCategorySelected({ openNow: false, search: 'Pizza' }, 'Pizzas')).toBe(false);
-    expect(isCategorySelected({ openNow: false }, 'Pizzas')).toBe(false);
+    expect(isCategorySelected({ openNow: false, search: 'pizzas' }, named('Pizzas'))).toBe(false);
+    expect(isCategorySelected({ openNow: false, search: 'Pizza' }, named('Pizzas'))).toBe(false);
+    expect(isCategorySelected({ openNow: false }, named('Pizzas'))).toBe(false);
   });
 
   it('SPEC-043-04-SC06 — toucher la catégorie choisie retire la recherche et garde le tri', () => {
-    expect(categoryHref({ openNow: false, search: 'Pizzas', sort: 'name' }, 'Pizzas')).toBe(
+    expect(categoryHref({ openNow: false, search: 'Pizzas', sort: 'name' }, named('Pizzas'))).toBe(
       '/restaurants?sort=name',
     );
   });
@@ -68,14 +73,14 @@ describe('SPEC-043-04 — les liens des filtres de la liste', () => {
     for (const href of [
       openNowHref({ openNow: false, sort: 'rating' }),
       sortHref({ openNow: true }, 'name'),
-      categoryHref({ openNow: false }, 'Pizzas'),
+      categoryHref({ openNow: false }, named('Pizzas')),
     ]) {
       expect(new URL(href, 'https://djafat.test').searchParams.has('page')).toBe(false);
     }
   });
 
   it('SPEC-043-04 (Q26) — un nom de catégorie est encodé dans l’adresse', () => {
-    const href = categoryHref({ openNow: false }, 'Plats & sauces');
+    const href = categoryHref({ openNow: false }, named('Plats & sauces'));
     expect(new URL(href, 'https://djafat.test').searchParams.get('search')).toBe('Plats & sauces');
     expect(new URL(href, 'https://djafat.test').searchParams.has(' sauces')).toBe(false);
   });
@@ -93,5 +98,40 @@ describe('SPEC-043-04 — les liens des filtres de la liste', () => {
     expect(hasFilters({ openNow: true })).toBe(true);
     expect(hasFilters({ openNow: false, search: 'zzz' })).toBe(true);
     expect(hasFilters({ openNow: false, sort: 'name' })).toBe(true);
+  });
+
+  it('SPEC-052-01-SC05 — une catégorie de la liste filtre par sa clé, remplace la recherche, garde le tri', () => {
+    expect(categoryHref({ openNow: true, search: 'poulet', sort: 'rating' }, PIZZAS)).toBe(
+      '/restaurants?kind=pizzas&openNow=true&sort=rating',
+    );
+    expect(categoryHref({ openNow: false, kind: 'burgers' }, PIZZAS)).toBe(
+      '/restaurants?kind=pizzas',
+    );
+    expect(categoryHref({ openNow: false, kind: 'burgers' }, named('Nos braises'))).toBe(
+      '/restaurants?search=Nos+braises',
+    );
+    expect(openNowHref({ openNow: false, kind: 'pizzas' })).toBe(
+      '/restaurants?kind=pizzas&openNow=true',
+    );
+    expect(hasFilters({ openNow: false, kind: 'pizzas' })).toBe(true);
+  });
+
+  it('SPEC-052-01-SC05 — choisie par sa clé, ou par un ancien lien qui cherchait son nom ; retouchée, elle s’enlève', () => {
+    for (const filters of [
+      { openNow: false, kind: 'pizzas' },
+      { openNow: false, search: 'Pizzas' },
+    ]) {
+      expect(isCategorySelected(filters, PIZZAS)).toBe(true);
+      expect(categoryHref(filters, PIZZAS)).toBe('/restaurants');
+    }
+    expect(isCategorySelected({ openNow: false }, named('Pizzas'))).toBe(false);
+    expect(isCategorySelected({ openNow: false, kind: 'burgers' }, PIZZAS)).toBe(false);
+  });
+
+  it('SPEC-052-01-SC05 — une clé illisible dans l’adresse n’est pas un filtre', () => {
+    expect(parseKind('jus_frais')).toBe('jus_frais');
+    expect(parseKind('Pas une clé')).toBeUndefined();
+    expect(parseKind('')).toBeUndefined();
+    expect(parseKind(undefined)).toBeUndefined();
   });
 });

@@ -10,6 +10,7 @@ import {
   type RestaurantListItem,
 } from '@djafat/sdk';
 import { Heading, Stack, Text, cx } from '@djafat/ui';
+import { CategoryIcon } from '@djafat/ui/category-icon';
 import { Alert, Button, Input, Select } from '@/components/ui-client';
 import { api } from '@/lib/api';
 import { formatMoney } from '@/lib/format';
@@ -299,7 +300,10 @@ export default function PhoneOrderPage() {
         )}
         {menu.map((cat) => (
           <div key={cat.id} className={cx(styles['category'])}>
-            <Text weight="bold">{cat.name}</Text>
+            <div className={cx(styles['categoryName'])}>
+              <CategoryIcon icon={cat.icon} size={20} />
+              <Text weight="bold">{cat.name}</Text>
+            </div>
             {cat.products.map((p) => {
               const line = lines[p.id];
               const qty = line?.quantity ?? 0;

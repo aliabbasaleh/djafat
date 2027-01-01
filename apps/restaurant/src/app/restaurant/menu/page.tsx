@@ -3,7 +3,12 @@
 import { useCallback, useEffect, useState } from 'react';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
-import { ApiClientError, type ManagementCategory, type ManagementProduct } from '@djafat/sdk';
+import {
+  ApiClientError,
+  type CategoryType,
+  type ManagementCategory,
+  type ManagementProduct,
+} from '@djafat/sdk';
 import {
   Badge,
   EmptyState,
@@ -17,18 +22,20 @@ import {
   cx,
   useMediaQuery,
 } from '@djafat/ui';
+import { CategoryIcon } from '@djafat/ui/category-icon';
 import { Alert, Button, Switch } from '@/components/ui-client';
-import { CategoryFormModal, type CategoryFormValues } from '@/components/CategoryFormModal';
 import {
   DishPanel,
   type DishPanelNotice,
   type DishSave,
   type DishSaveResult,
 } from '@/components/DishPanel';
+import { SectionCategoryModal } from '@/components/SectionCategoryModal';
 import { StepBackLink } from '@/components/StepBackLink';
 import { API_BASE_URL, api } from '@/lib/api';
 import { errorText } from '@/lib/application';
 import { clearSession } from '@/lib/auth-storage';
+import { dishCategories, placeOf } from '@/lib/dish-category';
 import { dishLine, runSave, saveSteps, type SaveStep } from '@/lib/menu';
 import { canResizePhoto } from '@/lib/photo';
 import styles from './page.module.css';
@@ -36,7 +43,7 @@ import styles from './page.module.css';
 type LoadState = 'loading' | 'ready' | 'error';
 
 interface PanelState {
-  /** null: a new dish, in `categoryId`. */
+  /** null: a new dish, in `categoryId` (empty: to be chosen). */
   readonly productId: string | null;
   readonly categoryId: string;
   /** The panel's identity: a new one for another dish and after a save; the same while a failed save is retried. */
@@ -72,8 +79,8 @@ function findProduct(
 }
 
 /**
- * The menu (Bloc 10, docs/33 §menu; FEAT-032, SPEC-032-05): by category, each dish with its photo, its price, its
- * option groups and « Disponible » / « Épuisé », saved at once (R1). Touching a dish opens its panel (R2): on the
+ * The menu (Bloc 10, docs/33 §menu; FEAT-032, SPEC-032-05; FEAT-052, SPEC-052-01 R3): by category — picked from
+ * DJAFAT's list with each dish, never created here —, each dish with its photo, its price, its option groups and « Disponible » / « Épuisé », saved at once (R1). Touching a dish opens its panel (R2): on the
  * right from 905 px, the list still in view and the dish marked; from the bottom under it. Both
  * `restaurant_owner` and `restaurant_staff` hold `menus:write` (R7, docs/19), so this page is not owner-gated.
  */
@@ -87,10 +94,8 @@ export default function MenuPage() {
   const [panel, setPanel] = useState<PanelState | null>(null);
   const [notice, setNotice] = useState<DishPanelNotice | null>(null);
   const [listError, setListError] = useState<string | null>(null);
-  const [categoryModal, setCategoryModal] = useState<{
-    open: boolean;
-    category: ManagementCategory | null;
-  }>({ open: false, category: null });
+  const [types, setTypes] = useState<readonly CategoryType[]>([]);
+  const [toPlace, setToPlace] = useState<ManagementCategory | null>(null);
 
   const handleUnauthorized = useCallback(
     (err: unknown) => {
@@ -107,13 +112,15 @@ export default function MenuPage() {
   const load = useCallback(async () => {
     setState('loading');
     try {
-      const [profile, menu] = await Promise.all([
+      const [profile, menu, list] = await Promise.all([
         api.restaurant.getMine(),
         api.restaurant.getMenu(),
+        api.restaurant.categories.types(),
       ]);
       setRestaurantId(profile.id);
       setCurrency(profile.currency);
       setCategories([...menu]);
+      setTypes(list);
       setState('ready');
     } catch (err) {
       if (handleUnauthorized(err)) return;
@@ -167,9 +174,9 @@ export default function MenuPage() {
     });
   }
 
-  function addDish(category: ManagementCategory) {
+  function addDish(category: ManagementCategory | null) {
     setNotice(null);
-    setPanel({ productId: null, categoryId: category.id, instance: nextInstance() });
+    setPanel({ productId: null, categoryId: category?.id ?? '', instance: nextInstance() });
   }
 
   function closePanel() {
@@ -252,13 +259,26 @@ export default function MenuPage() {
     return { kind: 'failed', product: saved };
   }
 
-  async function submitCategory(values: CategoryFormValues) {
+  // SPEC-052-01 R3: a whole category taken off the customers' menu, or put back.
+  async function toggleSection(section: ManagementCategory) {
+    setListError(null);
     try {
-      if (categoryModal.category) {
-        await api.restaurant.categories.update(categoryModal.category.id, values);
-      } else if (restaurantId) {
-        await api.restaurant.categories.create(restaurantId, values);
-      }
+      await api.restaurant.categories.update(section.id, { isActive: !section.isActive });
+      await refresh();
+    } catch (err) {
+      if (handleUnauthorized(err)) return;
+      setListError(`${section.name} : ${errorText(err, 'rien n’a changé. Réessayez.')}`);
+    }
+  }
+
+  // SPEC-052-01 R3: the dishes of a section named before the list go to one of its categories.
+  async function placeSection(section: ManagementCategory, value: string) {
+    const place = placeOf(value);
+    const kind =
+      'kind' in place ? place.kind : categories.find((c) => c.id === place.categoryId)?.kind;
+    if (!kind) return;
+    try {
+      await api.restaurant.categories.update(section.id, { kind });
       await refresh();
     } catch (err) {
       if (handleUnauthorized(err)) return;
@@ -283,6 +303,9 @@ export default function MenuPage() {
     );
   }
 
+  // A section shows with its first dish: the restaurant never sees an empty category (R3).
+  const sections = categories.filter((category) => category.products.length > 0);
+  const choices = dishCategories(types, categories);
   const panelOpen = panel !== null && (panel.productId === null || panelProduct !== null);
 
   return (
@@ -290,14 +313,9 @@ export default function MenuPage() {
       <StepBackLink />
       <div className={cx(styles['head'])}>
         <Heading level={1}>Menu</Heading>
-        <Button
-          size="md"
-          variant="secondary"
-          disabled={!restaurantId}
-          onClick={() => setCategoryModal({ open: true, category: null })}
-        >
+        <Button size="md" disabled={!restaurantId} onClick={() => addDish(null)}>
           <Icon name="plus" size={16} />
-          Nouvelle catégorie
+          Ajouter un plat
         </Button>
       </div>
 
@@ -307,16 +325,16 @@ export default function MenuPage() {
         </Alert>
       )}
 
-      {categories.length === 0 ? (
+      {sections.length === 0 && !panelOpen ? (
         <EmptyState
           icon={<Icon name="utensils" size={24} />}
-          title="Aucune catégorie"
-          message="Créez une première catégorie pour y ajouter vos plats."
+          title="Votre menu est vide"
+          message="Ajoutez votre premier plat : vous choisissez sa catégorie dans la liste, avec son icône."
         />
       ) : (
         <div className={cx(styles['layout'], panelOpen && wide && styles['withPanel'])}>
           <div className={cx(styles['list'])}>
-            {categories.map((category) => (
+            {sections.map((category) => (
               <section
                 key={category.id}
                 className={cx(styles['category'])}
@@ -324,19 +342,28 @@ export default function MenuPage() {
               >
                 <div className={cx(styles['categoryHead'])}>
                   <div className={cx(styles['categoryTitle'])}>
+                    {/* FEAT-052 (SPEC-052-01 R5): the icon its customers see. */}
+                    <CategoryIcon
+                      icon={category.icon}
+                      size={24}
+                      className={cx(styles['categoryIcon'])}
+                    />
                     <Heading level={2} size="h3" id={`category-${category.id}`}>
                       {category.name}
                     </Heading>
                     {!category.isActive && <Badge tone="neutral">Masquée</Badge>}
                   </div>
                   <div className={cx(styles['categoryActions'])}>
-                    <Button
-                      size="md"
-                      variant="ghost"
-                      onClick={() => setCategoryModal({ open: true, category })}
-                    >
-                      <Icon name="pencil" size={16} />
-                      Renommer
+                    {category.kind === null && (
+                      <Button size="md" variant="ghost" onClick={() => setToPlace(category)}>
+                        <Icon name="tag" size={16} />
+                        Choisir sa catégorie
+                        <VisuallyHidden>{` : ${category.name}`}</VisuallyHidden>
+                      </Button>
+                    )}
+                    <Button size="md" variant="ghost" onClick={() => void toggleSection(category)}>
+                      <Icon name={category.isActive ? 'eye-off' : 'eye'} size={16} />
+                      {category.isActive ? 'Masquer' : 'Afficher'}
                       <VisuallyHidden>{` ${category.name}`}</VisuallyHidden>
                     </Button>
                     <Button size="md" variant="secondary" onClick={() => addDish(category)}>
@@ -347,66 +374,62 @@ export default function MenuPage() {
                   </div>
                 </div>
 
-                {category.products.length === 0 ? (
-                  <p className={cx(styles['noDish'])}>Aucun plat dans cette catégorie.</p>
-                ) : (
-                  <ul className={cx(styles['dishes'])}>
-                    {category.products.map((product) => {
-                      const open = panelOpen && panel?.productId === product.id;
-                      const line = dishLine(product);
-                      return (
-                        <li key={product.id} className={cx(styles['dish'], open && styles['open'])}>
-                          <button
-                            type="button"
-                            className={cx(styles['dishButton'])}
-                            data-dish={product.id}
-                            aria-expanded={wide ? open : undefined}
-                            onClick={() => openDish(product, category)}
-                          >
-                            {line.photo ? (
-                              canResizePhoto(line.photo, API_BASE_URL) ? (
-                                // FEAT-038: resized and in AVIF (a few KiB) instead of the original
-                                // photo (up to 176 KiB for a 52 px thumbnail).
-                                <Image
-                                  src={line.photo}
-                                  alt=""
-                                  width={52}
-                                  height={52}
-                                  className={cx(styles['thumb'])}
-                                />
-                              ) : (
-                                <img src={line.photo} alt="" className={cx(styles['thumb'])} />
-                              )
+                <ul className={cx(styles['dishes'])}>
+                  {category.products.map((product) => {
+                    const open = panelOpen && panel?.productId === product.id;
+                    const line = dishLine(product);
+                    return (
+                      <li key={product.id} className={cx(styles['dish'], open && styles['open'])}>
+                        <button
+                          type="button"
+                          className={cx(styles['dishButton'])}
+                          data-dish={product.id}
+                          aria-expanded={wide ? open : undefined}
+                          onClick={() => openDish(product, category)}
+                        >
+                          {line.photo ? (
+                            canResizePhoto(line.photo, API_BASE_URL) ? (
+                              // FEAT-038: resized and in AVIF (a few KiB) instead of the original
+                              // photo (up to 176 KiB for a 52 px thumbnail).
+                              <Image
+                                src={line.photo}
+                                alt=""
+                                width={52}
+                                height={52}
+                                className={cx(styles['thumb'])}
+                              />
                             ) : (
-                              <span className={cx(styles['thumb'], styles['thumbNone'])}>
-                                <Icon name="utensils" size={20} />
-                              </span>
-                            )}
-                            <span className={cx(styles['dishText'])}>
-                              <span className={cx(styles['dishName'])}>
-                                {line.name}
-                                {open && <VisuallyHidden>, ouvert</VisuallyHidden>}
-                              </span>
-                              <span className={cx(styles['dishMeta'])}>{line.meta}</span>
+                              <img src={line.photo} alt="" className={cx(styles['thumb'])} />
+                            )
+                          ) : (
+                            <span className={cx(styles['thumb'], styles['thumbNone'])}>
+                              <Icon name="utensils" size={20} />
                             </span>
-                            {line.hidden && <Badge tone="neutral">Masqué</Badge>}
-                          </button>
-                          <Switch
-                            className={cx(
-                              styles['availability'],
-                              !product.isAvailable && styles['soldOut'],
-                            )}
-                            label={line.availability}
-                            tone="success"
-                            aria-label={`Disponible — ${product.name}`}
-                            checked={product.isAvailable}
-                            onChange={() => void toggleAvailability(product)}
-                          />
-                        </li>
-                      );
-                    })}
-                  </ul>
-                )}
+                          )}
+                          <span className={cx(styles['dishText'])}>
+                            <span className={cx(styles['dishName'])}>
+                              {line.name}
+                              {open && <VisuallyHidden>, ouvert</VisuallyHidden>}
+                            </span>
+                            <span className={cx(styles['dishMeta'])}>{line.meta}</span>
+                          </span>
+                          {line.hidden && <Badge tone="neutral">Masqué</Badge>}
+                        </button>
+                        <Switch
+                          className={cx(
+                            styles['availability'],
+                            !product.isAvailable && styles['soldOut'],
+                          )}
+                          label={line.availability}
+                          tone="success"
+                          aria-label={`Disponible — ${product.name}`}
+                          checked={product.isAvailable}
+                          onChange={() => void toggleAvailability(product)}
+                        />
+                      </li>
+                    );
+                  })}
+                </ul>
               </section>
             ))}
           </div>
@@ -416,7 +439,7 @@ export default function MenuPage() {
               key={`dish-panel-${panel.instance}`}
               product={panelProduct}
               categoryId={panel.categoryId}
-              categories={categories}
+              categories={choices}
               currency={currency}
               wide={wide}
               notice={notice}
@@ -429,11 +452,11 @@ export default function MenuPage() {
         </div>
       )}
 
-      <CategoryFormModal
-        open={categoryModal.open}
-        category={categoryModal.category}
-        onClose={() => setCategoryModal({ open: false, category: null })}
-        onSubmit={submitCategory}
+      <SectionCategoryModal
+        section={toPlace}
+        categories={choices}
+        onClose={() => setToPlace(null)}
+        onSubmit={placeSection}
       />
     </Stack>
   );

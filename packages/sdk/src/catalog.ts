@@ -53,6 +53,9 @@ export interface MenuCategoryWithProducts {
   readonly name: string;
   readonly description: string | null;
   readonly imageUrl: string | null;
+  /** FEAT-052: its category in DJAFAT's list and that category's icon; null for a name of the restaurant's own. */
+  readonly kind: string | null;
+  readonly icon: string | null;
   readonly sortOrder: number;
   readonly products: readonly ProductSummary[];
 }
@@ -83,6 +86,8 @@ export interface ProductDetail extends ProductSummary {
 export interface ListRestaurantsParams {
   readonly cityId?: string;
   readonly categoryId?: string;
+  /** FEAT-052: the restaurants with dishes in this category (a `CategoryOption.kind`). */
+  readonly kind?: string;
   readonly search?: string;
   readonly openNow?: boolean;
   readonly sort?: 'recommended' | 'rating' | 'delivery_time' | 'name';
@@ -92,6 +97,9 @@ export interface ListRestaurantsParams {
 
 export interface CategoryOption {
   readonly name: string;
+  /** FEAT-052: its key in DJAFAT's list and its icon; null for a name of a restaurant's own. */
+  readonly kind: string | null;
+  readonly icon: string | null;
   readonly restaurantCount: number;
 }
 
@@ -102,6 +110,7 @@ export function createCatalogClient(http: ApiHttp) {
         query: {
           ...(params.cityId !== undefined ? { cityId: params.cityId } : {}),
           ...(params.categoryId !== undefined ? { categoryId: params.categoryId } : {}),
+          ...(params.kind !== undefined ? { kind: params.kind } : {}),
           ...(params.search !== undefined ? { search: params.search } : {}),
           ...(params.openNow !== undefined ? { openNow: String(params.openNow) } : {}),
           ...(params.sort !== undefined ? { sort: params.sort } : {}),

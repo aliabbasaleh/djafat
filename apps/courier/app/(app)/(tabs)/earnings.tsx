@@ -4,6 +4,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { tokens } from '@djafat/tokens';
 import type { CourierCashStatus, CourierEarnings, CourierPayout } from '@djafat/sdk';
 import { ApiClientError } from '@djafat/sdk';
+import { Columns } from '../../../components/Page';
 import { Screen } from '../../../components/Screen';
 import { BigButton } from '../../../components/BigButton';
 import { Badge } from '../../../components/Badge';
@@ -45,6 +46,9 @@ const PAYOUT_STATUS: Record<
  * FEAT-033 (SPEC-033-06 R1-R3): two tiles (today, this week), and the balance
  * line by line with what each amount means — the cash to hand over explained,
  * never a bare « − 30 000 FCFA ».
+ *
+ * FEAT-052 (SPEC-052-05 R3): with enough room, the balance at the left; the cash, the Mobile Money
+ * number and the payouts beside it.
  */
 export default function EarningsScreen() {
   const { signOut } = useAuth();
@@ -117,94 +121,101 @@ export default function EarningsScreen() {
       )}
 
       {state === 'ready' && view && (
-        <>
-          <View style={styles.tiles}>
-            {view.tiles.map((tile) => (
-              <StatTile
-                key={tile.label}
-                label={tile.label}
-                value={tile.amount}
-                sub={tile.note ? `${tile.count} · ${tile.note}` : tile.count}
-                a11y={tile.note ? `${tile.a11y}, ${tile.note}` : tile.a11y}
-              />
-            ))}
-          </View>
-
-          <View style={styles.card}>
-            <Text style={styles.cardTitle} accessibilityRole="header">
-              Mon solde
-            </Text>
-            {view.balance.map((line) => {
-              const total = line.label === 'À recevoir';
-              return (
-                <View key={line.label} style={[styles.line, total && styles.total]}>
-                  <View style={styles.row}>
-                    <Text style={total ? styles.labelStrong : styles.label}>{line.label}</Text>
-                    <Text style={total ? styles.net : styles.value}>{line.amount}</Text>
-                  </View>
-                  <Text style={styles.explanation}>{line.explanation}</Text>
-                </View>
-              );
-            })}
-            {view.cashFirst ? (
-              <View style={styles.cashFirst}>
-                <IconText icon="hand-coins" color={tokens.color.state.warning} strong>
-                  {view.cashFirst}
-                </IconText>
-              </View>
-            ) : null}
-            {view.withdrawal?.kind === 'pending' ? (
-              <Badge tone="info" icon="hourglass" label={view.withdrawal.text} />
-            ) : null}
-            {view.withdrawal?.kind === 'button' ? (
-              <>
-                <BigButton
-                  label={view.withdrawal.label}
-                  onPress={() => void withdraw()}
-                  loading={busy}
-                  disabled={!view.withdrawal.enabled}
-                />
-                <Text style={styles.note}>{view.withdrawal.note}</Text>
-              </>
-            ) : null}
-            {message && (
-              <Text style={styles.note} accessibilityLiveRegion="polite" aria-live="polite">
-                {message}
-              </Text>
-            )}
-          </View>
-
-          {cashCard ? <CashCard card={cashCard} /> : null}
-
-          {/* FEAT-022 (SPEC-022-07 R6): where the earnings go, and a new number for DJAFAT. */}
-          <MobileMoneyCard />
-
-          {payouts.length > 0 && (
+        <Columns
+          main={
             <>
-              <Text style={styles.section}>Mes versements</Text>
-              {payouts.map((p) => (
-                <View key={p.id} style={styles.card}>
-                  <View style={styles.row}>
-                    <Text style={styles.labelStrong}>
-                      {p.kind === 'weekly' ? 'Versement du lundi' : 'Retrait'} ·{' '}
-                      {dayLabel(p.sentAt ?? p.requestedAt)}
-                    </Text>
-                    <Badge
-                      tone={PAYOUT_STATUS[p.status].tone}
-                      label={PAYOUT_STATUS[p.status].label}
-                    />
+              <View style={styles.tiles}>
+                {view.tiles.map((tile) => (
+                  <StatTile
+                    key={tile.label}
+                    label={tile.label}
+                    value={tile.amount}
+                    sub={tile.note ? `${tile.count} · ${tile.note}` : tile.count}
+                    a11y={tile.note ? `${tile.a11y}, ${tile.note}` : tile.a11y}
+                  />
+                ))}
+              </View>
+
+              <View style={styles.card}>
+                <Text style={styles.cardTitle} accessibilityRole="header">
+                  Mon solde
+                </Text>
+                {view.balance.map((line) => {
+                  const total = line.label === 'À recevoir';
+                  return (
+                    <View key={line.label} style={[styles.line, total && styles.total]}>
+                      <View style={styles.row}>
+                        <Text style={total ? styles.labelStrong : styles.label}>{line.label}</Text>
+                        <Text style={total ? styles.net : styles.value}>{line.amount}</Text>
+                      </View>
+                      <Text style={styles.explanation}>{line.explanation}</Text>
+                    </View>
+                  );
+                })}
+                {view.cashFirst ? (
+                  <View style={styles.cashFirst}>
+                    <IconText icon="hand-coins" color={tokens.color.state.warning} strong>
+                      {view.cashFirst}
+                    </IconText>
                   </View>
-                  <Text style={styles.label}>
-                    {p.received
-                      ? `Reçu : ${formatMoney(p.received)}`
-                      : `Montant : ${formatMoney(p.requested)}`}
-                    {p.transactionRef ? ` · transaction ${p.transactionRef}` : ''}
+                ) : null}
+                {view.withdrawal?.kind === 'pending' ? (
+                  <Badge tone="info" icon="hourglass" label={view.withdrawal.text} />
+                ) : null}
+                {view.withdrawal?.kind === 'button' ? (
+                  <>
+                    <BigButton
+                      label={view.withdrawal.label}
+                      onPress={() => void withdraw()}
+                      loading={busy}
+                      disabled={!view.withdrawal.enabled}
+                    />
+                    <Text style={styles.note}>{view.withdrawal.note}</Text>
+                  </>
+                ) : null}
+                {message && (
+                  <Text style={styles.note} accessibilityLiveRegion="polite" aria-live="polite">
+                    {message}
                   </Text>
-                </View>
-              ))}
+                )}
+              </View>
             </>
-          )}
-        </>
+          }
+          side={
+            <>
+              {cashCard ? <CashCard card={cashCard} /> : null}
+
+              {/* FEAT-022 (SPEC-022-07 R6): where the earnings go, and a new number for DJAFAT. */}
+              <MobileMoneyCard />
+
+              {payouts.length > 0 && (
+                <>
+                  <Text style={styles.section}>Mes versements</Text>
+                  {payouts.map((p) => (
+                    <View key={p.id} style={styles.card}>
+                      <View style={styles.row}>
+                        <Text style={styles.labelStrong}>
+                          {p.kind === 'weekly' ? 'Versement du lundi' : 'Retrait'} ·{' '}
+                          {dayLabel(p.sentAt ?? p.requestedAt)}
+                        </Text>
+                        <Badge
+                          tone={PAYOUT_STATUS[p.status].tone}
+                          label={PAYOUT_STATUS[p.status].label}
+                        />
+                      </View>
+                      <Text style={styles.label}>
+                        {p.received
+                          ? `Reçu : ${formatMoney(p.received)}`
+                          : `Montant : ${formatMoney(p.requested)}`}
+                        {p.transactionRef ? ` · transaction ${p.transactionRef}` : ''}
+                      </Text>
+                    </View>
+                  ))}
+                </>
+              )}
+            </>
+          }
+        />
       )}
     </Screen>
   );
@@ -219,7 +230,7 @@ const styles = StyleSheet.create({
   },
   title: { fontSize: tokens.type.size.h1, fontWeight: '700', color: tokens.color.text.primary },
   subtle: { fontSize: tokens.type.size.body, color: tokens.color.text.secondary },
-  tiles: { flexDirection: 'row', gap: tokens.space['3'], marginBottom: tokens.space['3'] },
+  tiles: { flexDirection: 'row', gap: tokens.space['3'] },
   cardTitle: { fontSize: 18, fontWeight: '700', color: tokens.color.text.primary },
   line: { gap: 2 },
   explanation: { fontSize: tokens.type.size.label, color: tokens.color.text.muted },
@@ -232,7 +243,6 @@ const styles = StyleSheet.create({
     backgroundColor: tokens.color.bg.surface,
     borderRadius: tokens.radius.lg,
     padding: tokens.space['5'],
-    marginBottom: tokens.space['3'],
     gap: tokens.space['2'],
   },
   row: {
@@ -270,7 +280,6 @@ const styles = StyleSheet.create({
     fontSize: tokens.type.size.h2,
     fontWeight: '700',
     color: tokens.color.text.primary,
-    marginTop: tokens.space['4'],
-    marginBottom: tokens.space['2'],
+    marginTop: tokens.space['2'],
   },
 });

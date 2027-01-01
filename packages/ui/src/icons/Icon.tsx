@@ -1,6 +1,6 @@
 import { createElement } from 'react';
 import { cx } from '../utils/cx.js';
-import { ICON_NODES, type IconName } from './icon-nodes.js';
+import { ICON_NODES, type IconName, type IconNode } from './icon-nodes.js';
 
 export type { IconName } from './icon-nodes.js';
 
@@ -23,7 +23,18 @@ export interface IconProps {
  * drawing, 1.75 px stroke, in the colour of the surrounding text. A plain SVG
  * with no state or hook, so it renders the same on the server and the client.
  */
-export function Icon({ name, size = 20, label, filled = false, className }: IconProps) {
+export function Icon({ name, ...drawing }: IconProps) {
+  return <IconSvg node={ICON_NODES[name]} {...drawing} />;
+}
+
+/** The drawing itself, shared with `CategoryIcon` (FEAT-052): one stroke, one way to be read. */
+export function IconSvg({
+  node,
+  size = 20,
+  label,
+  filled = false,
+  className,
+}: Omit<IconProps, 'name'> & { readonly node: IconNode }) {
   const a11y = label
     ? { role: 'img', 'aria-label': label }
     : { 'aria-hidden': true, focusable: 'false' as const };
@@ -41,9 +52,7 @@ export function Icon({ name, size = 20, label, filled = false, className }: Icon
       className={cx(className)}
       {...a11y}
     >
-      {ICON_NODES[name].map(([tag, attributes], index) =>
-        createElement(tag, { key: index, ...attributes }),
-      )}
+      {node.map(([tag, attributes], index) => createElement(tag, { key: index, ...attributes }))}
     </svg>
   );
 }

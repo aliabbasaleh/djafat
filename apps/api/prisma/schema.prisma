@@ -548,6 +548,29 @@ model Restaurant {
   @@map("restaurants")
 }
 
+/// FEAT-052 (SPEC-052-01): DJAFAT's list of categories, edited by the admins, never deleted.
+model CategoryType {
+  id                String         @id @default(uuid()) @db.Uuid
+  /// Stable: menus and links (`/restaurants?kind=`) point to it; a rename leaves it.
+  key               String         @unique
+  label             String
+  /// Lower-case, accents removed (`placeNameKey`).
+  labelKey          String         @unique @map("label_key")
+  /// A key of `CATEGORY_GROUPS` (@djafat/core).
+  groupKey          String         @map("group_key")
+  /// A key of `CATEGORY_ICON_CHOICES` (@djafat/core).
+  icon              String
+  sortOrder         Int            @default(999) @map("sort_order")
+  /// Offered to the restaurants; hidden, the menus that use it keep it.
+  active            Boolean        @default(true)
+  fromReferenceData Boolean        @default(false) @map("from_reference_data")
+  createdAt         DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt         DateTime       @default(now()) @map("updated_at") @db.Timestamptz(6)
+  sections          MenuCategory[]
+
+  @@map("category_types")
+}
+
 model MenuCategory {
   id           String     @id @default(uuid()) @db.Uuid
   restaurantId String     @map("restaurant_id") @db.Uuid
@@ -555,6 +578,10 @@ model MenuCategory {
   name         String
   description  String?
   imageUrl     String?    @map("image_url")
+  /// FEAT-052: the category of DJAFAT's list; null for a section named before the list. One section per
+  /// restaurant and category (partial unique index, raw SQL in 0047: Prisma has none).
+  kind         String?
+  type         CategoryType? @relation(fields: [kind], references: [key], onDelete: Restrict)
   sortOrder    Int        @default(0) @map("sort_order")
   isActive     Boolean    @default(true) @map("is_active")
   createdAt    DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)

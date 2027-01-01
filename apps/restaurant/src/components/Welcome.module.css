@@ -1,0 +1,67 @@
+/* FEAT-052 (SPEC-052-02): the welcome after « Compte restaurant créé », in the sign-up's card. */
+
+.welcome {
+  display: grid;
+  justify-items: center;
+  gap: calc(var(--djafat-space-3) * 1px);
+  text-align: center;
+}
+.welcome > button {
+  margin-top: calc(var(--djafat-space-2) * 1px);
+}
+.seal {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--djafat-color-brand-soft);
+  color: var(--djafat-color-text-brand);
+}
+.created:focus:not(:focus-visible) {
+  outline: none;
+}
+.greeting {
+  margin: 0;
+  color: var(--djafat-color-text-primary);
+  font-size: calc(var(--djafat-type-size-h1) * 1px);
+  font-weight: 800;
+  line-height: 1.2;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+.steps {
+  display: grid;
+  gap: calc(var(--djafat-space-3) * 1px);
+  width: 100%;
+  margin: calc(var(--djafat-space-2) * 1px) 0 0;
+  padding: calc(var(--djafat-space-4) * 1px);
+  border-radius: calc(var(--djafat-radius-lg) * 1px);
+  background: var(--djafat-color-bg-canvas);
+  list-style: none;
+  text-align: start;
+}
+.step {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr);
+  gap: calc(var(--djafat-space-3) * 1px);
+}
+.number {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--djafat-color-text-primary);
+  color: var(--djafat-color-text-inverse);
+  font-weight: 700;
+}
+.stepBody {
+  display: grid;
+  gap: 2px;
+}
+.stepText {
+  color: var(--djafat-color-text-secondary);
+  font-size: calc(var(--djafat-type-size-label) * 1px);
+}

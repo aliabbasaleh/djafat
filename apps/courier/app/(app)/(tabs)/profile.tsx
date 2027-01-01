@@ -2,6 +2,7 @@ import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { tokens } from '@djafat/tokens';
 import { whatsappNumberText } from '@djafat/sdk';
+import { Columns } from '../../../components/Page';
 import { Screen } from '../../../components/Screen';
 import { Icon } from '../../../components/Icon';
 import { SUPPORT_LINKS } from '../../../lib/api';
@@ -32,76 +33,95 @@ export default function ProfileScreen() {
     <Screen tabbed>
       <Text style={styles.title}>Profil</Text>
 
-      <View style={styles.who}>
-        <View style={styles.avatar} accessibilityElementsHidden importantForAccessibility="no">
-          {letters ? (
-            <Text style={styles.letters}>{letters}</Text>
-          ) : (
-            <Icon name="user-round" color={tokens.color.text.primary} />
-          )}
-        </View>
-        <View style={styles.whoText}>
-          <Text style={styles.name}>{name ?? 'Livreur'}</Text>
-          {user?.phone ? <Text style={styles.sub}>{whatsappNumberText(user.phone)}</Text> : null}
-        </View>
-      </View>
+      <Columns
+        main={
+          <>
+            <View style={styles.who}>
+              <View
+                style={styles.avatar}
+                accessibilityElementsHidden
+                importantForAccessibility="no"
+              >
+                {letters ? (
+                  <Text style={styles.letters}>{letters}</Text>
+                ) : (
+                  <Icon name="user-round" color={tokens.color.text.primary} />
+                )}
+              </View>
+              <View style={styles.whoText}>
+                <Text style={styles.name}>{name ?? 'Livreur'}</Text>
+                {user?.phone ? (
+                  <Text style={styles.sub}>{whatsappNumberText(user.phone)}</Text>
+                ) : null}
+              </View>
+            </View>
 
-      <View style={styles.list}>
-        <Pressable
-          accessibilityRole="button"
-          onPress={() => router.push('/papers')}
-          style={styles.item}
-        >
-          <Icon name="file-text" color={tokens.color.text.secondary} />
-          <Text style={styles.itemText}>Mes papiers</Text>
-          <Icon name="chevron-right" size={20} color={tokens.color.text.secondary} />
-        </Pressable>
-        {vehicle && (
-          <View
-            style={[styles.item, styles.itemNext]}
-            accessible
-            accessibilityLabel={`Véhicule : ${vehicle.label}`}
-          >
-            <Icon name={vehicle.icon} color={tokens.color.text.secondary} />
-            <Text style={styles.itemText}>Véhicule</Text>
-            <Text style={styles.value}>{vehicle.label}</Text>
-          </View>
-        )}
-      </View>
+            <View style={styles.list}>
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => router.push('/papers')}
+                style={styles.item}
+              >
+                <Icon name="file-text" color={tokens.color.text.secondary} />
+                <Text style={styles.itemText}>Mes papiers</Text>
+                <Icon name="chevron-right" size={20} color={tokens.color.text.secondary} />
+              </Pressable>
+              {vehicle && (
+                <View
+                  style={[styles.item, styles.itemNext]}
+                  accessible
+                  accessibilityLabel={`Véhicule : ${vehicle.label}`}
+                >
+                  <Icon name={vehicle.icon} color={tokens.color.text.secondary} />
+                  <Text style={styles.itemText}>Véhicule</Text>
+                  <Text style={styles.value}>{vehicle.label}</Text>
+                </View>
+              )}
+            </View>
+          </>
+        }
+        side={
+          <>
+            {call || whatsapp ? (
+              <View style={styles.list}>
+                {call ? (
+                  <Pressable
+                    accessibilityRole="button"
+                    onPress={() => void Linking.openURL(call)}
+                    style={styles.item}
+                  >
+                    <Icon name="phone" color={tokens.color.text.secondary} />
+                    <Text style={styles.itemText}>Appeler DJAFAT</Text>
+                    <Icon name="chevron-right" size={20} color={tokens.color.text.secondary} />
+                  </Pressable>
+                ) : null}
+                {whatsapp ? (
+                  <Pressable
+                    accessibilityRole="button"
+                    onPress={() => void Linking.openURL(whatsapp)}
+                    style={[styles.item, call ? styles.itemNext : null]}
+                  >
+                    <Icon name="message-circle" color={tokens.color.text.secondary} />
+                    <Text style={styles.itemText}>Écrire à DJAFAT sur WhatsApp</Text>
+                    <Icon name="chevron-right" size={20} color={tokens.color.text.secondary} />
+                  </Pressable>
+                ) : null}
+              </View>
+            ) : null}
 
-      {call || whatsapp ? (
-        <View style={styles.list}>
-          {call ? (
-            <Pressable
-              accessibilityRole="button"
-              onPress={() => void Linking.openURL(call)}
-              style={styles.item}
-            >
-              <Icon name="phone" color={tokens.color.text.secondary} />
-              <Text style={styles.itemText}>Appeler DJAFAT</Text>
-              <Icon name="chevron-right" size={20} color={tokens.color.text.secondary} />
-            </Pressable>
-          ) : null}
-          {whatsapp ? (
-            <Pressable
-              accessibilityRole="button"
-              onPress={() => void Linking.openURL(whatsapp)}
-              style={[styles.item, call ? styles.itemNext : null]}
-            >
-              <Icon name="message-circle" color={tokens.color.text.secondary} />
-              <Text style={styles.itemText}>Écrire à DJAFAT sur WhatsApp</Text>
-              <Icon name="chevron-right" size={20} color={tokens.color.text.secondary} />
-            </Pressable>
-          ) : null}
-        </View>
-      ) : null}
-
-      <View style={styles.list}>
-        <Pressable accessibilityRole="button" onPress={() => void signOut()} style={styles.item}>
-          <Icon name="log-out" color={tokens.color.text.secondary} />
-          <Text style={styles.itemText}>Déconnexion</Text>
-        </Pressable>
-      </View>
+            <View style={styles.list}>
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => void signOut()}
+                style={styles.item}
+              >
+                <Icon name="log-out" color={tokens.color.text.secondary} />
+                <Text style={styles.itemText}>Déconnexion</Text>
+              </Pressable>
+            </View>
+          </>
+        }
+      />
     </Screen>
   );
 }
@@ -118,7 +138,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 14,
     padding: tokens.space['4'],
-    marginBottom: tokens.space['4'],
     borderRadius: tokens.radius.lg,
     borderWidth: 1,
     borderColor: tokens.color.border.default,
@@ -142,7 +161,6 @@ const styles = StyleSheet.create({
     borderColor: tokens.color.border.default,
     borderRadius: tokens.radius.lg,
     overflow: 'hidden',
-    marginBottom: tokens.space['3'],
   },
   item: {
     flexDirection: 'row',

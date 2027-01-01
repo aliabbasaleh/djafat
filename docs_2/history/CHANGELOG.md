@@ -8,6 +8,13 @@ Format: date · what changed · affected areas · verification · newly discover
 
 ---
 
+## 2027-01-01 — Sync S-149: the search by the start of a word is on `main` (0.60.0)
+
+PR #105 is merged (`84908c5`) on all-green checks. `API-03` is resolved, F-08 and B-40 are ticked in the plan. Counts: 53 → 52 open,
+64 → 65 resolved. Not deployed.
+
+---
+
 ## 2027-01-01 — Sync S-148: the search finds a dish from its first letters (0.60.0, our branch)
 
 `API-03` is fixed on `feat/recherche-debut-de-mot`, server and site: « pou » finds « Poulet braisé », accents, apostrophes and « œ » aside.

@@ -1,5 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { ForbiddenException, NotFoundException } from '@nestjs/common';
+import { CreateMenuCategorySchema } from './dto/menu-category.schema';
+import { ListRestaurantsQuerySchema } from './dto/list-restaurants.schema';
 import { MenuCategoriesService } from './menu-categories.service';
 import type { PrismaService } from '../../infra/prisma/prisma.service';
 import type { AuditService } from '../../common/audit/audit.service';
@@ -11,6 +13,7 @@ interface CategoryRow {
   name: string;
   description: string | null;
   imageUrl: string | null;
+  kind?: string | null;
   sortOrder: number;
   isActive: boolean;
 }
@@ -238,5 +241,95 @@ describe('listForManagement (Bloc 10, docs/33 §menu)', () => {
     const { prisma } = managementPrismaStub([]);
     const svc = new MenuCategoriesService(prisma, auditStub(), restaurantsStub(true));
     await expect(svc.listForManagement('r1')).resolves.toEqual([]);
+  });
+});
+
+describe('SPEC-052-01 — a restaurant takes its categories from the list of DJAFAT', () => {
+  const section = (kind: string | null): CategoryRow => ({
+    id: 'c1',
+    restaurantId: 'r1',
+    name: kind === null ? 'Nos braises' : 'Grillades',
+    description: null,
+    imageUrl: null,
+    kind,
+    sortOrder: 30,
+    isActive: true,
+  });
+
+  it('SPEC-052-01-SC03 — only a category of the list is accepted: no name, no web address', () => {
+    expect(CreateMenuCategorySchema.safeParse({ kind: 'pizzas' }).success).toBe(true);
+    for (const body of [
+      {},
+      { name: 'Pizzas' },
+      { kind: 'pizzas', name: 'Nos pizzas' },
+      { kind: '' },
+      { kind: 'https://exemple.td/pizza.png' },
+    ]) {
+      expect(CreateMenuCategorySchema.safeParse(body).success).toBe(false);
+    }
+    expect(ListRestaurantsQuerySchema.safeParse({ kind: 'jus_frais' }).success).toBe(true);
+    expect(ListRestaurantsQuerySchema.safeParse({ kind: 'Jus frais' }).success).toBe(false);
+  });
+
+  it('SPEC-052-01-SC03 — its name is the one of the list: hidden or moved, never renamed', async () => {
+    const categories = [section('grillades')];
+    const svc = new MenuCategoriesService(
+      prismaStub(categories),
+      auditStub(),
+      restaurantsStub(true),
+    );
+
+    await expect(svc.update('owner-1', 'c1', { name: 'Nos braises' }, false)).rejects.toMatchObject(
+      { response: { code: 'CATEGORY_NAME_FIXED' } },
+    );
+    expect(categories[0]?.name).toBe('Grillades');
+    expect((await svc.update('owner-1', 'c1', { isActive: false }, false)).isActive).toBe(false);
+  });
+
+  it('SPEC-052-01-SC03 — a section named before the list keeps its own name, and can change it', async () => {
+    const svc = new MenuCategoriesService(
+      prismaStub([section(null)]),
+      auditStub(),
+      restaurantsStub(true),
+    );
+    expect((await svc.update('owner-1', 'c1', { name: 'Braises' }, false)).name).toBe('Braises');
+  });
+
+  it('SPEC-052-01-SC06 — « Nos braises » becomes « Grillades »: its dishes move, the old section goes', async () => {
+    const categories = [section(null), { ...section('grillades'), id: 'c2' }];
+    const dishes = [
+      { id: 'p1', categoryId: 'c1' },
+      { id: 'p2', categoryId: 'c9' },
+    ];
+    const prisma = prismaStub(categories) as unknown as Record<string, unknown>;
+    Object.assign(prisma['menuCategory'] as object, {
+      findFirst: () => Promise.resolve({ id: 'c2' }),
+      delete: ({ where }: { where: { id: string } }) => {
+        categories.splice(
+          categories.findIndex((c) => c.id === where.id),
+          1,
+        );
+        return Promise.resolve();
+      },
+    });
+    prisma['product'] = {
+      updateMany: (args: { where: { categoryId: string }; data: { categoryId: string } }) => {
+        dishes
+          .filter((d) => d.categoryId === args.where.categoryId)
+          .forEach((d) => Object.assign(d, args.data));
+        return Promise.resolve();
+      },
+    };
+    prisma['$transaction'] = (run: (tx: unknown) => unknown) => run(prisma);
+    const svc = new MenuCategoriesService(
+      prisma as unknown as PrismaService,
+      auditStub(),
+      restaurantsStub(true),
+    );
+
+    const moved = await svc.update('owner-1', 'c1', { kind: 'grillades' }, false);
+    expect(moved).toMatchObject({ id: 'c2', kind: 'grillades' });
+    expect(dishes.map((d) => d.categoryId)).toEqual(['c2', 'c9']);
+    expect(categories.map((c) => c.id)).toEqual(['c2']);
   });
 });

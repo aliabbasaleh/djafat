@@ -1,5 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
-import { Modal, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
+import {
+  Modal,
+  Platform,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+  useWindowDimensions,
+} from 'react-native';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Circle, Svg } from 'react-native-svg';
@@ -9,6 +17,7 @@ import type { IconName } from '@djafat/tokens/icons';
 import { api } from '../lib/api';
 import { useCourierLive } from '../lib/courier-live';
 import { newIdempotencyKey } from '../lib/idempotency';
+import { pageLayout } from '../lib/layout';
 import { useLastPosition } from '../lib/location';
 import { listenForSoundGesture, playOfferAlert } from '../lib/offer-alert';
 import {
@@ -23,6 +32,7 @@ import {
 import { RING_START, ringStep } from '../lib/ring';
 import { BigButton } from './BigButton';
 import { Icon } from './Icon';
+import { Columns, PageContext } from './Page';
 
 /** How long « Offre expirée » stays on screen before the offer gives the screen back. */
 const EXPIRED_SHOWN_MS = 3_000;
@@ -34,7 +44,8 @@ type Answer = 'accept' | 'refuse';
 /**
  * FEAT-033 (SPEC-033-02, SPEC-033-03): the offer, over every screen of the app (FEAT-033-Q25) —
  * it rings and vibrates every 4 s while it waits, and answers « Accepter » / « Refuser ». Mounted
- * once by `app/(app)/_layout.tsx`, beside the screens.
+ * once by `app/(app)/_layout.tsx`, beside the screens. FEAT-052 (SPEC-052-05 R3): with enough room,
+ * the time and the fee at the left, the places and the answers at the right.
  */
 export function OfferLayer() {
   const { offer, now, reload } = useCourierLive();
@@ -149,6 +160,7 @@ function OfferScreen({
   onRefuse: () => void;
 }) {
   const insets = useSafeAreaInsets();
+  const page = pageLayout(useWindowDimensions().width);
   const tone = view.urgent || view.expired ? tokens.color.state.danger : tokens.color.text.primary;
   return (
     <Modal
@@ -163,85 +175,99 @@ function OfferScreen({
         contentContainerStyle={[
           styles.content,
           { paddingTop: insets.top + 20, paddingBottom: insets.bottom + 20 },
+          { paddingHorizontal: page.gutter },
+          page.split && styles.middle,
         ]}
       >
-        <View style={styles.column}>
-          <Text accessibilityRole="header" style={styles.title}>
-            {OFFER_TEXT.title}
-          </Text>
+        <PageContext.Provider value={page}>
+          <View style={[styles.column, page.split && styles.columnWide]}>
+            <Text accessibilityRole="header" style={styles.title}>
+              {OFFER_TEXT.title}
+            </Text>
 
-          <View style={styles.timer}>
-            <TimeRing
-              fraction={view.fraction}
-              color={view.urgent ? tone : tokens.color.brand.primary}
+            <Columns
+              weights={[1, 1]}
+              main={
+                <>
+                  <View style={styles.timer}>
+                    <TimeRing
+                      fraction={view.fraction}
+                      color={view.urgent ? tone : tokens.color.brand.primary}
+                    />
+                    <View style={styles.timerText} accessible accessibilityLabel={view.timeWords}>
+                      <Text style={[styles.countdown, { color: tone }]}>{view.countdown}</Text>
+                    </View>
+                  </View>
+                  {/* Said once, by the countdown's own name above. */}
+                  <Text
+                    style={[styles.timeWords, { color: tone }]}
+                    accessibilityElementsHidden
+                    importantForAccessibility="no-hide-descendants"
+                    aria-hidden
+                  >
+                    {view.timeWords}
+                  </Text>
+
+                  <View style={styles.feeCard} accessible accessibilityLabel={`Gain : ${view.fee}`}>
+                    <Text style={styles.feeLabel}>Gain de la course</Text>
+                    <Text style={styles.fee}>{view.fee}</Text>
+                  </View>
+                </>
+              }
+              side={
+                <>
+                  <View style={styles.card}>
+                    <Place
+                      icon="store"
+                      title={view.restaurant}
+                      detail={view.restaurantAddress}
+                      distance={view.toRestaurant}
+                    />
+                    <View style={styles.divider} />
+                    <Place
+                      icon="map-pin"
+                      label={OFFER_TEXT.deliverTo}
+                      title={view.dropoff}
+                      distance={view.restaurantToCustomer}
+                    />
+                  </View>
+
+                  {view.newCustomer ? (
+                    <View style={styles.warning}>
+                      <Icon name="phone-call" size={20} color={tokens.color.state.warning} />
+                      <Text style={styles.warningText}>{view.newCustomer}</Text>
+                    </View>
+                  ) : null}
+
+                  <View style={styles.actions}>
+                    {view.expired ? (
+                      <Text style={[styles.expired, { color: tone }]}>{OFFER_TEXT.expired}</Text>
+                    ) : (
+                      <BigButton
+                        label={OFFER_TEXT.accept}
+                        onPress={onAccept}
+                        loading={answering === 'accept'}
+                        disabled={answering !== null}
+                      />
+                    )}
+                    <BigButton
+                      label={OFFER_TEXT.refuse}
+                      variant="secondary"
+                      onPress={onRefuse}
+                      loading={answering === 'refuse'}
+                      disabled={answering !== null || view.expired}
+                    />
+                    {notice ? (
+                      <Text style={styles.failure} accessibilityRole="alert" aria-live="assertive">
+                        {notice}
+                      </Text>
+                    ) : null}
+                  </View>
+                </>
+              }
             />
-            <View style={styles.timerText} accessible accessibilityLabel={view.timeWords}>
-              <Text style={[styles.countdown, { color: tone }]}>{view.countdown}</Text>
-            </View>
           </View>
-          {/* Said once, by the countdown's own name above. */}
-          <Text
-            style={[styles.timeWords, { color: tone }]}
-            accessibilityElementsHidden
-            importantForAccessibility="no-hide-descendants"
-            aria-hidden
-          >
-            {view.timeWords}
-          </Text>
-
-          <View style={styles.feeCard} accessible accessibilityLabel={`Gain : ${view.fee}`}>
-            <Text style={styles.feeLabel}>Gain de la course</Text>
-            <Text style={styles.fee}>{view.fee}</Text>
-          </View>
-
-          <View style={styles.card}>
-            <Place
-              icon="store"
-              title={view.restaurant}
-              detail={view.restaurantAddress}
-              distance={view.toRestaurant}
-            />
-            <View style={styles.divider} />
-            <Place
-              icon="map-pin"
-              label={OFFER_TEXT.deliverTo}
-              title={view.dropoff}
-              distance={view.restaurantToCustomer}
-            />
-          </View>
-
-          {view.newCustomer ? (
-            <View style={styles.warning}>
-              <Icon name="phone-call" size={20} color={tokens.color.state.warning} />
-              <Text style={styles.warningText}>{view.newCustomer}</Text>
-            </View>
-          ) : null}
-
-          <View style={styles.actions}>
-            {view.expired ? (
-              <Text style={[styles.expired, { color: tone }]}>{OFFER_TEXT.expired}</Text>
-            ) : (
-              <BigButton
-                label={OFFER_TEXT.accept}
-                onPress={onAccept}
-                loading={answering === 'accept'}
-                disabled={answering !== null}
-              />
-            )}
-            <BigButton
-              label={OFFER_TEXT.refuse}
-              variant="secondary"
-              onPress={onRefuse}
-              loading={answering === 'refuse'}
-              disabled={answering !== null || view.expired}
-            />
-            {notice ? (
-              <Text style={styles.failure} accessibilityRole="alert" aria-live="assertive">
-                {notice}
-              </Text>
-            ) : null}
-          </View>
-        </View>
+        </PageContext.Provider>
       </ScrollView>
     </Modal>
   );
@@ -317,13 +343,15 @@ function TimeRing({ fraction, color }: { fraction: number; color: string }) {
 
 const styles = StyleSheet.create({
   page: { flex: 1, backgroundColor: tokens.color.bg.canvas },
-  content: { flexGrow: 1, paddingHorizontal: tokens.space['4'] },
+  content: { flexGrow: 1 },
+  middle: { justifyContent: 'center' },
   column: {
     width: '100%',
     maxWidth: 480,
     alignSelf: 'center',
     gap: tokens.space['3'],
   },
+  columnWide: { maxWidth: 960, gap: tokens.space['6'] },
   title: {
     fontSize: tokens.type.size.h1,
     fontWeight: '800',

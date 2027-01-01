@@ -57,6 +57,8 @@ const GROUPS: ReadonlyArray<{ readonly title?: string; readonly items: readonly 
   {
     title: 'Réglages',
     items: [
+      // FEAT-052 (SPEC-052-01 R6): the list restaurants choose from, admins only (the route's roles).
+      { label: 'Catégories', href: '/admin/categories', icon: 'tag' },
       // FEAT-022 (SPEC-022-09 R3, R4): the neighbourhood list, admins only.
       { label: 'Quartiers', href: '/admin/neighbourhoods', icon: 'map-pinned' },
       // FEAT-047 (SPEC-047-03 R1): the whole team — support for its sessions only (the second factor

@@ -32,6 +32,8 @@ const category = (
   name,
   description: null,
   imageUrl: null,
+  kind: null,
+  icon: null,
   sortOrder: 0,
   products,
 });

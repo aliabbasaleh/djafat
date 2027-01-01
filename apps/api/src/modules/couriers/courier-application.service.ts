@@ -46,6 +46,7 @@ import {
 } from '../../common/onboarding/application-changes.repository';
 import { PrismaService } from '../../infra/prisma/prisma.service';
 import { PRIVATE_LINK_SECONDS, PhotoStorage } from '../../infra/storage/photo-storage';
+import { ApplicationNoticesService } from '../auth/application-notices.service';
 import { NeighbourhoodsService } from '../geo/neighbourhoods.service';
 import { UsersService } from '../users/users.service';
 
@@ -164,7 +165,8 @@ const ownApplication = () =>
  * filled and sent by the courier, decided by DJAFAT. Every change to one
  * application holds the same transaction lock, so a photo, a submit and two
  * admins' decisions never interleave (SPEC-022-07 R7). The `admin` module
- * adds the e-mails; this service owns the state.
+ * adds the decisions' e-mails; this service owns the state, and says « dossier reçu » when the
+ * courier sends it (FEAT-052, SPEC-052-03).
  */
 @Injectable()
 export class CourierApplicationService {
@@ -176,6 +178,7 @@ export class CourierApplicationService {
     private readonly users: UsersService,
     private readonly neighbourhoods: NeighbourhoodsService,
     private readonly audit: AuditService,
+    private readonly notices: ApplicationNoticesService,
   ) {}
 
   // ── The courier ────────────────────────────────────────────────────────────
@@ -331,6 +334,7 @@ export class CourierApplicationService {
 
   /** R4: sent only when complete (409 with what is missing); then it waits for DJAFAT. */
   async submit(userId: string): Promise<CourierApplicationView> {
+    const now = new Date();
     await this.prisma.$transaction(async (tx) => {
       const application = await this.lockedRow(tx, userId);
       const status = this.statusOf(application);
@@ -348,7 +352,6 @@ export class CourierApplicationService {
           details: { missing },
         });
       }
-      const now = new Date();
       await tx.courierApplication.update({
         where: { courierUserId: userId },
         data: { status: 'pending_review', submittedAt: now, updatedAt: now },
@@ -364,6 +367,7 @@ export class CourierApplicationService {
         tx,
       );
     });
+    this.notices.received(userId, { type: 'courier' }, now);
     return this.getMine(userId);
   }
 

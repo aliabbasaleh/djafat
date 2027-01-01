@@ -4,6 +4,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { tokens } from '@djafat/tokens';
 import type { CourierDocumentKind } from '@djafat/core';
 import { ApiClientError, pendingChangeOf, type CourierApplication } from '@djafat/sdk';
+import { CardGrid } from '../../components/Page';
 import { Screen } from '../../components/Screen';
 import { BigButton } from '../../components/BigButton';
 import { ContactDjafat } from '../../components/ContactDjafat';
@@ -102,38 +103,42 @@ export default function PapersScreen() {
               {message}
             </Text>
           )}
-          {application.photos.map((p) => {
-            const waiting = pendingChangeOf(application, p.kind);
-            const state = waiting
-              ? 'Nouvelle photo en attente de DJAFAT'
-              : p.uploaded
-                ? 'Validée'
-                : 'Pas de photo';
-            return (
-              <View key={p.kind} style={styles.card}>
-                <Text style={styles.rowTitle}>{PHOTO_LABELS[p.kind]}</Text>
-                {/* FEAT-033 (SPEC-033-07 R2): the state in words, beside a drawn icon. */}
-                <IconText
-                  icon={waiting ? 'hourglass' : p.uploaded ? 'circle-check' : 'circle'}
-                  color={
-                    waiting
-                      ? tokens.color.state.info
-                      : p.uploaded
-                        ? tokens.color.state.success
-                        : tokens.color.text.muted
-                  }
-                >
-                  {state}
-                </IconText>
-                <BigButton
-                  label={`Remplacer : ${PHOTO_LABELS[p.kind]}`}
-                  variant="secondary"
-                  loading={busy === p.kind}
-                  onPress={() => setSheetFor(p.kind)}
-                />
-              </View>
-            );
-          })}
+          <CardGrid>
+            {application.photos.map((p) => {
+              const waiting = pendingChangeOf(application, p.kind);
+              const state = waiting
+                ? 'Nouvelle photo en attente de DJAFAT'
+                : p.uploaded
+                  ? 'Validée'
+                  : 'Pas de photo';
+              return (
+                <View key={p.kind} style={styles.card}>
+                  <Text style={styles.rowTitle}>{PHOTO_LABELS[p.kind]}</Text>
+                  {/* FEAT-033 (SPEC-033-07 R2): the state in words, beside a drawn icon. */}
+                  <IconText
+                    icon={waiting ? 'hourglass' : p.uploaded ? 'circle-check' : 'circle'}
+                    color={
+                      waiting
+                        ? tokens.color.state.info
+                        : p.uploaded
+                          ? tokens.color.state.success
+                          : tokens.color.text.muted
+                    }
+                  >
+                    {state}
+                  </IconText>
+                  <View style={styles.replace}>
+                    <BigButton
+                      label={`Remplacer : ${PHOTO_LABELS[p.kind]}`}
+                      variant="secondary"
+                      loading={busy === p.kind}
+                      onPress={() => setSheetFor(p.kind)}
+                    />
+                  </View>
+                </View>
+              );
+            })}
+          </CardGrid>
         </>
       )}
 
@@ -155,19 +160,25 @@ const styles = StyleSheet.create({
     marginBottom: tokens.space['4'],
   },
   title: { fontSize: tokens.type.size.h1, fontWeight: '700', color: tokens.color.text.primary },
-  subtle: { fontSize: tokens.type.size.body, color: tokens.color.text.secondary },
+  subtle: {
+    fontSize: tokens.type.size.body,
+    color: tokens.color.text.secondary,
+    marginBottom: tokens.space['3'],
+  },
   message: {
     fontSize: tokens.type.size.body,
     color: tokens.color.text.primary,
-    marginVertical: tokens.space['2'],
+    marginBottom: tokens.space['3'],
   },
   card: {
+    flexGrow: 1,
     backgroundColor: tokens.color.bg.surface,
     borderRadius: tokens.radius.lg,
     padding: tokens.space['4'],
-    marginTop: tokens.space['3'],
     gap: tokens.space['2'],
   },
+  // The cards of a line are as tall as the tallest: their buttons stay level.
+  replace: { marginTop: 'auto' },
   rowTitle: {
     fontSize: tokens.type.size.body,
     fontWeight: '700',

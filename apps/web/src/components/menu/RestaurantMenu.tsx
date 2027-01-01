@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { MenuCategoryWithProducts, RestaurantAvailabilityStatus } from '@djafat/sdk';
 import type { MoneyJson } from '@djafat/types';
 import { EmptyState, ProductCard } from '@djafat/ui';
@@ -41,9 +41,12 @@ export interface MenuRestaurant {
 export function RestaurantMenu({
   restaurant,
   menu,
+  icons = {},
 }: {
   readonly restaurant: MenuRestaurant;
   readonly menu: readonly MenuCategoryWithProducts[];
+  /** FEAT-052 (SPEC-052-01 R4): each category's icon by its id, drawn on the server. */
+  readonly icons?: Readonly<Record<string, ReactNode>>;
 }) {
   const categories = useMemo(() => nonEmptyCategories(menu), [menu]);
   const [activeId, setActiveId] = useState<string | null>(categories[0]?.id ?? null);
@@ -165,6 +168,7 @@ export function RestaurantMenu({
 
         <MenuNav
           categories={categories}
+          icons={icons}
           activeId={activeId}
           onSelect={select}
           searchOpen={searchOpen}
@@ -203,6 +207,7 @@ export function RestaurantMenu({
                   tabIndex={-1}
                   className={styles['categoryTitle']}
                 >
+                  {icons[category.id]}
                   {category.name}
                 </h2>
                 <ul className={styles['productList']}>

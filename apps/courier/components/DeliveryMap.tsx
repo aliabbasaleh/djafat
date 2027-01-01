@@ -11,8 +11,10 @@ import {
   type MapPointKind,
 } from '../lib/map';
 import { Icon } from './Icon';
+import { usePage } from './Page';
 
-const HEIGHT = 200;
+/** On a phone, room for the stop's card under it; beside the card, a real map (SPEC-052-05 R3). */
+const HEIGHT = { phone: 200, beside: 420 } as const;
 
 /**
  * OpenStreetMap's tile policy asks an app to name itself: a phone sends this; a browser sends its
@@ -34,19 +36,20 @@ const MARKER_ICON: Readonly<Record<MapPointKind, IconName | null>> = {
 export function DeliveryMap({ points }: { points: readonly MapPoint[] }) {
   const [width, setWidth] = useState(0);
   const [shift, setShift] = useState(0);
-  const view = mapView(points, width, HEIGHT, shift);
+  const height = usePage().split ? HEIGHT.beside : HEIGHT.phone;
+  const view = mapView(points, width, height, shift);
 
   return (
     <View style={styles.wrap}>
       <View
-        style={styles.map}
+        style={[styles.map, { height }]}
         onLayout={(event) => setWidth(Math.round(event.nativeEvent.layout.width))}
         accessible
         accessibilityRole="image"
         accessibilityLabel="Carte : restaurant, client et votre position"
       >
         {view
-          ? visibleTiles(view, width, HEIGHT).map((tile) => (
+          ? visibleTiles(view, width, height).map((tile) => (
               <Image
                 key={tile.key}
                 source={{ uri: tile.url, ...(TILE_HEADERS ? { headers: TILE_HEADERS } : {}) }}
@@ -155,7 +158,6 @@ function ZoomButton({
 const styles = StyleSheet.create({
   wrap: { position: 'relative' },
   map: {
-    height: HEIGHT,
     overflow: 'hidden',
     borderRadius: tokens.radius.lg,
     borderWidth: 1,

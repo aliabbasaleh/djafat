@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { FieldValidationError } from '@djafat/core';
 import { COMPLETE_MOTO, courierWorld } from './courier-application-test-support';
 
@@ -84,6 +84,38 @@ describe('SPEC-022-06 — the courier fills and sends the application', () => {
     });
     expect(world.applications.get('u-abakar')?.status).toBe('to_complete');
     expect(world.audits).toEqual([]);
+  });
+
+  it('SPEC-052-03-SC01 — sent: « dossier reçu » to the courier, once, with the sending date', async () => {
+    const world = courierWorld();
+    world.signedUp('u-abakar', { application: COMPLETE_MOTO });
+
+    const sent = await world.service.submit('u-abakar');
+
+    await vi.waitFor(() => expect(world.sentNotices).toHaveLength(1));
+    const [notice] = world.sentNotices;
+    expect(notice).toMatchObject({
+      kind: 'application_received',
+      to: world.users.get('u-abakar')?.email,
+      applicant: { type: 'courier' },
+    });
+    expect(notice?.kind === 'application_received' && notice.at.toISOString()).toBe(
+      sent.submittedAt,
+    );
+  });
+
+  it('SPEC-052-03-SC02 — refused, or a mail server that fails: no e-mail, and the sending stands', async () => {
+    const world = courierWorld();
+    world.signedUp('u-abakar', { application: { ...COMPLETE_MOTO, facePhotoKey: null } });
+    await rejection(world.service.submit('u-abakar'));
+    expect(world.notices.send).not.toHaveBeenCalled();
+
+    world.signedUp('u-haroun', { application: COMPLETE_MOTO });
+    world.notices.send.mockRejectedValueOnce(new Error('smtp down'));
+    await expect(world.service.submit('u-haroun')).resolves.toMatchObject({
+      status: 'pending_review',
+    });
+    expect(world.applications.get('u-haroun')?.status).toBe('pending_review');
   });
 
   // SPEC-022-06-SC03
