@@ -59,7 +59,14 @@ services:
     restart: 'no'
 
   api:
-    build: { context: ../.., dockerfile: infra/docker/api.Dockerfile }
+    build:
+      context: ../..
+      dockerfile: infra/docker/api.Dockerfile
+      # Build provenance read back from GET /v1/health. install.sh exports both;
+      # the defaults keep a manual `docker compose up --build` working.
+      args:
+        GIT_SHA: ${GIT_SHA:-unknown}
+        APP_VERSION: ${APP_VERSION:-0.0.0}
     <<: *api-env
     # FEAT-022 (SPEC-022-04): photos on the server's disk, in a volume the nightly backup copies.
     environment:
