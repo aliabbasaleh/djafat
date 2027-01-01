@@ -1,20 +1,21 @@
-import { supportLinks } from '@djafat/sdk';
+import { Fragment } from 'react';
+import { SUPPORT_EMAIL, callNumbers, supportLinks, whatsappNumberText } from '@djafat/sdk';
 import { Heading, Icon, Stack, Text, cx } from '@djafat/ui';
 import { Alert, Button } from '@/components/ui-client';
 import styles from './page.module.css';
 
 /** FEAT-051 (SPEC-051-02 R1): DJAFAT's numbers, as the site's « Contact » page reads them. */
-const LINKS = supportLinks(
-  {
-    order: process.env['NEXT_PUBLIC_DJAFAT_ORDER_NUMBER'],
-    call: process.env['NEXT_PUBLIC_DJAFAT_CALL_NUMBER'],
-  },
-  'Bonjour DJAFAT, j’ai besoin d’aide pour mon restaurant.',
-);
+const NUMBERS = {
+  order: process.env['NEXT_PUBLIC_DJAFAT_ORDER_NUMBER'],
+  call: process.env['NEXT_PUBLIC_DJAFAT_CALL_NUMBER'],
+};
+const LINKS = supportLinks(NUMBERS, 'Bonjour DJAFAT, j’ai besoin d’aide pour mon restaurant.');
+const PHONES = callNumbers(NUMBERS);
 
 /**
- * Support (FEAT-051, SPEC-051-02 R4, audit FE-22): how a restaurant reaches DJAFAT — WhatsApp and the
- * phone. No ticket form: the API has none (docs/33 §support).
+ * Support (FEAT-051, SPEC-051-02 R4, audit FE-22): how a restaurant reaches DJAFAT — WhatsApp, the
+ * phone and the e-mail. The numbers are also in writing: this console is often open on a computer or
+ * a tablet, which cannot call. No ticket form: the API has none (docs/33 §support).
  */
 export default function SupportPage() {
   const reachable = LINKS.whatsapp !== null || LINKS.call !== null;
@@ -53,10 +54,30 @@ export default function SupportPage() {
         </div>
       ) : (
         <Alert tone="info">
-          Le numéro du support n’est pas encore réglé ici. Contactez votre interlocuteur DJAFAT
-          habituel.
+          Le numéro du support n’est pas encore réglé ici. Écrivez à DJAFAT par e-mail.
         </Alert>
       )}
+      <ul className={cx(styles['details'])} aria-label="Coordonnées de DJAFAT">
+        {LINKS.whatsapp && (
+          <li>
+            WhatsApp&nbsp;: <strong>{whatsappNumberText(NUMBERS.order ?? '')}</strong>
+          </li>
+        )}
+        {PHONES.length > 0 && (
+          <li>
+            Téléphone&nbsp;:{' '}
+            {PHONES.map((phone, index) => (
+              <Fragment key={phone.href}>
+                {index > 0 && ' ou '}
+                <strong>{phone.text}</strong>
+              </Fragment>
+            ))}
+          </li>
+        )}
+        <li>
+          E-mail&nbsp;: <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>
+        </li>
+      </ul>
       <section aria-labelledby="commande-acceptee">
         <Heading level={2} id="commande-acceptee">
           Un problème avec une commande déjà acceptée

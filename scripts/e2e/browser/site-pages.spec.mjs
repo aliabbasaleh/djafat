@@ -2,6 +2,7 @@
 // measured, on the production build — none wider than the window at the 7 sizes, each showing its title;
 // and an address's instructions really cleared by the server. The customer is this journey's own number
 // (SPEC-045-05 R6); its address, its cancelled order and its cart are made through the existing routes.
+// FEAT-051: the long texts' table of contents and the links between the information pages (F-03).
 // The owner opens the demo restaurant all day first, as the order journeys do, so that the order can be
 // placed at any hour (a session shared with `restaurant-pages`: three codes in a full suite, not four).
 import { randomUUID } from 'node:crypto';
@@ -122,6 +123,41 @@ test('SPEC-045-05-SC01 (FEAT-045-AC09) — pages des visiteurs : rien de plus la
     }
   }
   expect(wider).toEqual([]);
+});
+
+test('SPEC-031-03 R3 — le sommaire des conditions et les liens de « Contact » amènent le titre de l’article sous la barre du site', async ({
+  browser,
+}) => {
+  for (const width of [390, 1366]) {
+    const ctx = await browser.newContext({
+      baseURL: ORIGIN(PORTS.web),
+      viewport: viewport(width),
+    });
+    const page = await ctx.newPage();
+    /** In the window, and not behind the sticky bar. */
+    const shown = async (name) => {
+      const title = page.getByRole('heading', { level: 2, name });
+      await expect(title, `${name} à ${width} px`).toBeInViewport({ ratio: 1 });
+      const onTop = () =>
+        title.evaluate((node) => {
+          const box = node.getBoundingClientRect();
+          return node === document.elementFromPoint(box.left + 4, box.top + 2);
+        });
+      await expect.poll(onTop, `${name} à ${width} px`).toBe(true);
+    };
+
+    await page.goto('/conditions');
+    await page.getByText('Sommaire', { exact: true }).click();
+    const contents = page.getByRole('navigation', { name: 'Sommaire' });
+    await contents.getByRole('link', { name: 'Les remboursements' }).click();
+    await shown(/Les remboursements$/);
+
+    await page.goto('/contact');
+    await page.getByRole('main').getByRole('link', { name: 'Confidentialité' }).click();
+    await expect(page).toHaveURL(/\/confidentialite#droits$/);
+    await shown(/Vos droits$/);
+    await ctx.close();
+  }
 });
 
 test('SPEC-045-05-SC02 (FEAT-045-AC09) — pages d’un client : rien de plus large que l’écran aux 7 tailles, chacune avec son titre', async ({

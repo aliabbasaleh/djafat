@@ -1,7 +1,7 @@
 ---
 feature: FEAT-051
 # prettier-ignore
-specs: [SPEC-051-01@1, SPEC-051-02@1, SPEC-051-03@1, SPEC-051-04@1, SPEC-051-05@1, SPEC-051-06@1, SPEC-051-07@1, SPEC-051-08@1, SPEC-051-09@1, SPEC-051-10@1]
+specs: [SPEC-051-01@1, SPEC-051-02@2, SPEC-051-03@1, SPEC-051-04@1, SPEC-051-05@1, SPEC-051-06@1, SPEC-051-07@1, SPEC-051-08@1, SPEC-051-09@1, SPEC-051-10@1]
 ---
 
 # FEAT-051 — Brief d'exécution
@@ -26,7 +26,7 @@ specs: [SPEC-051-01@1, SPEC-051-02@1, SPEC-051-03@1, SPEC-051-04@1, SPEC-051-05@
 | Scénarios               | Fichiers                                                                                                                                                                |
 | ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | SPEC-051-01-SC01 à SC04 | `apps/courier/lib/collect.spec.ts`                                                                                                                                      |
-| SPEC-051-02-SC01 à SC02 | `packages/sdk/src/support.spec.ts`                                                                                                                                      |
+| SPEC-051-02-SC01 à SC03 | `packages/sdk/src/support.spec.ts`                                                                                                                                      |
 | SPEC-051-03-SC01 à SC10 | `apps/web/src/lib/cart-refusal.spec.ts` (SC01 à SC04), `apps/web/src/app/panier/CartRefusals.spec.tsx` (SC05 à SC10).                                                   |
 | SPEC-051-04-SC01 à SC07 | `apps/restaurant/src/lib/order-news.spec.ts` (SC01 à SC04), `packages/ui/src/navigation/AppShell.spec.tsx` (SC05, SC06), `apps/restaurant/src/lib/ring.spec.ts` (SC07). |
 | SPEC-051-05-SC01 à SC04 | `apps/web/src/components/site/CourierLeftMessage.spec.tsx`                                                                                                              |

@@ -193,7 +193,27 @@ nouvel écran ajoute sa fonction au SDK (`packages/sdk`) : jamais d'appel direct
       restaurant ne la reprenaient jamais. Corrigé pour le site et la console restaurant (la console admin l'avait déjà).
       L'application livreur et l'application client Expo gardent l'ancien code : lu, pas essayé.
 - [ ] **F-03** (P0) Mettre les textes définitifs dans `/conditions`, `/confidentialite`, `/a-propos` et
-      `/contact` (textes provisoires aujourd'hui). Attend A-08.
+      `/contact` (textes provisoires aujourd'hui). Attend A-08. **Brouillons complets écrits le 1er janv. (FEAT-051,
+      0.59.0)**, à la demande de l'utilisateur : généraux, conformes à ce que le service fait aujourd'hui, et marqués
+      « Texte provisoire » jusqu'à l'accord des spécialistes. « Au cas par cas » est écrit là où rien n'est décidé
+      (A-15, A-16). **À fournir ou à vérifier par les spécialistes :**
+      (1) l'identité de l'entreprise : dénomination, siège, RCCM, NIF, horaires de l'équipe (WhatsApp, appels, e-mail et
+      ville sont donnés par l'utilisateur le 1er janv. et déjà écrits dans les pages) ;
+      (2) le rôle d'intermédiaire de DJAFAT, le moment où la vente est conclue, les responsabilités de chacun ;
+      (3) l'annulation et le remboursement : gratuit avant la préparation, remboursement en totalité avant la remise au
+      livreur, délais de remboursement et de réclamation ;
+      (4) le paiement en espèces décidé automatiquement selon l'historique du compte (FEAT-015) ;
+      (5) l'âge minimum, les tribunaux compétents, une version en arabe ;
+      (6) les données : les durées de conservation, l'envoi hors du Tchad (serveur, SMS, WhatsApp, cartes), la
+      déclaration à l'autorité. Références trouvées, à confirmer sur les textes officiels : loi n° 007/PR/2015
+      (données personnelles) et son décret n° 075/PR/2019, loi n° 008/PR/2015 (transactions électroniques), autorité :
+      ANSICE. Aucune n'est citée dans les pages.
+      **Ensuite**, dans `apps/web/src/components/site/InfoPage.tsx` et les deux pages : enlever « Texte provisoire »
+      et changer la date de la version. Les contrats des livreurs et des restaurants restent A-07.
+- [ ] **F-89** (P1, proposée le 1er janv., à confirmer par l'utilisateur) Dire sous « Créer mon compte » et sous le bouton
+      qui confirme une commande que continuer vaut acceptation des conditions et de la page « Confidentialité », avec les
+      deux liens. Aujourd'hui le site client ne le dit nulle part ; les inscriptions du livreur et du restaurant ont déjà
+      leur case. → F-03
 - [x] **F-04** (P1) Finir la vérification du message anglais « Failed to fetch » (audit `FE-15` :
       correction sur `main` depuis la 0.40.0, vérifiée en partie). **Fait (0.52.0, 25 déc., FEAT-045)** :
       `scripts/e2e/browser/network-cut.spec.mjs` coupe le serveur dans le navigateur, dans les quatre applications
@@ -771,6 +791,20 @@ dossier de la feature citée.
       réponse perdue (réseau) et un autre téléphone. Demandé : refuser l'annulation d'un paiement déclaré (409 avec un
       code à lui, que le site dira en français). → F-06
 
+- [ ] **B-105** (P2) `POST /carts/items` ajoute une ligne à chaque demande, même pour un plat déjà dans le panier avec les
+      mêmes choix : « + » trois fois faisait trois lignes de 1. Demandé : augmenter la ligne qui existe (même plat, mêmes
+      options, 99 au plus) et répondre comme aujourd'hui. Le site contourne depuis la 0.59.0 (FEAT-051) : il relit la ligne
+      et change sa quantité (`apps/web/src/lib/site-cart-store.ts`). Restent concernés : l'application client Expo et deux
+      appareils qui ajoutent au même instant.
+- [ ] **B-106** (P1, avant l'ouverture ; audit `AUTH-02` et `DB-01`) Supprimer un compte à la demande, comme le promet la
+      page « Confidentialité ».
+      `UsersService.deleteAndAnonymize` existe (`users.service.ts`) mais **rien ne l'appelle** : ni route, ni console. Elle
+      n'efface que le nom, le téléphone, l'e-mail et le mot de passe : les adresses (repère, numéro du destinataire, note
+      vocale), les appareils reconnus, les sessions, les jetons de notification et les papiers d'un livreur ou d'un
+      restaurant restent. À faire aussi : les durées de conservation écrites en
+      [`06`](06-schema-postgresql.md) §6.13 (notifications 90 jours, journal 2 ans…) n'ont aucune tâche qui les applique dans
+      `apps/worker`. Les durées elles-mêmes : A-08. → F-03
+
 ### 3.6 Pour la connexion (toutes les applications)
 
 - [ ] **B-50** (P2) Le temps d'attente dans les refus « trop de demandes » et « trop de tentatives » (les
@@ -948,6 +982,12 @@ Détails, preuves et correction attendue : [`docs_2/FINDINGS.md`](../docs_2/FIND
       de `restaurant`, `EXPO_PUBLIC_DJAFAT_CALL_NUMBER: ${DJAFAT_CALL_NUMBER:-}` dans ceux de `caddy`, et l'`ARG`
       correspondant dans `infra/deploy/caddy.Dockerfile` (`next.Dockerfile` l'a déjà pour le site). Sans cela, rien ne
       casse : « Appeler DJAFAT » appelle le numéro des commandes.
+- [ ] **B-107** (P1, au prochain déploiement, avec B-104) Mettre les nouveaux numéros de DJAFAT sur le serveur (donnés par
+      l'utilisateur le 1er janv.). Dans `infra/deploy/.env.prod` : `DJAFAT_ORDER_NUMBER=+23567386346` (WhatsApp ; il prend
+      aussi les appels) et `DJAFAT_CALL_NUMBER=+23531341740` (appels), puis `./infra/deploy/install.sh` : les numéros entrent
+      dans les applications à la construction, et `gen-secrets.sh` ne réécrit jamais un `.env.prod` existant. Jusque-là, le
+      site en ligne montre encore le 66 86 89 73 et le 30 10 90 90. Ne pas toucher à `MOBILE_MONEY_WALLETS` : ce sont les
+      numéros marchands, une autre chose.
 
 ## 4. Le reste — ni frontend ni backend
 

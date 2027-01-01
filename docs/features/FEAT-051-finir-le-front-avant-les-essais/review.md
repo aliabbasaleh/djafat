@@ -4,9 +4,9 @@
 
 ## 1. Résultats déterministes
 
-`pnpm verify:fast` sur `6249b15` + modifications non commitées, le 2027-01-01, après la dernière modification : format, specs, hygiene, arch, lint (24 sur 24), typecheck (24 sur 24) et tests unitaires (24 sur 24) passent ; aucun nouvel échec, aucun préexistant.
+`pnpm verify:fast` sur `db6a48f` et les modifications qui suivent, le 2027-01-01, après la dernière modification : format, specs, hygiene, arch, lint (24 sur 24), typecheck (24 sur 24) et tests unitaires (24 sur 24) passent ; aucun nouvel échec, aucun préexistant.
 
-Les 79 essais du navigateur, sur les constructions de production du code final, lancés par groupes sur la base privée : 79 passent, aucun sauté. Le premier passage en avait un en échec, causé par cette feature (constat 1) : corrigé dans le code, l'essai inchangé.
+Les 82 essais du navigateur, sur les constructions de production du code final, lancés par groupes sur une base privée neuve : 82 passent, aucun sauté. Le tout premier passage, avant `db6a48f`, en avait un en échec, causé par cette feature (constat 1) : corrigé dans le code, l'essai inchangé.
 
 Pas lancés : `pnpm check:audit` (rouge sur `main` jusqu'à la PR #99), les essais d'intégration de l'API (aucun fichier du serveur ne change), `verify --full` et gitleaks (avant l'envoi).
 
@@ -17,16 +17,21 @@ deux pages introuvables relues de cette façon.
 
 ## 2. Constats de revue
 
-| #   | Sévérité         | Emplacement                                      | Constat                                                                                                                                                                                                                            |
-| --- | ---------------- | ------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1   | majeur (corrigé) | `packages/ui/src/navigation/AppShell.tsx`        | Sur un téléphone, la cloche prenait la place de la loupe de la console admin, au bord droit (SPEC-047-05 R1). Trouvé par l'essai existant d'`admin-pages.spec.mjs`, resté tel quel : la cloche passe avant la loupe, essai ajouté. |
-| 2   | mineur (corrigé) | `apps/web/src/components/site/OrderBar.tsx`      | Une lecture partie juste avant l'ouverture de la page de la commande pouvait faire répéter « Le livreur est parti » en la quittant ; essai ajouté, qui échoue sans la correction.                                                  |
-| 3   | mineur (corrigé) | `packages/ui/src/navigation/AppShell.module.css` | La cloche coupait le nom du restaurant à 320 et 390 px : il prend deux lignes.                                                                                                                                                     |
-| 4   | note             | `apps/courier/lib/voice-note.ts`                 | La note vocale n'a pas été essayée sur un vrai téléphone. Un iPhone ne lit ni le webm ni l'ogg des navigateurs : l'écran dit alors d'appeler le client.                                                                            |
-| 5   | note             | `infra/deploy/` (B-104)                          | En production, le numéro d'appel n'entre que dans la construction du site : sans B-104, « Appeler DJAFAT » du restaurant et du livreur appelle le numéro des commandes.                                                            |
-| 6   | note             | `apps/admin/src/lib/team-news.ts`                | Un paiement à vérifier, ou un échec, pendant que la console est fermée n'entre pas dans la cloche (B-27, temps réel seulement) : sa note le dit.                                                                                   |
-| 7   | note             | `apps/admin/src/lib/settlements.ts`              | Le montant attendu d'un relevé est relu dans la phrase anglaise du serveur (`Expected net …`) : si elle change, l'écart reste marqué, sans ce montant.                                                                             |
-| 8   | note             | kit, `AdaptiveDialog`                            | Sur un téléphone, le focus sur le premier champ fautif d'un long formulaire cache son étiquette sous le titre ; déjà vrai pour les reçus, laissé au kit.                                                                           |
+| #   | Sévérité         | Emplacement                                      | Constat                                                                                                                                                                                                                                                                    |
+| --- | ---------------- | ------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | majeur (corrigé) | `packages/ui/src/navigation/AppShell.tsx`        | Sur un téléphone, la cloche prenait la place de la loupe de la console admin, au bord droit (SPEC-047-05 R1). Trouvé par l'essai existant d'`admin-pages.spec.mjs`, resté tel quel : la cloche passe avant la loupe, essai ajouté.                                         |
+| 2   | mineur (corrigé) | `apps/web/src/components/site/OrderBar.tsx`      | Une lecture partie juste avant l'ouverture de la page de la commande pouvait faire répéter « Le livreur est parti » en la quittant ; essai ajouté, qui échoue sans la correction.                                                                                          |
+| 3   | mineur (corrigé) | `packages/ui/src/navigation/AppShell.module.css` | La cloche coupait le nom du restaurant à 320 et 390 px : il prend deux lignes.                                                                                                                                                                                             |
+| 4   | note             | `apps/courier/lib/voice-note.ts`                 | La note vocale n'a pas été essayée sur un vrai téléphone. Un iPhone ne lit ni le webm ni l'ogg des navigateurs : l'écran dit alors d'appeler le client.                                                                                                                    |
+| 5   | note             | `infra/deploy/` (B-104)                          | En production, le numéro d'appel n'entre que dans la construction du site : sans B-104, « Appeler DJAFAT » du restaurant et du livreur appelle le numéro des commandes.                                                                                                    |
+| 6   | note             | `apps/admin/src/lib/team-news.ts`                | Un paiement à vérifier, ou un échec, pendant que la console est fermée n'entre pas dans la cloche (B-27, temps réel seulement) : sa note le dit.                                                                                                                           |
+| 7   | note             | `apps/admin/src/lib/settlements.ts`              | Le montant attendu d'un relevé est relu dans la phrase anglaise du serveur (`Expected net …`) : si elle change, l'écart reste marqué, sans ce montant.                                                                                                                     |
+| 8   | note             | kit, `AdaptiveDialog`                            | Sur un téléphone, le focus sur le premier champ fautif d'un long formulaire cache son étiquette sous le titre ; déjà vrai pour les reçus, laissé au kit.                                                                                                                   |
+| 9   | majeur (corrigé) | `apps/web/src/lib/site-cart-store.ts`            | Sur `main` depuis FEAT-041 : pour un client connecté, « + » sur la carte d'un plat faisait une ligne de plus à chaque fois et le compteur restait à 1. Le faux serveur des essais ajoutait à la ligne, le vrai non : il fait maintenant comme le vrai. Au serveur : B-105. |
+| 10  | mineur (corrigé) | `apps/courier/app/(app)/_layout.tsx`             | Sur `main` depuis FEAT-026, dans un navigateur : l'accueil s'affichait à l'adresse de « Gains », et un rafraîchissement ouvrait « Gains ».                                                                                                                                 |
+| 11  | mineur (corrigé) | `apps/web/src/app/confidentialite/page.tsx`      | L'ancien texte disait la position d'un livreur envoyée « pendant ses courses » ; l'application l'envoie tant qu'il est « En ligne ». Le nouveau texte le dit.                                                                                                              |
+| 12  | note             | `UsersService.deleteAndAnonymize` (B-106)        | « Confidentialité » promet la suppression d'un compte à la demande ; rien n'appelle encore cette fonction et elle n'efface pas tout. À faire avant l'ouverture.                                                                                                            |
+| 13  | note             | inscription et commande d'un client (F-89)       | Le site ne dit nulle part que continuer vaut acceptation des conditions ; proposé, en attente de l'utilisateur.                                                                                                                                                            |
 
 Axes couverts :
 
@@ -34,16 +39,21 @@ Axes couverts :
   serveur.
 - **Régressions** : tous les essais du navigateur qui existaient, sur la construction finale ; la sonnerie d'une nouvelle
   commande, la barre des livraisons et son son, la barre « Commande en cours » ne changent pas.
-- **Dépendances** : les règles dans `lib/`, sans React ; rien dans `apps/api`, le worker, Prisma, `packages/core`,
-  `packages/types`, `infra/` ; aucune baseline changée, aucune dépendance ajoutée.
+- **Dépendances** : les règles dans `lib/`, sans React ; rien dans `apps/api`, le worker, Prisma, `packages/core` ni
+  `packages/types` ; dans `infra/`, seuls les deux numéros de DJAFAT écrits par `gen-secrets.sh`, à la demande de l'utilisateur ;
+  aucune baseline changée, aucune dépendance ajoutée.
 - **Sécurité** : le serveur décide de ce que chacun lit. Les cloches ne gardent sur l'appareil que des numéros de commande et, au
   restaurant, les plats : ni nom ni mots du livreur. La finance n'a pas de cloche.
 - **Argent** : le montant à la porte vient du serveur, jamais calculé ; un montant absent n'est jamais dit « payé ». Le net d'un
   relevé est calculé en `bigint`, et la même clé d'idempotence repart après une coupure.
-- **Visuel et accessibilité** : dix-sept captures d'exécution ; des mots et une icône, jamais la couleur seule ; `role="alert"`
+- **Visuel et accessibilité** : dix-neuf captures d'exécution ; des mots et une icône, jamais la couleur seule ; `role="alert"`
   pour une commande annulée ; les cloches ont un nom qui dit le nombre de non lues.
-- **Plan** : F-11, F-21, F-35, F-45 et F-53 cochées « FEAT-051, 0.59.0 », B-104 ajoutée ; 0.59.0 dans `package.json` et le
-  journal.
+- **Textes** : chaque phrase de « Conditions » et de « Confidentialité » relue contre le code (ce que lit un restaurant, quand la
+  position part, ce que regarde la limite des espèces, quand une annulation est gratuite) ; aucune loi citée, aucune identité,
+  aucun délai inventé ; « au cas par cas » là où DJAFAT n'a pas décidé (A-15 à A-17). La valeur juridique n'est pas vérifiée :
+  c'est le travail des spécialistes (F-03, A-08).
+- **Plan** : F-11, F-21, F-35, F-45 et F-53 cochées « FEAT-051, 0.59.0 » ; F-89 proposée, B-104 à B-107 ajoutées ; 0.59.0 dans
+  `package.json` et le journal.
 
 ## 3. Verdict
 

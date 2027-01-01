@@ -1,0 +1,96 @@
+/* The site's information pages: long texts, read on a phone first. */
+.page {
+  padding-block: calc(var(--djafat-space-6) * 1px) calc(var(--djafat-space-10) * 1px);
+}
+
+/* Reached from the table of contents or another page: the title stays visible under the site's bar. */
+.section {
+  scroll-margin-top: calc(var(--djafat-site-header-height, 57px) + var(--djafat-space-4) * 1px);
+}
+.section h3 {
+  margin-top: calc(var(--djafat-space-2) * 1px);
+}
+
+.points {
+  display: grid;
+  gap: calc(var(--djafat-space-2) * 1px);
+  margin: 0;
+  padding-left: calc(var(--djafat-space-5) * 1px);
+  color: var(--djafat-color-text-primary);
+  font-size: calc(var(--djafat-type-size-body) * 1px);
+  line-height: var(--djafat-type-line-height-normal);
+}
+.points li {
+  padding-left: calc(var(--djafat-space-1) * 1px);
+}
+.points li::marker {
+  color: var(--djafat-color-text-brand);
+  font-weight: var(--djafat-type-weight-bold);
+}
+
+.draft {
+  margin: 0;
+  padding: calc(var(--djafat-space-3) * 1px) calc(var(--djafat-space-4) * 1px);
+  border-left: 4px solid var(--djafat-color-brand-primary);
+  background: var(--djafat-color-bg-surface);
+  color: var(--djafat-color-text-primary);
+  font-size: calc(var(--djafat-type-size-small) * 1px);
+  font-weight: var(--djafat-type-weight-semibold);
+  line-height: var(--djafat-type-line-height-normal);
+}
+
+.essentials {
+  padding: calc(var(--djafat-space-4) * 1px);
+  border: 1px solid var(--djafat-color-border-default);
+  border-radius: calc(var(--djafat-radius-lg) * 1px);
+  background: var(--djafat-color-bg-surface);
+}
+
+.contents {
+  border: 1px solid var(--djafat-color-border-default);
+  border-radius: calc(var(--djafat-radius-lg) * 1px);
+  background: var(--djafat-color-bg-surface);
+}
+.contents summary {
+  display: list-item;
+  min-height: calc(var(--djafat-touch-target-primary, 48) * 1px);
+  padding: calc(var(--djafat-space-3) * 1px) calc(var(--djafat-space-4) * 1px);
+  border-radius: calc(var(--djafat-radius-lg) * 1px);
+  color: var(--djafat-color-text-primary);
+  font-weight: var(--djafat-type-weight-semibold);
+  cursor: pointer;
+}
+.contents ol {
+  margin: 0;
+  padding: 0 calc(var(--djafat-space-4) * 1px) calc(var(--djafat-space-3) * 1px)
+    calc(var(--djafat-space-10) * 1px);
+  font-size: calc(var(--djafat-type-size-body) * 1px);
+  line-height: var(--djafat-type-line-height-normal);
+}
+/* A finger's height for each line (44 px with the text's own 22 px). */
+.contents a {
+  display: block;
+  padding-block: 11px;
+}
+@media (min-width: 600px) {
+  .contents ol {
+    columns: 2;
+    column-gap: calc(var(--djafat-space-10) * 1px);
+  }
+  .contents li {
+    break-inside: avoid;
+  }
+  .contents a {
+    padding-block: calc(var(--djafat-space-1) * 1px);
+  }
+}
+
+/* DJAFAT's details: a number or an address never breaks in two; the buttons go one under the other. */
+.oneLine {
+  white-space: nowrap;
+}
+.ways {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--djafat-space-3) * 1px);
+}
