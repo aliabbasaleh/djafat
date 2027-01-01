@@ -8,6 +8,14 @@ Format: date · what changed · affected areas · verification · newly discover
 
 ---
 
+## 2027-01-01 — Sync S-146: the front work that waited for nobody is on `main` (0.59.2)
+
+PR #103 is merged (`ee811dd`) on all-green checks: FEAT-051, the four information pages, one search field, the line about the terms on the
+site and in the customer phone app, DJAFAT's new contact details. Seven findings are resolved (`FE-04`, `FE-20`, `FE-21`, `FE-22`, `FE-25`,
+`FE-26`, `FE-27`); `FE-23` still has to be seen on screen. Counts: 60 → 53 open, 57 → 64 resolved. Not deployed.
+
+---
+
 ## 2027-01-01 — Sync S-145: the customer phone app says what ordering accepts
 
 0.59.2 gives the Expo customer app the line the site already had: creating an account or ordering accepts the terms. Unit-tested,

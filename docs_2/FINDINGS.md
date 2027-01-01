@@ -9,7 +9,8 @@ these IDs instead of repeating the detail.
   their production builds, HTTP scenarios with `curl`, the three web apps in headless Chrome, and
   the hosted CI logs. Environment details: [`TESTING_AND_QUALITY_ASSURANCE.md`](TESTING_AND_QUALITY_ASSURANCE.md) §1.
 - **Vocabulary:** classification and evidence levels are defined in [`README.md`](README.md).
-- **Counts:** 3 Critical · 9 High · 27 Medium · 21 Low = 60 open findings, plus 57 resolved
+- **Counts:** 3 Critical · 9 High · 22 Medium · 19 Low = 53 open findings, plus 64 resolved
+  _(updated 2027-01-01, sync S-146: our PR #103 merged on `main` (`ee811dd`, 0.59.2) — `FE-04`, `FE-20`, `FE-21`, `FE-22`, `FE-25`, `FE-26` and `FE-27` resolved; `FE-23` fixed there too, not yet seen on screen, stays open; counts 60 → 53 open, 57 → 64 resolved)_
   _(updated 2027-01-01, sync S-145: our branch, pull request #103 open; `MOB-01` re-checked for the customer app, which still bundles; counts unchanged)_
   _(updated 2027-01-01, sync S-143: the owner's PR #97 to #102 merged on `main` (`ec14d56`, 0.58.15) — `DLV-03` resolved, its test passes in `main`'s CI; `TEST-20` closed with them; `check:audit` passes again on `main`, `DEP-01` stays open; new `FE-27` (Low), on `main` since 0.34.0, fixed on our branch, open until it merges; counts 60 → 60 open, 56 → 57 resolved)_
   _(updated 2027-01-01, sync S-141: the owner's PR #102 read and run by us — `TEST-20` fixed before it reached `main`; counts unchanged)_
@@ -1557,7 +1558,7 @@ linux/arm64`). The stack started only with MinIO skipped and PostgreSQL forced t
 
 ### FE-04
 
-**Customer web has no order history or profile page** · Partially Completed · Medium · RUN · Status: Open (partly addressed) — only the 404 wording is left _(updated 2027-01-01, sync S-138)_
+**Customer web has no order history or profile page** · Partially Completed · Medium · RUN · Status: Resolved on `main` — PR #103 merged as `ee811dd` (0.59.2) _(updated 2027-01-01, sync S-146)_
 
 - **Where:** `apps/web/src/app` (routes: home, restaurants, restaurant, product, cart, addresses, order detail, login).
 - **Observed:** `/commandes` → the generic 404, whose text speaks of a missing restaurant or dish. `GET /orders/mine` exists and works.
@@ -1965,7 +1966,7 @@ is missing … but required in type 'ManagementOptionGroup'`. Not run by us: the
 
 ### FE-20
 
-**The cart answers in English for a sold-out dish, and never says the restaurant closed** · Broken · Medium · RUN · Status: Open on `main` _(added 2027-01-01, sync S-138)_
+**The cart answers in English for a sold-out dish, and never says the restaurant closed** · Broken · Medium · RUN · Status: Resolved on `main` — PR #103 merged as `ee811dd` (0.59.2) _(added 2027-01-01, sync S-138; updated 2027-01-01, sync S-146)_
 
 - **Where:** `apps/web/src/app/panier/page.tsx`, line 170 (the total's refusal) and line 371 (the order's).
 - **Observed (RUN, our bench):** the restaurant marks a dish of the cart « épuisé »: « Total indisponible — "Frites" is no longer
@@ -1981,7 +1982,7 @@ is missing … but required in type 'ManagementOptionGroup'`. Not run by us: the
 
 ### FE-21
 
-**A cancelled order leaves the restaurant's board without a word or a sound** · Broken · Medium · RUN · Status: Open on `main` _(added 2027-01-01, sync S-138)_
+**A cancelled order leaves the restaurant's board without a word or a sound** · Broken · Medium · RUN · Status: Resolved on `main` — PR #103 merged as `ee811dd` (0.59.2) _(added 2027-01-01, sync S-138; updated 2027-01-01, sync S-146)_
 
 - **Where:** the board of `apps/restaurant`; plan F-21 (its B-30 says the server already sends the events).
 - **Observed (RUN, our bench):** the administrator cancels an accepted order: its card leaves the board 1.8 s later, no message,
@@ -1994,7 +1995,7 @@ is missing … but required in type 'ManagementOptionGroup'`. Not run by us: the
 
 ### FE-22
 
-**« Appelez DJAFAT » without a number: courier app, restaurant Support page** · Needs Improvement · Medium · RUN · Status: Open on `main` _(added 2027-01-01, sync S-138)_
+**« Appelez DJAFAT » without a number: courier app, restaurant Support page** · Needs Improvement · Medium · RUN · Status: Resolved on `main` — PR #103 merged as `ee811dd` (0.59.2) _(added 2027-01-01, sync S-138; updated 2027-01-01, sync S-146)_
 
 - **Where:** signed-in courier app: `lib/steps.ts:123`, `lib/errors.ts:17`, `lib/home.ts:128`, `app/(app)/papers.tsx:87`;
   restaurant console: `app/restaurant/support/page.tsx`.
@@ -2552,7 +2553,7 @@ Last updated: 2026-11-17 (sync S-014)
 
 ### FE-23
 
-**The admin console shows the server's English refusals as they are** · Needs Improvement · Low · CODE · Status: Open on `main` _(added 2027-01-01, sync S-138)_
+**The admin console shows the server's English refusals as they are** · Needs Improvement · Low · CODE · Status: Fix on `main`, PR #103 (`ee811dd`, 0.59.2), not seen on screen _(added 2027-01-01, sync S-138; updated 2027-01-01, sync S-146)_
 
 - **Where:** about twenty places print `err.message`: refunds, payouts, users, couriers, orders, applications, phone order,
   settings, security, events (`apps/admin/src`); on the site, `panier/page.tsx:323`, `DoorPayment.tsx:87`,
@@ -2582,7 +2583,7 @@ Last updated: 2026-11-17 (sync S-014)
 
 ### FE-25
 
-**Signed in, « + » on a dish adds a new cart line each time; its counter stays at 1** · Broken · Medium · RUN · Status: Open on `main` _(added 2027-01-01, sync S-140)_
+**Signed in, « + » on a dish adds a new cart line each time; its counter stays at 1** · Broken · Medium · RUN · Status: Resolved on `main` — PR #103 merged as `ee811dd` (0.59.2) _(added 2027-01-01, sync S-140; updated 2027-01-01, sync S-146)_
 
 - **Where:** `apps/web/src/lib/site-cart-store.ts` (`add`), since FEAT-041 (0.48.0); `POST /carts/items` always creates a line
   (`carts.service.ts`).
@@ -2596,7 +2597,7 @@ Last updated: 2026-11-17 (sync S-014)
 
 ### FE-26
 
-**In a browser, the courier app shows « Accueil » at the address of « Gains »** · Broken · Low · RUN · Status: Open on `main` _(added 2027-01-01, sync S-140)_
+**In a browser, the courier app shows « Accueil » at the address of « Gains »** · Broken · Low · RUN · Status: Resolved on `main` — PR #103 merged as `ee811dd` (0.59.2) _(added 2027-01-01, sync S-140; updated 2027-01-01, sync S-146)_
 
 - **Where:** `apps/courier/app/(app)/_layout.tsx`: expo-router writes the address while the tabs are not on screen yet, and
   takes the first file of the folder, `earnings`.
@@ -2608,7 +2609,7 @@ Last updated: 2026-11-17 (sync S-014)
 
 ### FE-27
 
-**On a small phone, after a network cut, the checkout's button covers the end of the total** · Broken · Low · RUN · Status: Open on `main` _(added 2027-01-01, sync S-143)_
+**On a small phone, after a network cut, the checkout's button covers the end of the total** · Broken · Low · RUN · Status: Resolved on `main` — PR #103 merged as `ee811dd` (0.59.2) _(added 2027-01-01, sync S-143; updated 2027-01-01, sync S-146)_
 
 - **Where:** `apps/web/src/app/panier/Checkout.module.css` (`.orderBar`), since FEAT-028 (0.34.0).
 - **Observed (RUN, production build, Chrome):** when the order cannot leave, the button says « Réessayer l'envoi par Internet »: it

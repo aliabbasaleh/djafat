@@ -10,6 +10,20 @@ One entry per review of new commits against this documentation, newest first. Th
 
 ---
 
+## S-146 — 2027-01-01 — PR #103 merged: FEAT-051 is on `main` (0.59.2)
+
+**Trigger:** the merge, asked by the user; our own work. **Range:** `main` `ec14d56..ee811dd`: our branch `feat/front-avant-essais`, every
+commit read in S-137 to S-145, and the merge, which adds no line of its own. The branch is deleted; the other branches unchanged.
+
+- **Fixed (RUN), resolved on `main`:** [`FE-04`](../FINDINGS.md#fe-04), [`FE-20`](../FINDINGS.md#fe-20), [`FE-21`](../FINDINGS.md#fe-21), [`FE-22`](../FINDINGS.md#fe-22),
+  [`FE-25`](../FINDINGS.md#fe-25), [`FE-26`](../FINDINGS.md#fe-26) and [`FE-27`](../FINDINGS.md#fe-27). Their Verify steps were run on our bench (S-139, S-140,
+  S-143).
+- **Still open:** [`FE-23`](../FINDINGS.md#fe-23), fixed on `main` too, but by unit tests only: the two refusals were not seen on screen. In production,
+  « Appeler DJAFAT » of the restaurant and the courier dials the order number until plan B-104.
+- **Verified (GitHub):** every check of PR #103 on `9a461dd`, Linux and Windows, with the integration and the browser tests.
+- **Not verified:** the live server, not deployed since; a real phone; the legal value of the texts (the user's specialists, F-03).
+- **Counts:** 60 → 53 open, 57 → 64 resolved.
+
 ## S-145 — 2027-01-01 — our own work: the customer phone app says what signing up or ordering accepts (0.59.2)
 
 **Trigger:** our own commit. **Range:** `4af1cd3`, local, on top of `bbe70a0`, the head of our branch `feat/front-avant-essais` and of pull
