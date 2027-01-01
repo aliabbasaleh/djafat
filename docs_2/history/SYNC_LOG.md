@@ -10,6 +10,31 @@ One entry per review of new commits against this documentation, newest first. Th
 
 ---
 
+## S-151 — 2027-01-01 — our own work: FEAT-052 (0.61.0 and 0.61.1, PR #107) and FEAT-053 (0.62.0)
+
+**Trigger:** our own commits. **Range:** `845fc53` and `1bf8e9d` on `origin/feat/inscriptions-et-categories`, on top of S-149; then the
+commit `f110ec2` of `feat/pages-d-information`, on top of them, read before its push. The server part read line by line, the screens through their specs
+and reviews.
+
+- **Merged on 2027-01-02:** PR #107 as `c6eb031`, the same files as `1bf8e9d`, every check green on Linux and Windows. What is
+  marked BRANCH for 0.61.0 below is on `main` since; 0.62.0 is not.
+- **Added (BRANCH), 0.61.0:** DJAFAT's own list of categories (`category_types`, migrations `0046` and `0047`, both only adding;
+  60 rows brought by the reference data); `GET /category-types` (public), `GET/POST/PATCH /admin/category-types` (`admin`,
+  `super_admin`, each write in the audit log, never a delete); `GET /restaurants?kind=`; the e-mail « dossier bien arrivé »; the welcome
+  and pending pages; the courier app at every width. **0.62.0:** the restaurants' and the couriers' own terms and privacy pages in
+  their portal; one layout for the site's five information pages.
+- **Fixed (RUN), on the branch:** a dish could be saved in the section of another restaurant by giving its id; refused now (404), with an
+  integration test. It was on `main` and no finding named it. The `admin-alerts` browser tests no longer fail at night;
+  PR #106 fails on them (409 `PAYMENT_METHOD_UNAVAILABLE`) and should pass once it has `main` after PR #107 (not checked). 0.61.1: the
+  test of the restaurant page's tabs waits for the page to stop gliding before it turns the wheel; no application code.
+- **Changed (BRANCH):** `POST /menu-categories` takes only `{ kind }`, a restaurant no longer creates a category: a console tab open
+  since before the deployment gets a 400 until it is reloaded. The sign-up of a courier or a restaurant no longer opens the site's terms.
+- **Removed (BRANCH):** every field that asked for the web address of a picture; the note « Texte provisoire ». **The legal texts are
+  still not read by a lawyer** (plan F-03, A-08): nothing on the pages says so any more.
+- **At the deployment:** the migrations, then the reference data (plan B-108).
+- **Not verified:** a real phone, tablet or screen reader; a real mail server; `main`'s own checks after the merge, still running when read.
+- **Counts:** unchanged, 52 open, 65 resolved.
+
 ## S-150 — 2027-01-01 — the owner: alerts leave the server, and GitHub watches it from outside (B-02, PR #106)
 
 **Trigger:** the reminder after a fetch. **Range:** the new `origin/fix/b-02-sonde-externe-et-alertes`, two commits by `kcerha`:

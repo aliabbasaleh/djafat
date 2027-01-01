@@ -20,11 +20,14 @@ Design intent: `docs/20-bloc-2-catalog.md`, `docs/29-bloc-8-customer-address-che
   `core/catalog/product-option-validator.ts`.
 - **Management**: routes guarded by `restaurants:write` and `menus:write`; the service then checks
   that the caller belongs to the restaurant concerned (or is staff).
+- **Categories** _(updated 2027-01-01, sync S-151; 0.61.0, PR #107, on `main` `c6eb031`)_: DJAFAT's own list (`category_types`, 60 from the
+  reference data, each with an icon), extended by the admins and never deleted from. A restaurant chooses one for its dish and its
+  section of the menu follows; it creates none. `GET /restaurants?kind=` filters on them.
 - **Restaurant lifecycle**: `draft → pending_review → active ⇄ paused`, `suspended`, `closed`.
 - **Addresses**: per customer; landmark-first (district, street, landmark, instructions,
   recipient phone); optional coordinates; one default enforced by the database.
 
-Tables: `restaurants`, `menu_categories`, `products`, `product_option_groups`, `product_options`,
+Tables: `restaurants`, `menu_categories`, `category_types` (0.61.0), `products`, `product_option_groups`, `product_options`,
 `restaurant_hours`, `restaurant_closures`, `addresses`, `cities`.
 
 ## 2. Features
