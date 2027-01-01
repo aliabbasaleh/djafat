@@ -9,7 +9,7 @@
 | Tests dérivés des specs | fait   | 2027-01-01 | unité, intégration sur un vrai PostgreSQL, navigateur                               |
 | Implémentation          | fait   | 2027-01-01 | l'API et sa base, le SDK, le kit, le site, les deux consoles, l'application livreur |
 | Revue qualité           | fait   | 2027-01-01 | `review.md`                                                                         |
-| PR                      | prêt   | 2027-01-01 | `pr.md` ; rien n'est commité ni envoyé sans l'accord de l'utilisateur               |
+| PR                      | fait   | 2027-01-01 | PR #107, envoyée à la demande de l'utilisateur ; fusion quand tout est vert         |
 
 ## Décisions
 
@@ -32,11 +32,13 @@
 
 Les 92 essais du navigateur, en un seul passage sur une base privée neuve et les constructions de production, comme en CI : 92 passent, aucun sauté. Les écrans du livreur ont été mesurés aussi avec une police aussi large que celle de Linux.
 
+En CI, sur la PR #107 (`845fc53`), 91 essais du navigateur sur 92 passent ; SPEC-041-01-SC01/SC02 échoue : il remontait la page pendant que le défilement vers « Boissons » durait encore (478, 485 puis 503 px dans la trace), et Chrome perd ce geste. 0.61.1 : l'essai attend l'arrêt de la page ; ses attentes ne changent pas. Sur le site local, il passe 30 fois sur 30 ; l'ancien y passait aussi, l'échec dépend de la vitesse de la machine.
+
 Pas lancé : `verify --full` en une seule commande (ses parties l'ont été une à une, `check:pipeline` et `prisma validate` compris) ; un vrai téléphone, une vraie tablette ; un vrai serveur d'e-mail.
 
 ## Reste à faire
 
 - Les essais de l'utilisateur, point par point.
-- Avec son accord : le commit, l'envoi et la PR, puis la fusion quand Linux et Windows sont verts.
+- La fusion de la PR #107 quand Linux et Windows sont verts (accord donné le 2027-01-01).
 - Au déploiement : les migrations, puis les données de référence (B-108).
 - Plus tard : les icônes des catégories dans l'application client Expo (F-90, F-60).

@@ -50,6 +50,8 @@ SPEC-032-05 v2, SPEC-043-04 v5, SPEC-046-01 v4. Au plan : F-90, F-91, B-86, B-10
 
 Les 92 essais du navigateur, en un seul passage sur une base privée neuve et les constructions de production, comme en CI : 92 passent, aucun sauté. Les écrans du livreur ont été mesurés aussi avec une police aussi large que celle de Linux.
 
+En CI, sur la PR #107 (`845fc53`), 91 essais du navigateur sur 92 passent ; SPEC-041-01-SC01/SC02 échoue : il remontait la page pendant que le défilement vers « Boissons » durait encore (478, 485 puis 503 px dans la trace), et Chrome perd ce geste. 0.61.1 : l'essai attend l'arrêt de la page ; ses attentes ne changent pas. Sur le site local, il passe 30 fois sur 30 ; l'ancien y passait aussi, l'échec dépend de la vitesse de la machine.
+
 Pas lancé : `verify --full` en une seule commande (ses parties l'ont été une à une, `check:pipeline` et `prisma validate` compris) ; un vrai téléphone, une vraie tablette ; un vrai serveur d'e-mail.
 
 ## Captures
