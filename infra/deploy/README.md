@@ -252,6 +252,36 @@ _(Ajouté le 18 nov. 2026.)_ Deux scripts, à programmer avec `crontab -e` sur l
   photo citée par la base restaurée est dans l'archive `uploads-*.tar.gz` de la même nuit, et
   échoue sinon ; `backup.sh` écrit « files backup FAILED » si le volume des photos n'est pas monté.
 
+### Vérifier les garde-fous eux-mêmes
+
+_(Ajouté le 1er janv. 2027.)_ `install.sh` et `healthcheck.sh` ont des tests sur bouchons — aucun
+vrai Docker, aucun vrai dépôt, aucun vrai serveur n'est touché — que la CI joue à chaque demande de
+fusion (job « garde-fous du déploiement »). À la main, sur n'importe quelle machine :
+
+```sh
+pnpm test:deploy
+```
+
+Trois choses à savoir avant de s'y fier :
+
+- sur **Windows** (Git Bash), comptez une dizaine de minutes : chaque cas lance plusieurs
+  processus, ce qui y est lent. Ce n'est pas un blocage ;
+- `flock` n'existe pas sous Git Bash, donc le test « deux déploiements simultanés » y est **ignoré**
+  — et un garde-fou ignoré n'est pas un garde-fou vérifié. En CI, `DEPLOY_TESTS_STRICT=1` transforme
+  tout test ignoré en échec, de sorte qu'un runner qui perdrait `flock` ne passerait pas au vert en
+  silence ;
+- `test-restore-check.sh` n'est **pas** dans `pnpm test:deploy` ni en CI, et ce n'est pas un oubli :
+  contrairement aux deux autres il n'est pas hermétique — il appelle un vrai `docker compose`, exige
+  un vrai `.env.prod` et va le chercher dans `infra/deploy/` du dépôt. Il ne se joue donc que sur une
+  machine portant la pile réelle :
+
+  ```sh
+  sh infra/deploy/test/test-restore-check.sh
+  ```
+
+  Le rendre hermétique reste à faire ; d'ici là, le test de restauration n'est vérifié que sur le
+  serveur, et le cas « interruption (SIGTERM) » n'est de toute façon pas vérifiable sous Windows.
+
 ### Photos des dossiers (FEAT-022) sur un serveur déjà installé
 
 _(Ajouté le 23 nov. 2026.)_ Les photos des livreurs et des restaurants sont sur le disque du
