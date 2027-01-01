@@ -341,6 +341,8 @@ Every known task, grouped by roadmap phase. Order of execution and the reasoning
 - **Area:** `apps/api` deliveries, admin · **Priority:** Medium · **Status:** Not started
 - **Why:** [`DLV-02`](../FINDINGS.md#dlv-02), [`DLV-03`](../FINDINGS.md#dlv-03) · **Depends on:** T-214
 - **Test:** locked delivery completed by support; fault-injection on pickup.
+- _(updated 2027-01-01, sync S-140)_ The atomic pickup is written and tested in the owner's PR #101, not merged; the support
+  override is not started.
 
 ### T-312 · Decide and enforce who may create restaurants
 

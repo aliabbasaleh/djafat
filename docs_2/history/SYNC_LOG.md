@@ -10,6 +10,28 @@ One entry per review of new commits against this documentation, newest first. Th
 
 ---
 
+## S-140 — 2027-01-01 — the owner's PR #101: the pickup in one transaction; our 0.59.0 committed, two older front bugs
+
+**Trigger:** the reminder after a fetch, and our own commits. **Range:** `origin/fix/delivery-unblock-and-atomic-pickup`, one commit,
+`6f9463d` by `kcerha`, on top of PR #100; our local branch `feat/front-avant-essais`, `6249b15..b3a4f41` (`60ded52`, documents only;
+`db6a48f`, 0.59.0; `1881eba`, the two bugs; `b3a4f41`, the four pages and the contact details). `main` and the other branches
+unchanged. All of the owner's commit read.
+
+- **Fixed (BRANCH, not merged):** [`DLV-03`](../FINDINGS.md#dlv-03): the status, the customer's code and the event are written
+  together; a cut in the middle of a pickup can be finished. Its three tests on a real PostgreSQL pass in its CI.
+- **Changed (BRANCH):** an order that cannot follow its lost delivery to « cancelled » is written as an error in the log, no longer
+  a hidden debug line. [`DLV-02`](../FINDINGS.md#dlv-02) stays open, on purpose. **Added:** 12 unit tests, 3 integration tests.
+  **Removed:** nothing.
+- **Our own work:** FEAT-051 (0.59.0), described by S-139, is committed. Since then: two bugs already on `main`, found at the start
+  of the user's own testing, new [`FE-25`](../FINDINGS.md#fe-25) and [`FE-26`](../FINDINGS.md#fe-26), fixed on our branch; complete
+  drafts of « Conditions », « Confidentialité », « À propos » and « Contact » (F-03); DJAFAT's new numbers and e-mail.
+- **Seen while writing the texts:** the privacy page promises a deletion on request that the server cannot do yet
+  ([`AUTH-02`](../FINDINGS.md#auth-02), [`DB-01`](../FINDINGS.md#db-01); plan B-106), and the customer's sign-up never asks to accept
+  the terms (plan F-89, for the user to decide).
+- **Not verified:** PR #101 by us (read, not run); the legal value of the texts (the user's specialists); the live server, which
+  keeps the old numbers until plan B-107; a real phone.
+- **Counts:** 58 → 60 open, 56 resolved.
+
 ## S-139 — 2027-01-01 — the owner's PR #100: deployment guards, the version and the commit in `/v1/health`
 
 **Trigger:** the reminder after a fetch. **Range:** `origin/fix/deploy-safety-and-sha`, one commit, `4ba784e` by `kcerha`, on top of

@@ -8,6 +8,15 @@ Format: date · what changed · affected areas · verification · newly discover
 
 ---
 
+## 2027-01-01 — Sync S-140: a pickup that a cut can no longer block, and two older front bugs
+
+The owner's PR #101 writes the pickup, the customer's code and the event together (`DLV-03`, BRANCH; its tests on a real
+PostgreSQL pass in its CI). On our local branch, 0.59.0 is committed: a signed-in customer's « + » raises the dish's line
+instead of adding one (`FE-25`), the courier app opens « Accueil » at its own address (`FE-26`), the four information pages have
+complete drafts for the specialists, and DJAFAT's new numbers and e-mail replace the old ones. Counts 58 → 60 open, 56 resolved.
+
+---
+
 ## 2027-01-01 — Sync S-139: the owner's PR #100, a deployment that stops instead of lying
 
 `install.sh` no longer restarts the old code when the update failed, and the API says which version and commit it runs

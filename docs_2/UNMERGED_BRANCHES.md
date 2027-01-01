@@ -399,6 +399,17 @@ pass over them); `GET /v1/health` gives the version and the commit. RUN by us in
 7 guard tests pass, the seventh is wrong, not the lock ([`TEST-20`](FINDINGS.md#test-20)). Not run: a real deployment.
 To merge after PR #99, before our 0.59.0.
 
+_(added 2027-01-01, sync S-140)_ **`fix/delivery-unblock-and-atomic-pickup`, new (the owner), PR #101** — `6f9463d`, 0.58.14, on top
+of PR #100; every check passes, integration, browser and Windows included. The pickup is one transaction
+([`DLV-03`](FINDINGS.md#dlv-03)); an order that loses its delivery after the pickup, and cannot follow it to « cancelled », is now
+written as an error in the server's log instead of a hidden debug line. What happens to the money stays undecided (A-15 to
+A-17). No route, no migration, nothing for the front to change. Read, not run by us.
+
+_(added 2027-01-01, sync S-140)_ **`feat/front-avant-essais`, ours, local, nothing pushed** — 0.59.0 (FEAT-051), on `main` `6249b15`:
+the front work that waited for nobody, two bugs fixed ([`FE-25`](FINDINGS.md#fe-25), [`FE-26`](FINDINGS.md#fe-26)), the texts of four
+pages, DJAFAT's new contact details. To merge after PR #99, #100 and #101, which edit the same three files
+(`docs/PLAN-DE-SUIVI.md`, `docs/ROADMAP.md`, `package.json`).
+
 _(updated 2026-12-13, sync S-098)_ **`fix/b-02-monitoring-restore`, new (the owner, 2026-12-13), PR #65** — BRANCH, read,
 not run by us: `2eace77` from `f18809e` (6 files, « version 0.42.3 »). Plan B-02: `infra/deploy/healthcheck.sh` (the
 one-shot `migrate` service told apart from the permanent ones, an unreadable disk caught, the photo archive required beside

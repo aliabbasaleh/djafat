@@ -9,7 +9,8 @@ these IDs instead of repeating the detail.
   their production builds, HTTP scenarios with `curl`, the three web apps in headless Chrome, and
   the hosted CI logs. Environment details: [`TESTING_AND_QUALITY_ASSURANCE.md`](TESTING_AND_QUALITY_ASSURANCE.md) §1.
 - **Vocabulary:** classification and evidence levels are defined in [`README.md`](README.md).
-- **Counts:** 3 Critical · 9 High · 27 Medium · 19 Low = 58 open findings, plus 56 resolved
+- **Counts:** 3 Critical · 9 High · 28 Medium · 20 Low = 60 open findings, plus 56 resolved
+  _(updated 2027-01-01, sync S-140: the owner's PR #101 read — it fixes `DLV-03` on its branch, tests on a real PostgreSQL in its CI; FEAT-051 committed on our branch `feat/front-avant-essais`; two older front bugs found while the user started testing, `FE-25` (Medium) and `FE-26` (Low), both on `main`, fixed on our branch, open until it merges; counts 58 → 60 open)_
   _(updated 2027-01-01, sync S-139: the owner's PR #100 read, its deployment guards run by us — new `TEST-20`, Low, on that branch only, not counted; `FE-20` to `FE-23` and the rest of `FE-04` fixed on our branch `feat/front-avant-essais` (FEAT-051, 0.59.0), open until it merges; counts unchanged)_
   _(updated 2027-01-01, sync S-138: eight pull requests of the owner merged on `main` (`6249b15`, 0.58.7) — `WRK-02` resolved, run by us; `TEST-12` closed with PR #61; five new front findings from our check of every portal: `FE-20`, `FE-21` and `FE-22` (Medium), `FE-23` and `FE-24` (Low); `FE-04` partly addressed; counts 54 → 58 open, 55 → 56 resolved)_
   _(updated 2026-12-27, sync S-136: PR #90 merged on `main` (`288f2fa`, 0.56.4) — `FE-19` resolved; counts 55 → 54 open, 54 → 55 resolved)_
@@ -185,6 +186,8 @@ verified.
 | [FE-22](#fe-22)       | « Appelez DJAFAT » without a number: courier app, restaurant Support page                   | Needs Improvement   | Medium   | RUN      |
 | [FE-23](#fe-23)       | The admin console shows the server's English refusals as they are                           | Needs Improvement   | Low      | CODE     |
 | [FE-24](#fe-24)       | The site's home page rarely raises React error #418 and redraws itself                      | Needs Verification  | Low      | RUN      |
+| [FE-25](#fe-25)       | Signed in, « + » on a dish adds a new cart line each time; its counter stays at 1           | Broken              | Medium   | RUN      |
+| [FE-26](#fe-26)       | In a browser, the courier app shows « Accueil » at the address of « Gains »                 | Broken              | Low      | RUN      |
 | [TEST-13](#test-13)   | The browser journey fails between 22:00 and 06:00 N'Djamena: no cash for a new customer     | Broken              | Medium   | RUN      |
 | [TEST-16](#test-16)   | In CI, the home page's long-order browser test loses its re-fetched API answer              | Needs Improvement   | Medium   | RUN      |
 | [API-05](#api-05)     | The API never lets browsers keep a CORS permission: an extra round trip before most calls   | Needs Improvement   | Low      | RUN      |
@@ -1342,6 +1345,8 @@ linux/arm64`). The stack started only with MinIO skipped and PostgreSQL forced t
 - **Where:** `deliveries.service.ts` (`MAX_PROOF_ATTEMPTS = 5`, 4-hour TTL; message says "contact support").
 - **Fix:** staff action to re-issue a code or force-complete, audited and step-up protected.
 - **Verify:** locked delivery can be completed by support.
+- _(updated 2027-01-01, sync S-140)_ PR #101 leaves this open on purpose, and a unit test says so: a courier's retry never
+  replaces nor extends a code that expired or locked. The team's action is still to build (B-60, F-84).
 - _(updated 2026-12-25, sync S-122)_ **Plan, BRANCH (PR #81, not merged):** B-60 raised from P1 to P0 by the CTO review
   of 2026-12-23; the support screen becomes plan F-84 (from the admin order panel: reissue the code or finish the
   delivery), which waits B-60 — until then a procedure (A-19). Code unchanged on `main`.
@@ -1353,6 +1358,12 @@ linux/arm64`). The stack started only with MinIO skipped and PostgreSQL forced t
 - **Where:** `deliveries.service.ts` `doMarkPickedUp` (L666–737): status update, second update, code issue and outbox write are separate statements; the replay branch returns early without issuing a code.
 - **Fix:** one transaction; issue the code if none exists on replay.
 - **Verify:** fault-injection test between the statements.
+- _(updated 2027-01-01, sync S-140)_ **Fix present on the owner's branch `fix/delivery-unblock-and-atomic-pickup` (PR #101, `6f9463d`,
+  0.58.14), BRANCH:** the status, the customer's code and the outbox event are written in one transaction; a retry finishes an
+  interrupted pickup with its real time, and issues a code when none exists. The Verify step exists
+  (`apps/api/test/pickup-atomicity.int.spec.ts`: a code that cannot be written rolls everything back) and passes on a real
+  PostgreSQL in the pull request's CI; not run by us. Open until merged. Left, rare: two retries at the same instant on a
+  delivery without a code can write two codes, since neither locks the row; only the newest works.
 
 ### OPS-03
 
@@ -1493,6 +1504,9 @@ linux/arm64`). The stack started only with MinIO skipped and PostgreSQL forced t
 - **Why it matters:** users cannot set a name; account deletion is a legal and app-store requirement.
 - **Fix:** `PATCH /me`, phone change with re-verification, account deletion.
 - **Verify:** each flow end to end.
+- _(updated 2027-01-01, sync S-140)_ The site's new « Confidentialité » page (a draft, on our branch) tells people that they can ask
+  for the deletion of their data. Nothing on the server does it yet: `deleteAndAnonymize` has no caller and leaves the
+  addresses, the devices and the papers. Plan B-106, before the opening.
 
 ### NOTIF-01
 
@@ -2549,3 +2563,29 @@ Last updated: 2026-11-17 (sync S-014)
   page again, and it looks normal.
 - **Why it matters:** the page is drawn twice, slower on a modest phone; nothing is lost.
 - **Verify:** the cause found, then a few hundred loads without the error.
+
+### FE-25
+
+**Signed in, « + » on a dish adds a new cart line each time; its counter stays at 1** · Broken · Medium · RUN · Status: Open on `main` _(added 2027-01-01, sync S-140)_
+
+- **Where:** `apps/web/src/lib/site-cart-store.ts` (`add`), since FEAT-041 (0.48.0); `POST /carts/items` always creates a line
+  (`carts.service.ts`).
+- **Observed (RUN, production build, signed-in customer):** three touches on « + » make three lines of one; the card still
+  says 1. A visitor's cart, kept in the browser, was right. The total was right in both cases.
+- **Why the tests missed it:** the pretend server in the unit tests added to the existing line; the real one does not.
+- **Fix:** on our branch, the site raises the line that holds the same dish with the same options, up to 99, and the pretend
+  server now does as the real one. On the server: plan B-105 (the Expo customer app, and two devices at once, still meet it).
+- **Verify:** signed in, three touches on « + »: one line of three, the card says 3. Done on our branch by unit and browser
+  tests; open until merged.
+
+### FE-26
+
+**In a browser, the courier app shows « Accueil » at the address of « Gains »** · Broken · Low · RUN · Status: Open on `main` _(added 2027-01-01, sync S-140)_
+
+- **Where:** `apps/courier/app/(app)/_layout.tsx`: expo-router writes the address while the tabs are not on screen yet, and
+  takes the first file of the folder, `earnings`.
+- **Observed (RUN, web build):** after the sign-in the address is `/earnings`; the page reloaded opens « Gains » instead of
+  « Accueil ». The Android app shows no address.
+- **Fix:** on our branch, the tabs are drawn one step after the session check, so the address is written again with them.
+- **Verify:** sign in, read the address, reload: « Accueil » at `/home` both times. Done on our branch by a browser test and a
+  real sign-in; open until merged.
