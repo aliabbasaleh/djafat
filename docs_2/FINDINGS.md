@@ -2567,6 +2567,8 @@ Last updated: 2026-11-17 (sync S-014)
   page again, and it looks normal.
 - **Why it matters:** the page is drawn twice, slower on a modest phone; nothing is lost.
 - **Verify:** the cause found, then a few hundred loads without the error.
+- _(updated 2027-01-01, sync S-142)_ Seen once on `/panier` too, a signed-in customer, in about 50 loads of our branch's production
+  build: not only the home page.
 
 ### FE-25
 

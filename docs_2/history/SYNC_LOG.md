@@ -10,6 +10,19 @@ One entry per review of new commits against this documentation, newest first. Th
 
 ---
 
+## S-142 — 2027-01-01 — our own work: the site says that ordering or creating an account accepts the terms (F-89)
+
+**Trigger:** our own commit. **Range:** our local branch `feat/front-avant-essais`, `21708a8`; nobody else's commit. Nothing pushed.
+
+- **Added:** one line under « Créer mon compte » and « Commander », with the two texts opened in another tab (`TermsNotice`, plan
+  F-89, confirmed by the user); two unit tests, two browser tests. **Removed:** nothing.
+- **Fixed:** on a small phone, what the keyboard reached could stay behind the checkout's fixed bar; possible before, more often
+  with the taller bar. The new browser test fails without the correction.
+- **Seen:** [`FE-24`](../FINDINGS.md#fe-24) once more, on `/panier` this time: it is not only the home page. Cause still not found.
+- **Not verified:** the words (the user's specialists, F-03); a real phone. Not read: the single search field (FEAT-051-Q15),
+  another session's work on the same branch, not committed yet; next sync.
+- **Counts:** unchanged, 60 open, 56 resolved.
+
 ## S-141 — 2027-01-01 — the owner's PR #102: the deployment guards run in CI
 
 **Trigger:** the reminder after a fetch. **Range:** `origin/ci/deploy-guards-on-linux`, one commit, `0ffbf3d` by `kcerha`, on top of

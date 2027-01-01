@@ -8,6 +8,13 @@ Format: date · what changed · affected areas · verification · newly discover
 
 ---
 
+## 2027-01-01 — Sync S-142: ordering or creating an account accepts the terms, and the site says it
+
+On our local branch, one line under « Créer mon compte » and « Commander » says it and opens the two legal texts (plan F-89);
+checked by unit and browser tests. `FE-24` was seen once on the checkout too. Counts unchanged: 60 open, 56 resolved.
+
+---
+
 ## 2027-01-01 — Sync S-141: the deployment guards now run in CI
 
 The owner's PR #102 runs the tests of the deployment scripts on every pull request with code, and corrects the lock's test

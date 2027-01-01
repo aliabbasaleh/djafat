@@ -413,7 +413,7 @@ stack. Nothing for the front to change.
 
 _(added 2027-01-01, sync S-140)_ **`feat/front-avant-essais`, ours, local, nothing pushed** — 0.59.0 (FEAT-051), on `main` `6249b15`:
 the front work that waited for nobody, two bugs fixed ([`FE-25`](FINDINGS.md#fe-25), [`FE-26`](FINDINGS.md#fe-26)), the texts of four
-pages, DJAFAT's new contact details. To merge after PR #99, #100, #101 and #102, which edit the same files
+pages, DJAFAT's new contact details, the line that says what ordering or signing up accepts (F-89). To merge after PR #99, #100, #101 and #102, which edit the same files
 (`docs/PLAN-DE-SUIVI.md`, `docs/ROADMAP.md`, `package.json`).
 
 _(updated 2026-12-13, sync S-098)_ **`fix/b-02-monitoring-restore`, new (the owner, 2026-12-13), PR #65** — BRANCH, read,
