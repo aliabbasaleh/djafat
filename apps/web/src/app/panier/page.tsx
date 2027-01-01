@@ -734,7 +734,7 @@ export default function PanierPage() {
               <small>Total</small>
               <strong>{quote ? formatMoney(quote.total) : '—'}</strong>
             </span>
-            <span className={checkout['orderBarButton']}>
+            <span>
               <Button
                 fullWidth
                 loading={ordering}

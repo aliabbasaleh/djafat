@@ -1,7 +1,7 @@
-# feat: version 0.59.0, ce qui manquait au frontend avant les essais (FEAT-051)
+# feat: version 0.59.1, ce qui manquait au frontend avant les essais (FEAT-051)
 
-<!-- Contenu de PR préparé ; rien n'est envoyé sans l'accord de l'utilisateur. Les synchronisations de `docs_2/` (S-137 à S-142) sont
-sur la branche, dans leurs propres commits. Les PR #99 à #102 passent d'abord. -->
+<!-- Contenu de PR préparé ; rien n'est envoyé sans l'accord de l'utilisateur. Les synchronisations de `docs_2/` (S-137 à S-143) sont
+sur la branche, dans leurs propres commits. Les PR #99 à #102 sont sur `main` (0.58.15). -->
 
 ## Objectif
 
@@ -11,19 +11,21 @@ serveur.**
 
 ## Avant / après
 
-|            | Avant (`main`)                                                                | Après                                                                                                                 |
-| ---------- | ----------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| Livreur    | Ne voit pas l'argent à prendre                                                | Le montant au-dessus du grand bouton, ou « Déjà payé », « Paiement par transfert annoncé », « Montant à vérifier »    |
-| Livreur    | « Appelez DJAFAT », sans numéro                                               | « Appeler DJAFAT » et WhatsApp, là où l'application le dit ; la note vocale du client se lit aussi sur Android        |
-| Site       | Le panier refuse en anglais                                                   | Le plat en cause, avec « Retirer » ; « Restaurant fermé » avant de commander                                          |
-| Site       | Rien quand le livreur part                                                    | « Le livreur est parti avec votre commande », une fois, sur n'importe quelle page                                     |
-| Restaurant | Une commande annulée disparaît                                                | Une barre et un son jusqu'à « Vu » ; une cloche garde les nouvelles du jour ; « Support » donne WhatsApp et l'appel   |
-| Admin      | Des refus en anglais, un relevé d'opérateur sans formulaire                   | Des refus en français ; « Saisir un relevé » dans Finance ; une cloche : livraisons à traiter et paiements à vérifier |
-| Site       | Un client connecté touche « + » : une ligne de plus, le compteur reste à 1    | Le compteur monte, une seule ligne par plat et par choix                                                              |
-| Livreur    | Dans un navigateur, l'accueil à l'adresse de « Gains »                        | Chaque écran à son adresse, gardée après un rafraîchissement                                                          |
-| Site       | « Conditions », « Confidentialité », « À propos », « Contact » : des ébauches | Des textes complets, marqués « Texte provisoire » jusqu'à la relecture des spécialistes (F-03)                        |
-| Site       | Rien ne dit que créer un compte ou commander vaut acceptation des conditions  | Une phrase sous « Créer mon compte » et sous « Commander », avec les deux textes à lire dans un autre onglet (F-89)   |
-| Tous       | WhatsApp 66 86 89 73, appel 30 10 90 90                                       | WhatsApp 67 38 63 46 (il prend aussi les appels), appels 31 34 17 40, djafat235@gmail.com                             |
+|            | Avant (`main`)                                                                      | Après                                                                                                                 |
+| ---------- | ----------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| Livreur    | Ne voit pas l'argent à prendre                                                      | Le montant au-dessus du grand bouton, ou « Déjà payé », « Paiement par transfert annoncé », « Montant à vérifier »    |
+| Livreur    | « Appelez DJAFAT », sans numéro                                                     | « Appeler DJAFAT » et WhatsApp, là où l'application le dit ; la note vocale du client se lit aussi sur Android        |
+| Site       | Le panier refuse en anglais                                                         | Le plat en cause, avec « Retirer » ; « Restaurant fermé » avant de commander                                          |
+| Site       | Rien quand le livreur part                                                          | « Le livreur est parti avec votre commande », une fois, sur n'importe quelle page                                     |
+| Restaurant | Une commande annulée disparaît                                                      | Une barre et un son jusqu'à « Vu » ; une cloche garde les nouvelles du jour ; « Support » donne WhatsApp et l'appel   |
+| Admin      | Des refus en anglais, un relevé d'opérateur sans formulaire                         | Des refus en français ; « Saisir un relevé » dans Finance ; une cloche : livraisons à traiter et paiements à vérifier |
+| Site       | Un client connecté touche « + » : une ligne de plus, le compteur reste à 1          | Le compteur monte, une seule ligne par plat et par choix                                                              |
+| Livreur    | Dans un navigateur, l'accueil à l'adresse de « Gains »                              | Chaque écran à son adresse, gardée après un rafraîchissement                                                          |
+| Site       | « Conditions », « Confidentialité », « À propos », « Contact » : des ébauches       | Des textes complets, marqués « Texte provisoire » jusqu'à la relecture des spécialistes (F-03)                        |
+| Site       | Rien ne dit que créer un compte ou commander vaut acceptation des conditions        | Une phrase sous « Créer mon compte » et sous « Commander », avec les deux textes à lire dans un autre onglet (F-89)   |
+| Site       | Sur un petit téléphone, après une coupure, le texte du bouton cache la fin du total | Le total reste entier, le texte du bouton prend deux lignes                                                           |
+| Site       | Deux recherches, la barre et un grand champ sur l'accueil et la liste               | Une seule, celle de la barre : elle montre le texte cherché, garde « Ouvert maintenant » et le tri, et s'efface       |
+| Tous       | WhatsApp 66 86 89 73, appel 30 10 90 90                                             | WhatsApp 67 38 63 46 (il prend aussi les appels), appels 31 34 17 40, djafat235@gmail.com                             |
 
 ## Pour le propriétaire du backend
 
@@ -43,7 +45,7 @@ serveur.**
 ## Specs et critères couverts
 
 SPEC-051-01 à 11 (`implemented`, SPEC-051-02 en v2) ; les onze critères AC01 à AC11. Au plan : F-11, F-21, F-35, F-45, F-53 et F-89 ; F-03
-a ses brouillons. Les corrections et les textes : SPEC-041-02, SPEC-026-04 et SPEC-031-03, `clarifications.md` Q11 à Q14 et Q16.
+a ses brouillons. Les corrections et les textes : SPEC-041-02, SPEC-026-04, SPEC-028-01 et SPEC-031-03, `clarifications.md` Q11 à Q16. La recherche : SPEC-027-02, SPEC-043-01 et SPEC-043-04.
 
 ## Changements d'architecture
 
@@ -56,11 +58,11 @@ a ses brouillons. Les corrections et les textes : SPEC-041-02, SPEC-026-04 et SP
 
 ## Vérifications exécutées
 
-`pnpm verify:fast` sur `aca6cf1` et les modifications qui suivent, le 2027-01-01, après la dernière modification : format, specs, hygiene, arch, lint (7 sur 7), typecheck (7 sur 7) et tests unitaires (7 sur 7 : le site et ce dont il dépend) passent ; aucun nouvel échec, aucun préexistant.
+`pnpm verify:fast` sur `55571cc` et les modifications qui suivent (0.59.1), le 2027-01-01, après la dernière modification : format, specs, hygiene, arch, lint (24 sur 24), typecheck (24 sur 24) et tests unitaires (24 sur 24) passent ; aucun nouvel échec, aucun préexistant.
 
-Les 84 essais du navigateur, sur les constructions de production du code final, lancés par groupes sur une base privée neuve : 84 passent, aucun sauté. Le tout premier passage, avant `db6a48f`, en avait un en échec, causé par cette feature (constat 1 de `review.md`) : corrigé dans le code, l'essai inchangé.
+Les 84 essais du navigateur, sur les constructions de production de `21708a8`, lancés par groupes sur une base privée neuve : 84 passent, aucun sauté. Après la recherche unique (`55571cc`) et la correction de la barre du panier, les 37 essais du site, dont un nouveau (SPEC-028-01-SC07), relancés sur la construction de l'ensemble : 37 passent. Deux avaient d'abord échoué sur une base qui avait déjà servi ; ils passent sur une base neuve, comme en CI. Le tout premier passage, avant `db6a48f`, en avait un en échec, causé par cette feature (constat 1 de `review.md`) : corrigé dans le code, l'essai inchangé.
 
-Pas lancés : `pnpm check:audit` (rouge sur `main` jusqu'à la PR #99), les essais d'intégration de l'API (aucun fichier du serveur ne change), `verify --full` et gitleaks (avant l'envoi).
+Gitleaks sur chaque commit : rien. Pas lancés ici : `pnpm check:audit` (vert sur `main` depuis la PR #99 ; à lancer une fois `main` fusionné dans la branche), les essais d'intégration de l'API (aucun fichier du serveur ne change) et `verify --full`.
 
 ## Captures
 

@@ -3,7 +3,8 @@
 // and an address's instructions really cleared by the server. The customer is this journey's own number
 // (SPEC-045-05 R6); its address, its cancelled order and its cart are made through the existing routes.
 // FEAT-051: the long texts' table of contents and the links between the information pages (F-03); the line
-// under « Commander » and « Créer mon compte » that leads to the two legal ones (F-89).
+// under « Commander » and « Créer mon compte » that leads to the two legal ones (F-89). FEAT-028: the total in
+// the same bar, whatever the button says.
 // The owner opens the demo restaurant all day first, as the order journeys do, so that the order can be
 // placed at any hour (a session shared with `restaurant-pages`: three codes in a full suite, not four).
 import { randomUUID } from 'node:crypto';
@@ -235,6 +236,44 @@ test('SPEC-051-11-SC03 (FEAT-051-AC11) — sur un téléphone, la phrase se lit 
     expect(await covered(last), `le dernier lien ${at}`).toBe(false);
     await ctx.close();
   }
+});
+
+test('SPEC-028-01-SC07 (FEAT-028-AC02) — réseau coupé sur un petit téléphone : le texte long du bouton ne cache rien du total', async ({
+  browser,
+}) => {
+  const ctx = await signedInContext(browser, 'web', customer, {
+    viewport: { width: 320, height: 568 },
+  });
+  const page = await ctx.newPage();
+  // The order never leaves the phone: nothing is created.
+  await page.route('**/v1/orders', (route) =>
+    route.request().method() === 'POST' ? route.abort('connectionrefused') : route.continue(),
+  );
+  await page.goto('/panier');
+  await page.getByRole('button', { name: 'Commander', exact: true }).click({ timeout: 30_000 });
+  // The page first tries again by itself, a few times.
+  const button = page.getByRole('button', { name: 'Réessayer l’envoi par Internet' });
+  await expect(button).toBeVisible({ timeout: 40_000 });
+  const amount = button.locator('xpath=../..').locator('strong');
+  for (const size of [
+    { width: 320, height: 568 },
+    { width: 360, height: 640 },
+  ]) {
+    const at = `à ${size.width} px`;
+    await page.setViewportSize(size);
+    await expect(button, at).toBeInViewport({ ratio: 1 });
+    await expect(amount, at).toBeInViewport({ ratio: 1 });
+    const text = await amount.evaluate((node) => {
+      const range = document.createRange();
+      range.selectNodeContents(node);
+      const box = range.getBoundingClientRect();
+      const top = document.elementFromPoint(box.right - 2, box.top + box.height / 2);
+      return { right: box.right, lines: range.getClientRects().length, readable: top === node };
+    });
+    expect(text, at).toMatchObject({ lines: 1, readable: true });
+    expect(text.right, at).toBeLessThanOrEqual((await button.boundingBox()).x);
+  }
+  await ctx.close();
 });
 
 test('SPEC-051-11-SC04 (FEAT-051-AC11) — lire les conditions pendant l’inscription : un autre onglet, et ce qui est écrit reste', async ({
