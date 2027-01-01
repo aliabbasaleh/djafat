@@ -480,10 +480,11 @@ const SECTIONS: readonly InfoSection[] = [
 
 /**
  * « Conditions d'utilisation » (FEAT-022-Q05): the page the sign-up boxes of the couriers and the
- * restaurants link to, and the footer's. A complete draft (2027-01-01) that DJAFAT's specialists
- * must approve before the service opens (A-08, F-03): it states only what the service does today and
- * says « au cas par cas » where DJAFAT has not decided yet (A-15, A-16, A-17). The date of
- * acceptance is kept with each courier and restaurant application.
+ * restaurants link to, the line under « Créer mon compte » and « Commander » (`TermsNotice`), and the
+ * footer's. A complete draft (2027-01-01) that DJAFAT's specialists must approve before the service
+ * opens (A-08, F-03): it states only what the service does today and says « au cas par cas » where
+ * DJAFAT has not decided yet (A-15, A-16, A-17). The date of acceptance is kept with each courier and
+ * restaurant application.
  */
 export default function ConditionsPage() {
   return (

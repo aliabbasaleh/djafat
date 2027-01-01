@@ -4,9 +4,9 @@
 
 ## 1. Résultats déterministes
 
-`pnpm verify:fast` sur `db6a48f` et les modifications qui suivent, le 2027-01-01, après la dernière modification : format, specs, hygiene, arch, lint (24 sur 24), typecheck (24 sur 24) et tests unitaires (24 sur 24) passent ; aucun nouvel échec, aucun préexistant.
+`pnpm verify:fast` sur `aca6cf1` et les modifications qui suivent, le 2027-01-01, après la dernière modification : format, specs, hygiene, arch, lint (7 sur 7), typecheck (7 sur 7) et tests unitaires (7 sur 7 : le site et ce dont il dépend) passent ; aucun nouvel échec, aucun préexistant.
 
-Les 82 essais du navigateur, sur les constructions de production du code final, lancés par groupes sur une base privée neuve : 82 passent, aucun sauté. Le tout premier passage, avant `db6a48f`, en avait un en échec, causé par cette feature (constat 1) : corrigé dans le code, l'essai inchangé.
+Les 84 essais du navigateur, sur les constructions de production du code final, lancés par groupes sur une base privée neuve : 84 passent, aucun sauté. Le tout premier passage, avant `db6a48f`, en avait un en échec, causé par cette feature (constat 1 de `review.md`) : corrigé dans le code, l'essai inchangé.
 
 Pas lancés : `pnpm check:audit` (rouge sur `main` jusqu'à la PR #99), les essais d'intégration de l'API (aucun fichier du serveur ne change), `verify --full` et gitleaks (avant l'envoi).
 
@@ -31,7 +31,8 @@ deux pages introuvables relues de cette façon.
 | 10  | mineur (corrigé) | `apps/courier/app/(app)/_layout.tsx`             | Sur `main` depuis FEAT-026, dans un navigateur : l'accueil s'affichait à l'adresse de « Gains », et un rafraîchissement ouvrait « Gains ».                                                                                                                                 |
 | 11  | mineur (corrigé) | `apps/web/src/app/confidentialite/page.tsx`      | L'ancien texte disait la position d'un livreur envoyée « pendant ses courses » ; l'application l'envoie tant qu'il est « En ligne ». Le nouveau texte le dit.                                                                                                              |
 | 12  | note             | `UsersService.deleteAndAnonymize` (B-106)        | « Confidentialité » promet la suppression d'un compte à la demande ; rien n'appelle encore cette fonction et elle n'efface pas tout. À faire avant l'ouverture.                                                                                                            |
-| 13  | note             | inscription et commande d'un client (F-89)       | Le site ne dit nulle part que continuer vaut acceptation des conditions ; proposé, en attente de l'utilisateur.                                                                                                                                                            |
+| 13  | mineur (corrigé) | inscription et commande d'un client (F-89)       | Le site ne disait nulle part que continuer vaut acceptation des conditions. Une phrase le dit sous les deux boutons (SPEC-051-11), confirmée par l'utilisateur.                                                                                                            |
+| 14  | mineur (corrigé) | `apps/web/src/app/panier/Checkout.module.css`    | Sur un petit téléphone, un contrôle atteint au clavier pouvait rester derrière la barre de « Commander » ; déjà possible avant, plus souvent avec la barre plus haute de F-89. Il remonte maintenant au-dessus ; l'essai SPEC-051-11-SC03 échoue sans la correction.       |
 
 Axes couverts :
 
@@ -46,13 +47,13 @@ Axes couverts :
   restaurant, les plats : ni nom ni mots du livreur. La finance n'a pas de cloche.
 - **Argent** : le montant à la porte vient du serveur, jamais calculé ; un montant absent n'est jamais dit « payé ». Le net d'un
   relevé est calculé en `bigint`, et la même clé d'idempotence repart après une coupure.
-- **Visuel et accessibilité** : dix-neuf captures d'exécution ; des mots et une icône, jamais la couleur seule ; `role="alert"`
+- **Visuel et accessibilité** : vingt et une captures d'exécution ; des mots et une icône, jamais la couleur seule ; `role="alert"`
   pour une commande annulée ; les cloches ont un nom qui dit le nombre de non lues.
 - **Textes** : chaque phrase de « Conditions » et de « Confidentialité » relue contre le code (ce que lit un restaurant, quand la
   position part, ce que regarde la limite des espèces, quand une annulation est gratuite) ; aucune loi citée, aucune identité,
   aucun délai inventé ; « au cas par cas » là où DJAFAT n'a pas décidé (A-15 à A-17). La valeur juridique n'est pas vérifiée :
   c'est le travail des spécialistes (F-03, A-08).
-- **Plan** : F-11, F-21, F-35, F-45 et F-53 cochées « FEAT-051, 0.59.0 » ; F-89 proposée, B-104 à B-107 ajoutées ; 0.59.0 dans
+- **Plan** : F-11, F-21, F-35, F-45, F-53 et F-89 cochées « FEAT-051, 0.59.0 » ; B-104 à B-107 ajoutées ; 0.59.0 dans
   `package.json` et le journal.
 
 ## 3. Verdict

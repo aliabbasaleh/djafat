@@ -2,7 +2,8 @@
 // measured, on the production build — none wider than the window at the 7 sizes, each showing its title;
 // and an address's instructions really cleared by the server. The customer is this journey's own number
 // (SPEC-045-05 R6); its address, its cancelled order and its cart are made through the existing routes.
-// FEAT-051: the long texts' table of contents and the links between the information pages (F-03).
+// FEAT-051: the long texts' table of contents and the links between the information pages (F-03); the line
+// under « Commander » and « Créer mon compte » that leads to the two legal ones (F-89).
 // The owner opens the demo restaurant all day first, as the order journeys do, so that the order can be
 // placed at any hour (a session shared with `restaurant-pages`: three codes in a full suite, not four).
 import { randomUUID } from 'node:crypto';
@@ -190,6 +191,73 @@ test('SPEC-045-05-SC02 (FEAT-045-AC09) — pages d’un client : rien de plus la
     }
   }
   expect(wider).toEqual([]);
+});
+
+test('SPEC-051-11-SC03 (FEAT-051-AC11) — sur un téléphone, la phrase se lit avec « Commander » sans défiler ; la barre ne cache ni la fin de la page, ni ce que le clavier atteint', async ({
+  browser,
+}) => {
+  /** Under a finger, at the element's centre and at its lower edge, something else answers. */
+  const covered = (locator) =>
+    locator.evaluate((node) => {
+      const box = node.getBoundingClientRect();
+      return [box.top + box.height / 2, box.bottom - 2].some((y) => {
+        const top = document.elementFromPoint(box.left + box.width / 2, y);
+        return !top || !(node.contains(top) || top.contains(node));
+      });
+    });
+  for (const size of [
+    { width: 320, height: 568 },
+    { width: 390, height: 844 },
+  ]) {
+    const at = `à ${size.width} px`;
+    const ctx = await signedInContext(browser, 'web', customer, { viewport: size });
+    const page = await ctx.newPage();
+    await page.goto('/panier');
+    await expect(page.getByRole('button', { name: 'Commander', exact: true })).toBeInViewport({
+      ratio: 1,
+      timeout: 30_000,
+    });
+    const line = page.getByText(/^En commandant, vous acceptez les/);
+    await expect(line, at).toBeInViewport({ ratio: 1 });
+    expect(await covered(line), `la phrase ${at}`).toBe(false);
+
+    await page.getByRole('button', { name: 'Vider le panier' }).focus();
+    for (const name of ['Changer l’adresse de livraison', 'Espèces à la livraison']) {
+      await page.keyboard.press('Tab');
+      const control = page.locator(':focus');
+      await expect(control, at).toHaveAccessibleName(new RegExp(name));
+      expect(await covered(control), `${name} ${at}`).toBe(false);
+    }
+
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    const last = page.getByRole('contentinfo').getByRole('link').last();
+    await expect(last, at).toBeInViewport({ ratio: 1 });
+    expect(await covered(last), `le dernier lien ${at}`).toBe(false);
+    await ctx.close();
+  }
+});
+
+test('SPEC-051-11-SC04 (FEAT-051-AC11) — lire les conditions pendant l’inscription : un autre onglet, et ce qui est écrit reste', async ({
+  browser,
+}) => {
+  const ctx = await browser.newContext({
+    baseURL: ORIGIN(PORTS.web),
+    viewport: viewport(390),
+  });
+  const page = await ctx.newPage();
+  await page.goto('/compte');
+  await page.getByRole('tab', { name: 'Créer un compte' }).click();
+  const name = page.getByLabel('Nom complet');
+  await name.fill('Hawa Brahim');
+  for (const title of ['Conditions d’utilisation', 'Confidentialité']) {
+    const opened = ctx.waitForEvent('page');
+    await page.getByRole('link', { name: `${title} (nouvel onglet)` }).click();
+    const text = await opened;
+    await expect(text.getByRole('heading', { level: 1, name: title })).toBeVisible();
+    await text.close();
+  }
+  await expect(name).toHaveValue('Hawa Brahim');
+  await ctx.close();
 });
 
 test('SPEC-045-03-SC04 (FEAT-045-AC07) — vider les instructions d’une adresse : le serveur les efface vraiment', async ({

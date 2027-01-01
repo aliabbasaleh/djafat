@@ -143,6 +143,28 @@ describe('SPEC-028-01 — la page de commande', () => {
   });
 });
 
+describe('SPEC-051-11 — accepter les conditions en commandant', () => {
+  it('SPEC-051-11-SC02 — dans la barre de « Commander », juste sous le bouton : la phrase, et les deux textes dans un autre onglet', async () => {
+    await renderCheckout();
+    const button = await screen.findByRole('button', { name: 'Commander' });
+    const line = screen.getByText(/^En commandant, vous acceptez les/);
+    expect(plain(line.textContent)).toBe(
+      'En commandant, vous acceptez les Conditions d’utilisation. À lire aussi : Confidentialité.',
+    );
+    // The same bar, fixed on a phone: whoever sees the button sees the line.
+    expect(line.parentElement).toBe(button.parentElement?.parentElement);
+    expect(button.parentElement?.nextElementSibling).toBe(line);
+    for (const [name, href] of [
+      ['Conditions d’utilisation (nouvel onglet)', '/conditions'],
+      ['Confidentialité (nouvel onglet)', '/confidentialite'],
+    ] as const) {
+      const link = within(line).getByRole('link', { name });
+      expect(link).toHaveAttribute('href', href);
+      expect(link).toHaveAttribute('target', '_blank');
+    }
+  });
+});
+
 describe('SPEC-028-02 — « Commander » et payer', () => {
   it('SPEC-028-02-SC01 — espèces : la commande est créée, payée en espèces, et sa page s’ouvre', async () => {
     const user = userEvent.setup();

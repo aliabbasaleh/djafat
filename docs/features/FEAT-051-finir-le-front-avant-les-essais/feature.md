@@ -13,6 +13,7 @@ liste du dernier compte rendu (tâches du plan et constats de l'audit encore ouv
 - « Do not do a deep test on them, just a small test so that we can know they pass » : des essais légers ;
 - que ce qui attend le propriétaire du backend reste comme c'est ;
 - de pouvoir ensuite essayer lui-même l'application, point par point.
+AC11 vient d'une demande du même jour : « yes, add that line under both buttons », après la question sur l'acceptation des conditions.
 -->
 
 # FEAT-051 — Finir le frontend avant les essais
@@ -56,6 +57,8 @@ Les applications `web`, `restaurant`, `admin`, `courier` (et le message d'erreur
   livreurs.
 - **FEAT-051-AC09** — L'équipe a une cloche, qui dit aussi un paiement à vérifier et ouvre la commande.
 - **FEAT-051-AC10** — Une adresse inconnue du site ne parle plus d'un restaurant.
+- **FEAT-051-AC11** — Sous « Créer mon compte » et sous « Commander », le site dit que continuer vaut acceptation des conditions, et donne
+  les deux textes à lire (F-89).
 
 ## Dépendances et contraintes
 

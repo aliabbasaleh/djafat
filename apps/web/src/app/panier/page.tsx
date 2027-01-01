@@ -54,6 +54,7 @@ import {
 import { ConfirmDialog, firstControlOfMain, lineTitle } from '@/components/cart/ConfirmDialog';
 import { MinimumBar } from '@/components/cart/MinimumBar';
 import { CHANGE_FAILED } from '@/components/cart/useConfirmRemove';
+import { TermsNotice } from '@/components/site/TermsNotice';
 import { DeliverTo, deliveryAddress } from './DeliverTo';
 import { GuestCartView } from './GuestCartView';
 import { MobileMoneyStep } from './MobileMoneyStep';
@@ -751,6 +752,7 @@ export default function PanierPage() {
                         : 'Commander'}
               </Button>
             </span>
+            <TermsNotice act="order" className={checkout['orderBarTerms']} />
           </div>
         </aside>
       </div>
