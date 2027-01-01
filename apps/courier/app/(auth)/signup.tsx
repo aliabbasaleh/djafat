@@ -44,7 +44,7 @@ import { Icon } from '../../components/Icon';
 import { PhoneInput } from '../../components/PhoneInput';
 import { Screen } from '../../components/Screen';
 import { StepBar } from '../../components/StepBar';
-import { HELP_HREF, TERMS_URL, api } from '../../lib/api';
+import { HELP_HREF, api } from '../../lib/api';
 import { courierSessionKeeper } from '../../lib/auth-storage';
 import { useAuth } from '../../lib/auth-context';
 import {
@@ -517,7 +517,6 @@ export default function SignupScreen() {
                 neighbourhood: choiceRefs.neighbourhood!,
                 acceptTerms: choiceRefs.acceptTerms!,
               }}
-              termsUrl={TERMS_URL}
             />
             <BigButton label="Créer mon compte" onPress={createAccount} loading={busy} />
             <Text style={styles.hint}>{CODE_NOTICE}</Text>

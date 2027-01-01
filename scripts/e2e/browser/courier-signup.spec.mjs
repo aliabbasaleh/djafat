@@ -212,8 +212,22 @@ async function linksOut(page) {
   return out;
 }
 
-/** SPEC-046-01-SC02: the one link that leaves the steps with a choice of activity. */
-const TERMS_LINK = [{ name: 'Lire les conditions d’utilisation', path: '/conditions' }];
+/**
+ * SPEC-053-02-SC01: the couriers' own texts, read over « Votre activité » and left by « Retour »; the
+ * sign-up no longer opens the site. What was filled in is checked by the caller.
+ */
+async function readTheTexts(page) {
+  for (const [link, title, article] of [
+    ['Lire les conditions d’utilisation', 'Conditions d’utilisation', /Les espèces$/],
+    ['Confidentialité', 'Confidentialité', /Votre position$/],
+  ]) {
+    await page.getByRole('link', { name: link, exact: true }).click();
+    await expect(page.getByRole('heading', { level: 1, name: title, exact: true })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 2, name: article })).toBeVisible();
+    await page.getByRole('button', { name: 'Retour', exact: true }).last().click();
+    await expect(page.getByRole('heading', { level: 1, name: title, exact: true })).toHaveCount(0);
+  }
+}
 
 /** SPEC-046-07 R3: the screen on show measured at the seven widths, the window resized in place. */
 async function measureInPlace(page, where, ready) {
@@ -284,7 +298,7 @@ async function passwordSignIn(page, account) {
   await expect(become).toBeVisible();
 }
 
-test('SPEC-046-01-SC01 à SC09, SPEC-046-07-SC03 (FEAT-046-AC01, FEAT-046-AC03, FEAT-046-AC09) — un nouveau livreur s’inscrit dans l’application, puis ouvre son dossier', async ({
+test('SPEC-046-01-SC01 à SC09, SPEC-046-07-SC03, SPEC-053-02-SC01 (FEAT-046-AC01, FEAT-046-AC03, FEAT-046-AC09) — un nouveau livreur s’inscrit dans l’application, puis ouvre son dossier', async ({
   browser,
 }) => {
   test.setTimeout(6 * 60_000);
@@ -347,10 +361,13 @@ test('SPEC-046-01-SC01 à SC09, SPEC-046-07-SC03 (FEAT-046-AC01, FEAT-046-AC03, 
     await expect(page.getByRole('radio', { name: 'Moto', exact: true })).toBeFocused();
     await page.waitForTimeout(500);
     expect(count(sent, 'POST /v1/auth/register', mark)).toBe(0);
-    expect(await linksOut(page)).toEqual(TERMS_LINK);
+    expect(await linksOut(page)).toEqual([]);
 
     // SPEC-046-01-SC04: 17 years old today in N'Djamena — the age under the date, nothing sent.
     await fillActivity(page, { vehicle: 'Moto', birthDate: bornYearsAgo(17) });
+    // SPEC-053-02-SC01: the couriers' texts read, then everything is still there.
+    await readTheTexts(page);
+    await expectActivityKept(page, 'Moto', bornYearsAgo(17));
     mark = sent.length;
     await page.getByRole('button', { name: 'Créer mon compte' }).click();
     await expectUnder(page, page.getByLabel('Date de naissance (JJ/MM/AAAA)'), TEXT.underage);
@@ -534,10 +551,16 @@ test('SPEC-046-02-SC01, SC03, SC04, SC07, SPEC-046-07-SC03 (FEAT-046-AC02, FEAT-
     await expect(activity).toBeVisible();
     await expect(activity).toBeFocused();
     expect(Object.values(await stored(page))).toEqual([null, null, null, null]);
-    // As in the sign-up (SPEC-046-01-SC02): the terms' text, the one link out of the app.
+    // As in the sign-up (SPEC-053-02-SC01): the couriers' texts are in the app, nothing leaves it.
     await expect(page.getByText('Chargement des quartiers…')).toHaveCount(0, { timeout: 30_000 });
-    expect(await linksOut(page)).toEqual(TERMS_LINK);
+    expect(await linksOut(page)).toEqual([]);
     await fillActivity(page, { vehicle: 'Vélo' });
+    await readTheTexts(page);
+    await expect(page.getByRole('radio', { name: 'Vélo', exact: true })).toHaveAttribute(
+      'aria-checked',
+      'true',
+    );
+    await expect(termsBox(page)).toHaveAttribute('aria-checked', 'true');
     await page.getByRole('button', { name: 'Devenir livreur', exact: true }).click();
     await expect(page.getByRole('heading', { name: TEXT.created })).toBeVisible();
     const session = await stored(page);

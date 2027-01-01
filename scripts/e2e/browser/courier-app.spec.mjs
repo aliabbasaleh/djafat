@@ -332,9 +332,27 @@ const SIGNED_IN_SCREENS = [
   { path: '/earnings', ready: (p) => p.getByRole('heading', { name: 'Mon solde' }) },
   { path: '/profile', ready: (p) => p.getByText('Mes papiers', { exact: true }) },
   { path: '/papers', ready: (p) => p.getByRole('heading', { name: 'Mes papiers' }) },
+  // SPEC-053-02-SC06: the couriers' two texts.
+  { path: '/legal?doc=terms', ready: (p) => p.getByRole('heading', { name: /Les espèces$/ }) },
+  { path: '/legal?doc=privacy', ready: (p) => p.getByRole('heading', { name: /Votre position$/ }) },
 ];
 
-test('SPEC-046-07-SC02 (FEAT-046-AC09) — les écrans du livreur aux 7 tailles : rien ne sort de la fenêtre ni de sa boîte', async () => {
+test('SPEC-053-02-SC02 (FEAT-053-AC03) — « Profil » ouvre les deux textes des livreurs ; « Retour » y revient', async () => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/profile');
+  for (const [title, article] of [
+    ['Conditions d’utilisation', /Les espèces$/],
+    ['Confidentialité', /Votre position$/],
+  ]) {
+    await page.getByRole('button', { name: title, exact: true }).click();
+    await expect(page.getByRole('heading', { level: 1, name: title, exact: true })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 2, name: article })).toBeVisible();
+    await page.getByRole('button', { name: 'Retour', exact: true }).click();
+    await expect(page.getByText('Mes papiers', { exact: true })).toBeVisible();
+  }
+});
+
+test('SPEC-046-07-SC02, SPEC-053-02-SC06 (FEAT-046-AC09) — les écrans du livreur aux 7 tailles : rien ne sort de la fenêtre ni de sa boîte', async () => {
   test.setTimeout(5 * 60_000);
   const found = [];
   for (const size of SEVEN_WIDTHS) {

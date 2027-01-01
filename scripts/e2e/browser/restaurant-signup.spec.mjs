@@ -9,10 +9,12 @@ import { expect, test } from '@playwright/test';
 import {
   ORIGIN,
   PORTS,
+  SEVEN_WIDTHS,
   call,
   emailCode,
   measureInPlace,
   newIdentity,
+  overflowing,
   redisGet,
   registerAccount,
 } from './support.mjs';
@@ -47,7 +49,6 @@ const TEXT = {
   created: 'Compte restaurant créé',
   complete: 'Compléter mon dossier',
   terms: 'J’accepte les conditions d’utilisation',
-  termsLink: 'Lire les conditions d’utilisation',
   emailStep: 'Votre adresse e-mail',
 };
 const PASSWORD_LABEL = 'Mot de passe (8 caractères minimum)';
@@ -145,6 +146,28 @@ async function expectLinksOut(page, where, wanted) {
   );
 }
 
+/** SPEC-053-02-SC03: the restaurants' own texts, each in another tab at the console's address. */
+async function readTheTexts(page) {
+  for (const [link, path, title, article] of [
+    ['Lire les conditions d’utilisation', '/terms', 'Conditions d’utilisation', /Votre menu$/],
+    ['Confidentialité', '/privacy', 'Confidentialité', /Ce que tout le monde voit$/],
+  ]) {
+    const opening = page.waitForEvent('popup');
+    await page.getByRole('link', { name: link, exact: true }).click();
+    const tab = await opening;
+    await expect(tab).toHaveURL(`${APP}${path}`);
+    await expect(tab.getByRole('heading', { level: 1, name: title, exact: true })).toBeVisible();
+    await expect(tab.getByRole('heading', { level: 2, name: article })).toBeVisible();
+    const found = [];
+    for (const size of SEVEN_WIDTHS) {
+      await tab.setViewportSize(size);
+      for (const line of await overflowing(tab)) found.push(`${path} à ${size.width} px : ${line}`);
+    }
+    expect(found).toEqual([]);
+    await tab.close();
+  }
+}
+
 async function fillAccount(page, { fullName, typedPhone, email }) {
   await field(page, 'Nom complet').fill(fullName);
   await phoneField(page).fill(typedPhone);
@@ -231,7 +254,7 @@ async function passwordSignIn(page, email) {
   return (await opened).json();
 }
 
-test('SPEC-048-01-SC01, SPEC-048-01-SC08 (FEAT-048-AC01) — de la connexion à l’inscription dans la console, et retour ; seules les conditions en sortent', async ({
+test('SPEC-048-01-SC01, SPEC-048-01-SC08 (FEAT-048-AC01) — de la connexion à l’inscription dans la console, et retour ; rien n’en sort (SPEC-053-02-SC03)', async ({
   browser,
 }) => {
   const { context, page } = await openPage(browser);
@@ -288,9 +311,9 @@ test('SPEC-048-01-SC02, SPEC-048-01-SC03, SPEC-048-01-SC04, SPEC-048-01-SC05, SP
     await button(page, 'Continuer').click();
     await expectStep(page, 2, 'Votre restaurant');
     await expect(page.locator(':focus')).toContainText('Votre restaurant');
-    await expectLinksOut(page, '« Votre restaurant »', [
-      { text: TEXT.termsLink, path: '/conditions' },
-    ]);
+    await expectLinksOut(page, '« Votre restaurant »', []);
+    await readTheTexts(page);
+    await expectStep(page, 2, 'Votre restaurant');
 
     // SC03: an empty « Votre restaurant ».
     await button(page, 'Créer mon compte').click();

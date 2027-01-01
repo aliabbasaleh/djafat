@@ -1,0 +1,293 @@
+/* FEAT-053: texts to read, on a phone first. */
+.intro {
+  padding-block: calc(var(--djafat-space-5) * 1px);
+  border-bottom: 1px solid var(--djafat-color-border-default);
+  background: var(--djafat-color-bg-surface);
+}
+.title {
+  margin: 0;
+  color: var(--djafat-color-text-primary);
+  font-size: clamp(28px, 22px + 1.6vw, 44px);
+  font-weight: var(--djafat-type-weight-extrabold);
+  line-height: var(--djafat-type-line-height-tight);
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+.lede {
+  margin: calc(var(--djafat-space-2) * 1px) 0 0;
+  color: var(--djafat-color-text-secondary);
+  font-size: 17px;
+  line-height: var(--djafat-type-line-height-normal);
+  text-wrap: pretty;
+}
+.note {
+  margin: calc(var(--djafat-space-2) * 1px) 0 0;
+  color: var(--djafat-color-text-muted);
+  font-size: calc(var(--djafat-type-size-small) * 1px);
+}
+
+.para,
+.points,
+.details {
+  color: var(--djafat-color-text-secondary);
+  font-size: calc(var(--djafat-type-size-body) * 1px);
+  line-height: var(--djafat-type-line-height-relaxed);
+}
+.para {
+  margin: 0;
+  text-wrap: pretty;
+}
+.para strong,
+.points strong {
+  color: var(--djafat-color-text-primary);
+}
+.points {
+  display: grid;
+  gap: calc(var(--djafat-space-2) * 1px);
+  margin: 0;
+  padding-left: calc(var(--djafat-space-5) * 1px);
+}
+.points li {
+  padding-left: calc(var(--djafat-space-1) * 1px);
+}
+.points li::marker {
+  color: var(--djafat-color-text-brand);
+  font-weight: var(--djafat-type-weight-bold);
+}
+
+/* The contents of a long text, folded above it. */
+.contents {
+  border: 1px solid var(--djafat-color-border-default);
+  border-radius: calc(var(--djafat-radius-lg) * 1px);
+  background: var(--djafat-color-bg-surface);
+}
+.contents summary {
+  display: list-item;
+  min-height: calc(var(--djafat-touch-target-primary, 48) * 1px);
+  padding: calc(var(--djafat-space-3) * 1px) calc(var(--djafat-space-5) * 1px);
+  border-radius: calc(var(--djafat-radius-lg) * 1px);
+  color: var(--djafat-color-text-primary);
+  font-weight: var(--djafat-type-weight-semibold);
+  cursor: pointer;
+}
+.contents nav {
+  padding: 0 calc(var(--djafat-space-5) * 1px) calc(var(--djafat-space-3) * 1px);
+}
+.contentsList {
+  display: grid;
+  margin: 0;
+  padding-left: calc(var(--djafat-space-6) * 1px);
+  color: var(--djafat-color-text-muted);
+  font-size: 15px;
+  line-height: var(--djafat-type-line-height-snug);
+}
+/* A finger's height for each line. */
+.contentsList a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--djafat-color-text-secondary);
+  text-decoration: none;
+}
+.contentsList a:hover {
+  color: var(--djafat-color-text-primary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* The cards: the same on every page, for an article, a way to reach DJAFAT or a value. */
+.cards,
+.topics {
+  display: grid;
+  gap: calc(var(--djafat-space-3) * 1px);
+  min-width: 0;
+}
+.cards {
+  padding-block: calc(var(--djafat-space-4) * 1px) calc(var(--djafat-space-10) * 1px);
+}
+.topics {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--djafat-space-3) * 1px);
+  min-width: 0;
+  padding: calc(var(--djafat-space-4) * 1px);
+  border: 1px solid var(--djafat-color-border-default);
+  border-radius: calc(var(--djafat-radius-lg) * 1px);
+  background: var(--djafat-color-bg-surface);
+  /* Reached from the contents or another page: the title stays visible under the site's bar. */
+  scroll-margin-top: calc(var(--djafat-site-header-height, 0px) + var(--djafat-space-4) * 1px);
+}
+.card > p,
+.card > .points {
+  max-width: 68ch;
+}
+.cardTitle {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--djafat-space-3) * 1px);
+  min-height: 40px;
+  margin: 0;
+  color: var(--djafat-color-text-primary);
+  font-size: 18px;
+  font-weight: var(--djafat-type-weight-bold);
+  line-height: var(--djafat-type-line-height-snug);
+  text-wrap: balance;
+}
+.mark {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: calc(var(--djafat-radius-pill) * 1px);
+  background: var(--djafat-color-brand-soft);
+  color: var(--djafat-color-text-brand);
+  font-size: calc(var(--djafat-type-size-body) * 1px);
+}
+.cardActions {
+  display: grid;
+  gap: calc(var(--djafat-space-2) * 1px);
+  margin-top: auto;
+}
+.cardActions > * {
+  width: 100%;
+  white-space: nowrap;
+}
+.rule {
+  margin: 0;
+  color: var(--djafat-color-text-primary);
+  font-size: calc(var(--djafat-type-size-body) * 1px);
+  font-weight: var(--djafat-type-weight-semibold);
+  line-height: var(--djafat-type-line-height-normal);
+  text-wrap: pretty;
+}
+.section {
+  display: grid;
+  gap: calc(var(--djafat-space-4) * 1px);
+  min-width: 0;
+}
+.cards > * + .section {
+  margin-top: calc(var(--djafat-space-4) * 1px);
+}
+.sectionTitle {
+  margin: 0;
+  color: var(--djafat-color-text-primary);
+  font-size: 22px;
+  font-weight: var(--djafat-type-weight-bold);
+  line-height: var(--djafat-type-line-height-snug);
+}
+
+/* As many cards as the page has room for, beside a menu or not. */
+.topicsRoom {
+  container-type: inline-size;
+  min-width: 0;
+}
+@container (min-width: 600px) {
+  .by2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .by2 > .wide {
+    grid-column: 1 / -1;
+  }
+}
+@container (min-width: 780px) {
+  .by3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* What is compared, line by line. */
+.facts {
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--djafat-color-border-default);
+  list-style: none;
+}
+.fact {
+  display: grid;
+  gap: calc(var(--djafat-space-2) * 1px);
+  padding-block: calc(var(--djafat-space-4) * 1px);
+  border-bottom: 1px solid var(--djafat-color-border-default);
+}
+.facts:last-child > .fact:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+.factName {
+  margin: 0;
+  color: var(--djafat-color-text-primary);
+  font-size: calc(var(--djafat-type-size-body) * 1px);
+  font-weight: var(--djafat-type-weight-bold);
+  line-height: var(--djafat-type-line-height-normal);
+}
+.factBody {
+  display: grid;
+  gap: calc(var(--djafat-space-2) * 1px);
+  min-width: 0;
+}
+.details {
+  display: grid;
+  gap: calc(var(--djafat-space-1) * 1px);
+  margin: 0;
+  font-size: 15px;
+  line-height: var(--djafat-type-line-height-normal);
+}
+.details > div {
+  display: grid;
+  grid-template-columns: 7.5rem minmax(0, 1fr);
+  gap: calc(var(--djafat-space-3) * 1px);
+}
+.details dt {
+  color: var(--djafat-color-text-muted);
+}
+.details dd {
+  margin: 0;
+  color: var(--djafat-color-text-primary);
+}
+
+@media (min-width: 600px) {
+  /* Read down, then across. */
+  .contentsList {
+    display: block;
+    columns: 2;
+    column-gap: calc(var(--djafat-space-10) * 1px);
+  }
+  .contentsList li {
+    break-inside: avoid;
+  }
+  .cards,
+  .topics {
+    gap: calc(var(--djafat-space-4) * 1px);
+  }
+  .card {
+    gap: calc(var(--djafat-space-4) * 1px);
+    padding: calc(var(--djafat-space-6) * 1px);
+  }
+  .fact {
+    grid-template-columns: minmax(0, 11rem) minmax(0, 1fr);
+    gap: calc(var(--djafat-space-6) * 1px);
+  }
+}
+
+@media (min-width: 905px) {
+  .intro {
+    padding-block: calc(var(--djafat-space-10) * 1px);
+  }
+  /* The version beside the sentence: as tall with it as without, so nothing moves between pages. */
+  .subtitle {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    column-gap: calc(var(--djafat-space-6) * 1px);
+  }
+  .cards {
+    padding-block: calc(var(--djafat-space-8) * 1px) calc(var(--djafat-space-14) * 1px);
+  }
+}
