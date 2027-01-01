@@ -1,4 +1,4 @@
-import { useEffect, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Redirect, Stack } from 'expo-router';
 import { Platform, StyleSheet, View } from 'react-native';
 import { SafeAreaInsetsContext, useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -19,11 +19,18 @@ import { CourierLiveProvider } from '../../lib/courier-live';
  * FEAT-026 (SPEC-026-04 R10): in a wide browser the signed-in app is a centred column of 480 px at
  * most, tabs included — since FEAT-046 (FEAT-046-Q32) here, not around the sign-in and the
  * sign-up, whose two panes fill the window (SPEC-029-01 R1).
+ *
+ * In a browser, the screens come one render after the gate. Arriving from `/` or from the sign-in,
+ * expo-router 5 writes the address while they are not mounted yet: it reads only the first level of
+ * `(app)/(tabs)/home` and takes the folder's first tab, so the address said « /earnings » under the
+ * home and a refresh opened « Gains ». Mounted after the gate, they make it write the address again.
  */
 export default function AppLayout() {
   const { state } = useAuth();
+  const [gateShown, setGateShown] = useState(Platform.OS !== 'web');
+  useEffect(() => setGateShown(true), []);
 
-  if (state === 'loading') return null;
+  if (state === 'loading' || !gateShown) return null;
   if (state !== 'signed-in') return <Redirect href="/(auth)/login" />;
 
   return (

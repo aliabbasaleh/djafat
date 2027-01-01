@@ -127,6 +127,20 @@ test.afterAll(async () => {
   await status('offline');
 });
 
+// The tabs' folder lists `earnings` first: opened from `/` (where a signed-in courier arrives, as after
+// signing in), the address said « /earnings » under the home screen, and a refresh opened « Gains ».
+test('SPEC-026-04-SC01 — l’application ouverte montre l’Accueil à son adresse, et la page relue y reste', async () => {
+  const tab = page.getByRole('tab', { name: 'Accueil' });
+  await page.goto('/');
+  await expect(theSwitch()).toBeVisible({ timeout: 30_000 });
+  await expect(page).toHaveURL(/\/home$/);
+  await expect(tab).toHaveAttribute('aria-selected', 'true');
+
+  await page.reload();
+  await expect(theSwitch()).toBeVisible({ timeout: 30_000 });
+  await expect(tab).toHaveAttribute('aria-selected', 'true');
+});
+
 test('SPEC-046-04-SC01, SPEC-046-04-SC06 (FEAT-046-AC05) — en ligne, l’écran reste allumé ; hors ligne, il est rendu', async () => {
   await openHome();
   await turn('offline');
