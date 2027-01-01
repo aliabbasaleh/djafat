@@ -46,34 +46,34 @@ Tables: `couriers`, `deliveries`, `delivery_offers`, `delivery_proofs`.
 
 ## 2. Features
 
-| Feature                                                       | State                 | Evidence                                                                                                                         |
-| ------------------------------------------------------------- | --------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| Courier online/offline; cannot go offline mid-delivery        | Completed             | LIVE (online); CODE (offline rule)                                                                                               |
-| Position update with validation                               | Completed             | LIVE                                                                                                                             |
-| Delivery created when the order is ready                      | Completed, fragile    | LIVE; in-process event ([`ARCH-01`](../FINDINGS.md#arch-01))                                                                     |
-| Nearest-courier offer with rich context                       | Completed             | LIVE (restaurant, drop-off landmark, fee)                                                                                        |
-| Offer expiry, radius widening, retry                          | Implemented           | CODE + worker unit tests. Not isolated in the live run: the courier was eligible at once, so the API's first wave made the offer |
-| Accept, with ledger reclassification                          | Completed             | LIVE                                                                                                                             |
-| Refuse                                                        | Implemented           | CODE + unit tests; not exercised live                                                                                            |
-| Pickup and code issue                                         | Completed, not atomic | LIVE; [`DLV-03`](../FINDINGS.md#dlv-03)                                                                                          |
-| Customer reads the code; courier cannot                       | Completed             | LIVE                                                                                                                             |
-| Wrong code refused and counted                                | Completed             | LIVE                                                                                                                             |
-| Delivered: funds released, courier freed, order closed        | Completed             | LIVE                                                                                                                             |
-| Isolation between couriers and between customers              | Completed             | LIVE                                                                                                                             |
-| Customer cancels a delivery                                   | Implemented           | LIVE for refusal of a stranger; own cancellation not exercised                                                                   |
-| Report failure                                                | Implemented           | CODE + unit tests                                                                                                                |
-| Manual dispatch by staff (`POST /deliveries`)                 | Implemented           | Role wall LIVE; action not exercised                                                                                             |
-| Suspend / reinstate a courier                                 | Completed             | CODE; role wall LIVE                                                                                                             |
-| **Pickup coordinates for restaurants created in the product** | **Not Implemented**   | LIVE — [`DLV-01`](../FINDINGS.md#dlv-01)                                                                                         |
-| **Re-issue a code or complete a locked delivery**             | **Not Implemented**   | [`DLV-02`](../FINDINGS.md#dlv-02)                                                                                                |
-| Refund or compensation when a delivery fails or is cancelled  | Not Implemented       | [`PAY-04`](../FINDINGS.md#pay-04)                                                                                                |
-| Cash collection at the door                                   | Not Implemented       | [`PAY-02`](../FINDINGS.md#pay-02)                                                                                                |
-| Background location, push for offers                          | Not Implemented       | [`COUR-01`](../FINDINGS.md#cour-01)                                                                                              |
-| Live courier position for the customer                        | Not Implemented       | Deferred by design                                                                                                               |
-| Estimated time of arrival, routing                            | Not Implemented       | Straight-line distance only                                                                                                      |
-| Batching, zones, courier ratings or priorities                | Not Implemented       |                                                                                                                                  |
-| Alert when nobody can be found                                | Partially Completed   | An event reaches the staff room; no console listens to it                                                                        |
-| Proof by photo or signature                                   | Not Implemented       | Types exist in the schema                                                                                                        |
+| Feature                                                       | State               | Evidence                                                                                                                         |
+| ------------------------------------------------------------- | ------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| Courier online/offline; cannot go offline mid-delivery        | Completed           | LIVE (online); CODE (offline rule)                                                                                               |
+| Position update with validation                               | Completed           | LIVE                                                                                                                             |
+| Delivery created when the order is ready                      | Completed, fragile  | LIVE; in-process event ([`ARCH-01`](../FINDINGS.md#arch-01))                                                                     |
+| Nearest-courier offer with rich context                       | Completed           | LIVE (restaurant, drop-off landmark, fee)                                                                                        |
+| Offer expiry, radius widening, retry                          | Implemented         | CODE + worker unit tests. Not isolated in the live run: the courier was eligible at once, so the API's first wave made the offer |
+| Accept, with ledger reclassification                          | Completed           | LIVE                                                                                                                             |
+| Refuse                                                        | Implemented         | CODE + unit tests; not exercised live                                                                                            |
+| Pickup and code issue                                         | Completed           | One transaction since 0.58.14 _(updated 2027-01-01, sync S-143)_; [`DLV-03`](../FINDINGS.md#dlv-03) resolved                     |
+| Customer reads the code; courier cannot                       | Completed           | LIVE                                                                                                                             |
+| Wrong code refused and counted                                | Completed           | LIVE                                                                                                                             |
+| Delivered: funds released, courier freed, order closed        | Completed           | LIVE                                                                                                                             |
+| Isolation between couriers and between customers              | Completed           | LIVE                                                                                                                             |
+| Customer cancels a delivery                                   | Implemented         | LIVE for refusal of a stranger; own cancellation not exercised                                                                   |
+| Report failure                                                | Implemented         | CODE + unit tests                                                                                                                |
+| Manual dispatch by staff (`POST /deliveries`)                 | Implemented         | Role wall LIVE; action not exercised                                                                                             |
+| Suspend / reinstate a courier                                 | Completed           | CODE; role wall LIVE                                                                                                             |
+| **Pickup coordinates for restaurants created in the product** | **Not Implemented** | LIVE — [`DLV-01`](../FINDINGS.md#dlv-01)                                                                                         |
+| **Re-issue a code or complete a locked delivery**             | **Not Implemented** | [`DLV-02`](../FINDINGS.md#dlv-02)                                                                                                |
+| Refund or compensation when a delivery fails or is cancelled  | Not Implemented     | [`PAY-04`](../FINDINGS.md#pay-04)                                                                                                |
+| Cash collection at the door                                   | Not Implemented     | [`PAY-02`](../FINDINGS.md#pay-02)                                                                                                |
+| Background location, push for offers                          | Not Implemented     | [`COUR-01`](../FINDINGS.md#cour-01)                                                                                              |
+| Live courier position for the customer                        | Not Implemented     | Deferred by design                                                                                                               |
+| Estimated time of arrival, routing                            | Not Implemented     | Straight-line distance only                                                                                                      |
+| Batching, zones, courier ratings or priorities                | Not Implemented     |                                                                                                                                  |
+| Alert when nobody can be found                                | Partially Completed | An event reaches the staff room; no console listens to it                                                                        |
+| Proof by photo or signature                                   | Not Implemented     | Types exist in the schema                                                                                                        |
 
 ## 3. Assessment
 
@@ -91,8 +91,8 @@ family of cross-tenant defects and now sits in one shared rule (`common/authz/or
   ever; an event is emitted that nothing displays.
 - **Five wrong codes end the delivery.** The message says to contact support; support has no tool.
 - **Two implementations of dispatch** ([`ARCH-02`](../FINDINGS.md#arch-02)).
-- **Pickup is four separate writes**; a retry after a partial failure returns "already picked up"
-  without a code ([`DLV-03`](../FINDINGS.md#dlv-03)).
+- ~~**Pickup is four separate writes**; a retry after a partial failure returns "already picked up"
+  without a code~~ ([`DLV-03`](../FINDINGS.md#dlv-03), resolved on `main`, 0.58.14) _(updated 2027-01-01, sync S-143)_.
 - **The 4-digit code is drawn with a slight modulo bias** (`readUInt16BE % 10000`) — immaterial
   given the attempt limit, trivially fixed with `randomInt`.
 - **`deliveries.service.ts` is 1 474 lines.**

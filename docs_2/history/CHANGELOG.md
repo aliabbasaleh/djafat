@@ -8,6 +8,14 @@ Format: date · what changed · affected areas · verification · newly discover
 
 ---
 
+## 2027-01-01 — Sync S-143: the owner's four fixes are on `main`, and our branch is on GitHub
+
+`main` is 0.58.15: a pickup that a cut can no longer block (`DLV-03` resolved by its CI test), deployment guards in CI, and an audit
+check that passes again. Our branch 0.59.0 is pushed, without a pull request yet; it now has one search field, in the bar. Found
+and fixed on it: on a small phone, the checkout's button covered the end of the total (`FE-27`). Counts: 60 open, 57 resolved.
+
+---
+
 ## 2027-01-01 — Sync S-142: ordering or creating an account accepts the terms, and the site says it
 
 On our local branch, one line under « Créer mon compte » and « Commander » says it and opens the two legal texts (plan F-89);

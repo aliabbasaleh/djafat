@@ -10,6 +10,24 @@ One entry per review of new commits against this documentation, newest first. Th
 
 ---
 
+## S-143 — 2027-01-01 — the owner's PR #97 to #102 on `main` (0.58.15); our branch pushed; one search field; the checkout's total
+
+**Trigger:** the reminder, after the merges and the push of our branch. **Range:** `main` `6249b15..ec14d56`, the owner's (`kcerha`): each
+commit was read in S-138 to S-141, and the merges add no line of their own. Our branch `feat/front-avant-essais`: `55571cc`, written
+for the user in another session, all of it read; then our `699439b` (0.59.1, local). PR #96, #53, #58 and #89 unchanged.
+
+- **Fixed on `main`:** the pickup is one transaction ([`DLV-03`](../FINDINGS.md#dlv-03) resolved: its test passes on a real PostgreSQL in
+  the CI of `ec14d56`); the deployment guards run in CI, 7 of 7 ([`TEST-20`](../FINDINGS.md#test-20)); the audit check passes again
+  ([`DEP-01`](../FINDINGS.md#dep-01) stays open: exceptions to review by 2027-01-05).
+- **Changed (BRANCH):** the bar's field is the site's only search; on the list it shows the current search, keeps « Ouvert maintenant » and
+  the sort, and clears; the page says what was searched. **Removed (BRANCH):** the big field of the home page and the list (`SearchForm`,
+  `SearchSuggestField`); no test deleted without its replacement.
+- **Seen (CODE):** under 905 px the search is a button that needs the page's scripts. The old big field was a plain form that worked before
+  they arrived; on a slow phone, the first seconds now have no search. The user's choice; not counted.
+- **Found and fixed (BRANCH):** [`FE-27`](../FINDINGS.md#fe-27), the checkout's button over the end of the total on a small phone.
+- **Not verified:** DLV-03 and the merged commits by us; `main` merged into our branch, which has not been done; a real phone; the live server.
+- **Counts:** 60 → 60 open (`DLV-03` closed, `FE-27` added), 56 → 57 resolved.
+
 ## S-142 — 2027-01-01 — our own work: the site says that ordering or creating an account accepts the terms (F-89)
 
 **Trigger:** our own commit. **Range:** our local branch `feat/front-avant-essais`, `21708a8`; nobody else's commit. Nothing pushed.

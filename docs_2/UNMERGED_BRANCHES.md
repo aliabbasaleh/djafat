@@ -385,6 +385,10 @@ worker), #65 (`34e200f`, B-02's scripts), #67 (`c8d2d4f`, the contract of B-20),
 (`cee2e8a`, B-101), #94 (`a358f8b`, B-102) and #95 (`6249b15`, the plan). Their branches are still on GitHub, nothing left on
 them.
 
+_(updated 2027-01-01, sync S-143)_ **Merged on `main` on 2027-01-01 (`ec14d56`, 0.58.15):** PR #99 (`c09496a`, with #97 and #98), PR #100
+and #101 (`f6df42f`), PR #102 (`ec14d56`); the four entries below describe them as they were read. Left open, the owner's: PR #96
+(documentation), #53, #58 and #89.
+
 _(added 2027-01-01, sync S-138)_ **Open, all by the owner:** `fix/audit-cumulative-0-58-10` (`a18b093`, **PR #99**, 0.58.12, all
 checks pass): dependency updates and thirteen dated exceptions ([`DEP-01`](FINDINGS.md#dep-01)); it contains
 `fix/ua-parser-js-1-0-42` (`73d92d5`, PR #97) and `fix/minimatch-11-0-25` (`d0822db`, PR #98).
@@ -411,10 +415,12 @@ job runs the tests of `install.sh` and `healthcheck.sh`, and a skipped test fail
 pass; the build, browser and Windows jobs were still running when read. `test-restore-check.sh` stays by hand: it needs the real
 stack. Nothing for the front to change.
 
-_(added 2027-01-01, sync S-140)_ **`feat/front-avant-essais`, ours, local, nothing pushed** — 0.59.0 (FEAT-051), on `main` `6249b15`:
-the front work that waited for nobody, two bugs fixed ([`FE-25`](FINDINGS.md#fe-25), [`FE-26`](FINDINGS.md#fe-26)), the texts of four
-pages, DJAFAT's new contact details, the line that says what ordering or signing up accepts (F-89). To merge after PR #99, #100, #101 and #102, which edit the same files
-(`docs/PLAN-DE-SUIVI.md`, `docs/ROADMAP.md`, `package.json`).
+_(added 2027-01-01, sync S-140; updated 2027-01-01, sync S-143)_ **`feat/front-avant-essais`, ours, pushed on 2027-01-01 (`55571cc`), no pull
+request yet** — 0.59.0 (FEAT-051), on `main` `6249b15`: the front work that waited for nobody, two bugs fixed
+([`FE-25`](FINDINGS.md#fe-25), [`FE-26`](FINDINGS.md#fe-26)), the texts of four pages, DJAFAT's new contact details, the line that
+says what ordering or signing up accepts (F-89), one search field instead of two (FEAT-051-Q15). Then, local, 0.59.1: the checkout's
+total ([`FE-27`](FINDINGS.md#fe-27)). `main` (0.58.15) has to be merged into it first: both edit `docs/PLAN-DE-SUIVI.md`,
+`docs/ROADMAP.md` and `package.json`.
 
 _(updated 2026-12-13, sync S-098)_ **`fix/b-02-monitoring-restore`, new (the owner, 2026-12-13), PR #65** — BRANCH, read,
 not run by us: `2eace77` from `f18809e` (6 files, « version 0.42.3 »). Plan B-02: `infra/deploy/healthcheck.sh` (the

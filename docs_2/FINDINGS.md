@@ -9,7 +9,8 @@ these IDs instead of repeating the detail.
   their production builds, HTTP scenarios with `curl`, the three web apps in headless Chrome, and
   the hosted CI logs. Environment details: [`TESTING_AND_QUALITY_ASSURANCE.md`](TESTING_AND_QUALITY_ASSURANCE.md) §1.
 - **Vocabulary:** classification and evidence levels are defined in [`README.md`](README.md).
-- **Counts:** 3 Critical · 9 High · 28 Medium · 20 Low = 60 open findings, plus 56 resolved
+- **Counts:** 3 Critical · 9 High · 27 Medium · 21 Low = 60 open findings, plus 57 resolved
+  _(updated 2027-01-01, sync S-143: the owner's PR #97 to #102 merged on `main` (`ec14d56`, 0.58.15) — `DLV-03` resolved, its test passes in `main`'s CI; `TEST-20` closed with them; `check:audit` passes again on `main`, `DEP-01` stays open; new `FE-27` (Low), on `main` since 0.34.0, fixed on our branch, open until it merges; counts 60 → 60 open, 56 → 57 resolved)_
   _(updated 2027-01-01, sync S-141: the owner's PR #102 read and run by us — `TEST-20` fixed before it reached `main`; counts unchanged)_
   _(updated 2027-01-01, sync S-140: the owner's PR #101 read — it fixes `DLV-03` on its branch, tests on a real PostgreSQL in its CI; FEAT-051 committed on our branch `feat/front-avant-essais`; two older front bugs found while the user started testing, `FE-25` (Medium) and `FE-26` (Low), both on `main`, fixed on our branch, open until it merges; counts 58 → 60 open)_
   _(updated 2027-01-01, sync S-139: the owner's PR #100 read, its deployment guards run by us — new `TEST-20`, Low, on that branch only, not counted; `FE-20` to `FE-23` and the rest of `FE-04` fixed on our branch `feat/front-avant-essais` (FEAT-051, 0.59.0), open until it merges; counts unchanged)_
@@ -189,6 +190,7 @@ verified.
 | [FE-24](#fe-24)       | The site's home page rarely raises React error #418 and redraws itself                      | Needs Verification  | Low      | RUN      |
 | [FE-25](#fe-25)       | Signed in, « + » on a dish adds a new cart line each time; its counter stays at 1           | Broken              | Medium   | RUN      |
 | [FE-26](#fe-26)       | In a browser, the courier app shows « Accueil » at the address of « Gains »                 | Broken              | Low      | RUN      |
+| [FE-27](#fe-27)       | On a small phone, after a network cut, the checkout's button covers the end of the total    | Broken              | Low      | RUN      |
 | [TEST-13](#test-13)   | The browser journey fails between 22:00 and 06:00 N'Djamena: no cash for a new customer     | Broken              | Medium   | RUN      |
 | [TEST-16](#test-16)   | In CI, the home page's long-order browser test loses its re-fetched API answer              | Needs Improvement   | Medium   | RUN      |
 | [API-05](#api-05)     | The API never lets browsers keep a CORS permission: an extra round trip before most calls   | Needs Improvement   | Low      | RUN      |
@@ -532,6 +534,9 @@ verified.
   #97 and #98) updates what it can and accepts thirteen for now (eleven `tar`, two `glob`; `docs/adr/0002`), to review by
   2027-01-05 like the seven of 0.51.3. Most come with Expo SDK 53. `react-native-svg` 15.16.2, the newest, still asks for the
   old `css-select`: the six `domutils` advisories have no fix yet, with or without the Expo upgrade.
+- _(updated 2027-01-01, sync S-143)_ **PR #99 merged on `main` (`c09496a`, with #97 and #98), RUN (GitHub):** the Security run passes on
+  `c09496a`, `f6df42f` and `ec14d56`, so pull requests are no longer stopped by it. Thirteen more exceptions to review by 2027-01-05,
+  with the seven of 0.51.3. Open.
 
 ### MOB-01
 
@@ -1354,7 +1359,7 @@ linux/arm64`). The stack started only with MinIO skipped and PostgreSQL forced t
 
 ### DLV-03
 
-**Pickup is not atomic; a retry can leave a delivery without a code** · Needs Improvement · Medium · CODE
+**Pickup is not atomic; a retry can leave a delivery without a code** · Needs Improvement · Medium · CODE · Status: Resolved on `main` — PR #101 merged as `f6df42f` (0.58.14) _(updated 2027-01-01, sync S-143)_
 
 - **Where:** `deliveries.service.ts` `doMarkPickedUp` (L666–737): status update, second update, code issue and outbox write are separate statements; the replay branch returns early without issuing a code.
 - **Fix:** one transaction; issue the code if none exists on replay.
@@ -1365,6 +1370,8 @@ linux/arm64`). The stack started only with MinIO skipped and PostgreSQL forced t
   (`apps/api/test/pickup-atomicity.int.spec.ts`: a code that cannot be written rolls everything back) and passes on a real
   PostgreSQL in the pull request's CI; not run by us. Open until merged. Left, rare: two retries at the same instant on a
   delivery without a code can write two codes, since neither locks the row; only the newest works.
+- _(updated 2027-01-01, sync S-143)_ **Resolved, RUN (GitHub):** merged on `main`; in the CI of `ec14d56`, on a real PostgreSQL,
+  `pickup-atomicity.int.spec.ts` passes (3 of 3, 252 of 252 integration tests). Not run by us. The rare case above stays.
 
 ### OPS-03
 
@@ -2150,7 +2157,7 @@ total: 1 }`); the customer has no delivered order, so nothing real is lost. Keep
 
 ### TEST-20
 
-**The deployment lock's own test never holds the lock: it fails where `flock` exists** · Needs Improvement · Low · RUN · Status: Fixed on the owner's branch `ci/deploy-guards-on-linux` (PR #102, `0ffbf3d`), run by us; it was only ever on his branches (PR #100, `4ba784e`), not counted as open _(added 2027-01-01, sync S-139; updated 2027-01-01, sync S-141)_
+**The deployment lock's own test never holds the lock: it fails where `flock` exists** · Needs Improvement · Low · RUN · Status: Fixed — PR #102 merged on `main` as `ec14d56` (0.58.15), together with PR #100 that had it; never counted as open _(added 2027-01-01, sync S-139; updated 2027-01-01, sync S-143)_
 
 - **Where:** `infra/deploy/test/test-install-guards.sh`, the seventh case, « deux déploiements simultanés : le second refuse de
   démarrer ».
@@ -2595,3 +2602,14 @@ Last updated: 2026-11-17 (sync S-014)
 - **Fix:** on our branch, the tabs are drawn one step after the session check, so the address is written again with them.
 - **Verify:** sign in, read the address, reload: « Accueil » at `/home` both times. Done on our branch by a browser test and a
   real sign-in; open until merged.
+
+### FE-27
+
+**On a small phone, after a network cut, the checkout's button covers the end of the total** · Broken · Low · RUN · Status: Open on `main` _(added 2027-01-01, sync S-143)_
+
+- **Where:** `apps/web/src/app/panier/Checkout.module.css` (`.orderBar`), since FEAT-028 (0.34.0).
+- **Observed (RUN, production build, Chrome):** when the order cannot leave, the button says « Réessayer l'envoi par Internet »: it
+  covers 24 px of the amount at 360 px, 64 px at 320 px. « Il manque 3 500 FCFA » covers 8 px at 320 px.
+- **Fix:** on our branch, the amount keeps its width and the button's text takes two lines; the bar is not taller.
+- **Verify:** at 320 and 360 px, the order's request cut: the whole amount can be read. Done on our branch by a browser test that
+  fails without the correction; open until merged.
