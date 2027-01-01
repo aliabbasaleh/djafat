@@ -541,6 +541,20 @@ dossier de la feature citée.
       requête de contrôle en échec ni après un signal (scénarios 9 et 10, et le scénario 6 qui ne visait pas le bon
       processus). Ces tests tournent contre un PostgreSQL isolé, **pas dans la CI**. Rien n'a tourné sur le serveur :
       la case reste ouverte.
+      **Fait (0.58.16), 1er janv. 2027 :** la PR #65 est fusionnée depuis le 28 déc. (le texte du 27 ci-dessus la
+      disait encore à fusionner). Sur le serveur, les **deux tâches planifiées sont installées et prouvées en
+      service** (`crontab -l` de `ubuntu` : `healthcheck.sh` toutes les 5 min, `restore-check.sh` chaque lundi à
+      09:30 UTC, soit après la sauvegarde de 08:43 — le contrôle porte donc sur la plus fraîche) : le journal
+      système montre une exécution réelle (`CRON[2861672]: (ubuntu) CMD … healthcheck.sh`, 18:15:01Z) et
+      `backups/.healthcheck.log` sa première ligne `OK`. Et **le premier `restore-check.sh` sur une vraie
+      sauvegarde de production a réussi** : `djafat-2027-01-01T0843.dump`, 43 migrations restaurées (43 en
+      service), 13 comptes, **0 groupe de grand livre déséquilibré**, PostGIS 3.5.2, 6 photos référencées et 0
+      manquante dans `uploads-2027-01-01T0843.tar.gz` ; base temporaire supprimée et base en service intacte (la
+      liste des bases est identique avant et après). Restent ouverts, d'où la case non cochée : `ALERT_NTFY_URL`
+      (le sujet ntfy sert de mot de passe et l'abonnement se fait depuis le téléphone de son titulaire : à lui de
+      le choisir — sans lui `healthcheck.sh` journalise sans alerter), le contrôle externe
+      ([`38`](38-exploitation-demo.md) §1, un compte UptimeRobot), et la restauration complète chronométrée sur un
+      hôte vierge, qui dépend de la copie et des clés de B-89.
 - [ ] **B-88** (P0) **La fin d'une livraison échouée ou annulée après la récupération** (revue du 23 déc., E1 ; la
       dette n'était écrite que dans le code et dans [`25`](25-bloc-6-delivery-dispatch.md) §23). **Ce que fait le
       code** : le livreur peut déclarer l'échec depuis `picked_up` ou `on_the_way`
