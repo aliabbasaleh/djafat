@@ -225,16 +225,25 @@ if ! command -v flock > /dev/null 2>&1; then
 else
   mkdir -p "$WORK/backups"
   : >> "$WORK/backups/.deploy.lock"
-  # Holds the VERY lock install.sh takes — same path, same inode, so fd-based
-  # and name-based locks exclude each other. Two things this has to get right,
-  # both of which a first version got wrong and Windows hid by skipping:
+  # Holds the VERY lock install.sh takes, the same way install.sh takes it:
+  # `exec 9>>` on the same path, then `flock -n 9` on that descriptor. Three
+  # things this has to get right, the first two of which a first version got
+  # wrong while Windows hid them by skipping the whole test:
   #   - `flock -n 9 -c …` does NOT mean "file descriptor 9": with `-c`, flock
   #     reads its first argument as a FILE NAME, so it would have locked a file
-  #     literally called `9` and left `.deploy.lock` free;
+  #     literally called `9` and left `.deploy.lock` free. Hence the fd form,
+  #     which is also exactly what install.sh does;
   #   - `sleep` resolves through the stub PATH set up above, where it returns at
   #     once — the holder would have released the lock before install.sh ran.
-  #     Hence the absolute `/bin/sleep`.
-  (cd "$WORK" && flock -n backups/.deploy.lock -c '/bin/sleep 20') &
+  #     Hence the absolute `/bin/sleep`;
+  #   - the final `exec` makes the subshell BECOME `sleep` instead of spawning
+  #     it as a child. Without it the lock was held by the subshell while
+  #     `/bin/sleep` ran as its grandchild, so `kill "$holder"` below reaped the
+  #     parent and left the sleep orphaned — GitHub's runner had to clean it up
+  #     ("Terminate orphan process: pid (…) (sleep)" in the 0.58.15 run).
+  #     `exec` preserves open descriptors, so fd 9 — and the lock with it — is
+  #     still held by that same process, and killing it releases the lock.
+  (cd "$WORK" && exec 9>> backups/.deploy.lock && flock -n 9 && exec /bin/sleep 20) &
   holder=$!
   /bin/sleep 1
   # Assert the precondition instead of assuming it: if the holder never took the

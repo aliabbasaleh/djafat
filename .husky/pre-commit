@@ -1,1 +1,13 @@
-pnpm lint-staged
+# Un lot à la fois. `lint-staged.config.cjs` découpe déjà les fichiers en lots
+# de 25 pour eslint, parce qu'une invocation type-aware construit le programme
+# TypeScript de tous ses fichiers d'un coup. Ce découpage ne suffit pas sur une
+# fusion de `main` un peu large : plusieurs lots partaient ensemble et l'un
+# d'eux se faisait tuer, les autres étant abandonnés avec lui — le hook
+# n'imprimait alors que « failed without output (KILLED) », sans la moindre
+# erreur de lint, ce qui donne à croire à tort que rien n'est cassé. Vu trois
+# fois le 2 janvier 2027 sur une fusion de ~100 fichiers, avec 7 Go libres.
+#
+# `--concurrent 1` ne retire, n'assouplit ni n'ignore aucun contrôle : les mêmes
+# commandes tournent sur les mêmes fichiers, l'une après l'autre au lieu de
+# s'additionner en mémoire. Un commit ordinaire n'y perd rien de sensible.
+pnpm lint-staged --concurrent 1

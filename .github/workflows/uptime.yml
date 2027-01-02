@@ -1,0 +1,109 @@
+name: Sonde externe
+
+# B-02 / constat d'audit OPS-02, dernier maillon : « un serveur arrêté ne peut pas
+# se signaler lui-même ». `infra/deploy/healthcheck.sh` tourne SUR le serveur,
+# toutes les 5 minutes — il voit tout, sauf sa propre mort. Si la machine
+# s'arrête, est supprimée, perd le réseau ou voit son essai Oracle expirer,
+# personne n'est prévenu : le contrôle se tait, et un silence ressemble à un
+# fonctionnement normal.
+#
+# Pourquoi ici plutôt qu'un service tiers (UptimeRobot, que le document 38
+# proposait) : aucun compte à ouvrir chez personne, aucun mot de passe de plus à
+# garder, et surtout la sonde vit dans le dépôt — elle se relit, se révise en
+# pull request et se retrouve dans l'historique, ce qu'un réglage dans la console
+# web d'un prestataire ne permet pas. GitHub prévient par courriel la personne
+# qui a modifié la planification en dernier quand un `schedule:` échoue : c'est
+# l'alerte, et elle n'emprunte pas le serveur surveillé.
+#
+# Limites, assumées et dites :
+#   - la planification de GitHub est « au mieux » : un passage peut être retardé
+#     de plusieurs minutes, voire sauté quand la file est chargée. Cette sonde
+#     COMPLÈTE le contrôle de 5 minutes du serveur, elle ne le remplace pas.
+#   - GitHub désactive les workflows planifiés d'un dépôt resté 60 jours sans
+#     activité. Avec le rythme actuel (plusieurs versions par jour) cela ne peut
+#     pas arriver, mais il faudra y penser si le projet s'endort.
+#   - elle ne dit PAS que tout va bien à l'intérieur : elle dit que l'API répond
+#     depuis l'extérieur. Le reste (disque, sauvegardes, conteneurs) est le
+#     travail de `healthcheck.sh`, qui a accès à la machine.
+
+on:
+  schedule:
+    # Toutes les 10 minutes. Pas 5 : la granularité annoncée par GitHub est de
+    # 5 minutes mais la file la respecte mal, et deux passages qui se chevauchent
+    # n'apprendraient rien de plus. 10 minutes suffisent à repérer un serveur
+    # mort bien avant qu'un client ne s'en plaigne.
+    - cron: '*/10 * * * *'
+  # Pour vérifier la sonde elle-même sans attendre le prochain passage.
+  workflow_dispatch:
+
+# Une sonde à la fois : si un passage traîne, le suivant ne doit pas s'empiler.
+# `cancel-in-progress: false` parce qu'un passage en cours est justement celui
+# qui est en train de constater une panne — l'annuler effacerait le diagnostic.
+concurrency:
+  group: uptime
+  cancel-in-progress: false
+
+jobs:
+  sonde:
+    name: l'API répond-elle depuis l'extérieur
+    runs-on: ubuntu-latest
+    steps:
+      - name: GET /v1/health
+        run: |
+          set -euo pipefail
+          # `--retry` plutôt qu'un seul essai : un incident réseau passager du
+          # runner GitHub ne doit pas réveiller quelqu'un pour rien. Trois
+          # tentatives espacées : une vraie panne les échoue toutes.
+          corps=$(curl -fsS --max-time 20 --retry 3 --retry-delay 10 --retry-all-errors \
+            https://api.djafat.com/v1/health)
+          echo "$corps"
+          # Le corps, pas seulement le code HTTP : une API qui répond 200 en
+          # annonçant autre chose que `ok` est en panne, et `curl -f` ne le
+          # verrait pas.
+          case "$corps" in
+            *'"status":"ok"'*) ;;
+            *) echo "::error::/v1/health répond sans « ok » : $corps"; exit 1 ;;
+          esac
+          # La version et le commit servis, pour que l'historique des passages
+          # dise AUSSI ce qui tournait (ajoutés en 0.58.13, B-64) : un incident
+          # se lit plus vite quand on sait quelle version le serveur servait.
+          echo "$corps" | grep -o '"version":"[^"]*"' || true
+          echo "$corps" | grep -o '"commit":"[^"]*"' || true
+
+      - name: GET /v1/ready
+        # Toujours joué, même si l'étape précédente a échoué : savoir si c'est
+        # toute l'API qui est morte ou seulement sa base de données change ce
+        # qu'il faut aller faire sur le serveur.
+        if: always()
+        run: |
+          set -euo pipefail
+          corps=$(curl -fsS --max-time 20 --retry 3 --retry-delay 10 --retry-all-errors \
+            https://api.djafat.com/v1/ready)
+          echo "$corps"
+          # B-64 (ouvert) : cette route répond TOUJOURS 200, y compris
+          # `{"status":"not_ready"}`. Son code HTTP ne prouve donc rien et seul
+          # son corps compte. `healthcheck.sh` contourne la même limite de la
+          # même façon ; le vrai correctif reste B-64.
+          case "$corps" in
+            *'"status":"ready"'*) ;;
+            *) echo "::error::/v1/ready répond « not_ready » (Postgres ou Redis) : $corps"; exit 1 ;;
+          esac
+
+      - name: Les sites publics répondent
+        if: always()
+        run: |
+          set -euo pipefail
+          echec=0
+          # Les quatre adresses qu'un utilisateur ouvre vraiment. Une API vivante
+          # derrière un Caddy cassé laisserait le site blanc sans que rien
+          # au-dessus ne le voie.
+          for url in https://djafat.com https://admin.djafat.com \
+                     https://resto.djafat.com https://livreur.djafat.com; do
+            if curl -fsSL -o /dev/null --max-time 25 --retry 2 --retry-delay 10 --retry-all-errors "$url"; then
+              echo "ok   $url"
+            else
+              echo "::error::$url ne répond pas"
+              echec=1
+            fi
+          done
+          exit "$echec"
