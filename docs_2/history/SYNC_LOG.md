@@ -10,6 +10,23 @@ One entry per review of new commits against this documentation, newest first. Th
 
 ---
 
+## S-153 — 2027-01-02 — PR #109 and #110 merged (0.63.0 on `main`): DJAFAT's contacts are saved
+
+**Trigger:** our own merges. **Range:** `c289a2a` (PR #109, documents, recorded by S-152 itself) and `b0a7b75` (PR #110, 54 files, our own commit).
+`fix/audit-cumulative-0-58-10` moved to `04cc0b8`, a merge that brings nothing new.
+
+- **Added:** `PUT /v1/admin/settings/contacts` (admin, super admin, second factor, history) and the public `GET /v1/config/contacts`; one row of
+  `platform_settings`, **no migration**, no new environment variable or dependency. In the SDK, one shared read per application. The site, the
+  restaurant console and the courier app show the saved contacts; an empty field, or a server that does not answer, keeps the build's. SPEC-030-04.
+- **Changed:** saving the contacts in « Paramètres » no longer answers « Introuvable ». Mobile money still waits for its route (B-26, F-42).
+- **Fixed:** [`TEST-18`](../FINDINGS.md#test-18) and [`TEST-21`](../FINDINGS.md#test-21) → `Resolved`, each Verify step done (RUN).
+- **New finding:** [`TEST-22`](../FINDINGS.md#test-22), Low: the restaurant list's sort test failed once on our machine, cause unknown.
+- **Removed:** nothing.
+- **Checked (RUN) for 0.63.0:** 270 integration tests on a real database; 96 browser tests out of 96 in the third full run, after two runs whose
+  failures came from the new test itself, `TEST-22` apart; `main` green on `8f538aa`, the browser job included.
+- **Not verified:** the live server (nothing deployed; its own numbers still have to be set, B-107); a real phone; the owner's PR #104 and #106.
+- **Counts:** 53 → 52 open, 65 → 67 resolved.
+
 ## S-152 — 2027-01-02 — PR #107 and #108 merged (0.62.0 on `main`), one browser test that loses its connection
 
 **Trigger:** our own merges. **Range:** `c6eb031` (PR #107) and `0d32daa` (PR #108), both without a line of their own: every commit was read in

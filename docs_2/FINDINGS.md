@@ -9,7 +9,8 @@ these IDs instead of repeating the detail.
   their production builds, HTTP scenarios with `curl`, the three web apps in headless Chrome, and
   the hosted CI logs. Environment details: [`TESTING_AND_QUALITY_ASSURANCE.md`](TESTING_AND_QUALITY_ASSURANCE.md) §1.
 - **Vocabulary:** classification and evidence levels are defined in [`README.md`](README.md).
-- **Counts:** 3 Critical · 9 High · 22 Medium · 19 Low = 53 open findings, plus 65 resolved
+- **Counts:** 3 Critical · 9 High · 22 Medium · 18 Low = 52 open findings, plus 67 resolved
+  _(updated 2027-01-02, sync S-153: our PR #109 and #110 merged on `main` (`dbce13e`, 0.62.1; `8f538aa`, 0.63.0) — `TEST-18` and `TEST-21` resolved, their Verify steps done; new `TEST-22`, Low: the site's sort test failed once on our machine, cause unknown; counts 53 → 52 open, 65 → 67 resolved)_
   _(updated 2027-01-02, sync S-152: our PR #107 and #108 merged on `main` (`0d32daa`, 0.62.0); `main`'s CI failed once on `c6eb031` on a browser test that still fetches an answer again — new `TEST-21`, Low, fixed on our branch `docs/audit-sync-s152` (0.62.1), open until it merges; `TEST-18`'s fix is on `main`; counts 52 → 53 open)_
   _(updated 2027-01-01, sync S-149: our PR #105 merged on `main` (`84908c5`, 0.60.0) — `API-03` resolved; counts 53 → 52 open, 64 → 65 resolved)_
   _(updated 2027-01-01, sync S-148: `API-03` fixed and verified on our branch `feat/recherche-debut-de-mot` (0.60.0), open until it merges; counts unchanged)_
@@ -206,6 +207,7 @@ verified.
 | [TEST-19](#test-19)   | On macOS, the browser runner's own test fails on a temporary folder's resolved path         | Needs Improvement   | Low      | RUN      |
 | [TEST-20](#test-20)   | The deployment lock's own test never holds the lock: it fails where `flock` exists          | Needs Improvement   | Low      | RUN      |
 | [TEST-21](#test-21)   | In CI, the courier sign-up browser test can lose the request it sends on itself             | Needs Improvement   | Low      | RUN      |
+| [TEST-22](#test-22)   | The restaurant list's sort test failed once: « Mieux notés » tapped, the address stays      | Needs Verification  | Low      | RUN      |
 
 ---
 
@@ -2129,7 +2131,7 @@ total: 1 }`); the customer has no delivered order, so nothing real is lost. Keep
 
 ### TEST-18
 
-**In CI, the restaurant page's tab test can miss « Plats » after scrolling back up** · Needs Improvement · Low · RUN · Status: Open on `main` since FEAT-041 (PR #72, `6881e0b`, 0.48.0) _(added 2026-12-27, sync S-126)_
+**In CI, the restaurant page's tab test can miss « Plats » after scrolling back up** · Needs Improvement · Low · RUN · Status: Resolved on `main` — PR #107 merged as `c6eb031` (fix `1bf8e9d`, 0.61.1); both parts of its Verify step done _(added 2026-12-27, sync S-126; updated 2027-01-02, sync S-153)_
 
 - **Where:** `scripts/e2e/browser/restaurant-page.spec.mjs:129-160` (SPEC-041-01-SC01, SC02): a tap on « Boissons »,
   checks that the row sticks under the site's bar and that the section's title shows under it, then
@@ -2158,6 +2160,9 @@ total: 1 }`); the customer has no delivered order, so nothing real is lost. Keep
 - _(updated 2027-01-02, sync S-152)_ **Fix on `main`** (`1bf8e9d`, 0.61.1, PR #107): the test waits until the page has stopped before
   it turns the wheel; the expected values are the same. The browser job's test passed on PR #107, on `main` at `c6eb031` and on PR #108.
   Open until more green runs, as its Verify step asks.
+- _(updated 2027-01-02, sync S-153)_ **Verified (RUN).** Locally, 40 times out of 40 with seven of the ten processors kept busy, on production
+  builds and a private database. On GitHub, the test passed in five more browser jobs in a row: `0d32daa`, PR #109, `dbce13e`, PR #110 and
+  `8f538aa`. The first failure itself was never reproduced, so its cause stays the one read in the code.
 
 ### TEST-19
 
@@ -2195,7 +2200,7 @@ total: 1 }`); the customer has no delivered order, so nothing real is lost. Keep
 
 ### TEST-21
 
-**In CI, the courier sign-up browser test can lose the request it sends on itself (« socket hang up »)** · Needs Improvement · Low · RUN · Status: Open on `main` since FEAT-046 (0.53.0); fixed on our branch `docs/audit-sync-s152` (0.62.1), open until it merges _(added 2027-01-02, sync S-152)_
+**In CI, the courier sign-up browser test can lose the request it sends on itself (« socket hang up »)** · Needs Improvement · Low · RUN · Status: Resolved on `main` — PR #109 merged as `dbce13e` (fix `cd7eff2`, 0.62.1); its Verify step done _(added 2027-01-02, sync S-152; updated 2027-01-02, sync S-153)_
 
 - **Where:** `scripts/e2e/browser/courier-signup.spec.mjs` (SPEC-046-02-SC06, « la réponse perdue »): `page.route` catches
   « Devenir livreur », sends it on with `route.fetch()`, then drops the answer.
@@ -2211,6 +2216,24 @@ total: 1 }`); the customer has no delivered order, so nothing real is lost. Keep
 - _(updated 2027-01-02, sync S-152)_ **Checked on our branch (RUN):** a small server that drops the first connection gives the same
   `route.fetch: socket hang up` without the option, and a 201 on the second request with it; the four tests of the file pass on a private
   database and production builds. The CI runs are still to come.
+- _(updated 2027-01-02, sync S-153)_ **Verified (RUN, GitHub):** with the fix, the browser job passed four times in a row, this test included:
+  PR #109 (run `53219675183`), `main` at `dbce13e` (`53221938731`), PR #110 (`53261342048`) and `main` at `8f538aa` (`53263170825`).
+
+### TEST-22
+
+**The restaurant list's sort test failed once: « Mieux notés » is tapped and the address never changes** · Needs Verification · Low · RUN · Status: Open, cause unknown _(added 2027-01-02, sync S-153)_
+
+- **Where:** `scripts/e2e/browser/home-and-list.spec.mjs:340-361` (SPEC-043-04-SC03): at 390 px, « Trier », then « Mieux notés »; the test
+  waits for `/restaurants?sort=rating`.
+- **Observed (RUN, our machine, 2027-01-02):** one failure in the first full browser run of `feat/contacts-enregistres`. In the trace, the tap is
+  made and the page's data comes back with a 200, but the address does not change before the test's five minutes end.
+- **Not reproduced:** it passed in the two full runs that followed, 20 times out of 20 alone, 40 times out of 40 under load,
+  and in the last five browser jobs on GitHub (`0d32daa` to `8f538aa`).
+- **Not linked to 0.63.0, as far as seen:** the trace holds no request for the contacts, and that version changes no file of this page.
+- **Why it matters:** either a weak test, or a tap that a customer would have to repeat. Nothing tells which yet.
+- **Fix:** none before a cause. At the next failure, keep the trace and compare the site's navigation with the answer received. Never raise the
+  time limit or change the expected address.
+- **Verify:** the cause is found and shown, or the test stays green on many CI runs in a row.
 
 ### FE-16
 

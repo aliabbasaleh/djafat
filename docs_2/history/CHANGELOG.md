@@ -8,6 +8,14 @@ Format: date · what changed · affected areas · verification · newly discover
 
 ---
 
+## 2027-01-02 — Sync S-153: DJAFAT's contacts are saved (0.63.0 on `main`), two browser tests closed
+
+PR #109 (`dbce13e`) and PR #110 (`8f538aa`) are merged on all-green checks, not deployed. The admin saves DJAFAT's contacts in « Paramètres »; the site,
+the restaurant console and the courier app show them. `TEST-18` and `TEST-21` are resolved after their Verify steps; new `TEST-22`, Low: the sort test
+failed once, cause unknown. Counts: 53 → 52 open, 65 → 67 resolved.
+
+---
+
 ## 2027-01-02 — Sync S-152: the categories and the information pages are on `main` (0.62.0)
 
 PR #107 (`c6eb031`) and PR #108 (`0d32daa`) are merged on all-green checks, not deployed. Between the two, `main`'s own run failed once on

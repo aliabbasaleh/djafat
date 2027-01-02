@@ -495,7 +495,8 @@ Every known task, grouped by roadmap phase. Order of execution and the reasoning
   « Paramètres », the courier app's sign-in, `packages/ui`, `packages/sdk`, `apps/api/prisma/seed.ts` (demo data only) ·
   **Priority:** High · **Why:** the user's requests of 2026-12-06 (« phase 3, sign-in, sign-up and form error messages »,
   the admin settings, the demo's photos and footer) · **Owner:** `mainoufils` · **Status:** Merged — PR #48 on green checks
-  (`691e63c`, 0.35.0); the « Paramètres » routes (owner) and a real phone still to come _(updated 2026-12-07, sync S-075)_
+  (`691e63c`, 0.35.0); the « Paramètres » routes (owner) and a real phone still to come _(updated 2026-12-07, sync S-075)_; the contacts'
+  route is on `main` (0.63.0, by us), mobile money's is still missing (B-26) _(updated 2027-01-02, sync S-153)_
 - **Done when:** the pull request is merged on green checks; then the « Paramètres » routes exist on the server (owner's
   list) and the sign-in screens are tried on a real phone.
 - **Test:** `docs/features/FEAT-029-connexion-inscription/`, `FEAT-030-parametres-admin/`, `FEAT-031-demo-grille-pied-de-page/`
