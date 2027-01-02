@@ -429,6 +429,12 @@ _(updated 2027-01-02, sync S-151)_ Merged as `c6eb031` (PR #107) and deleted, ev
 **`feat/pages-d-information` (ours), pushed on 2027-01-02** — 0.62.0, on top of it: the information pages, frontends only.
 _(updated 2027-01-02, sync S-152)_ Merged as `0d32daa` (PR #108) and deleted, every check green on Linux and Windows.
 
+_(added 2027-01-02, sync S-153)_ **`feat/contacts-enregistres` (ours), merged as `8f538aa` (PR #110, 0.63.0) and deleted**, every check green on
+Linux and Windows: DJAFAT's contacts, server part included. **The owner's PR #53 now conflicts with `main`** in `audit.service.ts`,
+`admin-settings.controller.ts`, `admin-settings.service.ts` and its test: keep both sides. PR #89 conflicts on the plan, the journal and the version.
+`docs/audit-sync-s152` (ours) merged as `dbce13e` (PR #109, 0.62.1).
+`fix/audit-cumulative-0-58-10` moved to `04cc0b8`, the merge of PR #100 into it: nothing new, the same files as `4ba784e`, already reviewed.
+
 _(added 2027-01-01, sync S-150)_ **`fix/b-02-sonde-externe-et-alertes`, new (the owner), PR #106** — `8eebc34`, 0.60.1, on `main`
 `84908c5`: the probe from GitHub, the MinIO image pinned by digest, the test of the deployment lock
 ([`OPS-02`](FINDINGS.md#ops-02)). Read, not run by us. Nothing for the front to change; it conflicts with our 0.61.0 on the version
