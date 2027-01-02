@@ -136,6 +136,14 @@ privé) :
 - **FEAT-030-AC11** — Interfaces seulement : aucun fichier de `apps/api`, `apps/worker` ni `packages/core`,
   aucune migration ; les routes sont décrites pour le propriétaire du dépôt dans `docs/ROADMAP.md`.
 
+Ajoutés le 2 janvier 2027, quand l'utilisateur a voulu enregistrer les contacts (« Introuvable »), et a demandé les
+trois points ensemble, partie serveur comprise (SPEC-030-04) ; AC11 reste vrai pour la livraison du 6 décembre 2026 :
+
+- **FEAT-030-AC12** — L'admin enregistre vraiment les contacts, avec son code ; l'historique garde qui, l'avant et
+  l'après.
+- **FEAT-030-AC13** — Le site, la console restaurant et l'application livreur montrent les contacts enregistrés, sans
+  nouvelle construction ; un champ vide ou un serveur muet garde ceux de la configuration.
+
 ## Dépendances et contraintes
 
 - **Interfaces seulement** depuis le 2026-12-04 : la page et le SDK appellent des routes qui n'existent pas

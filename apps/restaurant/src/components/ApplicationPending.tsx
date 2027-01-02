@@ -4,7 +4,8 @@ import { useEffect, useRef } from 'react';
 import { TRACK_STATE_TEXT, type PendingView, type TrackState } from '@djafat/sdk';
 import { Badge, Heading, Icon, Text, VisuallyHidden, cx, type IconName } from '@djafat/ui';
 import { Button } from '@/components/ui-client';
-import { SUPPORT_LINKS } from '@/lib/support';
+import { restaurantLinks } from '@/lib/support';
+import { useContacts } from '@/lib/use-contacts';
 import styles from './ApplicationPending.module.css';
 
 const STAGE_ICON: Readonly<Record<TrackState, IconName>> = {
@@ -29,6 +30,7 @@ export function ApplicationPending({
   readonly onSee: () => void;
 }) {
   const title = useRef<HTMLDivElement>(null);
+  const { whatsapp } = restaurantLinks(useContacts());
   useEffect(() => {
     if (justSent) title.current?.focus();
   }, [justSent]);
@@ -64,9 +66,9 @@ export function ApplicationPending({
         <Button onClick={onSee} leftIcon={<Icon name="file-text" />}>
           Voir mon dossier
         </Button>
-        {SUPPORT_LINKS.whatsapp && (
+        {whatsapp && (
           <Button
-            href={SUPPORT_LINKS.whatsapp}
+            href={whatsapp}
             target="_blank"
             rel="noopener noreferrer"
             variant="secondary"

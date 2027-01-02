@@ -3,7 +3,7 @@ import { Linking, StyleSheet, Text, View } from 'react-native';
 import { TRACK_STATE_TEXT, type PendingView, type TrackState } from '@djafat/sdk';
 import { tokens } from '@djafat/tokens';
 import type { IconName } from '@djafat/tokens/icons';
-import { SUPPORT_LINKS } from '../lib/api';
+import { useSupportLinks } from '../lib/use-contacts';
 import { takeFocus } from '../lib/take-focus';
 import { Badge } from './Badge';
 import { BigButton } from './BigButton';
@@ -42,7 +42,7 @@ export function ApplicationPending({
   useEffect(() => {
     if (justSent) takeFocus(title.current);
   }, [justSent]);
-  const { whatsapp } = SUPPORT_LINKS;
+  const { whatsapp } = useSupportLinks();
   return (
     <View style={[styles.card, split && styles.cardWide]}>
       <View style={styles.seal}>

@@ -1,6 +1,7 @@
 import { Heading, Icon, cx } from '@djafat/ui';
 import { Button } from '@/components/ui-client';
-import { SUPPORT_NUMBERS, orderHelpLinks, type SupportNumbers } from '@/lib/support-contact';
+import { orderHelpLinks, type SupportNumbers } from '@/lib/support-contact';
+import { useContacts } from '@/lib/use-contacts';
 import styles from './OrderHelp.module.css';
 
 /**
@@ -9,12 +10,13 @@ import styles from './OrderHelp.module.css';
  */
 export function OrderHelp({
   orderCode,
-  numbers = SUPPORT_NUMBERS,
+  numbers,
 }: {
   readonly orderCode: string;
   readonly numbers?: SupportNumbers;
 }) {
-  const links = orderHelpLinks(orderCode, numbers);
+  const contacts = useContacts();
+  const links = orderHelpLinks(orderCode, numbers ?? contacts);
   if (!links.whatsapp && !links.call) return null;
   return (
     <section className={cx(styles['help'])} aria-labelledby="aide-commande">

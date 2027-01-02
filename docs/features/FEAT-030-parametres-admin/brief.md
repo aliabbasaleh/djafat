@@ -1,6 +1,6 @@
 ---
 feature: FEAT-030
-specs: [SPEC-030-01@1, SPEC-030-02@2, SPEC-030-03@2]
+specs: [SPEC-030-01@1, SPEC-030-02@2, SPEC-030-03@3, SPEC-030-04@1]
 ---
 
 # FEAT-030 — Brief d'exécution
@@ -39,6 +39,24 @@ Abstractions réutilisées : `useStepUp` (`apps/admin/src/components/StepUp.tsx`
 | SPEC-030-02-SC07        | Chrome      | `progress.md`                             | 428 → six cases → enregistré, « Paramètres enregistrés. »                                                                                             |
 | SPEC-030-03-SC01        | client HTTP | `packages/sdk/src/admin-settings.spec.ts` | méthodes, chemins et corps des sept appels                                                                                                            |
 | SPEC-030-03-SC02, SC03  | revue       | `review.md`                               | ligne du propriétaire ; aucun fichier backend                                                                                                         |
+
+## Complément du 2 janvier 2027 — SPEC-030-04 (les contacts enregistrés)
+
+Partie serveur comprise, à la demande de l'utilisateur ; les « interfaces seulement » plus haut valent pour la livraison
+du 6 décembre 2026.
+
+- Serveur : `platform` garde les contacts (`platform_settings`, une ligne, aucune migration) et les donne à tous
+  (`GET /config/contacts`) ; `admin` les enregistre (`PUT /admin/settings/contacts`), sur le modèle de `order-rules`.
+- SDK : `packages/sdk/src/contacts.ts` (le client, la règle « enregistré, sinon construction », une lecture partagée).
+- Applications : `lib/use-contacts.ts` dans le site, la console restaurant et l'application livreur ; les écrans ne
+  lisent plus les numéros de la construction eux-mêmes.
+
+| Scénario                | Niveau                | Fichier de test                                                                               |
+| ----------------------- | --------------------- | --------------------------------------------------------------------------------------------- |
+| SPEC-030-04-SC01 à SC03 | HTTP, vraie base      | `apps/api/test/support-contacts.int.spec.ts`                                                  |
+| SPEC-030-04-SC01 à SC03 | pur                   | `platform.service.spec.ts`, `admin-settings.service.spec.ts`, `admin-settings.schema.spec.ts` |
+| SPEC-030-04-SC04        | pur, composant        | `packages/sdk/src/contacts.spec.ts`, `apps/web/src/app/contact/ContactWays.spec.tsx`          |
+| SPEC-030-04-SC05        | navigateur (Chromium) | `scripts/e2e/browser/contacts.spec.mjs`                                                       |
 
 ## Commandes de vérification
 

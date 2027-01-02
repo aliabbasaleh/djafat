@@ -7,6 +7,7 @@ import { createCartClient } from './cart.js';
 import { createOrdersClient } from './orders.js';
 import { createAddressesClient, createLandmarksClient } from './addresses.js';
 import { createAdminClient } from './admin.js';
+import { createContactsClient } from './contacts.js';
 import { createRestaurantClient } from './restaurant.js';
 import { createCourierClient } from './courier.js';
 
@@ -56,6 +57,7 @@ export function createApiClient(options: ApiClientOptions) {
     courier: createCourierClient(http),
     auth: createAuthClient(http),
     notifications: createNotificationsClient(http),
+    contacts: createContactsClient(http),
     /**
      * FE-02: renews the session now; null if it cannot be. For realtime
      * clients whose socket the server closed because the token expired.

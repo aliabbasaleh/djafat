@@ -367,7 +367,8 @@ Nouveaux écrans, routes déjà là :
       Attend B-22 : à essayer avec le vrai serveur, puis à cocher.
 - [ ] **F-41** (P1) Le nom du restaurant dans la liste des commandes, aussi pour le support. Attend B-23.
 - [ ] **F-42** (P1) « Paramètres » : le mobile money et les contacts enregistrés pour de vrai.
-      Attend B-26.
+      Les contacts : faits (0.63.0), et montrés par le site, la console restaurant et l'application livreur. Le mobile
+      money attend B-26.
 - [ ] **F-43** (P2) L'Accueil lit ses nombres et les chiffres du jour en une demande chacun (aujourd'hui
       jusqu'à dix pages de commandes). Attend B-24.
 - [ ] **F-44** (P2) Relancer un événement bloqué depuis sa page. Attend B-25.
@@ -680,6 +681,10 @@ dossier de la feature citée.
 - [ ] **B-26** (P1) Les routes qui restent de « Paramètres » : `PUT /admin/settings/mobile-money/:providerCode`
       et `PUT /admin/settings/contacts` (contrat complet :
       [`SPEC-030-03`](features/FEAT-030-parametres-admin/specs/SPEC-030-03.md)). → F-42
+      **Les contacts sont faits par nous (2 janv., 0.63.0, demande de l'utilisateur) : à relire, pas à refaire.**
+      `PUT /admin/settings/contacts` et `GET /config/contacts` (publique), sans migration
+      ([`SPEC-030-04`](features/FEAT-030-parametres-admin/specs/SPEC-030-04.md)). Mêmes fichiers que la PR #53. Reste
+      le mobile money.
 - [ ] **B-27** (P2) Les notifications pour l'équipe, en temps réel seulement (arbitrage CTO du
       19 déc.) : la room `admin:ops` existe déjà côté serveur et reçoit déjà les événements
       (`domain-event-router.ts`) — rien à coder côté backend. Pas de cloche persistée ni de nouveau

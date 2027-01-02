@@ -1,11 +1,12 @@
-import { SUPPORT_EMAIL, callNumbers, whatsappNumberText } from '@djafat/sdk';
+'use client';
+
+import { callNumbers, whatsappNumberText } from '@djafat/sdk';
 import { Heading, Icon, Para, Stack, Topic, Topics, cx } from '@djafat/ui';
 import { Alert, Button } from '@/components/ui-client';
 import { PRIVACY_PATH, TERMS_PATH } from '@/lib/signup';
-import { SUPPORT_LINKS as LINKS, SUPPORT_NUMBERS as NUMBERS } from '@/lib/support';
+import { restaurantLinks } from '@/lib/support';
+import { useContacts } from '@/lib/use-contacts';
 import styles from './page.module.css';
-
-const PHONES = callNumbers(NUMBERS);
 
 const TEXTS = [
   { href: TERMS_PATH, label: 'Conditions d’utilisation' },
@@ -20,7 +21,10 @@ const TEXTS = [
  * keeps ringing (R4).
  */
 export default function SupportPage() {
-  const reachable = LINKS.whatsapp !== null || PHONES.length > 0;
+  const contacts = useContacts();
+  const links = restaurantLinks(contacts);
+  const phones = callNumbers(contacts);
+  const reachable = links.whatsapp !== null || phones.length > 0;
   return (
     <Stack gap="lg">
       <div className={cx(styles['intro'])}>
@@ -33,12 +37,12 @@ export default function SupportPage() {
         </Alert>
       )}
       <Topics columns={3}>
-        {PHONES.length > 0 && (
+        {phones.length > 0 && (
           <Topic
             icon="phone"
             level={2}
             title="Une commande en cours"
-            actions={PHONES.map((phone, index) => (
+            actions={phones.map((phone, index) => (
               <Button
                 key={phone.href}
                 href={phone.href}
@@ -57,22 +61,22 @@ export default function SupportPage() {
             </Para>
           </Topic>
         )}
-        {LINKS.whatsapp && (
+        {links.whatsapp && (
           <Topic
             icon="message-circle"
             level={2}
             title="Une question"
             actions={
               <Button
-                href={LINKS.whatsapp}
+                href={links.whatsapp}
                 target="_blank"
                 rel="noopener noreferrer"
                 size="lg"
                 variant="secondary"
-                aria-label={`Écrire à DJAFAT sur WhatsApp au ${whatsappNumberText(NUMBERS.order ?? '')} (nouvel onglet)`}
+                aria-label={`Écrire à DJAFAT sur WhatsApp au ${whatsappNumberText(contacts.order)} (nouvel onglet)`}
                 leftIcon={<Icon name="message-circle" />}
               >
-                {whatsappNumberText(NUMBERS.order ?? '')}
+                {whatsappNumberText(contacts.order)}
               </Button>
             }
           >
@@ -88,12 +92,12 @@ export default function SupportPage() {
           title="Un document"
           actions={
             <Button
-              href={`mailto:${SUPPORT_EMAIL}`}
+              href={`mailto:${contacts.email}`}
               size="lg"
               variant="secondary"
               leftIcon={<Icon name="mail" />}
             >
-              {SUPPORT_EMAIL}
+              {contacts.email}
             </Button>
           }
         >

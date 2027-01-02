@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
-import { SUPPORT_EMAIL } from '@djafat/sdk';
 import { Facts, Para, type LegalArticle } from '@djafat/ui';
 import { LegalFrame } from '@/components/LegalFrame';
+import { SupportEmail } from '@/components/SupportEmail';
 import { PRIVACY_PATH, TERMS_PATH } from '@/lib/signup';
 
 export const metadata: Metadata = {
@@ -112,11 +112,8 @@ const ARTICLES: readonly LegalArticle[] = [
       <>
         <Para>
           Le profil et les papiers se corrigent dans la console. Pour une copie, une suppression ou
-          un refus, écrivez à{' '}
-          <a href={`mailto:${SUPPORT_EMAIL}`} style={{ whiteSpace: 'nowrap' }}>
-            {SUPPORT_EMAIL}
-          </a>{' '}
-          avec le nom du restaurant ; nous vérifions d’abord qui écrit.
+          un refus, écrivez à <SupportEmail /> avec le nom du restaurant ; nous vérifions d’abord
+          qui écrit.
         </Para>
         <Para>
           Les pièces comptables restent le temps prévu par la loi. L’autorité tchadienne chargée de

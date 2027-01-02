@@ -22,7 +22,6 @@ import {
   AuthBrand,
   AuthScreen,
   Heading,
-  HelpLine,
   Icon,
   Stack,
   StepIn,
@@ -33,6 +32,7 @@ import { AccountFields } from '@/components/AccountFields';
 import { EmailCodeStep } from '@/components/EmailCodeStep';
 import { RestaurantCreated } from '@/components/RestaurantCreated';
 import { RestaurantDetailsFields, useNeighbourhoods } from '@/components/RestaurantDetailsFields';
+import { HelpLine } from '@/components/HelpLine';
 import { connexionPhoto, logo } from '@/components/brand';
 import styles from '@/components/Signup.module.css';
 import { Alert, Button, ErrorSummary } from '@/components/ui-client';

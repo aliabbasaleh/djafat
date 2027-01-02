@@ -7,13 +7,12 @@ export { callHref };
  * FEAT-042 (SPEC-042-01 R2): DJAFAT's numbers for help, the site's settings (FEAT-017), read in one
  * place for the « Contact » page (FEAT-031), the legal pages and an order's help. WhatsApp is the
  * order number, which takes calls too; the phone is the call number, or the order number when it is
- * not set.
+ * not set (`supportLinks`, `callNumbers`). FEAT-030 (SPEC-030-04 R3): these are the build's; screens
+ * read `useContacts`, where the contacts saved by the admin come first.
  */
 export const SUPPORT_NUMBERS = {
   order: process.env['NEXT_PUBLIC_DJAFAT_ORDER_NUMBER'] ?? '',
-  call:
-    process.env['NEXT_PUBLIC_DJAFAT_CALL_NUMBER'] ||
-    (process.env['NEXT_PUBLIC_DJAFAT_ORDER_NUMBER'] ?? ''),
+  call: process.env['NEXT_PUBLIC_DJAFAT_CALL_NUMBER'] ?? '',
 } as const;
 
 export interface SupportNumbers {

@@ -4,7 +4,8 @@ import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
 import { Icon, SearchInput, cx } from '@djafat/ui';
 import { CategoryIcon } from '@djafat/ui/category-icon';
 import { foundCategories, type DishCategory } from '@/lib/dish-category';
-import { CATEGORY_LINKS } from '@/lib/support';
+import { categoryLinks } from '@/lib/support';
+import { useContacts } from '@/lib/use-contacts';
 import styles from './CategorySelect.module.css';
 
 /**
@@ -32,6 +33,7 @@ export function CategorySelect({
   const [open, setOpen] = useState(false);
   const [typed, setTyped] = useState('');
   const [active, setActive] = useState<string | null>(null);
+  const { whatsapp } = categoryLinks(useContacts());
 
   const chosen = categories.find((category) => category.value === value);
   const groups = foundCategories(categories, typed);
@@ -169,8 +171,8 @@ export function CategorySelect({
           <p className={cx(styles['help'])} role="status">
             {options.length === 0 ? `Aucune catégorie pour « ${typed.trim()} ». ` : ''}
             Il en manque une ?{' '}
-            {CATEGORY_LINKS.whatsapp ? (
-              <a href={CATEGORY_LINKS.whatsapp} target="_blank" rel="noreferrer">
+            {whatsapp ? (
+              <a href={whatsapp} target="_blank" rel="noreferrer">
                 Écrivez à DJAFAT, qui l’ajoute pour vous
               </a>
             ) : (

@@ -6,7 +6,7 @@ interface SettingRow {
   id: string;
   key: string;
   scope: string;
-  value: number;
+  value: unknown;
 }
 
 function prismaStub(initial: SettingRow[] = []) {
@@ -18,12 +18,12 @@ function prismaStub(initial: SettingRow[] = []) {
         findFirst: vi.fn(({ where }: { where: { key: string; scope: string } }) =>
           Promise.resolve(rows.find((r) => r.key === where.key && r.scope === where.scope) ?? null),
         ),
-        update: vi.fn(({ where, data }: { where: { id: string }; data: { value: number } }) => {
+        update: vi.fn(({ where, data }: { where: { id: string }; data: { value: unknown } }) => {
           const row = rows.find((r) => r.id === where.id)!;
           row.value = data.value;
           return Promise.resolve(row);
         }),
-        create: vi.fn(({ data }: { data: { key: string; scope: string; value: number } }) => {
+        create: vi.fn(({ data }: { data: { key: string; scope: string; value: unknown } }) => {
           const row: SettingRow = { id: `s${nextId++}`, ...data };
           rows.push(row);
           return Promise.resolve(row);
@@ -101,5 +101,35 @@ describe('PlatformService.setOrderRules (FEAT-030.C)', () => {
 
     expect(await svc.getUnpaidOrderTtlSeconds()).toBe(900);
     expect(await svc.getCodCapsMinor()).toEqual({ T1: 10_000n, T2: 25_000n, T3: 60_000n });
+  });
+});
+
+describe('PlatformService — les contacts de DJAFAT (SPEC-030-04)', () => {
+  const SAVED = {
+    whatsappOrderNumber: '+23560000001',
+    callNumber: null,
+    supportEmail: 'aide@djafat.test',
+  };
+
+  it('SPEC-030-04-SC03 — rien d’enregistré : trois null, et aucune modification', async () => {
+    const svc = new PlatformService(prismaStub().prisma);
+    expect(await svc.getSupportContacts()).toEqual({
+      whatsappOrderNumber: null,
+      callNumber: null,
+      supportEmail: null,
+    });
+    expect(await svc.getSupportContactsChange()).toBeNull();
+  });
+
+  it('SPEC-030-04-SC01, SC03 — une seule ligne, et la lecture ne dit jamais qui a modifié', async () => {
+    const { prisma, rows } = prismaStub();
+    const svc = new PlatformService(prisma);
+
+    await svc.setSupportContacts('admin-1', { ...SAVED, callNumber: '+23530000002' });
+    await svc.setSupportContacts('admin-2', SAVED);
+
+    expect(rows).toHaveLength(1);
+    expect(await svc.getSupportContacts()).toEqual(SAVED);
+    expect(await svc.getSupportContactsChange()).toMatchObject({ byUserId: 'admin-2' });
   });
 });

@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import { SUPPORT_EMAIL } from '@djafat/sdk';
 import {
   Facts,
   LegalText,
@@ -9,6 +8,7 @@ import {
   Points,
   type LegalArticle,
 } from '@djafat/ui';
+import { SupportEmail } from '@/components/SupportEmail';
 
 export const metadata: Metadata = {
   title: 'Confidentialité — DJAFAT',
@@ -204,10 +204,7 @@ const ARTICLES: readonly LegalArticle[] = [
             </Point>,
             <Point key="email" lead="Par e-mail :">
               pour une copie, une suppression, une opposition ou le retrait d’un accord, écrivez à{' '}
-              <a href={`mailto:${SUPPORT_EMAIL}`} style={{ whiteSpace: 'nowrap' }}>
-                {SUPPORT_EMAIL}
-              </a>{' '}
-              avec le numéro ou l’e-mail de votre compte.
+              <SupportEmail /> avec le numéro ou l’e-mail de votre compte.
             </Point>,
           ]}
         />
