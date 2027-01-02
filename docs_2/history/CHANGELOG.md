@@ -8,6 +8,14 @@ Format: date · what changed · affected areas · verification · newly discover
 
 ---
 
+## 2027-01-02 — Sync S-152: the categories and the information pages are on `main` (0.62.0)
+
+PR #107 (`c6eb031`) and PR #108 (`0d32daa`) are merged on all-green checks, not deployed. Between the two, `main`'s own run failed once on
+a browser test that loses its own connection: new `TEST-21`, Low, fixed on our local branch (0.62.1). F-90, F-91, F-92, B-86 and B-108 are
+ticked in the plan. Counts: 52 → 53 open, 65 resolved.
+
+---
+
 ## 2027-01-01 — Sync S-151: DJAFAT's categories (0.61.0), then each portal's own information pages (0.62.0)
 
 Our own work: 0.61.1 is on `main` (`c6eb031`, PR #107), 0.62.0 follows on its own branch. Restaurants choose their categories in DJAFAT's list, which the admins extend; an

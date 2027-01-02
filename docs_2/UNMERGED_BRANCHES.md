@@ -427,6 +427,7 @@ S-149: DJAFAT's categories, the pages after a sign-up, the courier app at every 
 expect: the version and the journal with PR #104 and #106, the dishes (`products-management.service.ts`) with PR #58.
 _(updated 2027-01-02, sync S-151)_ Merged as `c6eb031` (PR #107) and deleted, every check green on Linux and Windows.
 **`feat/pages-d-information` (ours), pushed on 2027-01-02** — 0.62.0, on top of it: the information pages, frontends only.
+_(updated 2027-01-02, sync S-152)_ Merged as `0d32daa` (PR #108) and deleted, every check green on Linux and Windows.
 
 _(added 2027-01-01, sync S-150)_ **`fix/b-02-sonde-externe-et-alertes`, new (the owner), PR #106** — `8eebc34`, 0.60.1, on `main`
 `84908c5`: the probe from GitHub, the MinIO image pinned by digest, the test of the deployment lock

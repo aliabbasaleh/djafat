@@ -10,6 +10,20 @@ One entry per review of new commits against this documentation, newest first. Th
 
 ---
 
+## S-152 — 2027-01-02 — PR #107 and #108 merged (0.62.0 on `main`), one browser test that loses its connection
+
+**Trigger:** our own merges. **Range:** `c6eb031` (PR #107) and `0d32daa` (PR #108), both without a line of their own: every commit was read in
+S-150 and S-151. Then our local branch `docs/audit-sync-s152`.
+
+- **Added on `main`:** what S-151 lists for 0.61.0 and 0.62.0.
+- **Fixed (on our branch):** new [`TEST-21`](../FINDINGS.md#test-21), Low: `main`'s CI on `c6eb031` failed on one browser test of the courier
+  sign-up, which passed on PR #107 and on PR #108. The test sends its request again once when the connection drops.
+  [`TEST-18`](../FINDINGS.md#test-18): its fix is on `main` (0.61.1), open until more green runs.
+- **Removed:** nothing.
+- **`main` after the merge:** green on `0d32daa`, the browser job included (RUN, GitHub).
+- **Not verified:** the live server (nothing deployed); a real phone, tablet or screen reader.
+- **Counts:** 52 → 53 open, 65 resolved.
+
 ## S-151 — 2027-01-01 — our own work: FEAT-052 (0.61.0 and 0.61.1, PR #107) and FEAT-053 (0.62.0)
 
 **Trigger:** our own commits. **Range:** `845fc53` and `1bf8e9d` on `origin/feat/inscriptions-et-categories`, on top of S-149; then the

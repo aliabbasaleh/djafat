@@ -616,7 +616,10 @@ test('SPEC-046-02-SC02, SC08, SC06 (FEAT-046-AC02, FEAT-046-AC03) — un client 
     const reached = [];
     await page.route(path, async (route) => {
       if (route.request().method() !== 'POST' || reached.length > 0) return route.continue();
-      const answer = await route.fetch();
+      // The server must really take this one. In CI the connection to Caddy can drop before it leaves
+      // (« socket hang up », TEST-16, TEST-21): sent again once then. A request the server already took
+      // would answer 409, and `reached` below would say so.
+      const answer = await route.fetch({ maxRetries: 1 });
       reached.push(answer.status());
       return route.abort('connectionreset');
     });

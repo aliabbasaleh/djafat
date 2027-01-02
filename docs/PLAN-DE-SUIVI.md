@@ -212,8 +212,8 @@ nouvel écran ajoute sa fonction au SDK (`packages/sdk`) : jamais d'appel direct
       toujours pas relus.** À relire aussi : les deux textes des livreurs (`apps/courier/lib/legal.ts`) et les deux des
       restaurants (`apps/restaurant/src/app/{terms,privacy}/page.tsx`), dont (7) le statut du livreur. Ensuite, changer la
       date de la version dans chaque texte. Les contrats des livreurs et des restaurants restent A-07.
-- [ ] **F-92** (P1) Les pages d'information, chaque portail avec les siennes (demande de l'utilisateur du 1er janv.).
-      **Fait (FEAT-053, 0.62.0), à cocher une fois sur `main` :** les cinq pages du site ont le même dessin et ne parlent
+- [x] **F-92** (P1) Les pages d'information, chaque portail avec les siennes (demande de l'utilisateur du 1er janv.).
+      **Fait (FEAT-053, 0.62.0, PR #108) :** les cinq pages du site ont le même dessin et ne parlent
       qu'aux clients ; « Contact » a quatre petites cartes, dont la ville ; « À propos » dit DJAFAT,
       pourquoi il existe, sa mission, sa vision et ses valeurs. Le livreur et le restaurant ont leurs conditions et leur page
       de confidentialité dans leur portail ; l'inscription n'ouvre plus celles du site. **À confirmer par l'utilisateur :**
@@ -423,8 +423,8 @@ Nouveaux écrans, routes déjà là :
       l'appareil avant la fin ; le formulaire du livreur a quitté le site, dont les anciens liens ouvrent l'inscription
       du client. Sur un ordinateur, la connexion et l'inscription ont la photo à côté, sur toute la fenêtre.
 
-- [ ] **F-91** (P1) L'application livreur sur toute la largeur d'un téléphone, d'une tablette et d'un ordinateur (demande de
-      l'utilisateur du 1er janv.). **Fait (FEAT-052, 0.61.0, SPEC-052-05), à cocher une fois sur `main` :** la colonne de
+- [x] **F-91** (P1) L'application livreur sur toute la largeur d'un téléphone, d'une tablette et d'un ordinateur (demande de
+      l'utilisateur du 1er janv.). **Fait (FEAT-052, 0.61.0, SPEC-052-05, PR #107) :** la colonne de
       480 px disparaît ; les onglets passent à gauche dès 905 px ; chaque écran a deux colonnes quand la place le permet.
 
 ### 2.5 Application client Expo (`apps/mobile`) — après le pilote
@@ -553,9 +553,9 @@ Nouveaux écrans, routes déjà là :
       console connectée (pas sur la connexion ni l'inscription, qui disent le réseau dans leur phrase) ; rien n'est
       rejoué. La file des nouveaux essais reste à faire, côté serveur par le propriétaire.
 
-- [ ] **F-90** (P1) Après l'inscription, une page de bienvenue ; après l'envoi du dossier, une page « En attente de validation »
+- [x] **F-90** (P1) Après l'inscription, une page de bienvenue ; après l'envoi du dossier, une page « En attente de validation »
       avec le suivi, jusqu'à la décision (demande de l'utilisateur du 1er janv.). **Fait (FEAT-052, 0.61.0, SPEC-052-02 et
-      SPEC-052-04), à cocher une fois sur `main` :** la même dans la console restaurant et dans l'application livreur ; un
+      SPEC-052-04, PR #107) :** la même dans la console restaurant et dans l'application livreur ; un
       e-mail confirme l'envoi (B-108). Reste possible : les icônes des catégories dans l'application client (F-60), qui les
       reçoit déjà.
 
@@ -777,22 +777,22 @@ dossier de la feature citée.
 - [ ] **B-85** (P2) Le livreur d'une commande pour son client : son prénom et un numéro à appeler, de la prise
       en charge à la livraison seulement (par exemple dans `GET /deliveries/tracking/order/:id`, qui ne donne
       aujourd'hui que sa position). Sans lui, le suivi n'a que l'aide de DJAFAT (FEAT-042, R-13). → F-83
-- [ ] **B-86** (P3) Un vrai filtre par catégorie dans `GET /restaurants`, d'un restaurant à l'autre : son
+- [x] **B-86** (P3) Un vrai filtre par catégorie dans `GET /restaurants`, d'un restaurant à l'autre : son
       `categoryId` ne vise aujourd'hui qu'une rubrique du menu d'un seul restaurant (`catalog.service.ts:311-317`) et
       `GET /categories` rend des noms sans identifiant. En attendant, une puce de catégorie de la liste cherche son nom
       (`search=<nom>`, FEAT-043, R-15), ce qui trouve aussi un restaurant dont un plat porte ce nom. Le site passera au
       filtre dès qu'il sera là.
-      **Fait par nous, à la demande de l'utilisateur (1er janv., FEAT-052, 0.61.0) — à cocher une fois sur `main` :** les
+      **Fait par nous, à la demande de l'utilisateur (1er janv., FEAT-052, 0.61.0, PR #107) :** les
       catégories sont maintenant une liste de DJAFAT (`category_types`, 60 au départ, chacune avec son icône), et
       `GET /restaurants?kind=` filtre dessus. Propriétaire : **ne pas le refaire**. → B-108
-- [ ] **B-108** (P1) **Côté serveur de FEAT-052, fait par nous (1er janv., 0.61.0) : à relire, pas à refaire.** Migrations
+- [x] **B-108** (P1) **Côté serveur de FEAT-052, fait par nous (1er janv., 0.61.0) : à relire, pas à refaire.** Migrations
       `0046_menu_category_kind` et `0047_category_types`, qui ajoutent seulement (`0043` et `0045` restent aux deux PR
       ouvertes) ; `GET /category-types` (public) ; `GET`, `POST` et `PATCH /admin/category-types` ; `kind` dans les plats,
       les sections et la liste des restaurants ; quatre codes d'erreur `CATEGORY_*` ; `POST /menu-categories` ne reçoit
       plus que `{ kind }` : un restaurant ne crée plus de catégorie. L'e-mail « Votre dossier est bien arrivé »
       (`application_received`) part à chaque envoi d'un dossier. Corrigé en route : un plat pouvait être rangé dans la
       section d'un autre restaurant. Au déploiement : les migrations, puis les données de référence, qui apportent les
-      soixante catégories. À cocher une fois sur `main`.
+      soixante catégories. Sur `main` depuis le 2 janv. (PR #107) ; **pas encore déployé**.
 - [ ] **B-87** (P2) Le serveur applique la règle d'une adresse que le livreur peut trouver : un quartier, un repère
       choisi dans la liste (`landmarkId`) ou une position, et un numéro du Tchad à appeler (`recipientPhone`). Aujourd'hui
       chaque champ de `POST`/`PATCH /users/me/addresses` est facultatif (`addresses.schema.ts`) : une adresse sans rien
