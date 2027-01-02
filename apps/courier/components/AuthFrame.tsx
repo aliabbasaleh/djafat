@@ -1,7 +1,8 @@
-import { useCallback, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import {
   AccessibilityInfo,
   Animated,
+  Easing,
   Image,
   Pressable,
   ScrollView,
@@ -16,7 +17,13 @@ import Svg, { Circle, Path } from 'react-native-svg';
 import type { ChannelButton } from '@djafat/sdk';
 import { tokens } from '@djafat/tokens';
 import logo from '../../../djafat/logo.png';
-import { AUTH_ROUTE_FROM, authLayout, routePath } from '../lib/auth-layout';
+import {
+  AUTH_ROUTE_FROM,
+  ROUTE_DRAW_CURVE,
+  ROUTE_DRAW_MS,
+  authLayout,
+  routePath,
+} from '../lib/auth-layout';
 import { CardButtons } from './BigButton';
 import { ChannelIcon } from './ChannelIcon';
 
@@ -49,9 +56,11 @@ export function AuthFrame({
   const insets = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
   const box = authLayout(width);
+  /** The first page opened draws the route; going from one form to the other does not (as the kit). */
+  const [first] = useState(() => lastShown === null);
   return (
     <View style={styles.page}>
-      {width >= AUTH_ROUTE_FROM ? <Route width={width} height={height} /> : null}
+      {width >= AUTH_ROUTE_FROM ? <Route width={width} height={height} drawn={first} /> : null}
       <ScrollView
         contentContainerStyle={[
           styles.content,
@@ -95,12 +104,45 @@ export function AuthFrame({
   );
 }
 
-/** From the restaurant to the door: drawn for the eye only. */
-function Route({ width, height }: { readonly width: number; readonly height: number }) {
+/** From the restaurant to the door: drawn for the eye only, from left to right when `drawn`. */
+function Route({
+  width,
+  height,
+  drawn,
+}: {
+  readonly width: number;
+  readonly height: number;
+  readonly drawn: boolean;
+}) {
   const orange = tokens.color.brand.primary;
+  const [shown] = useState(() => new Animated.Value(drawn ? 0 : 1));
+  useEffect(() => {
+    if (!drawn) return undefined;
+    let cancelled = false;
+    void AccessibilityInfo.isReduceMotionEnabled().then((reduce) => {
+      if (cancelled) return;
+      if (reduce) shown.setValue(1);
+      else {
+        Animated.timing(shown, {
+          toValue: 1,
+          duration: ROUTE_DRAW_MS,
+          easing: Easing.bezier(...ROUTE_DRAW_CURVE),
+          // A width, which the native driver cannot move.
+          useNativeDriver: false,
+        }).start();
+      }
+    });
+    return () => {
+      cancelled = true;
+      shown.stopAnimation();
+    };
+  }, [drawn, shown]);
   return (
-    <View
-      style={StyleSheet.absoluteFill}
+    <Animated.View
+      style={[
+        styles.route,
+        { width: shown.interpolate({ inputRange: [0, 1], outputRange: [0, width] }) },
+      ]}
       pointerEvents="none"
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
@@ -124,7 +166,7 @@ function Route({ width, height }: { readonly width: number; readonly height: num
           fill={tokens.color.bg.surface}
         />
       </Svg>
-    </View>
+    </Animated.View>
   );
 }
 
@@ -188,10 +230,12 @@ function AuthSwitch({ current }: { readonly current: AuthMode }) {
           href={PAGES[mode]}
           push={mode === 'signup'}
           replace={mode === 'signin'}
-          onPress={(event) => press(mode, event)}
           asChild
         >
           <Pressable
+            // Here, not on `Link`: there it replaces the router's own press, and a browser then
+            // loads the page again. Here it comes first, and the router's follows.
+            onPress={(event) => press(mode, event)}
             accessibilityRole="link"
             accessibilityLabel={LABELS[mode]}
             accessibilityState={{ selected: mode === current }}
@@ -275,6 +319,7 @@ export function AuthSeparator({ children }: { readonly children: string }) {
 
 const styles = StyleSheet.create({
   page: { flex: 1, backgroundColor: tokens.color.text.primary },
+  route: { position: 'absolute', top: 0, bottom: 0, left: 0, overflow: 'hidden' },
   content: { flexGrow: 1, alignItems: 'center', paddingHorizontal: tokens.space['3'] },
   card: { width: '100%', maxWidth: 520, backgroundColor: tokens.color.bg.surface },
   head: {

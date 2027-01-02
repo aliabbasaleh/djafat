@@ -116,3 +116,45 @@ test('SPEC-055-01-SC03 — « Mot de passe oublié ? » : le choix s’efface et
     }),
   );
 });
+
+test('SPEC-055-01-SC02 — de la connexion à l’inscription et retour : la page n’est jamais rechargée, sur les quatre portails', async ({
+  browser,
+}) => {
+  await Promise.all(
+    PORTALS.map(async (portal) => {
+      const ctx = await browser.newContext({
+        baseURL: ORIGIN(PORTS[portal.app]),
+        viewport: SIZES[0],
+      });
+      const page = await ctx.newPage();
+      await page.goto(portal.signin);
+      // Lost if the browser loads a page again.
+      await page.evaluate(() => (window.djafatSamePage = true));
+      for (const [name, label] of [
+        ['Créer un compte', 'Confirmer le mot de passe'],
+        ['Se connecter', 'Mot de passe'],
+        ['Créer un compte', 'Confirmer le mot de passe'],
+      ]) {
+        await page
+          .getByRole('tab', { name, exact: true })
+          .or(page.getByRole('link', { name, exact: true }))
+          .filter({ visible: true })
+          .click({ timeout: 30_000 });
+        await expect(
+          page.getByLabel(label, { exact: true }).filter({ visible: true }),
+          `${portal.app}, « ${name} »`,
+        ).toBeVisible();
+        if (name === 'Se connecter') {
+          await expect(
+            page.getByLabel('Confirmer le mot de passe', { exact: true }).filter({ visible: true }),
+            portal.app,
+          ).toHaveCount(0);
+        }
+        expect(await page.evaluate(() => window.djafatSamePage), `${portal.app}, « ${name} »`).toBe(
+          true,
+        );
+      }
+      await ctx.close();
+    }),
+  );
+});

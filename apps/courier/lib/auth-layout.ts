@@ -5,6 +5,9 @@
 
 /** From this width the delivery route runs behind the card. */
 export const AUTH_ROUTE_FROM = 905;
+/** The route draws itself from left to right, as in the kit (`djafat-route`). */
+export const ROUTE_DRAW_MS = 1100;
+export const ROUTE_DRAW_CURVE = [0.4, 0, 0.2, 1] as const;
 /** From this width the card sits in the middle of the window, and short fields go two by two. */
 export const AUTH_ROOMY_FROM = 600;
 
