@@ -1,4 +1,4 @@
-# feat: version 0.65.1, une seule carte pour se connecter et s'inscrire, sur les quatre portails (FEAT-055)
+# feat: version 0.65.2, une seule carte pour se connecter et s'inscrire, sur les quatre portails (FEAT-055)
 
 <!-- Contenu de PR préparé ; rien n'est envoyé sans l'accord de l'utilisateur. -->
 
@@ -51,6 +51,6 @@ Pas lancé : `verify --full`, `test:int` (rien ne change côté serveur) ; un vr
 - La console admin n'a pas la ligne d'aide WhatsApp des autres portails (décision de SPEC-029-01).
 - L'application livreur garde la police du téléphone.
 - Un essai de la recherche sur téléphone (SPEC-027-02-SC14) a échoué une fois, puis plus jamais en 280 essais : cause inconnue.
-- Application livreur, dans un navigateur : après « Lire les conditions », le retour du navigateur perd ce qui est tapé à l'étape 2 ; « Retour » le garde.
+- Application livreur, dans un navigateur : le bouton « suivant » après un retour fait recommencer l'inscription (défaut du routeur, rare).
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)

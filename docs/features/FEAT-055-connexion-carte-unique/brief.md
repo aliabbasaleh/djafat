@@ -29,7 +29,7 @@ specs: [SPEC-055-01@1, SPEC-055-02@1]
 | SPEC-055-01-SC02             | composant, navigateur        | `AuthScreen.spec.tsx`, `admin-signup.spec.mjs`, `restaurant-signup.spec.mjs`, `courier-signup.spec.mjs`               |
 | SPEC-055-01-SC03, SC04, SC06 | composant                    | `AuthScreen.spec.tsx`                                                                                                 |
 | SPEC-055-01-SC05             | composant                    | `PasswordInput.spec.tsx`                                                                                              |
-| SPEC-055-01-SC07             | navigateur                   | `auth-card.spec.mjs`                                                                                                  |
+| SPEC-055-01-SC07, SC08       | navigateur                   | `auth-card.spec.mjs`                                                                                                  |
 | SPEC-055-02-SC01 à SC03      | composant, navigateur        | `Compte.spec.tsx`, `pre-paint.spec.ts`, `site-pages.spec.mjs`                                                         |
 
 ## Commandes de vérification

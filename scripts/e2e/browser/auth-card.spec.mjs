@@ -158,3 +158,37 @@ test('SPEC-055-01-SC02 — de la connexion à l’inscription et retour : la pag
     }),
   );
 });
+
+test('SPEC-055-01-SC08 — l’inscription du livreur ouverte par son adresse : les conditions, le retour du navigateur, et ce qui est tapé est là', async ({
+  browser,
+}) => {
+  const ctx = await browser.newContext({
+    baseURL: ORIGIN(PORTS.courier),
+    viewport: SIZES[0],
+  });
+  const page = await ctx.newPage();
+  const field = (label) => page.getByLabel(label, { exact: true }).filter({ visible: true });
+  // By its address: the router's first record of the visit is this page.
+  await page.goto('/signup');
+  await field('Nom complet').fill('Awa Mahamat', { timeout: 30_000 });
+  await field('Numéro de téléphone, indicatif +235').fill('66 12 34 56');
+  await field('E-mail').fill('awa@exemple.td');
+  await field('Mot de passe').fill('Baobab-Moursal-77');
+  await field('Confirmer le mot de passe').fill('Baobab-Moursal-77');
+  await page.getByRole('button', { name: 'Continuer', exact: true }).click();
+  const birthDate = page.getByPlaceholder('12/04/2001').filter({ visible: true });
+  await birthDate.fill('12/04/1999');
+  for (const [link, path] of [
+    ['Lire les conditions d’utilisation', '/terms'],
+    ['Confidentialité', '/privacy'],
+  ]) {
+    await page.getByRole('link', { name: link, exact: true }).filter({ visible: true }).click();
+    await page.waitForURL((url) => url.pathname === path);
+    await page.goBack();
+    await page.waitForURL((url) => url.pathname === '/signup');
+    await expect(birthDate, link).toHaveValue('12/04/1999');
+  }
+  await page.getByRole('button', { name: 'Retour', exact: true }).filter({ visible: true }).click();
+  await expect(field('Nom complet')).toHaveValue('Awa Mahamat');
+  await ctx.close();
+});
