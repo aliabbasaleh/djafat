@@ -322,6 +322,15 @@ export function codeCheckError(err: unknown): {
     : { underCode: null, general: accountErrorMessage(err, CODE_CHECK_FAILED) };
 }
 
+/** FEAT-055 (SPEC-055-01 R5): the title of each step after the sign-in's form, the same on every portal. */
+export const LOGIN_STEP_TITLES = {
+  code: 'Vérifiez votre e-mail',
+  forgot: 'Mot de passe oublié',
+  reset: 'Nouveau mot de passe',
+  phone: 'Code par SMS',
+  'phone-code': 'Vérifiez vos SMS',
+} as const;
+
 export interface ChannelButton {
   readonly id: CodeChannelId;
   readonly icon: string;

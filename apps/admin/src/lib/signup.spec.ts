@@ -240,13 +240,10 @@ describe('the words of the sign-up (SPEC-047-01 R1, R2, R3, R6, R8)', () => {
     expect(straight(SIGNUP_TEXTS.changeEmail)).toBe("Modifier l'adresse e-mail");
   });
 
-  it('SPEC-047-01 R1, R2, R3 — the links, the title and what the page is for', () => {
-    expect(SIGNUP_TEXTS.title).toBe('Créer un compte');
+  it('SPEC-047-01 R3 — what the page is for and what happens next', () => {
     expect(straight(SIGNUP_TEXTS.intro)).toBe(
       "Pour l'équipe DJAFAT. Un administrateur donne ensuite l'accès à la console.",
     );
-    expect(SIGNUP_TEXTS.noAccount).toBe('Pas encore de compte ?');
-    expect(SIGNUP_TEXTS.haveAccount).toBe('Déjà un compte ?');
     expect(SIGNUP_TEXTS.submit).toBe('Créer mon compte');
     expect(SIGNUP_TEXTS.hint).toBe('Un code de confirmation sera envoyé à votre adresse e-mail.');
   });

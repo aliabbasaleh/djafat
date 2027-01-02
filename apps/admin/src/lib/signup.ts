@@ -25,14 +25,9 @@ export const LOGIN_PATH = '/login';
 
 /** The words of the page (R1 to R8), with the console's typographic apostrophe. */
 export const SIGNUP_TEXTS = {
-  title: 'Créer un compte',
   intro: 'Pour l’équipe DJAFAT. Un administrateur donne ensuite l’accès à la console.',
   submit: 'Créer mon compte',
   hint: 'Un code de confirmation sera envoyé à votre adresse e-mail.',
-  noAccount: 'Pas encore de compte ?',
-  createAccount: 'Créer un compte',
-  haveAccount: 'Déjà un compte ?',
-  signIn: 'Se connecter',
   codeTitle: 'Vérifiez votre e-mail',
   verify: 'Vérifier',
   resend: 'Renvoyer le code',

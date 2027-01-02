@@ -1,6 +1,6 @@
 'use client';
 
-import { useId, useState, type KeyboardEvent } from 'react';
+import { useId, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { cx } from '../utils/cx.js';
 import { visuallyHiddenStyle } from '../utils/visually-hidden-style.js';
 import { Icon } from '../icons/Icon.js';
@@ -17,6 +17,11 @@ export interface PasswordChecklistItem {
 export interface PasswordInputProps extends Omit<InputProps, 'type' | 'trailing'> {
   /** A new password's rules, ticked as they are met (SPEC-029-03 R6). */
   readonly checklist?: readonly PasswordChecklistItem[];
+  /**
+   * FEAT-055 (SPEC-055-01 R6): « Mot de passe oublié ? », drawn on the label's line, at its end. It
+   * comes after the field for the keyboard: Tab goes from the address to the password.
+   */
+  readonly forgot?: { readonly label: string; readonly onClick: () => void };
 }
 
 /**
@@ -29,6 +34,7 @@ export interface PasswordInputProps extends Omit<InputProps, 'type' | 'trailing'
 export function PasswordInput({
   label,
   checklist,
+  forgot,
   onKeyDown,
   onKeyUp,
   onBlur,
@@ -45,7 +51,7 @@ export function PasswordInput({
     setCapsLock(Boolean(e.getModifierState?.('CapsLock')));
 
   return (
-    <div className={styles['passwordInput']}>
+    <div className={cx(styles['passwordInput'], forgot && styles['withForgot'])}>
       <Input
         label={label}
         type={visible ? 'text' : 'password'}
@@ -78,6 +84,11 @@ export function PasswordInput({
         }
         {...rest}
       />
+      {forgot && (
+        <button type="button" className={styles['forgot']} onClick={forgot.onClick}>
+          {forgot.label}
+        </button>
+      )}
       <p id={capsId} className={styles['capsHint']} aria-live="polite">
         {capsLock && (
           <span className={styles['capsBadge']}>
@@ -102,4 +113,13 @@ export function PasswordInput({
       )}
     </div>
   );
+}
+
+/**
+ * FEAT-055 (SPEC-055-01 R6): a new password and its confirmation, side by side from 600 px — the
+ * rules under both, over the whole width, and the eyes without their word. Takes the two
+ * `PasswordInput`, the one with the rules first.
+ */
+export function PasswordPair({ children }: { readonly children: ReactNode }) {
+  return <div className={styles['passwordPair']}>{children}</div>;
 }

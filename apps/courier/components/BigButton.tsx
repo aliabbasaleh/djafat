@@ -1,3 +1,4 @@
+import { createContext, useContext } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import { tokens } from '@djafat/tokens';
 import type { IconName } from '@djafat/tokens/icons';
@@ -25,6 +26,12 @@ export interface BigButtonProps {
 }
 
 /**
+ * FEAT-055 (SPEC-055-01 R6): on the sign-in card (`AuthFrame`) the buttons take the size of the
+ * site's and the consoles', 50 px; everywhere else the courier's own 56 px, for outdoors.
+ */
+export const CardButtons = createContext(false);
+
+/**
  * The ONE button component for the courier app (Bloc 11, docs/04 §4.7 "gros
  * boutons, peu de texte... contraste élevé (usage en extérieur, plein
  * soleil)") — large touch target (56px min height), high-contrast fill,
@@ -41,6 +48,7 @@ export function BigButton({
   icon,
 }: BigButtonProps) {
   const isDisabled = disabled || loading;
+  const onCard = useContext(CardButtons);
   const text = { color: VARIANT_TEXT[variant] };
   return (
     <Pressable
@@ -57,6 +65,7 @@ export function BigButton({
       onPress={isDisabled ? undefined : onPress}
       style={({ pressed }) => [
         styles.base,
+        onCard && styles.card,
         { backgroundColor: VARIANT_BG[variant] },
         variant === 'secondary' && styles.secondaryBorder,
         isDisabled && styles.disabled,
@@ -68,10 +77,12 @@ export function BigButton({
       ) : icon ? (
         <View style={styles.withIcon}>
           <Icon name={icon} color={VARIANT_TEXT[variant]} />
-          <Text style={[styles.label, styles.labelBesideIcon, text]}>{label}</Text>
+          <Text style={[styles.label, onCard && styles.cardLabel, styles.labelBesideIcon, text]}>
+            {label}
+          </Text>
         </View>
       ) : (
-        <Text style={[styles.label, text]}>{label}</Text>
+        <Text style={[styles.label, onCard && styles.cardLabel, text]}>{label}</Text>
       )}
     </Pressable>
   );
@@ -85,6 +96,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingHorizontal: tokens.space['6'],
   },
+  card: { minHeight: 50 },
+  cardLabel: { fontSize: 15, fontWeight: '600' },
   withIcon: { flexDirection: 'row', alignItems: 'center', gap: tokens.space['2'] },
   labelBesideIcon: { flexShrink: 1 },
   secondaryBorder: {

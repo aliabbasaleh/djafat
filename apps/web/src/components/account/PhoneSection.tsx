@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { DIAL_CODE, codeCheckError, phoneForField, type MeProfile } from '@djafat/sdk';
-import { Icon, Stack, cx } from '@djafat/ui';
+import { ChannelRow, Icon, Stack, cx } from '@djafat/ui';
 import { Alert, Button, CodeInput } from '@/components/ui-client';
 import { api } from '@/lib/api';
 import {
@@ -12,7 +12,6 @@ import {
   type ChannelButton,
 } from '@/lib/account';
 import type { AuthMethods } from './LoginPanel';
-import { ChannelRow } from './ChannelRow';
 import { WhatsappStep } from './WhatsappStep';
 
 /** FEAT-044 (SPEC-044-05 R6): « +235 66 12 34 56 »; another country's number as it is saved. */

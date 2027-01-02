@@ -102,7 +102,7 @@ export function CodeStep(props: CodeStepProps) {
       {props.onResend && (
         <button
           type="button"
-          className={styles['linkButton']}
+          className={`${styles['linkButton']} ${styles['centred']}`}
           disabled={wait > 0}
           onClick={() => void resend()}
         >

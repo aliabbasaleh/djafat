@@ -2,9 +2,17 @@
 
 import { useEffect, useRef, useState, type ChangeEvent } from 'react';
 import { WHATSAPP_TEXT, afterSignup, whatsappForeignIntro, type SignedIn } from '@djafat/sdk';
-import { StepIn, SuccessCheck, Text } from '@djafat/ui';
+import { AuthPair, StepIn, SuccessCheck, Text } from '@djafat/ui';
 import { TermsNotice } from '@/components/site/TermsNotice';
-import { Alert, Button, ErrorSummary, FieldSuggestion, Icon, Input } from '@/components/ui-client';
+import {
+  Alert,
+  Button,
+  ErrorSummary,
+  FieldSuggestion,
+  Icon,
+  Input,
+  PasswordPair,
+} from '@/components/ui-client';
 import { api } from '@/lib/api';
 import {
   DIAL_CODE,
@@ -211,7 +219,7 @@ export function RegisterPanel({
 
   if (created) {
     return (
-      <StepIn key="created">
+      <StepIn key="created" later>
         <div className={styles['panel']}>
           <SuccessCheck text="Compte créé" />
           <Text tone="secondary">Bienvenue sur DJAFAT !</Text>
@@ -223,7 +231,7 @@ export function RegisterPanel({
   // FEAT-023 (SPEC-023-06 R3, FEAT-023-VIS03): a foreign number confirms itself by WhatsApp, or later.
   if (confirming) {
     return (
-      <StepIn key="confirming">
+      <StepIn key="confirming" later>
         <WhatsappStep
           purpose="confirm"
           before={
@@ -246,7 +254,7 @@ export function RegisterPanel({
 
   if (registration) {
     return (
-      <StepIn key="code">
+      <StepIn key="code" later>
         <CodeStep
           title="Vérifiez votre e-mail"
           intro={`Entrez le code à 6 chiffres envoyé à ${maskEmail(registration.email)} (valable 5 min).`}
@@ -299,88 +307,96 @@ export function RegisterPanel({
   const phoneTaken = errorCode === 'PHONE_ALREADY_USED' && Boolean(message('phone'));
   const accountFields = (
     <>
-      <Input
-        label="Nom complet"
-        autoComplete="name"
-        autoCapitalize="words"
-        placeholder="Prénom Nom"
-        value={values.fullName}
-        onChange={set('fullName')}
-        onBlur={() => left('fullName')}
-        data-field="fullName"
-        {...errorProp('fullName')}
-        required
-      />
-      <Input
-        label="Numéro de téléphone"
-        type="tel"
-        inputMode="tel"
-        autoComplete="tel"
-        placeholder="66 12 34 56"
-        {...(phoneFieldShowsDialCode(values.phone) ? { leadingText: DIAL_CODE } : {})}
-        value={values.phone}
-        onChange={set('phone')}
-        onBlur={() => left('phone')}
-        data-field="phone"
-        {...errorProp('phone')}
-        required
-      />
-      {phoneTaken && (
-        <button type="button" className={styles['linkButton']} onClick={onGoToLogin}>
-          Se connecter
-        </button>
-      )}
-      <Input
-        label="E-mail"
-        type="email"
-        autoComplete="email"
-        autoCapitalize="none"
-        spellCheck={false}
-        placeholder="vous@gmail.com"
-        value={values.email}
-        onChange={set('email')}
-        onBlur={() => left('email')}
-        data-field="email"
-        {...errorProp('email')}
-        required
-      />
-      <FieldSuggestion
-        text={emailHint ? emailSuggestionText(emailHint) : null}
-        actionLabel="Oui, corriger"
-        onAction={() => {
-          if (emailHint) {
-            setValues((v) => ({ ...v, email: emailHint }));
-            changed('email', { ...values, email: emailHint });
-          }
-          setEmailHint(null);
-          focusField(form.current, 'input[type="email"]');
-        }}
-      />
-      <PasswordField
-        label="Mot de passe (8 caractères minimum)"
-        autoComplete="new-password"
-        value={values.password}
-        onChange={set('password')}
-        onBlur={() => left('password')}
-        data-field="password"
-        error={message('password')}
-        checklist={passwordChecklist(values.password, {
-          email: values.email.trim().toLowerCase(),
-          phone: values.phone,
-          fullName: values.fullName,
-        }).map((r) => ({ id: r.id, label: r.label, met: r.state === 'met' }))}
-        required
-      />
-      <PasswordField
-        label="Confirmer le mot de passe"
-        autoComplete="new-password"
-        value={values.confirm}
-        onChange={set('confirm')}
-        onBlur={() => left('confirm')}
-        data-field="confirm"
-        error={message('confirm')}
-        required
-      />
+      <AuthPair>
+        <Input
+          label="Nom complet"
+          autoComplete="name"
+          autoCapitalize="words"
+          placeholder="Prénom Nom"
+          value={values.fullName}
+          onChange={set('fullName')}
+          onBlur={() => left('fullName')}
+          data-field="fullName"
+          {...errorProp('fullName')}
+          required
+        />
+        <div>
+          <Input
+            label="Numéro de téléphone"
+            type="tel"
+            inputMode="tel"
+            autoComplete="tel"
+            placeholder="66 12 34 56"
+            {...(phoneFieldShowsDialCode(values.phone) ? { leadingText: DIAL_CODE } : {})}
+            value={values.phone}
+            onChange={set('phone')}
+            onBlur={() => left('phone')}
+            data-field="phone"
+            {...errorProp('phone')}
+            required
+          />
+          {phoneTaken && (
+            <button type="button" className={styles['linkButton']} onClick={onGoToLogin}>
+              Se connecter
+            </button>
+          )}
+        </div>
+      </AuthPair>
+      <div>
+        <Input
+          label="E-mail"
+          type="email"
+          autoComplete="email"
+          autoCapitalize="none"
+          spellCheck={false}
+          placeholder="vous@gmail.com"
+          value={values.email}
+          onChange={set('email')}
+          onBlur={() => left('email')}
+          data-field="email"
+          {...errorProp('email')}
+          required
+        />
+        <FieldSuggestion
+          text={emailHint ? emailSuggestionText(emailHint) : null}
+          actionLabel="Oui, corriger"
+          onAction={() => {
+            if (emailHint) {
+              setValues((v) => ({ ...v, email: emailHint }));
+              changed('email', { ...values, email: emailHint });
+            }
+            setEmailHint(null);
+            focusField(form.current, 'input[type="email"]');
+          }}
+        />
+      </div>
+      <PasswordPair>
+        <PasswordField
+          label="Mot de passe"
+          autoComplete="new-password"
+          value={values.password}
+          onChange={set('password')}
+          onBlur={() => left('password')}
+          data-field="password"
+          error={message('password')}
+          checklist={passwordChecklist(values.password, {
+            email: values.email.trim().toLowerCase(),
+            phone: values.phone,
+            fullName: values.fullName,
+          }).map((r) => ({ id: r.id, label: r.label, met: r.state === 'met' }))}
+          required
+        />
+        <PasswordField
+          label="Confirmer le mot de passe"
+          autoComplete="new-password"
+          value={values.confirm}
+          onChange={set('confirm')}
+          onBlur={() => left('confirm')}
+          data-field="confirm"
+          error={message('confirm')}
+          required
+        />
+      </PasswordPair>
     </>
   );
 

@@ -1,11 +1,10 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent } from 'react';
-import Image from 'next/image';
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
   DIAL_CODE,
+  LOGIN_STEP_TITLES,
   RESEND_COOLDOWN_SECONDS,
   SESSION_EXPIRED_MESSAGE,
   accountErrorMessage,
@@ -37,24 +36,25 @@ import {
   type HeldSession,
   type TeamSessionKeeper,
 } from '@djafat/sdk';
-import { AuthBrand, AuthScreen, authCardClassName, Stack, StepIn, Text, cx } from '@djafat/ui';
+import { AuthSeparator, ChannelRow, Heading, Stack, StepIn, Text } from '@djafat/ui';
 import {
   Alert,
+  AuthScreen,
   Button,
   Checkbox,
   CodeInput,
   FieldSuggestion,
   Input,
   PasswordInput,
+  PasswordPair,
 } from '@/components/ui-client';
 import { HelpLine } from '@/components/HelpLine';
-import { connexionPhoto, logo } from '@/components/brand';
+import { logo } from '@/components/brand';
 import { api, createHeldClient } from '@/lib/api';
 import { restaurantSessionKeeper, getDeviceToken } from '@/lib/auth-storage';
-import { HOME_PATH, SIGNUP_PATH, SIGNUP_TEXTS } from '@/lib/signup';
+import { HOME_PATH, LOGIN_PATH, SIGNUP_PATH } from '@/lib/signup';
 import { BecomeRestaurant } from '@/components/BecomeRestaurant';
 import { WhatsappLogin } from '@/components/WhatsappLogin';
-import styles from './page.module.css';
 
 type View =
   | { readonly kind: 'password' }
@@ -97,8 +97,7 @@ function typedPhone(e: ChangeEvent<HTMLInputElement>): string {
  * FEAT-048 (SPEC-048-02 R1): its session is held in memory while it signs up
  * its restaurant (`BecomeRestaurant`), in place of the refusal.
  *
- * FEAT-029: the photo on the left from 905 px and the help line under the form
- * (SPEC-029-01), messages shown when a field is left (SPEC-029-02), the code in
+ * FEAT-029: messages shown when a field is left (SPEC-029-02), the code in
  * six boxes and the new password's rules (SPEC-029-03), views that slide in.
  */
 export default function LoginPage() {
@@ -118,6 +117,8 @@ export default function LoginPage() {
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  /** SPEC-055-01 R8: nothing takes the focus on arrival (a phone's keyboard stays down), then each view's field. */
+  const [navigated, setNavigated] = useState(false);
   const [cooldown, setCooldown] = useState(0);
   /** FEAT-024 (SPEC-024-04): the address already stopped once, and the suggestion shown. */
   const [emailWarned, setEmailWarned] = useState<string | null>(null);
@@ -136,6 +137,7 @@ export default function LoginPage() {
     setConfirm('');
     setCode('');
     setChecks({});
+    setNavigated(true);
     setView({ kind: 'password' });
   }, []);
 
@@ -212,6 +214,7 @@ export default function LoginPage() {
     setNotice(message);
     setCode('');
     setChecks({});
+    setNavigated(true);
     setView(next);
   }
 
@@ -269,7 +272,7 @@ export default function LoginPage() {
       onBlur={() => left('email')}
       {...errorOf('email')}
       required
-      autoFocus
+      autoFocus={navigated}
     />
   );
 
@@ -391,185 +394,168 @@ export default function LoginPage() {
           ? `Saisissez le code reçu à ${email} et votre nouveau mot de passe.`
           : view.kind === 'phone-code'
             ? `Entrez le code envoyé au ${phone}.`
-            : 'Connexion réservée aux comptes restaurant.';
+            : null;
 
   return (
-    <main className={cx(styles['main'])}>
+    <main>
       <AuthScreen
-        photo={<Image src={connexionPhoto} alt="" fill sizes="(min-width: 905px) 50vw, 1px" />}
-        caption={{
-          title: 'DJAFAT · Restaurant',
-          text: 'Vos commandes et votre menu, en direct',
-        }}
+        logo={logo}
+        portal="Restaurant"
+        current="signin"
+        switcher={{ signin: LOGIN_PATH, signup: SIGNUP_PATH }}
       >
-        {/* FEAT-025 (SPEC-025-02 R7): the logo and the form on a white card. */}
-        <div className={authCardClassName}>
-          {held ? (
-            <Stack gap="lg">
-              <AuthBrand logo={logo} appName="Restaurant" />
-              <BecomeRestaurant held={held} keeper={keeper} onLeave={leaveHeld} />
-            </Stack>
-          ) : (
-            <Stack gap="lg">
+        {held ? (
+          <StepIn key="held" later>
+            <BecomeRestaurant held={held} keeper={keeper} onLeave={leaveHeld} />
+          </StepIn>
+        ) : (
+          <Stack gap="lg">
+            {subtitle && (
               <Stack gap="xs">
-                {/* FEAT-025 (SPEC-025-02 R7): the logo from djafat/ above the console's name. */}
-                <AuthBrand logo={logo} appName="Restaurant" />
+                {view.kind in LOGIN_STEP_TITLES && (
+                  <Heading level={2}>
+                    {LOGIN_STEP_TITLES[view.kind as keyof typeof LOGIN_STEP_TITLES]}
+                  </Heading>
+                )}
                 <Text tone="secondary">
                   <span id="login-subtitle">{subtitle}</span>
                 </Text>
               </Stack>
+            )}
+            {notice && !error && <Alert tone="info">{notice}</Alert>}
+            {error && <Alert tone="danger">{error}</Alert>}
 
-              {notice && !error && <Alert tone="info">{notice}</Alert>}
-              {error && <Alert tone="danger">{error}</Alert>}
-
-              <StepIn key={view.kind}>
-                {view.kind === 'password' && (
-                  <Stack gap="md">
-                    <form
-                      ref={form}
-                      noValidate
-                      onSubmit={(e) => {
-                        e.preventDefault();
-                        login();
-                      }}
-                    >
-                      <Stack gap="md">
+            <StepIn key={view.kind} later={view.kind !== 'password'}>
+              {view.kind === 'password' && (
+                <Stack gap="md">
+                  <form
+                    ref={form}
+                    noValidate
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      login();
+                    }}
+                  >
+                    <Stack gap="md">
+                      <div>
                         {emailField}
                         {emailSuggestion}
-                        <PasswordInput
-                          label="Mot de passe"
-                          autoComplete="current-password"
-                          value={password}
-                          onChange={(e) => {
-                            setPassword(e.target.value);
-                            changed('password', { password: e.target.value });
-                          }}
-                          onBlur={() => left('password')}
-                          {...errorOf('password')}
-                          required
-                        />
-                        <Button type="submit" loading={loading} fullWidth>
-                          Se connecter
-                        </Button>
-                      </Stack>
-                    </form>
+                      </div>
+                      <PasswordInput
+                        label="Mot de passe"
+                        autoComplete="current-password"
+                        value={password}
+                        onChange={(e) => {
+                          setPassword(e.target.value);
+                          changed('password', { password: e.target.value });
+                        }}
+                        onBlur={() => left('password')}
+                        {...errorOf('password')}
+                        forgot={{
+                          label: 'Mot de passe oublié ?',
+                          onClick: () => go({ kind: 'forgot' }),
+                        }}
+                        required
+                      />
+                      <Button type="submit" loading={loading} fullWidth>
+                        Se connecter
+                      </Button>
+                    </Stack>
+                  </form>
+                  {phoneButtons.length > 0 && (
+                    <>
+                      <AuthSeparator>ou recevoir un code</AuthSeparator>
+                      <ChannelRow
+                        buttons={phoneButtons}
+                        label="Recevoir un code par"
+                        onSelect={choosePhone}
+                      />
+                    </>
+                  )}
+                </Stack>
+              )}
+
+              {view.kind === 'code' && (
+                <form
+                  ref={form}
+                  noValidate
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    verify(view.challengeId);
+                  }}
+                >
+                  <Stack gap="md">
+                    {codeField((full) => verify(view.challengeId, full))}
+                    <Checkbox
+                      label="Se souvenir de cet appareil (30 jours)"
+                      checked={remember}
+                      onChange={(e) => setRemember(e.target.checked)}
+                    />
+                    <Button type="submit" loading={loading} fullWidth>
+                      Vérifier
+                    </Button>
                     <Button
                       type="button"
                       variant="ghost"
                       fullWidth
-                      onClick={() => go({ kind: 'forgot' })}
+                      disabled={cooldown > 0 || loading}
+                      onClick={() => resendLoginCode(view.challengeId)}
                     >
-                      Mot de passe oublié ?
+                      {cooldown > 0 ? `Renvoyer le code (dans ${cooldown} s)` : 'Renvoyer le code'}
                     </Button>
-                    {phoneButtons.length > 0 && (
-                      <Stack gap="sm">
-                        <p className={cx(styles['divider'])}>ou recevoir un code par téléphone</p>
-                        <div className={cx(styles['channels'])}>
-                          {phoneButtons.map((button) => (
-                            <button
-                              key={button.id}
-                              type="button"
-                              className={cx(styles['channel'])}
-                              disabled={!button.enabled}
-                              onClick={() => choosePhone(button)}
-                            >
-                              <span>{button.label}</span>
-                              {button.note && (
-                                <span className={cx(styles['channelNote'])}>{button.note}</span>
-                              )}
-                            </button>
-                          ))}
-                        </div>
-                      </Stack>
-                    )}
-                    {/* FEAT-048 (SPEC-048-01 R1): the console's own sign-up. */}
-                    <p className={cx(styles['signup'])}>
-                      {SIGNUP_TEXTS.noAccount}{' '}
-                      <Link href={SIGNUP_PATH}>{SIGNUP_TEXTS.createRestaurant}</Link>
-                    </p>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      fullWidth
+                      onClick={() => go({ kind: 'password' })}
+                    >
+                      Retour
+                    </Button>
                   </Stack>
-                )}
+                </form>
+              )}
 
-                {view.kind === 'code' && (
-                  <form
-                    ref={form}
-                    noValidate
-                    onSubmit={(e) => {
-                      e.preventDefault();
-                      verify(view.challengeId);
-                    }}
-                  >
-                    <Stack gap="md">
-                      {codeField((full) => verify(view.challengeId, full))}
-                      <Checkbox
-                        label="Se souvenir de cet appareil (30 jours)"
-                        checked={remember}
-                        onChange={(e) => setRemember(e.target.checked)}
-                      />
-                      <Button type="submit" loading={loading} fullWidth>
-                        Vérifier
-                      </Button>
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        fullWidth
-                        disabled={cooldown > 0 || loading}
-                        onClick={() => resendLoginCode(view.challengeId)}
-                      >
-                        {cooldown > 0
-                          ? `Renvoyer le code (dans ${cooldown} s)`
-                          : 'Renvoyer le code'}
-                      </Button>
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        fullWidth
-                        onClick={() => go({ kind: 'password' })}
-                      >
-                        Retour
-                      </Button>
-                    </Stack>
-                  </form>
-                )}
-
-                {view.kind === 'forgot' && (
-                  <form
-                    ref={form}
-                    noValidate
-                    onSubmit={(e) => {
-                      e.preventDefault();
-                      askResetCode();
-                    }}
-                  >
-                    <Stack gap="md">
+              {view.kind === 'forgot' && (
+                <form
+                  ref={form}
+                  noValidate
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    askResetCode();
+                  }}
+                >
+                  <Stack gap="md">
+                    <div>
                       {emailField}
                       {emailSuggestion}
-                      <Button type="submit" loading={loading} fullWidth>
-                        Recevoir un code
-                      </Button>
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        fullWidth
-                        onClick={() => go({ kind: 'password' })}
-                      >
-                        Retour
-                      </Button>
-                    </Stack>
-                  </form>
-                )}
+                    </div>
+                    <Button type="submit" loading={loading} fullWidth>
+                      Recevoir un code
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      fullWidth
+                      onClick={() => go({ kind: 'password' })}
+                    >
+                      Retour
+                    </Button>
+                  </Stack>
+                </form>
+              )}
 
-                {view.kind === 'reset' && (
-                  <form
-                    ref={form}
-                    noValidate
-                    onSubmit={(e) => {
-                      e.preventDefault();
-                      reset();
-                    }}
-                  >
-                    <Stack gap="md">
-                      {codeField()}
+              {view.kind === 'reset' && (
+                <form
+                  ref={form}
+                  noValidate
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    reset();
+                  }}
+                >
+                  <Stack gap="md">
+                    {codeField()}
+                    <PasswordPair>
                       <PasswordInput
                         label="Nouveau mot de passe"
                         autoComplete="new-password"
@@ -599,117 +585,115 @@ export default function LoginPage() {
                         onBlur={() => left('confirm')}
                         required
                       />
-                      <Button type="submit" loading={loading} fullWidth>
-                        Changer le mot de passe
-                      </Button>
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        fullWidth
-                        disabled={cooldown > 0 || loading}
-                        onClick={askResetCode}
-                      >
-                        {cooldown > 0
-                          ? `Renvoyer le code (dans ${cooldown} s)`
-                          : 'Renvoyer le code'}
-                      </Button>
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        fullWidth
-                        onClick={() => go({ kind: 'forgot' })}
-                      >
-                        Modifier l’adresse e-mail
-                      </Button>
-                    </Stack>
-                  </form>
-                )}
+                    </PasswordPair>
+                    <Button type="submit" loading={loading} fullWidth>
+                      Changer le mot de passe
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      fullWidth
+                      disabled={cooldown > 0 || loading}
+                      onClick={askResetCode}
+                    >
+                      {cooldown > 0 ? `Renvoyer le code (dans ${cooldown} s)` : 'Renvoyer le code'}
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      fullWidth
+                      onClick={() => go({ kind: 'forgot' })}
+                    >
+                      Modifier l’adresse e-mail
+                    </Button>
+                  </Stack>
+                </form>
+              )}
 
-                {view.kind === 'phone' && (
-                  <form
-                    ref={form}
-                    noValidate
-                    onSubmit={(e) => {
-                      e.preventDefault();
-                      requestSmsCode();
-                    }}
-                  >
-                    <Stack gap="md">
-                      <Input
-                        label="Numéro de téléphone"
-                        type="tel"
-                        inputMode="tel"
-                        autoComplete="tel"
-                        placeholder="66 12 34 56"
-                        {...(phoneFieldShowsDialCode(phone) ? { leadingText: DIAL_CODE } : {})}
-                        {...errorOf('phone')}
-                        value={phone}
-                        onChange={(e) => {
-                          const next = typedPhone(e);
-                          setPhone(next);
-                          changed('phone', { phone: next });
-                        }}
-                        onBlur={() => left('phone')}
-                        required
-                        autoFocus
-                      />
-                      <Button type="submit" loading={loading} fullWidth>
-                        Envoyer le code
-                      </Button>
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        fullWidth
-                        onClick={() => go({ kind: 'password' })}
-                      >
-                        Retour
-                      </Button>
-                    </Stack>
-                  </form>
-                )}
+              {view.kind === 'phone' && (
+                <form
+                  ref={form}
+                  noValidate
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    requestSmsCode();
+                  }}
+                >
+                  <Stack gap="md">
+                    <Input
+                      label="Numéro de téléphone"
+                      type="tel"
+                      inputMode="tel"
+                      autoComplete="tel"
+                      placeholder="66 12 34 56"
+                      {...(phoneFieldShowsDialCode(phone) ? { leadingText: DIAL_CODE } : {})}
+                      {...errorOf('phone')}
+                      value={phone}
+                      onChange={(e) => {
+                        const next = typedPhone(e);
+                        setPhone(next);
+                        changed('phone', { phone: next });
+                      }}
+                      onBlur={() => left('phone')}
+                      required
+                      autoFocus
+                    />
+                    <Button type="submit" loading={loading} fullWidth>
+                      Envoyer le code
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      fullWidth
+                      onClick={() => go({ kind: 'password' })}
+                    >
+                      Retour
+                    </Button>
+                  </Stack>
+                </form>
+              )}
 
-                {view.kind === 'phone-code' && (
-                  <form
-                    ref={form}
-                    noValidate
-                    onSubmit={(e) => {
-                      e.preventDefault();
-                      verifyPhoneCode();
-                    }}
-                  >
-                    <Stack gap="md">
-                      {codeField((full) => verifyPhoneCode(full))}
-                      <Button type="submit" loading={loading} fullWidth>
-                        Vérifier
-                      </Button>
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        fullWidth
-                        onClick={() => go({ kind: 'phone' })}
-                      >
-                        Modifier le numéro
-                      </Button>
-                    </Stack>
-                  </form>
-                )}
+              {view.kind === 'phone-code' && (
+                <form
+                  ref={form}
+                  noValidate
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    verifyPhoneCode();
+                  }}
+                >
+                  <Stack gap="md">
+                    {codeField((full) => verifyPhoneCode(full))}
+                    <Button type="submit" loading={loading} fullWidth>
+                      Vérifier
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      fullWidth
+                      onClick={() => go({ kind: 'phone' })}
+                    >
+                      Modifier le numéro
+                    </Button>
+                  </Stack>
+                </form>
+              )}
 
-                {view.kind === 'whatsapp' && (
-                  <WhatsappLogin
-                    onSignedIn={(answer) =>
-                      void run(async () => {
-                        finish(await teamWhatsappSignIn(answer, keeper));
-                      })
-                    }
-                    onEmailLogin={() => go({ kind: 'password' })}
-                    onBack={() => go({ kind: 'password' })}
-                  />
-                )}
-              </StepIn>
-            </Stack>
-          )}
-          <HelpLine href={HELP_HREF} />
-        </div>
+              {view.kind === 'whatsapp' && (
+                <WhatsappLogin
+                  onSignedIn={(answer) =>
+                    void run(async () => {
+                      finish(await teamWhatsappSignIn(answer, keeper));
+                    })
+                  }
+                  onEmailLogin={() => go({ kind: 'password' })}
+                  onBack={() => go({ kind: 'password' })}
+                />
+              )}
+            </StepIn>
+          </Stack>
+        )}
+        <HelpLine href={HELP_HREF} />
       </AuthScreen>
     </main>
   );

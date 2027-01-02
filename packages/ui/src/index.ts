@@ -42,9 +42,10 @@ export * from './data/DataTable.js';
 
 // Brand and icons (FEAT-025)
 export * from './brand/BrandLogo.js';
-export * from './brand/AuthBrand.js';
 export * from './brand/metadata.js';
+export * from './auth/AuthPair.js';
 export * from './auth/AuthScreen.js';
+export * from './auth/ChannelRow.js';
 export * from './auth/HelpLine.js';
 export * from './auth/StepIn.js';
 export * from './auth/SuccessCheck.js';

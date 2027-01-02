@@ -11,10 +11,13 @@ import type { StepView } from '../lib/steps';
 export function StepBar({
   view,
   count = 4,
+  inCard = false,
   ref,
 }: {
   view: Pick<StepView, 'step' | 'progress' | 'title' | 'label'>;
   count?: number;
+  /** FEAT-055 (SPEC-055-01 R8): the sign-up's: the title, then « Étape 1 sur 2 » on its line. */
+  inCard?: boolean;
   ref?: Ref<View>;
 }) {
   return (
@@ -25,15 +28,24 @@ export function StepBar({
       accessibilityLabel={view.label}
       style={styles.wrap}
     >
-      <Text style={styles.progress}>{view.progress}</Text>
-      <Text style={styles.title}>{view.title}</Text>
+      {inCard ? (
+        <View style={styles.cardRow}>
+          <Text style={styles.cardTitle}>{view.title}</Text>
+          <Text style={styles.cardProgress}>{view.progress}</Text>
+        </View>
+      ) : (
+        <>
+          <Text style={styles.progress}>{view.progress}</Text>
+          <Text style={styles.title}>{view.title}</Text>
+        </>
+      )}
       <View style={styles.segments}>
         {Array.from({ length: count }, (_, i) => i + 1).map((n) => (
           <View
             key={n}
             style={[
               styles.segment,
-              n < view.step && styles.done,
+              n < view.step && (inCard ? styles.current : styles.done),
               n === view.step && styles.current,
             ]}
           />
@@ -53,6 +65,23 @@ const styles = StyleSheet.create({
     letterSpacing: 0.5,
   },
   title: { fontSize: tokens.type.size.h1, fontWeight: '800', color: tokens.color.text.primary },
+  cardRow: {
+    flexDirection: 'row',
+    alignItems: 'baseline',
+    justifyContent: 'space-between',
+    gap: tokens.space['2'],
+  },
+  cardTitle: {
+    flexShrink: 1,
+    fontSize: tokens.type.size.h2,
+    fontWeight: '700',
+    color: tokens.color.text.primary,
+  },
+  cardProgress: {
+    fontSize: tokens.type.size.label,
+    fontWeight: '700',
+    color: tokens.color.text.secondary,
+  },
   segments: { flexDirection: 'row', gap: 6, marginTop: 6 },
   segment: {
     flex: 1,

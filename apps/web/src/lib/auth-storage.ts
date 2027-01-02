@@ -7,7 +7,8 @@
  * Documented as bounded, not a full identity frontend (docs/23 dette).
  */
 
-const ACCESS_KEY = 'djafat.auth.access';
+/** Exported for `lib/pre-paint.ts` (FEAT-055, SPEC-055-02 R1). */
+export const ACCESS_KEY = 'djafat.auth.access';
 const REFRESH_KEY = 'djafat.auth.refresh';
 /** Exported for `lib/pre-paint.ts`, which reads it before the first paint (FEAT-043, SPEC-043-01 point 6). */
 export const USER_KEY = 'djafat.auth.user';

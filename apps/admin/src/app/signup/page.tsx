@@ -1,8 +1,6 @@
 'use client';
 
 import { useEffect, useRef, useState, type ChangeEvent } from 'react';
-import Image from 'next/image';
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
   DIAL_CODE,
@@ -28,31 +26,24 @@ import {
   type RegisterField,
   type RegisterFormValues,
 } from '@djafat/sdk';
-import {
-  AuthBrand,
-  AuthScreen,
-  Heading,
-  Stack,
-  StepIn,
-  SuccessCheck,
-  Text,
-  authCardClassName,
-  cx,
-} from '@djafat/ui';
+import { AuthPair, Heading, Stack, StepIn, SuccessCheck, Text, cx } from '@djafat/ui';
 import {
   Alert,
+  AuthScreen,
   Button,
   CodeInput,
   ErrorSummary,
   FieldSuggestion,
   Input,
   PasswordInput,
+  PasswordPair,
 } from '@/components/ui-client';
-import { connexionPhoto, logo } from '@/components/brand';
+import { logo } from '@/components/brand';
 import { api } from '@/lib/api';
 import { setDeviceToken } from '@/lib/auth-storage';
 import {
   LOGIN_PATH,
+  SIGNUP_PATH,
   SIGNUP_FIELDS,
   SIGNUP_TEXTS,
   codeIntro,
@@ -257,32 +248,28 @@ export default function SignupPage() {
     card.current?.querySelector<HTMLElement>(selector)?.focus();
 
   const formStep = (
-    <Stack gap="md">
-      <form
-        noValidate
-        onSubmit={(e) => {
-          e.preventDefault();
-          void submit();
-        }}
-      >
-        <Stack gap="md">
-          <Stack gap="xs">
-            <div ref={title} tabIndex={-1} className={cx(styles['focusTarget'])}>
-              <Heading level={2}>{SIGNUP_TEXTS.title}</Heading>
-            </div>
-            <Text tone="secondary">{SIGNUP_TEXTS.intro}</Text>
-          </Stack>
-          {general && <Alert tone="danger">{general}</Alert>}
-          {showSummary && (
-            <ErrorSummary
-              title={problemsTitle(problems.length)}
-              items={problems.map((f) => ({
-                key: f,
-                message: message(f) ?? '',
-                onSelect: () => focusField(`[data-field="${f}"]`),
-              }))}
-            />
-          )}
+    <form
+      noValidate
+      onSubmit={(e) => {
+        e.preventDefault();
+        void submit();
+      }}
+    >
+      <Stack gap="md">
+        {/* No header: the switch's « Créer un compte » is the form's title, as on the site. */}
+        <Text tone="secondary">{SIGNUP_TEXTS.intro}</Text>
+        {general && <Alert tone="danger">{general}</Alert>}
+        {showSummary && (
+          <ErrorSummary
+            title={problemsTitle(problems.length)}
+            items={problems.map((f) => ({
+              key: f,
+              message: message(f) ?? '',
+              onSelect: () => focusField(`[data-field="${f}"]`),
+            }))}
+          />
+        )}
+        <AuthPair>
           <Input
             label="Nom complet"
             autoComplete="name"
@@ -309,6 +296,8 @@ export default function SignupPage() {
             {...errorProp('phone')}
             required
           />
+        </AuthPair>
+        <div>
           <Input
             label="E-mail"
             type="email"
@@ -336,8 +325,10 @@ export default function SignupPage() {
               focusField('[data-field="email"]');
             }}
           />
+        </div>
+        <PasswordPair>
           <PasswordInput
-            label="Mot de passe (8 caractères minimum)"
+            label="Mot de passe"
             autoComplete="new-password"
             value={values.password}
             onChange={set('password')}
@@ -361,17 +352,13 @@ export default function SignupPage() {
             {...errorProp('confirm')}
             required
           />
-          <Button type="submit" loading={busy} fullWidth>
-            {SIGNUP_TEXTS.submit}
-          </Button>
-          <p className={cx(styles['hint'])}>{SIGNUP_TEXTS.hint}</p>
-        </Stack>
-      </form>
-      {/* R1: back to the sign-in — no other portal named (R10). */}
-      <p className={cx(styles['switch'])}>
-        {SIGNUP_TEXTS.haveAccount} <Link href={LOGIN_PATH}>{SIGNUP_TEXTS.signIn}</Link>
-      </p>
-    </Stack>
+        </PasswordPair>
+        <Button type="submit" loading={busy} fullWidth>
+          {SIGNUP_TEXTS.submit}
+        </Button>
+        <p className={cx(styles['hint'])}>{SIGNUP_TEXTS.hint}</p>
+      </Stack>
+    </form>
   );
 
   const codeStep = (current: Extract<Step, { kind: 'code' }>) => (
@@ -445,24 +432,19 @@ export default function SignupPage() {
   };
 
   return (
-    <main className={cx(styles['main'])}>
+    <main>
       <AuthScreen
-        photo={<Image src={connexionPhoto} alt="" fill sizes="(min-width: 905px) 50vw, 1px" />}
-        caption={{
-          title: 'DJAFAT · Administration',
-          text: 'Commandes, restaurants, livreurs et paiements',
-        }}
+        logo={logo}
+        portal="Admin"
+        current="signup"
+        switcher={{ signin: LOGIN_PATH, signup: SIGNUP_PATH }}
       >
-        {/* R2: the sign-in's frame — the logo and the form on a white card. */}
-        <div ref={card} className={authCardClassName}>
-          <Stack gap="lg">
-            <AuthBrand logo={logo} appName="Admin" />
-            <StepIn key={step.kind}>
-              {step.kind === 'form' && formStep}
-              {step.kind === 'code' && codeStep(step)}
-              {step.kind === 'created' && createdStep(step.phone)}
-            </StepIn>
-          </Stack>
+        <div ref={card}>
+          <StepIn key={step.kind} later={step.kind !== 'form'}>
+            {step.kind === 'form' && formStep}
+            {step.kind === 'code' && codeStep(step)}
+            {step.kind === 'created' && createdStep(step.phone)}
+          </StepIn>
         </div>
       </AuthScreen>
     </main>

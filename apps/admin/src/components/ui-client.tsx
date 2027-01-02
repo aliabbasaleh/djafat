@@ -8,6 +8,7 @@
  */
 export {
   AppShell,
+  AuthScreen,
   Button,
   Input,
   FieldSuggestion,
@@ -19,6 +20,7 @@ export {
   Tabs,
   CodeInput,
   PasswordInput,
+  PasswordPair,
   Switch,
   Drawer,
   AdaptiveDialog,

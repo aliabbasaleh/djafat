@@ -305,6 +305,11 @@ select.control {
   outline: none;
   z-index: 1;
 }
+/* The box being typed shows the focus; the applications' ring would draw a second one around the six. */
+.codeBoxes .codeControl:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
 .codeControl::selection {
   background: transparent;
 }
@@ -351,8 +356,73 @@ select.control {
 
 /* ---- FEAT-029 — PasswordInput: the eye, Caps Lock, the rules (SPEC-029-03 R6–R8) ---- */
 .passwordInput {
+  position: relative;
   display: block;
   width: 100%;
+}
+/* Room for its 44 px, which never cover the field above. */
+.withForgot {
+  margin-top: 8px;
+}
+/* « Mot de passe oublié ? » at the end of the label's line: 44 px to press, its words on the line. */
+.forgot {
+  position: absolute;
+  top: -24px;
+  right: 0;
+  display: inline-flex;
+  align-items: flex-end;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--djafat-color-text-brand);
+  font-family: inherit;
+  font-size: calc(var(--djafat-type-size-label) * 1px);
+  font-weight: 700;
+  line-height: 20px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.forgot:focus-visible {
+  outline: 3px solid var(--djafat-color-focus-ring);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+.passwordPair {
+  display: grid;
+  gap: calc(var(--djafat-space-4) * 1px);
+}
+@media (min-width: 600px) {
+  .passwordPair {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 calc(var(--djafat-space-3) * 1px);
+    align-items: start;
+  }
+  /* The two fields and the rules become the grid's own cells: rules last, under both. */
+  .passwordPair > .passwordInput {
+    display: contents;
+  }
+  .passwordPair > .passwordInput > .field {
+    grid-row: 1;
+  }
+  .passwordPair > .passwordInput > .capsHint {
+    grid-row: 2;
+  }
+  .passwordPair > .passwordInput > .checklist {
+    grid-row: 3;
+    grid-column: 1 / -1;
+  }
+  .passwordPair .reveal > span {
+    display: none;
+  }
+  .passwordPair .reveal {
+    justify-content: center;
+    min-width: 44px;
+  }
+  .passwordPair .control.withTrailing {
+    padding-right: 52px;
+  }
 }
 .reveal {
   display: inline-flex;

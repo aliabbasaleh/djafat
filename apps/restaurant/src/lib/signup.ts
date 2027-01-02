@@ -38,9 +38,6 @@ export const PRIVACY_PATH = '/privacy';
 export const HOME_PATH = '/restaurant';
 
 export const SIGNUP_TEXTS = {
-  noAccount: 'Pas encore de compte ?',
-  createRestaurant: 'Inscrire mon restaurant',
-  haveAccount: 'Déjà un compte ?',
   signIn: 'Se connecter',
   next: 'Continuer',
   back: 'Retour',

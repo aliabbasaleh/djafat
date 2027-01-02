@@ -56,11 +56,18 @@ describe('FEAT-025 — brand invariants of the restaurant console', () => {
     expect(layout).not.toMatch(/wordmark=/);
   });
 
-  it('SPEC-025-02-SC03 — connexion : le logo au-dessus du titre « Restaurant », sur une carte blanche', () => {
-    const login = read(at('app', 'login', 'page.tsx'));
-    expect(login).toMatch(/<AuthBrand logo=\{logo\} appName="Restaurant"/);
-    expect(login).toMatch(/className=\{authCardClassName\}/);
-    expect(login).not.toMatch(/DJAFAT Restaurant</);
+  it('SPEC-055-01-SC01, SPEC-025-02-SC03 — connexion et inscription : la carte commune, son logo et le titre « Restaurant »', () => {
+    for (const [folder, current] of [
+      ['login', 'signin'],
+      ['signup', 'signup'],
+    ] as const) {
+      const page = read(at('app', folder, 'page.tsx'));
+      expect(page).toMatch(
+        new RegExp(`<AuthScreen\\s+logo=\\{logo\\}\\s+portal="Restaurant"\\s+current="${current}"`),
+      );
+      expect(page).toContain('switcher={{ signin: LOGIN_PATH, signup: SIGNUP_PATH }}');
+      expect(page).not.toMatch(/DJAFAT Restaurant</);
+    }
   });
 
   it("SPEC-025-01-SC11 — un texte posé sur l'orange de la marque est bleu marine", () => {

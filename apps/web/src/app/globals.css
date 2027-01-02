@@ -54,6 +54,22 @@ body {
   }
 }
 
+/* FEAT-055 (SPEC-055-02): the site's bar, footer, cart bar and tabs. Their wrappers draw no box, so
+   the sticky bar still sticks to the page; they step aside while « Mon compte » shows its card. */
+[data-site-chrome] {
+  display: contents;
+}
+html[data-auth-page] [data-site-chrome] {
+  display: none;
+}
+html[data-auth-page] body {
+  padding-bottom: 0;
+}
+/* The card waiting for its form, on a slow network: never for a customer already signed in. */
+html:not([data-auth-page]) [data-auth-pending] {
+  display: none;
+}
+
 /* FEAT-041: the site's bar is sticky — what sticks under it (a menu's category row, the cart
    column) and a section's title reached from a tab start below it (SiteHeader.module.css: 56 px and
    68 px high, plus its 1 px border; `SiteHeader` then writes its measured height, taller with
