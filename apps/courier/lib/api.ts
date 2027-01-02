@@ -1,7 +1,6 @@
 import Constants from 'expo-constants';
 import {
   createApiClient,
-  supportLinks,
   watchedFetch,
   whatsappHelpHref,
   type ApiClient,
@@ -20,11 +19,8 @@ const numbers = Constants.expoConfig?.extra as
 /** FEAT-029 (SPEC-029-01 R4): the sign-in help line's WhatsApp link, or null (no line). */
 export const HELP_HREF = whatsappHelpHref(numbers?.orderNumber);
 
-/** FEAT-051 (SPEC-051-02 R2): « Appeler DJAFAT » and WhatsApp, wherever the app says to call. */
-export const SUPPORT_LINKS = supportLinks({
-  order: numbers?.orderNumber,
-  call: numbers?.callNumber,
-});
+/** DJAFAT's numbers in this build; screens read `useContacts` (FEAT-030, SPEC-030-04 R3). */
+export const BUILT_NUMBERS = { order: numbers?.orderNumber, call: numbers?.callNumber };
 
 /**
  * A module-level mutable slot, not React state: the `ApiClient` singleton is

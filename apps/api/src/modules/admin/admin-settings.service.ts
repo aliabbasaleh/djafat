@@ -1,8 +1,12 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../infra/prisma/prisma.service';
 import { AuditService } from '../../common/audit/audit.service';
-import { PlatformService } from '../platform/platform.service';
-import type { CompanySettingsInput, OrderRulesInput } from './dto/admin-settings.schema';
+import { PlatformService, type SupportContacts } from '../platform/platform.service';
+import type {
+  CompanySettingsInput,
+  ContactSettingsInput,
+  OrderRulesInput,
+} from './dto/admin-settings.schema';
 
 /** The one `CompanyProfile` row (migration 0044) always has this id. */
 const COMPANY_PROFILE_ID = 'global';
@@ -34,10 +38,11 @@ export interface OrderRulesView {
 }
 
 /**
- * FEAT-030 (SPEC-030-03): backs `/admin/settings`. `company` (FEAT-030.A) and
- * `orderRules` (FEAT-030.C) have real storage here; `mobileMoney` (FEAT-030.D)
- * and `contacts` are still honest placeholders, filled in by the controller
- * directly so the response already matches the full `AdminSettings` shape.
+ * FEAT-030 (SPEC-030-03): backs `/admin/settings`. `company` (FEAT-030.A),
+ * `orderRules` (FEAT-030.C) and `contacts` (SPEC-030-04) have real storage
+ * here; `mobileMoney` (FEAT-030.D) is still an honest placeholder, filled in by
+ * the controller directly so the response already matches the full
+ * `AdminSettings` shape.
  */
 @Injectable()
 export class AdminSettingsService {
@@ -132,6 +137,29 @@ export class AdminSettingsService {
     return after;
   }
 
+  getContacts(): Promise<SupportContacts> {
+    return this.platform.getSupportContacts();
+  }
+
+  /** SPEC-030-04 R1: a full replace of the three contacts, with its history. */
+  async updateContacts(actorUserId: string, input: ContactSettingsInput): Promise<void> {
+    const before = await this.getContacts();
+    await this.platform.setSupportContacts(actorUserId, input);
+    await this.audit.log({
+      actorUserId,
+      action: 'ADMIN_SETTINGS_CONTACTS_UPDATED',
+      entityType: 'platform_settings',
+      before,
+      after: await this.getContacts(),
+    });
+  }
+
+  /** `lastChanges.contacts` (SPEC-030-04 R1). */
+  async getContactsLastChange(): Promise<SettingsChangeView | undefined> {
+    const change = await this.platform.getSupportContactsChange();
+    return change ? this.changeView(change.byUserId, change.at) : undefined;
+  }
+
   /** `lastChanges.company` (R2) — who last touched this section, and when. */
   async getCompanyLastChange(): Promise<SettingsChangeView | undefined> {
     const row = await this.prisma.companyProfile.findUnique({
@@ -139,14 +167,15 @@ export class AdminSettingsService {
       select: { updatedByUserId: true, updatedAt: true },
     });
     if (!row?.updatedByUserId) return undefined;
+    return this.changeView(row.updatedByUserId, row.updatedAt);
+  }
+
+  private async changeView(userId: string, at: Date): Promise<SettingsChangeView> {
     const user = await this.prisma.user.findUnique({
-      where: { id: row.updatedByUserId },
+      where: { id: userId },
       select: { fullName: true },
     });
-    return {
-      at: row.updatedAt.toISOString(),
-      by: { id: row.updatedByUserId, fullName: user?.fullName ?? null },
-    };
+    return { at: at.toISOString(), by: { id: userId, fullName: user?.fullName ?? null } };
   }
 
   private toCompanyView(

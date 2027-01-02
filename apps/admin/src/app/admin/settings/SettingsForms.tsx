@@ -13,7 +13,7 @@ import {
   type FieldErrors,
   type MobileMoneySetting,
 } from '@djafat/sdk';
-import { Icon, Inline } from '@djafat/ui';
+import { Icon, Inline, Text } from '@djafat/ui';
 import { Alert, Button, Input, Switch } from '@/components/ui-client';
 import { useStepUp } from '@/components/StepUp';
 import { api } from '@/lib/api';
@@ -366,7 +366,19 @@ export function ContactsEditor({
           {...f.error('supportEmail')}
         />
       </div>
+      <ContactsNote />
     </FormShell>
+  );
+}
+
+/** SPEC-030-04 R5: where the contacts show, and what an empty one means. */
+export function ContactsNote() {
+  return (
+    <Text size="small" tone="secondary">
+      Le site et les applications des livreurs et des restaurants montrent ces contacts. Un champ
+      vide garde le contact prévu à l’installation. Le numéro WhatsApp reçoit aussi les commandes
+      envoyées par message.
+    </Text>
   );
 }
 

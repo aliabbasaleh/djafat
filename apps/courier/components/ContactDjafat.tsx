@@ -1,6 +1,6 @@
 import { Linking, StyleSheet, View } from 'react-native';
 import { tokens } from '@djafat/tokens';
-import { SUPPORT_LINKS } from '../lib/api';
+import { useSupportLinks } from '../lib/use-contacts';
 import { BigButton } from './BigButton';
 
 /**
@@ -8,7 +8,7 @@ import { BigButton } from './BigButton';
  * the phone first, then WhatsApp. A way without a number in the build is not shown.
  */
 export function ContactDjafat() {
-  const { call, whatsapp } = SUPPORT_LINKS;
+  const { call, whatsapp } = useSupportLinks();
   if (!call && !whatsapp) return null;
   return (
     <View style={styles.ways}>

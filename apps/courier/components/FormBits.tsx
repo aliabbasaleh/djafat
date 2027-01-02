@@ -1,7 +1,8 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import { AccessibilityInfo, Animated, Linking, StyleSheet, Text, View } from 'react-native';
-import type { PasswordRule } from '@djafat/sdk';
+import { whatsappHelpHref, type PasswordRule } from '@djafat/sdk';
 import { tokens } from '@djafat/tokens';
+import { useContacts } from '../lib/use-contacts';
 import { Icon } from './Icon';
 
 /** FEAT-029 (SPEC-029-02 R6): a message under its field — an icon and the text, announced. */
@@ -41,8 +42,13 @@ export function PasswordRules({ rules }: { readonly rules: readonly PasswordRule
   );
 }
 
-/** FEAT-029 (SPEC-029-01 R4): « Besoin d'aide ? Écrivez-nous sur WhatsApp » — no link, no line. */
-export function HelpLine({ href }: { readonly href: string | null }) {
+/**
+ * FEAT-029 (SPEC-029-01 R4): « Besoin d'aide ? Écrivez-nous sur WhatsApp » — no link, no line.
+ * FEAT-030 (SPEC-030-04 R4): the number the admin saved; `href`, the build's link, when it makes none.
+ */
+export function HelpLine({ href: built }: { readonly href: string | null }) {
+  const { order } = useContacts();
+  const href = whatsappHelpHref(order) ?? built;
   if (!href) return null;
   return (
     <View style={styles.help}>

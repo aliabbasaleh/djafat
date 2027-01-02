@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
-import { SUPPORT_EMAIL } from '@djafat/sdk';
 import { Facts, Para, Points, type LegalArticle } from '@djafat/ui';
 import { LegalFrame } from '@/components/LegalFrame';
+import { SupportEmail } from '@/components/SupportEmail';
 import { PRIVACY_PATH, TERMS_PATH } from '@/lib/signup';
 
 export const metadata: Metadata = {
@@ -192,8 +192,8 @@ export default function TermsPage() {
       articles={ARTICLES}
       closing={
         <>
-          Une question ? <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>. L’usage de vos
-          données est expliqué dans <a href={PRIVACY_PATH}>Confidentialité</a>.
+          Une question ? <SupportEmail />. L’usage de vos données est expliqué dans{' '}
+          <a href={PRIVACY_PATH}>Confidentialité</a>.
         </>
       }
     />

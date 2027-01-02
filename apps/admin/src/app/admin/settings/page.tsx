@@ -24,6 +24,7 @@ import {
 import {
   CompanyEditor,
   ContactsEditor,
+  ContactsNote,
   Definitions,
   MobileMoneyEditor,
   OrderRulesEditor,
@@ -399,19 +400,22 @@ export default function SettingsPage() {
                 onCancel={() => setEditing(null)}
               />
             ) : (
-              <Definitions
-                rows={[
-                  [
-                    'WhatsApp (commandes et aide)',
-                    ready ? phoneText(settings.contacts.whatsappOrderNumber) : dash,
-                  ],
-                  ['Téléphone (appels)', ready ? phoneText(settings.contacts.callNumber) : dash],
-                  [
-                    'E-mail du support',
-                    ready ? textOrNotSet(settings.contacts.supportEmail) : dash,
-                  ],
-                ]}
-              />
+              <>
+                <Definitions
+                  rows={[
+                    [
+                      'WhatsApp (commandes et aide)',
+                      ready ? phoneText(settings.contacts.whatsappOrderNumber) : dash,
+                    ],
+                    ['Téléphone (appels)', ready ? phoneText(settings.contacts.callNumber) : dash],
+                    [
+                      'E-mail du support',
+                      ready ? textOrNotSet(settings.contacts.supportEmail) : dash,
+                    ],
+                  ]}
+                />
+                {ready && <ContactsNote />}
+              </>
             )}
           </section>
         </>

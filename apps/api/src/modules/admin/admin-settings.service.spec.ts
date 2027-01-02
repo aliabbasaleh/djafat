@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { AdminSettingsService } from './admin-settings.service';
 import type { PrismaService } from '../../infra/prisma/prisma.service';
 import type { AuditService } from '../../common/audit/audit.service';
-import type { PlatformService } from '../platform/platform.service';
+import type { PlatformService, SupportContacts } from '../platform/platform.service';
 
 interface CompanyRow {
   id: string;
@@ -284,6 +284,41 @@ describe('AdminSettingsService — order rules (FEAT-030.C)', () => {
           unpaidOrderTtlSeconds: 600,
         },
       });
+    });
+  });
+});
+
+describe('AdminSettingsService — les contacts (SPEC-030-04)', () => {
+  it('SPEC-030-04-SC01 — enregistre, garde l’avant et l’après, et nomme qui a modifié', async () => {
+    const at = new Date('2027-01-02T10:00:00Z');
+    const empty = { whatsappOrderNumber: null, callNumber: null, supportEmail: null };
+    const next = { ...empty, whatsappOrderNumber: '+23560000001' };
+    let contacts: SupportContacts = empty;
+    const platform = {
+      getSupportContacts: vi.fn(() => Promise.resolve(contacts)),
+      setSupportContacts: vi.fn((_actor: string, input: SupportContacts) => {
+        contacts = input;
+        return Promise.resolve();
+      }),
+      getSupportContactsChange: vi.fn(() => Promise.resolve({ at, byUserId: 'admin-1' })),
+    } as unknown as PlatformService;
+    const audit = auditStub();
+    const users = { 'admin-1': { fullName: 'Fatimé Admin' } };
+    const svc = new AdminSettingsService(prismaStub(null, users), audit, platform);
+
+    await svc.updateContacts('admin-1', next);
+
+    expect(await svc.getContacts()).toEqual(next);
+    expect(audit.log).toHaveBeenCalledWith({
+      actorUserId: 'admin-1',
+      action: 'ADMIN_SETTINGS_CONTACTS_UPDATED',
+      entityType: 'platform_settings',
+      before: empty,
+      after: next,
+    });
+    expect(await svc.getContactsLastChange()).toEqual({
+      at: at.toISOString(),
+      by: { id: 'admin-1', fullName: 'Fatimé Admin' },
     });
   });
 });

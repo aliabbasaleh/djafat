@@ -5,7 +5,7 @@ import { whatsappNumberText } from '@djafat/sdk';
 import { Columns } from '../../../components/Page';
 import { Screen } from '../../../components/Screen';
 import { Icon } from '../../../components/Icon';
-import { SUPPORT_LINKS } from '../../../lib/api';
+import { useSupportLinks } from '../../../lib/use-contacts';
 import { useAuth } from '../../../lib/auth-context';
 import { useCourierLive } from '../../../lib/courier-live';
 import { VEHICLE_ICONS, VEHICLE_LABELS } from '../../../lib/application';
@@ -31,7 +31,7 @@ export default function ProfileScreen() {
   const { application } = useCourierLive();
   const name = user?.fullName?.trim() ? user.fullName.trim() : null;
   const letters = initialsOf(name);
-  const { call, whatsapp } = SUPPORT_LINKS;
+  const { call, whatsapp } = useSupportLinks();
   const vehicle = application?.vehicle
     ? { label: VEHICLE_LABELS[application.vehicle], icon: VEHICLE_ICONS[application.vehicle] }
     : null;

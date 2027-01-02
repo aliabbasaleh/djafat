@@ -37,16 +37,7 @@ import {
   type HeldSession,
   type TeamSessionKeeper,
 } from '@djafat/sdk';
-import {
-  AuthBrand,
-  AuthScreen,
-  authCardClassName,
-  HelpLine,
-  Stack,
-  StepIn,
-  Text,
-  cx,
-} from '@djafat/ui';
+import { AuthBrand, AuthScreen, authCardClassName, Stack, StepIn, Text, cx } from '@djafat/ui';
 import {
   Alert,
   Button,
@@ -56,6 +47,7 @@ import {
   Input,
   PasswordInput,
 } from '@/components/ui-client';
+import { HelpLine } from '@/components/HelpLine';
 import { connexionPhoto, logo } from '@/components/brand';
 import { api, createHeldClient } from '@/lib/api';
 import { restaurantSessionKeeper, getDeviceToken } from '@/lib/auth-storage';

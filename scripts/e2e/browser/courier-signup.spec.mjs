@@ -17,7 +17,7 @@ import {
   overflowing,
   redisGet,
   registerAccount,
-  signIn,
+  superAdminSignIn,
   totp,
 } from './support.mjs';
 
@@ -28,7 +28,6 @@ const API_ORIGIN = ORIGIN(PORTS.api);
 const RAW = /Failed to fetch|Request failed with|NetworkError|Load failed/;
 const NETWORK = /^Connexion au serveur impossible/;
 const PASSWORD = 'Baobab-Moursal-77';
-const SUPER_ADMIN = '+23566000008';
 const STORAGE = [
   'djafat_courier_access',
   'djafat_courier_refresh',
@@ -81,7 +80,7 @@ test.beforeAll(async () => {
   former = { ...d, id: courier.user.id, deviceToken: courier.deviceToken };
   // The team removes the role: the demo super admin, its second factor enrolled for this session
   // (the step-up opened with it), then taken off again.
-  const admin = await signIn(SUPER_ADMIN);
+  const admin = await superAdminSignIn();
   const { secretBase32 } = await call(admin.access, 'POST', '/auth/mfa/setup');
   await call(admin.access, 'POST', '/auth/mfa/verify', { code: totp(secretBase32) });
   try {
