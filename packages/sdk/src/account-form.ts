@@ -327,6 +327,8 @@ export const LOGIN_STEP_TITLES = {
   code: 'Vérifiez votre e-mail',
   forgot: 'Mot de passe oublié',
   reset: 'Nouveau mot de passe',
+  email: 'Recevoir un code par e-mail',
+  'email-code': 'Vérifiez votre e-mail',
   phone: 'Code par SMS',
   'phone-code': 'Vérifiez vos SMS',
 } as const;

@@ -2,7 +2,7 @@
 // card, logo, switch, fields and button, at the same places and sizes, on a phone, a tablet and a
 // computer. The courier app draws them with its own code (React Native): this is what keeps it alike.
 import { expect, test } from '@playwright/test';
-import { ORIGIN, PORTS } from './support.mjs';
+import { ORIGIN, PORTS, emailCode, newIdentity, registerAccount } from './support.mjs';
 
 const PORTALS = [
   { app: 'web', title: 'Mon compte', signin: '/compte', signup: '/compte?onglet=inscription' },
@@ -39,7 +39,16 @@ async function places(page, mode) {
   );
   const first = await box(choice('Se connecter'), 'Se connecter');
   const second = await box(choice('Créer un compte'), 'Créer un compte');
+  // SPEC-055-01 R7: the same codes, in the same order, on the sign-in of every portal.
+  const channels = {};
+  if (mode === 'signin') {
+    for (const name of ['E-mail', /^WhatsApp/, 'SMS']) {
+      const at = await box(page.getByRole('button', { name, exact: true }), `le code : ${name}`);
+      channels[`code ${name}`] = [at.x, at.width, at.y - submit.y];
+    }
+  }
   return {
+    ...channels,
     logo: [logo.x, logo.width, logo.height],
     choice: [first.x, first.width, second.x, second.width, first.y - logo.y],
     email: [email.x, email.width, email.height],
@@ -191,4 +200,75 @@ test('SPEC-055-01-SC08 — l’inscription du livreur ouverte par son adresse : 
   await page.getByRole('button', { name: 'Retour', exact: true }).filter({ visible: true }).click();
   await expect(field('Nom complet')).toHaveValue('Awa Mahamat');
   await ctx.close();
+});
+
+test('SPEC-021-02-SC06, SPEC-055-01 R7 — un code par e-mail, sans mot de passe : l’application du livreur s’ouvre, les deux consoles traitent un compte client comme avec son mot de passe', async ({
+  browser,
+}) => {
+  const PASSWORD = 'Baobab-Moursal-77';
+  await Promise.all(
+    [
+      {
+        app: 'courier',
+        account: {
+          accountType: 'courier',
+          vehicle: 'moto',
+          neighbourhoodOther: 'Klémat Nord',
+          birthDate: '2001-04-12',
+          acceptTerms: true,
+        },
+        opens: (page) => page.waitForURL((url) => url.pathname !== '/login'),
+      },
+      {
+        app: 'admin',
+        account: { accountType: 'customer' },
+        opens: (page) =>
+          expect(
+            page.getByRole('alert').filter({ hasText: 'n’a pas accès à l’administration' }),
+          ).toBeVisible(),
+      },
+      {
+        app: 'restaurant',
+        account: { accountType: 'customer' },
+        opens: (page) =>
+          expect(
+            page.getByRole('heading', { name: 'Inscrire mon restaurant avec ce compte' }),
+          ).toBeVisible(),
+      },
+    ].map(async ({ app, account, opens }) => {
+      const person = newIdentity(`code-${app}`);
+      await registerAccount({
+        fullName: 'Zara Mahamat',
+        phone: person.typedPhone,
+        email: person.email,
+        password: PASSWORD,
+        ...account,
+      });
+      const ctx = await browser.newContext({ baseURL: ORIGIN(PORTS[app]), viewport: SIZES[0] });
+      const page = await ctx.newPage();
+      const email = page.getByLabel('E-mail', { exact: true });
+      const step = (name) => page.getByRole('heading', { level: 2, name, exact: true });
+      await page.goto('/login');
+      await page.getByRole('button', { name: 'E-mail', exact: true }).click({ timeout: 30_000 });
+      await expect(step('Recevoir un code par e-mail'), app).toBeVisible();
+      await email.fill('awa@');
+      await page.getByRole('button', { name: 'Recevoir un code', exact: true }).click();
+      await expect(page.getByText('Adresse e-mail invalide.'), app).toBeVisible();
+      await email.fill(person.email);
+      await page.getByRole('button', { name: 'Recevoir un code', exact: true }).click();
+      await expect(step('Vérifiez votre e-mail'), app).toBeVisible();
+      await expect(
+        page.getByRole('button', { name: /^Renvoyer le code \(dans/ }),
+        app,
+      ).toBeDisabled();
+      // Another address: back to the first step, what was typed still there.
+      await page.getByRole('button', { name: 'Modifier l’adresse e-mail' }).click();
+      await expect(email, app).toHaveValue(person.email);
+      await page.getByRole('button', { name: 'Recevoir un code', exact: true }).click();
+      await expect(step('Vérifiez votre e-mail'), app).toBeVisible();
+      await page.getByLabel('Code à 6 chiffres').fill(await emailCode(person.email));
+      await opens(page);
+      await ctx.close();
+    }),
+  );
 });

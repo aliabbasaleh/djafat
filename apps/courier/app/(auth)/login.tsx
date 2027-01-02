@@ -5,6 +5,7 @@ import {
   LOGIN_STEP_TITLES,
   RESEND_COOLDOWN_SECONDS,
   accountErrorMessage,
+  channelButtons,
   checkOnBlur,
   checkOnChange,
   checkOnSubmit,
@@ -15,11 +16,11 @@ import {
   loginPasswordError,
   messageOf,
   passwordChecklist,
-  phoneCodeButtons,
   smsPhoneError,
   teamPasswordLogin,
   teamResetPassword,
   teamVerifyCode,
+  teamVerifyEmailCode,
   teamVerifyPhoneCode,
   teamWhatsappSignIn,
   validateNewPassword,
@@ -52,6 +53,9 @@ type Step =
   | { readonly kind: 'code'; readonly challengeId: string; readonly destination: string }
   | { readonly kind: 'forgot' }
   | { readonly kind: 'reset' }
+  /** FEAT-055 (SPEC-021-02 R5): a code alone by e-mail — the address, then the code. */
+  | { readonly kind: 'email' }
+  | { readonly kind: 'email-code' }
   | { readonly kind: 'phone' }
   | { readonly kind: 'phone-code' }
   /** FEAT-023 (SPEC-023-07): the code to send on WhatsApp. */
@@ -106,7 +110,7 @@ export default function LoginScreen() {
   const [confirm, setConfirm] = useState('');
   const [checks, setChecks] = useState<FieldChecks<Field>>({});
   const [phone, setPhone] = useState('');
-  const [phoneButtons, setPhoneButtons] = useState<ChannelButton[]>([]);
+  const [codeButtons, setCodeButtons] = useState<ChannelButton[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -126,10 +130,10 @@ export default function LoginScreen() {
     let cancelled = false;
     api.auth.methods().then(
       (res) => {
-        if (!cancelled) setPhoneButtons(phoneCodeButtons(res.methods));
+        if (!cancelled) setCodeButtons(channelButtons(res.methods));
       },
       () => {
-        if (!cancelled) setPhoneButtons(phoneCodeButtons(null));
+        if (!cancelled) setCodeButtons(channelButtons(null));
       },
     );
     return () => {
@@ -143,7 +147,7 @@ export default function LoginScreen() {
     return () => clearTimeout(timer);
   }, [cooldown]);
 
-  const whatsappAvailable = phoneButtons.some((b) => b.id === 'whatsapp' && b.enabled);
+  const whatsappAvailable = codeButtons.some((b) => b.id === 'whatsapp' && b.enabled);
   const values: Values = { email, password, phone, newPassword, confirm };
 
   /** Each field's rule — the words stay those of `@djafat/sdk` (SPEC-029-02 R6, R8). */
@@ -314,9 +318,29 @@ export default function LoginScreen() {
     });
   }
 
-  function choosePhone(button: ChannelButton) {
+  function chooseChannel(button: ChannelButton) {
     if (!button.enabled) return;
-    go(button.id === 'whatsapp' ? { kind: 'whatsapp' } : { kind: 'phone' });
+    go({ kind: button.id === 'sms' ? 'phone' : button.id });
+  }
+
+  /** The first code, or a new one from the code's step. */
+  function askEmailCode() {
+    if (!readyToSend(['email'])) return;
+    if (stopForTypo()) return;
+    void run(async () => {
+      await api.auth.requestEmailCode(email);
+      setCooldown(RESEND_COOLDOWN_SECONDS);
+      go(
+        { kind: 'email-code' },
+        'Si un compte DJAFAT utilise cette adresse, un code vient d’y être envoyé.',
+      );
+    });
+  }
+
+  function verifyEmailCode(typed = code) {
+    void run(async () => {
+      finish(await teamVerifyEmailCode(api.auth, { email, code: typed }, keeper));
+    });
   }
 
   function requestSmsCode() {
@@ -341,9 +365,13 @@ export default function LoginScreen() {
         ? 'Recevez un code par e-mail pour choisir un nouveau mot de passe.'
         : step.kind === 'reset'
           ? `Saisissez le code reçu à ${email} et votre nouveau mot de passe.`
-          : step.kind === 'phone-code'
-            ? `Code envoyé au ${phone}.`
-            : null;
+          : step.kind === 'email'
+            ? 'Saisissez l’e-mail de votre compte : un code vous connectera sans mot de passe.'
+            : step.kind === 'email-code'
+              ? `Entrez le code à 6 chiffres envoyé à ${email} (valable 5 min).`
+              : step.kind === 'phone-code'
+                ? `Code envoyé au ${phone}.`
+                : null;
 
   const back = (label = 'Retour', to: Step = { kind: 'password' }) => (
     <BigButton label={label} variant="ghost" onPress={() => go(to)} />
@@ -432,10 +460,10 @@ export default function LoginScreen() {
               forgot={{ label: 'Mot de passe oublié ?', onPress: () => go({ kind: 'forgot' }) }}
             />
             <BigButton label="Se connecter" onPress={login} loading={loading} />
-            {phoneButtons.length > 0 && (
+            {codeButtons.length > 0 && (
               <>
                 <AuthSeparator>ou recevoir un code</AuthSeparator>
-                <ChannelRow buttons={phoneButtons} onSelect={choosePhone} />
+                <ChannelRow buttons={codeButtons} onSelect={chooseChannel} />
               </>
             )}
           </View>
@@ -520,6 +548,28 @@ export default function LoginScreen() {
               onPress={askResetCode}
             />
             {back('Modifier l’adresse e-mail', { kind: 'forgot' })}
+          </View>
+        )}
+
+        {step.kind === 'email' && (
+          <View style={authFields.form}>
+            {emailInput}
+            <BigButton label="Recevoir un code" onPress={askEmailCode} loading={loading} />
+            {back()}
+          </View>
+        )}
+
+        {step.kind === 'email-code' && (
+          <View style={authFields.form}>
+            {codeBoxes((full) => verifyEmailCode(full))}
+            <BigButton label="Vérifier" onPress={() => verifyEmailCode()} loading={loading} />
+            <BigButton
+              label={cooldown > 0 ? `Renvoyer le code (dans ${cooldown} s)` : 'Renvoyer le code'}
+              variant="ghost"
+              disabled={cooldown > 0 || loading}
+              onPress={askEmailCode}
+            />
+            {back('Modifier l’adresse e-mail', { kind: 'email' })}
           </View>
         )}
 

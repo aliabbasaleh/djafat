@@ -278,8 +278,17 @@ export function ChannelRow({
   readonly buttons: readonly ChannelButton[];
   readonly onSelect: (button: ChannelButton) => void;
 }) {
+  const { width } = useWindowDimensions();
+  /** As the kit: three side by side have smaller words on a phone, and go one per line on the narrowest. */
+  const three = buttons.length > 2;
+  const small = three && width < 480;
+  const stacked = three && width < 380;
   return (
-    <View style={styles.channels}>
+    <View
+      role="group"
+      aria-label="Recevoir un code par"
+      style={[styles.channels, stacked && styles.channelsStacked]}
+    >
       {buttons.map((button) => {
         const color = button.enabled ? tokens.color.text.primary : tokens.color.text.disabled;
         return (
@@ -287,14 +296,20 @@ export function ChannelRow({
             key={button.id}
             accessibilityRole="button"
             accessibilityState={{ disabled: !button.enabled }}
-            accessibilityLabel={button.note ? `${button.label}, ${button.note}` : button.label}
+            accessibilityLabel={button.note ? `${button.label}, ${button.note}` : undefined}
             disabled={!button.enabled}
             onPress={() => onSelect(button)}
-            style={[styles.channel, !button.enabled && styles.channelOff]}
+            style={[
+              styles.channel,
+              stacked && styles.channelStacked,
+              !button.enabled && styles.channelOff,
+            ]}
           >
-            <View style={styles.channelName}>
+            <View style={[styles.channelName, small && styles.channelNameSmall]}>
               <ChannelIcon id={button.id} color={color} />
-              <Text style={[styles.channelText, { color }]}>{button.label}</Text>
+              <Text style={[styles.channelText, small && styles.channelTextSmall, { color }]}>
+                {button.label}
+              </Text>
             </View>
             {button.note ? (
               <Text style={[styles.channelNote, { color }]}>{button.note}</Text>
@@ -371,14 +386,23 @@ const styles = StyleSheet.create({
     borderRadius: tokens.radius.md,
     backgroundColor: tokens.color.bg.surface,
   },
+  channelsStacked: { flexDirection: 'column' },
+  channelStacked: { flexGrow: 0, flexShrink: 0, flexBasis: 'auto' },
+  channelNameSmall: { gap: 4 },
+  channelTextSmall: { fontSize: tokens.type.size.label, lineHeight: 20 },
   channelOff: {
     borderColor: tokens.color.border.default,
     backgroundColor: tokens.color.bg.surfaceAlt,
   },
   channelName: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  channelText: { fontSize: tokens.type.size.body, fontWeight: '700' },
-  channelNote: { fontSize: 11, fontWeight: '600', textAlign: 'center' },
+  // The kit's line heights, written down: the phone's own are shorter, and the row sat higher.
+  channelText: { fontSize: tokens.type.size.body, lineHeight: 24, fontWeight: '700' },
+  channelNote: { fontSize: 11, lineHeight: 14, fontWeight: '600', textAlign: 'center' },
   separator: { flexDirection: 'row', alignItems: 'center', gap: tokens.space['3'] },
-  separatorText: { fontSize: tokens.type.size.label, color: tokens.color.text.secondary },
+  separatorText: {
+    fontSize: tokens.type.size.label,
+    lineHeight: 20,
+    color: tokens.color.text.secondary,
+  },
   line: { flex: 1, height: 1, backgroundColor: tokens.color.border.default },
 });

@@ -1,6 +1,6 @@
 ---
 feature: FEAT-055
-specs: [SPEC-055-01@1, SPEC-055-02@1]
+specs: [SPEC-055-01@2, SPEC-055-02@1]
 ---
 
 # FEAT-055 — Brief d'exécution

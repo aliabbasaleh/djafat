@@ -7,6 +7,7 @@ import {
   LOGIN_STEP_TITLES,
   RESEND_COOLDOWN_SECONDS,
   accountErrorMessage,
+  channelButtons,
   checkOnBlur,
   checkOnChange,
   checkOnSubmit,
@@ -18,12 +19,12 @@ import {
   loginPasswordError,
   messageOf,
   passwordChecklist,
-  phoneCodeButtons,
   phoneFieldShowsDialCode,
   smsPhoneError,
   teamPasswordLogin,
   teamResetPassword,
   teamVerifyCode,
+  teamVerifyEmailCode,
   teamVerifyPhoneCode,
   teamWhatsappSignIn,
   validateNewPassword,
@@ -55,6 +56,9 @@ type View =
   | { readonly kind: 'code'; readonly challengeId: string; readonly destination: string }
   | { readonly kind: 'forgot' }
   | { readonly kind: 'reset' }
+  /** FEAT-055 (SPEC-021-02 R5): a code alone by e-mail — the address, then the code. */
+  | { readonly kind: 'email' }
+  | { readonly kind: 'email-code' }
   | { readonly kind: 'phone' }
   | { readonly kind: 'phone-code' }
   /** FEAT-023 (SPEC-023-07): the code to send on WhatsApp. */
@@ -109,7 +113,7 @@ export default function LoginPage() {
   const [phone, setPhone] = useState('');
   /** The form on screen: the focus goes back to its field after a check (review FEAT-024 #1, #8). */
   const form = useRef<HTMLFormElement>(null);
-  const [phoneButtons, setPhoneButtons] = useState<ChannelButton[]>([]);
+  const [codeButtons, setCodeButtons] = useState<ChannelButton[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -130,10 +134,10 @@ export default function LoginPage() {
     let cancelled = false;
     api.auth.methods().then(
       (res) => {
-        if (!cancelled) setPhoneButtons(phoneCodeButtons(res.methods));
+        if (!cancelled) setCodeButtons(channelButtons(res.methods));
       },
       () => {
-        if (!cancelled) setPhoneButtons(phoneCodeButtons(null));
+        if (!cancelled) setCodeButtons(channelButtons(null));
       },
     );
     return () => {
@@ -147,7 +151,7 @@ export default function LoginPage() {
     return () => clearTimeout(timer);
   }, [cooldown]);
 
-  const whatsappAvailable = phoneButtons.some((b) => b.id === 'whatsapp' && b.enabled);
+  const whatsappAvailable = codeButtons.some((b) => b.id === 'whatsapp' && b.enabled);
   const values: Values = { email, password, phone, newPassword, confirm };
 
   /** Each field's rule — the words stay those of `@djafat/sdk` (SPEC-029-02 R6, R8). */
@@ -348,9 +352,29 @@ export default function LoginPage() {
     });
   }
 
-  function choosePhone(button: ChannelButton) {
+  function chooseChannel(button: ChannelButton) {
     if (!button.enabled) return;
-    go(button.id === 'whatsapp' ? { kind: 'whatsapp' } : { kind: 'phone' });
+    go({ kind: button.id === 'sms' ? 'phone' : button.id });
+  }
+
+  /** The first code, or a new one from the code's step. */
+  function askEmailCode() {
+    if (!readyToSend(['email'])) return;
+    if (stopForTypo()) return;
+    void run(async () => {
+      await api.auth.requestEmailCode(email);
+      setCooldown(RESEND_COOLDOWN_SECONDS);
+      go(
+        { kind: 'email-code' },
+        'Si un compte DJAFAT utilise cette adresse, un code vient d’y être envoyé.',
+      );
+    });
+  }
+
+  function verifyEmailCode(typed = code) {
+    void run(async () => {
+      finish(await teamVerifyEmailCode(api.auth, { email, code: typed }, adminSessionKeeper));
+    });
   }
 
   function requestSmsCode() {
@@ -381,9 +405,13 @@ export default function LoginPage() {
         ? 'Recevez un code par e-mail pour choisir un nouveau mot de passe.'
         : view.kind === 'reset'
           ? `Saisissez le code reçu à ${email} et votre nouveau mot de passe.`
-          : view.kind === 'phone-code'
-            ? `Entrez le code envoyé au ${phone}.`
-            : null;
+          : view.kind === 'email'
+            ? 'Saisissez l’e-mail de votre compte : un code vous connectera sans mot de passe.'
+            : view.kind === 'email-code'
+              ? `Entrez le code à 6 chiffres envoyé à ${email} (valable 5 min).`
+              : view.kind === 'phone-code'
+                ? `Entrez le code envoyé au ${phone}.`
+                : null;
 
   return (
     <main>
@@ -446,13 +474,13 @@ export default function LoginPage() {
                     </Button>
                   </Stack>
                 </form>
-                {phoneButtons.length > 0 && (
+                {codeButtons.length > 0 && (
                   <>
                     <AuthSeparator>ou recevoir un code</AuthSeparator>
                     <ChannelRow
-                      buttons={phoneButtons}
+                      buttons={codeButtons}
                       label="Recevoir un code par"
-                      onSelect={choosePhone}
+                      onSelect={chooseChannel}
                     />
                   </>
                 )}
@@ -587,6 +615,70 @@ export default function LoginPage() {
                     variant="ghost"
                     fullWidth
                     onClick={() => go({ kind: 'forgot' })}
+                  >
+                    Modifier l’adresse e-mail
+                  </Button>
+                </Stack>
+              </form>
+            )}
+
+            {view.kind === 'email' && (
+              <form
+                ref={form}
+                noValidate
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  askEmailCode();
+                }}
+              >
+                <Stack gap="md">
+                  <div>
+                    {emailField}
+                    {emailSuggestion}
+                  </div>
+                  <Button type="submit" loading={loading} fullWidth>
+                    Recevoir un code
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    fullWidth
+                    onClick={() => go({ kind: 'password' })}
+                  >
+                    Retour
+                  </Button>
+                </Stack>
+              </form>
+            )}
+
+            {view.kind === 'email-code' && (
+              <form
+                ref={form}
+                noValidate
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  verifyEmailCode();
+                }}
+              >
+                <Stack gap="md">
+                  {codeField((full) => verifyEmailCode(full))}
+                  <Button type="submit" loading={loading} fullWidth>
+                    Vérifier
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    fullWidth
+                    disabled={cooldown > 0 || loading}
+                    onClick={askEmailCode}
+                  >
+                    {cooldown > 0 ? `Renvoyer le code (dans ${cooldown} s)` : 'Renvoyer le code'}
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    fullWidth
+                    onClick={() => go({ kind: 'email' })}
                   >
                     Modifier l’adresse e-mail
                   </Button>

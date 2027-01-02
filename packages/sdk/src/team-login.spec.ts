@@ -1,12 +1,12 @@
 import { describe, expect, it, vi } from 'vitest';
-import { COMING_SOON } from './account-form.js';
+import { channelButtons, COMING_SOON } from './account-form.js';
 import { createAuthClient, type SignedIn } from './auth.js';
 import type { ApiHttp } from './http.js';
 import {
-  phoneCodeButtons,
   teamPasswordLogin,
   teamResetPassword,
   teamVerifyCode,
+  teamVerifyEmailCode,
   teamVerifyPhoneCode,
   teamWhatsappSignIn,
   type TeamSessionKeeper,
@@ -51,22 +51,11 @@ function keeperFor(role: string, options: { clearsOnRefusal?: boolean } = {}) {
 const PHONE = '+23566000001';
 
 describe('SPEC-021-02 — team apps login rules', () => {
-  // SPEC-021-02-SC01
-  it('SPEC-021-02-SC01 — phone codes from /auth/methods: both greyed, then SMS active, then no row', () => {
-    const faces = (methods: Parameters<typeof phoneCodeButtons>[0]) =>
-      phoneCodeButtons(methods).map((b) => [b.id, b.enabled, b.note]);
+  // SPEC-021-02-SC01 (v6, FEAT-055: e-mail too, in the site's order)
+  it('SPEC-021-02-SC01 — the codes from /auth/methods, as on the site: e-mail, WhatsApp, SMS; e-mail alone when the list could not be read', () => {
+    const faces = (methods: Parameters<typeof channelButtons>[0]) =>
+      channelButtons(methods).map((b) => [b.id, b.enabled, b.note]);
 
-    expect(
-      faces([
-        { id: 'whatsapp', available: false },
-        { id: 'sms', available: false },
-        { id: 'email', available: true },
-      ]),
-    ).toEqual([
-      ['sms', false, COMING_SOON],
-      ['whatsapp', false, COMING_SOON],
-    ]);
-    expect(COMING_SOON).toBe('Bientôt disponible');
     expect(
       faces([
         { id: 'whatsapp', available: false },
@@ -74,10 +63,28 @@ describe('SPEC-021-02 — team apps login rules', () => {
         { id: 'email', available: true },
       ]),
     ).toEqual([
-      ['sms', true, null],
+      ['email', true, null],
       ['whatsapp', false, COMING_SOON],
+      ['sms', true, null],
     ]);
-    expect(phoneCodeButtons(null)).toEqual([]);
+    expect(COMING_SOON).toBe('Bientôt disponible');
+    expect(faces(null)).toEqual([['email', true, null]]);
+  });
+
+  // SPEC-021-02-SC06
+  it('SPEC-021-02-SC06 — a code by e-mail, without the password: kept with the app role, nothing without it', async () => {
+    const verifyEmailCode = vi.fn(async () => signedIn(['courier']));
+    const courier = keeperFor('courier');
+    const input = { email: 'hawa@djafat.td', code: '123456' };
+    expect(await teamVerifyEmailCode({ verifyEmailCode }, input, courier.keeper)).toBe('signed_in');
+    expect(verifyEmailCode).toHaveBeenCalledWith('hawa@djafat.td', '123456');
+    expect(courier.saveSession).toHaveBeenCalledTimes(1);
+
+    const admin = keeperFor('admin', { clearsOnRefusal: true });
+    expect(await teamVerifyEmailCode({ verifyEmailCode }, input, admin.keeper)).toBe('denied');
+    expect(admin.saveSession).not.toHaveBeenCalled();
+    expect(admin.saveDeviceToken).not.toHaveBeenCalled();
+    expect(admin.clearSession).toHaveBeenCalledTimes(1);
   });
 
   // SPEC-021-02-SC02

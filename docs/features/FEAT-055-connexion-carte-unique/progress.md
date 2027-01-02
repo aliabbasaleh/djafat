@@ -16,6 +16,7 @@
 
 - L'utilisateur, le 2027-01-02 : plus de photo de plat ; une carte au milieu de la page ; le fond bleu marine (Q01) ; la page du client
   sans le menu du site (Q02) ; WhatsApp gardé en gris (Q03) ; seulement la connexion et l'inscription.
+- L'utilisateur, le 2027-01-02, devant la connexion du livreur : le code par e-mail aussi, sur les trois applications d'équipe (Q09).
 - Branche locale `feat/connexion-carte-unique`.
 
 ## Bloquants
@@ -26,12 +27,12 @@
 
 Sur les constructions de production, avec une base neuve et privée, le 2027-01-02.
 
-| Vérification                                               | Résultat                                                                                          |
-| ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| `pnpm verify:fast`                                         | réussi : format, specs, hygiène, architecture, lint, types, essais unitaires (24 paquets sur 24)  |
-| Tous les essais du navigateur (`scripts/e2e/browser`)      | réussis, 101 sur 101, sur le code final ; une exécution juste avant avait un échec, voir la revue |
-| Les étapes des quatre portails, à 1440, 820, 390 et 320 px | regardées côte à côte ; rien ne dépasse de l'écran                                                |
-| `pnpm check:specs`                                         | aucune erreur ; 225 avertissements, déjà là avant                                                 |
+| Vérification                                               | Résultat                                                                                                   |
+| ---------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `pnpm verify:fast`                                         | réussi : format, specs, hygiène, architecture, lint, types, essais unitaires (24 paquets sur 24)           |
+| Tous les essais du navigateur (`scripts/e2e/browser`)      | réussis, 104 sur 104, sur le code de la 0.66.0 ; un échec sans cause connue avant la 0.65.0, voir la revue |
+| Les étapes des quatre portails, à 1440, 820, 390 et 320 px | regardées côte à côte ; rien ne dépasse de l'écran                                                         |
+| `pnpm check:specs`                                         | aucune erreur ; 225 avertissements, déjà là avant                                                          |
 
 ## Reste à faire
 

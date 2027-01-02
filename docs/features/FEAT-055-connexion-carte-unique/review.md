@@ -6,12 +6,12 @@
 
 Sur les constructions de production, avec une base neuve et privée, le 2027-01-02.
 
-| Vérification                                               | Résultat                                                                                          |
-| ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| `pnpm verify:fast`                                         | réussi : format, specs, hygiène, architecture, lint, types, essais unitaires (24 paquets sur 24)  |
-| Tous les essais du navigateur (`scripts/e2e/browser`)      | réussis, 101 sur 101, sur le code final ; une exécution juste avant avait un échec, voir la revue |
-| Les étapes des quatre portails, à 1440, 820, 390 et 320 px | regardées côte à côte ; rien ne dépasse de l'écran                                                |
-| `pnpm check:specs`                                         | aucune erreur ; 225 avertissements, déjà là avant                                                 |
+| Vérification                                               | Résultat                                                                                                   |
+| ---------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `pnpm verify:fast`                                         | réussi : format, specs, hygiène, architecture, lint, types, essais unitaires (24 paquets sur 24)           |
+| Tous les essais du navigateur (`scripts/e2e/browser`)      | réussis, 104 sur 104, sur le code de la 0.66.0 ; un échec sans cause connue avant la 0.65.0, voir la revue |
+| Les étapes des quatre portails, à 1440, 820, 390 et 320 px | regardées côte à côte ; rien ne dépasse de l'écran                                                         |
+| `pnpm check:specs`                                         | aucune erreur ; 225 avertissements, déjà là avant                                                          |
 
 Pas lancé : `verify --full`, `test:int` (rien ne change côté serveur) ; un vrai téléphone, une vraie tablette, un lecteur d'écran.
 
@@ -31,6 +31,8 @@ Pas lancé : `verify --full`, `test:int` (rien ne change côté serveur) ; un vr
 | 10  | mineur (corrigé, 0.65.1) | `apps/courier/components/AuthFrame.tsx`    | La route orange apparaissait d'un coup ; elle se dessine comme sur les autres portails.                                                                                                                                                                                                                                                                                                |
 | 11  | mineur (corrigé, 0.65.2) | `apps/courier/app/(auth)/_layout.tsx`      | Inscription du livreur ouverte par son adresse, étape 2 : après « Lire les conditions », le retour du navigateur ramenait à l'étape 1, vide. Le routeur notait la première page avant que ses écrans existent ; elle est notée de nouveau, complète. Un essai le garde (SC08).                                                                                                         |
 | 12  | note (ouvert)            | expo-router                                | Retour, puis « suivant », puis retour : l'inscription recommence. Le routeur écrase la page suivante dans son historique. Rare ; pas de correctif posé sur la bibliothèque.                                                                                                                                                                                                            |
+| 13  | note (0.66.0)            | connexions des consoles et du livreur      | Un code par e-mail ouvre la session sans mot de passe, console admin comprise (Q09). La boîte mail suffisait déjà, par « Mot de passe oublié ? » ; les actions protégées de la console demandent toujours leur second code.                                                                                                                                                            |
+| 14  | mineur (corrigé, 0.66.0) | `apps/courier/components/AuthFrame.tsx`    | Le groupe « Recevoir un code par » n'avait pas de nom pour les lecteurs d'écran ; il en a un, comme dans le kit.                                                                                                                                                                                                                                                                       |
 
 Axes couverts :
 
@@ -38,7 +40,8 @@ Axes couverts :
 - **Régressions** : tous les essais du navigateur ; ce que font les formulaires n'a pas changé.
 - **Dépendances** : rien d'ajouté ; aucune baseline changée. Le dessin est dans `packages/ui`, et une seconde fois dans
   l'application livreur (React Native) : `auth-card.spec.mjs` compare les deux.
-- **Sécurité** : aucun appel, aucune session, aucun droit ne change.
+- **Sécurité** : aucun droit ne change. Depuis la 0.66.0, les trois applications d'équipe appellent deux routes qui existaient déjà pour
+  le site ; le contrôle du rôle est le même que pour le mot de passe (`acceptTeamSignIn`).
 - **Accessibilité** : un titre de niveau 1, celui de l'étape au niveau 2 ; le choix fait est dit ; 44 px au moins ; la route est
   cachée aux lecteurs d'écran ; rien ne glisse si l'appareil demande moins d'animations.
 

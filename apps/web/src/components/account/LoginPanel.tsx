@@ -326,7 +326,7 @@ export function LoginPanel({ methods, onSignedIn, onCreateAccount }: LoginPanelP
     if (view.kind === 'email-code' && view.sent) {
       return (
         <CodeStep
-          title={LOGIN_STEP_TITLES.code}
+          title={LOGIN_STEP_TITLES['email-code']}
           intro={`Entrez le code à 6 chiffres envoyé à ${maskEmail(email)} (${VALIDITY}).`}
           busy={busy}
           error={error}
@@ -469,7 +469,7 @@ export function LoginPanel({ methods, onSignedIn, onCreateAccount }: LoginPanelP
         >
           <Stack gap="xs">
             <Heading level={2}>
-              {forgot ? LOGIN_STEP_TITLES.forgot : 'Recevoir un code par e-mail'}
+              {forgot ? LOGIN_STEP_TITLES.forgot : LOGIN_STEP_TITLES.email}
             </Heading>
             <Text tone="secondary">
               {forgot

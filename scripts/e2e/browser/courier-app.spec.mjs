@@ -442,7 +442,7 @@ test('SPEC-046-07-SC01, SPEC-046-01-SC12 (FEAT-046-AC09, FEAT-046-AC01) — sans
   for (const size of SEVEN_WIDTHS) {
     await p.setViewportSize(size);
     await p.goto('/login');
-    // The row of codes by phone, SMS and WhatsApp, is part of the screen measured.
+    // The row of codes, E-mail, WhatsApp and SMS, is part of the screen measured.
     await expect(p.getByRole('button', { name: 'SMS', exact: true })).toBeVisible({
       timeout: 30_000,
     });
