@@ -29,16 +29,24 @@ services:
       - redisdata:/data
 
   minio:
-    # S3-compatible store required by the API configuration (ObjectStoragePort).
+    # S3-compatible store kept ready for the driver SPEC-022-04 R7 leaves for
+    # later. It stores NOTHING today, and nothing in the API can write to it:
+    # `OBJECT_STORAGE_DRIVER` is `z.enum(['none', 'filesystem'])`
+    # (`packages/config/src/env.ts`), and production runs `filesystem` with
+    # `OBJECT_STORAGE_DIR=/data/uploads`. The photos are therefore on the
+    # `uploads` volume — the one the nightly backup archives — while the
+    # `miniodata` volume holds only `.minio.sys` (checked on 2027-01-02).
+    # The service publishes no port: it answers on the internal network only.
     #
     # Chainguard rather than quay.io/minio: the server was switched over BY HAND
     # on 2026-11-29 and the change was never committed, so for five weeks the
     # deployed stack did not match this file — `git pull` refused to run on the
     # server until the line was put aside and re-applied, at every deployment.
-    # Pinned here by DIGEST, not by `:latest` as the server had it: a floating
-    # tag means a rebuild can silently change the object store holding the
-    # photos, and nothing in the repository would say which version ran. This
-    # digest is the image ALREADY RUNNING in production (read back with
+    # Pinned here by DIGEST, not by `:latest` as the server had it: that drift
+    # is the reason, not the data — a floating tag means nothing in the
+    # repository would say which version runs, and the day the S3 driver lands
+    # this store becomes the one holding the photos. This digest is the image
+    # ALREADY RUNNING in production (read back with
     # `docker inspect djafat-minio-1`), so committing it changes nothing that is
     # live — it only writes down what is there. To move it, change the digest in
     # a pull request; never edit the file on the server again.
