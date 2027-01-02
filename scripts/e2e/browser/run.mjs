@@ -239,6 +239,16 @@ async function prepareTestData() {
   fs.writeFileSync(
     file,
     `UPDATE users SET created_at = LEAST(created_at, now() - interval '30 days') WHERE phone = '${PHONES.customer}';\n` +
+      // FEAT-049: the same 30 days for the alert journey's own customer (PHONES.alerts),
+      // which the seed does not create. Aging alone would not be enough: that journey
+      // declares a delivery failed, counted as a no-show against its customer for good,
+      // so the account is REPLACED by a fresh one at every run — the used one keeps its
+      // history under a number nothing looks up, rather than being deleted, because the
+      // orders of the previous run point at it. Two statements, in this order, and never
+      // `ON CONFLICT`: `users.phone` carries no unique index.
+      `UPDATE users SET phone = phone || '-used-' || gen_random_uuid() WHERE phone = '${PHONES.alerts}';\n` +
+      `INSERT INTO users (id, phone, phone_verified_at, created_at, updated_at)\n` +
+      `  VALUES (gen_random_uuid(), '${PHONES.alerts}', now() - interval '30 days', now() - interval '30 days', now());\n` +
       `DELETE FROM platform_settings WHERE key = 'otp_rate_limit_per_ip' AND scope = 'global';\n` +
       `INSERT INTO platform_settings (id, key, scope, value) VALUES (gen_random_uuid(), 'otp_rate_limit_per_ip', 'global', '${JSON.stringify(CODES_PER_NETWORK)}');\n`,
   );

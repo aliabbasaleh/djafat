@@ -15,7 +15,6 @@ import {
   call,
   courierSignIn,
   measureInPlace,
-  newIdentity,
   ownerSignIn,
   signIn,
   signedInContext,
@@ -49,7 +48,13 @@ async function readyOrder() {
     'POST',
     '/admin/phone-orders',
     {
-      customerPhone: newIdentity('alertes').phone,
+      // Not a new number: with no payment given the order is paid at the door, and the cash
+      // rule (FEAT-015) refuses that to an account of the day between 22:00 and 06:00 in
+      // N'Djamena — which made this whole journey fail at night. `run.mjs` prepares this
+      // number as an account aged 30 days, accepted at any hour; the reasons are written
+      // next to `PHONES.alerts`. The account is fresh at every run, so it has no name yet
+      // and the one below is the one the console shows.
+      customerPhone: PHONES.alerts,
       customerName: 'Cliente des alertes',
       items: [{ productId: fries.id, quantity: 1 }],
       address: {

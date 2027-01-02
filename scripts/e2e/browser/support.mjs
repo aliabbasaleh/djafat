@@ -50,12 +50,32 @@ export function rawGet(url, acceptEncoding) {
   });
 }
 
-/** Seeded test accounts (`apps/api/prisma/seed.ts`). */
+/**
+ * Seeded test accounts (`apps/api/prisma/seed.ts`), except `alerts`, which `run.mjs`
+ * prepares: the seed stops at `…07`.
+ */
 export const PHONES = {
   customer: '+23566000001',
   courier: '+23566000002',
   owner: '+23566000003',
   admin: '+23566000007',
+  /**
+   * FEAT-049 — the customer of the alert journey, and of that journey ONLY. Two reasons
+   * it is neither a new number nor the seeded customer, both about the cash rule
+   * (FEAT-015, `scoreCustomerTrust`):
+   *   - a new account with no delivered order scores 40 - 15 = 25 between 22:00 and 06:00
+   *     in N'Djamena, under the 30 any cash needs, so the journey failed every night —
+   *     it did on 30 Dec. 2026 and 1 Jan. 2027, both times at 22:0x UTC. `run.mjs` ages
+   *     this one by 30 days, which no route can do, so it scores 35 at night: first tier,
+   *     cash allowed for a small order, exactly as in the day;
+   *   - `PHONES.customer` would age the same way, but this journey DECLARES A DELIVERY
+   *     FAILED, which `getCustomerTrustSignals` counts as a no-show against its customer
+   *     (-35 points, and two of them mean no cash at all). Sharing the number would have
+   *     made `order-journey`, which pays cash as `PHONES.customer`, fail later in the run.
+   * `run.mjs` starts every run from a fresh account on this number, so those no-shows
+   * never pile up from one run to the next on a database that is kept.
+   */
+  alerts: '+23566000008',
 };
 
 /** GET a Redis key (RESP over TCP), the database taken from REDIS_URL's path. */
