@@ -25,19 +25,20 @@ beforeEach(() => {
 });
 
 describe('SPEC-029-01 — « Mon compte », l’écran de connexion du site', () => {
-  it('SPEC-029-01-SC01 — la photo décorative et sa phrase, puis « Mon compte » et ses onglets ; aucun second logo', () => {
-    const { container } = render(<ComptePage />);
-    expect(
-      screen.getByText('Vos plats préférés de N’Djamena, livrés chez vous.'),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByText('Espèces ou mobile money · suivi de la commande en direct'),
-    ).toBeInTheDocument();
-    const photo = container.querySelector('img');
-    expect(photo).toHaveAttribute('alt', '');
+  it('SPEC-055-02-SC01, SPEC-029-01-SC01 — la carte seule : le logo vers l’accueil, « Mon compte », ses deux onglets ; aucune photo', () => {
+    render(<ComptePage />);
+    expect(screen.getByRole('link', { name: 'DJAFAT, accueil' })).toHaveAttribute('href', '/');
+    expect(screen.getAllByRole('img')).toEqual([screen.getByRole('img', { name: 'DJAFAT' })]);
     expect(screen.getByRole('heading', { level: 1, name: 'Mon compte' })).toBeInTheDocument();
     expect(screen.getByRole('tab', { name: 'Se connecter' })).toBeInTheDocument();
-    expect(screen.queryByRole('img', { name: /djafat|logo/i })).toBeNull();
+    expect(screen.getByRole('tab', { name: 'Créer un compte' })).toBeInTheDocument();
+  });
+
+  it('SPEC-055-02-SC02 — le menu du site s’efface tant que la carte est là, et revient quand on la quitte', () => {
+    const { unmount } = render(<ComptePage />);
+    expect(document.documentElement).toHaveAttribute('data-auth-page');
+    unmount();
+    expect(document.documentElement).not.toHaveAttribute('data-auth-page');
   });
 
   it('SPEC-029-01-SC03 — la ligne d’aide : « Écrivez-nous sur WhatsApp », le numéro des commandes, dans un nouvel onglet', () => {

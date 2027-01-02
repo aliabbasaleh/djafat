@@ -1,9 +1,4 @@
-import {
-  channelButtons,
-  validateNewPassword,
-  type ChannelButton,
-  type FieldErrors,
-} from './account-form.js';
+import { validateNewPassword, type FieldErrors } from './account-form.js';
 import type {
   CodeChannel,
   CodeChannelId,
@@ -20,25 +15,6 @@ import { whatsappSignedIn } from './whatsapp-login.js';
  * share lives here. No UI and no storage of its own: the auth calls and the
  * app's session keeper are passed in.
  */
-
-/** Phone codes, in the order of the team login screen (FEAT-021-VIS02). */
-const PHONE_CHANNELS: readonly CodeChannelId[] = ['sms', 'whatsapp'];
-
-/**
- * R5 — the row « ou recevoir un code par téléphone »: SMS then WhatsApp, each
- * active only if `GET /auth/methods` says so, otherwise « Bientôt disponible »;
- * no row at all when that list could not be read.
- */
-export function phoneCodeButtons(
-  methods: ReadonlyArray<{ id: string; available: boolean }> | null,
-): ChannelButton[] {
-  if (methods === null) return [];
-  const byId = new Map(channelButtons(methods).map((button) => [button.id, button]));
-  return PHONE_CHANNELS.flatMap((id) => {
-    const button = byId.get(id);
-    return button ? [button] : [];
-  });
-}
 
 /** What a team app does with a session (R3). */
 export interface TeamSessionKeeper {
@@ -98,6 +74,7 @@ export interface TeamAuthCalls {
     rememberDevice: boolean;
   }): Promise<SignedIn>;
   resetPassword(input: { email: string; code: string; password: string }): Promise<SignedIn>;
+  verifyEmailCode(email: string, code: string): Promise<SignedIn>;
   verifyPhoneLoginCode(input: { channel: 'sms'; phone: string; code: string }): Promise<SignedIn>;
 }
 
@@ -171,6 +148,18 @@ export async function teamResetPassword(
     password: input.password,
   });
   return { kind: await acceptTeamSignIn(signedIn, keeper) };
+}
+
+/**
+ * R5 (v6, FEAT-055) — the code sent by e-mail, alone, without the password, as on the site: then
+ * R3, as for every other way in.
+ */
+export async function teamVerifyEmailCode(
+  auth: Pick<TeamAuthCalls, 'verifyEmailCode'>,
+  input: { email: string; code: string },
+  keeper: TeamSessionKeeper,
+): Promise<'signed_in' | 'denied'> {
+  return acceptTeamSignIn(await auth.verifyEmailCode(input.email, input.code), keeper);
 }
 
 /**

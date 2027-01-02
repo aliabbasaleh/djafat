@@ -11,8 +11,8 @@ import {
   type RegisterField,
   type RegisterFormValues,
 } from '@djafat/sdk';
-import { cx } from '@djafat/ui';
-import { FieldSuggestion, Input, PasswordInput } from '@/components/ui-client';
+import { AuthPair, cx } from '@djafat/ui';
+import { FieldSuggestion, Input, PasswordInput, PasswordPair } from '@/components/ui-client';
 import { LOGIN_PATH, SIGNUP_TEXTS } from '@/lib/signup';
 import styles from './Signup.module.css';
 
@@ -50,78 +50,86 @@ export function AccountFields({
     ) : null;
   return (
     <>
-      <Input
-        label="Nom complet"
-        autoComplete="name"
-        autoCapitalize="words"
-        placeholder="Prénom Nom"
-        value={values.fullName}
-        onChange={(e) => onChange('fullName', e.target.value)}
-        onBlur={() => onLeave('fullName')}
-        data-field="fullName"
-        error={message('fullName')}
-        required
-      />
-      <Input
-        label="Numéro de téléphone"
-        type="tel"
-        inputMode="tel"
-        autoComplete="tel"
-        placeholder="66 12 34 56"
-        {...(phoneFieldShowsDialCode(values.phone) ? { leadingText: DIAL_CODE } : {})}
-        value={values.phone}
-        onChange={(e) => onChange('phone', typedPhone(e))}
-        onBlur={() => onLeave('phone')}
-        data-field="phone"
-        error={message('phone')}
-        required
-      />
-      {signIn('phone')}
-      <Input
-        label="E-mail (votre identifiant)"
-        type="email"
-        autoComplete="email"
-        autoCapitalize="none"
-        spellCheck={false}
-        placeholder="vous@gmail.com"
-        value={values.email}
-        onChange={(e) => onChange('email', e.target.value)}
-        onBlur={() => onLeave('email')}
-        data-field="email"
-        error={message('email')}
-        required
-      />
-      {signIn('email')}
-      <FieldSuggestion
-        text={emailHint ? emailSuggestionText(emailHint) : null}
-        actionLabel="Oui, corriger"
-        onAction={onAcceptHint}
-      />
-      <PasswordInput
-        label="Mot de passe (8 caractères minimum)"
-        autoComplete="new-password"
-        value={values.password}
-        onChange={(e) => onChange('password', e.target.value)}
-        onBlur={() => onLeave('password')}
-        data-field="password"
-        error={message('password')}
-        checklist={passwordChecklist(values.password, {
-          email: values.email.trim().toLowerCase(),
-          phone: values.phone,
-          fullName: values.fullName,
-        }).map((r) => ({ id: r.id, label: r.label, met: r.state === 'met' }))}
-        required
-      />
-      <PasswordInput
-        label="Confirmer le mot de passe"
-        autoComplete="new-password"
-        value={values.confirm}
-        onChange={(e) => onChange('confirm', e.target.value)}
-        onBlur={() => onLeave('confirm')}
-        data-field="confirm"
-        error={message('confirm')}
-        required
-      />
+      <AuthPair>
+        <Input
+          label="Nom complet"
+          autoComplete="name"
+          autoCapitalize="words"
+          placeholder="Prénom Nom"
+          value={values.fullName}
+          onChange={(e) => onChange('fullName', e.target.value)}
+          onBlur={() => onLeave('fullName')}
+          data-field="fullName"
+          error={message('fullName')}
+          required
+        />
+        <div>
+          <Input
+            label="Numéro de téléphone"
+            type="tel"
+            inputMode="tel"
+            autoComplete="tel"
+            placeholder="66 12 34 56"
+            {...(phoneFieldShowsDialCode(values.phone) ? { leadingText: DIAL_CODE } : {})}
+            value={values.phone}
+            onChange={(e) => onChange('phone', typedPhone(e))}
+            onBlur={() => onLeave('phone')}
+            data-field="phone"
+            error={message('phone')}
+            required
+          />
+          {signIn('phone')}
+        </div>
+      </AuthPair>
+      <div>
+        <Input
+          label="E-mail"
+          type="email"
+          autoComplete="email"
+          autoCapitalize="none"
+          spellCheck={false}
+          placeholder="vous@gmail.com"
+          value={values.email}
+          onChange={(e) => onChange('email', e.target.value)}
+          onBlur={() => onLeave('email')}
+          data-field="email"
+          error={message('email')}
+          required
+        />
+        {signIn('email')}
+        <FieldSuggestion
+          text={emailHint ? emailSuggestionText(emailHint) : null}
+          actionLabel="Oui, corriger"
+          onAction={onAcceptHint}
+        />
+      </div>
+      <PasswordPair>
+        <PasswordInput
+          label="Mot de passe"
+          autoComplete="new-password"
+          value={values.password}
+          onChange={(e) => onChange('password', e.target.value)}
+          onBlur={() => onLeave('password')}
+          data-field="password"
+          error={message('password')}
+          checklist={passwordChecklist(values.password, {
+            email: values.email.trim().toLowerCase(),
+            phone: values.phone,
+            fullName: values.fullName,
+          }).map((r) => ({ id: r.id, label: r.label, met: r.state === 'met' }))}
+          required
+        />
+        <PasswordInput
+          label="Confirmer le mot de passe"
+          autoComplete="new-password"
+          value={values.confirm}
+          onChange={(e) => onChange('confirm', e.target.value)}
+          onBlur={() => onLeave('confirm')}
+          data-field="confirm"
+          error={message('confirm')}
+          required
+        />
+      </PasswordPair>
     </>
   );
 }

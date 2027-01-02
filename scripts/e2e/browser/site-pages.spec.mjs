@@ -127,6 +127,40 @@ test('SPEC-045-05-SC01, SPEC-053-01-SC06 (FEAT-045-AC09, FEAT-053-AC06) — page
   expect(wider).toEqual([]);
 });
 
+test('SPEC-055-02-SC01, SPEC-055-02-SC02, SPEC-055-02-SC03 — « Mon compte » sans session : la carte seule, son logo ramène à l’accueil et au menu', async ({
+  browser,
+}) => {
+  for (const width of [390, 1366]) {
+    const at = `à ${width} px`;
+    const ctx = await browser.newContext({
+      baseURL: ORIGIN(PORTS.web),
+      viewport: viewport(width),
+    });
+    const page = await ctx.newPage();
+    await page.goto('/compte');
+    await expect(page.getByRole('heading', { level: 1, name: 'Mon compte' }), at).toBeVisible();
+    await expect(page.getByRole('banner'), `l’en-tête ${at}`).toHaveCount(0);
+    await expect(page.getByRole('contentinfo'), `le pied de page ${at}`).toHaveCount(0);
+    await page.getByRole('link', { name: 'DJAFAT, accueil' }).click();
+    await expect(page, at).toHaveURL(`${ORIGIN(PORTS.web)}/`);
+    await expect(page.getByRole('banner'), `l’en-tête revenu ${at}`).toBeVisible();
+    await ctx.close();
+  }
+});
+
+test('SPEC-055-02-SC03 — « Mon compte » sur un réseau lent : la carte et le logo avant les scripts, jamais la barre du site', async ({
+  browser,
+}) => {
+  const ctx = await browser.newContext({ baseURL: ORIGIN(PORTS.web), viewport: viewport(390) });
+  const page = await ctx.newPage();
+  await page.route('**/_next/static/**/*.js', (route) => route.abort());
+  await page.goto('/compte');
+  await expect(page.getByText('Mon compte', { exact: true })).toBeVisible();
+  await expect(page.getByRole('img', { name: 'DJAFAT' })).toHaveCount(1);
+  await expect(page.getByRole('banner')).toHaveCount(0);
+  await ctx.close();
+});
+
 test('SPEC-031-03 R3, SPEC-053-01-SC04 (FEAT-053-AC02) — le sommaire des conditions et un lien d’une page à l’autre amènent le titre de l’article sous la barre du site', async ({
   browser,
 }) => {

@@ -39,6 +39,8 @@ export const viewport: Viewport = {
  * FEAT-031 (SPEC-031-03): the footer is five links, nothing else.
  * FEAT-041: the kit's messages around the site (`useToast`), for « Ajouté au panier ».
  * FEAT-051 (SPEC-051-05): and for « Le livreur est parti avec votre commande ».
+ * FEAT-055 (SPEC-055-02): the sign-in card of « Mon compte » shows alone: what is marked
+ * `data-site-chrome` steps aside under it.
  * FEAT-043 (SPEC-043-01 v2 point 6): a signed-in visit is marked on `<html>` before the first paint
  * (`lib/pre-paint.ts`), so the home page keeps the greeting's line; the mark is set by that script,
  * not by React, hence `suppressHydrationWarning` on `<html>` (that element only).
@@ -55,14 +57,18 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         {/* FEAT-041 (SPEC-041-02 point 4): « Ajouté au panier · Annuler », one at a time. */}
         <ToastProvider placement="end">
-          <SiteHeader logoSrc={logo} />
+          <div data-site-chrome>
+            <SiteHeader logoSrc={logo} />
+          </div>
           <div id="contenu" tabIndex={-1}>
             {children}
           </div>
-          {/* FEAT-031 (SPEC-031-03): five links, nothing else. */}
-          <SiteFooter />
-          <CartBar />
-          <MobileNav items={SITE_TABS} />
+          <div data-site-chrome>
+            {/* FEAT-031 (SPEC-031-03): five links, nothing else. */}
+            <SiteFooter />
+            <CartBar />
+            <MobileNav items={SITE_TABS} />
+          </div>
           <CourierLeftMessage />
         </ToastProvider>
       </body>

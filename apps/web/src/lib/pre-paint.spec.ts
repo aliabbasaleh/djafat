@@ -29,6 +29,28 @@ afterEach(() => {
   window.localStorage.clear();
 });
 
+describe('SPEC-055-02 R1 — la carte seule dès le premier affichage', () => {
+  afterEach(() => {
+    root.removeAttribute('data-auth-page');
+    window.history.replaceState(null, '', '/');
+  });
+
+  it('SPEC-055-02-SC03 — « Mon compte » sans session : la marque est là avant React', () => {
+    window.history.replaceState(null, '', '/compte?onglet=inscription');
+    loadPage();
+    expect(root.hasAttribute('data-auth-page')).toBe(true);
+  });
+
+  it('SPEC-055-02-SC03 — connecté, ou sur une autre page : aucune marque', () => {
+    loadPage();
+    expect(root.hasAttribute('data-auth-page')).toBe(false);
+    signIn();
+    window.history.replaceState(null, '', '/compte');
+    loadPage();
+    expect(root.hasAttribute('data-auth-page')).toBe(false);
+  });
+});
+
 describe('SPEC-043-01 v2 point 6 — la marque posée avant le premier affichage', () => {
   it('SPEC-043-01-SC06 — une session gardée : <html> porte data-session', () => {
     signIn();

@@ -51,7 +51,7 @@ const TEXT = {
   terms: 'J’accepte les conditions d’utilisation',
   emailStep: 'Votre adresse e-mail',
 };
-const PASSWORD_LABEL = 'Mot de passe (8 caractères minimum)';
+const PASSWORD_LABEL = 'Mot de passe';
 /** SPEC-048-01 R9: what an invitation to another portal would say. */
 const OTHER_PORTAL = /Devenir livreur|application livreur|administration DJAFAT|Mon profil/i;
 
@@ -85,7 +85,7 @@ const restoreServer = (page) => page.unroute(`${API_ORIGIN}/**`);
 const field = (page, label) => page.getByLabel(label, { exact: true });
 /** The number's label is read with the « +235 » in front (« , indicatif +235 »). */
 const phoneField = (page) => page.getByLabel('Numéro de téléphone');
-const emailField = (page) => field(page, 'E-mail (votre identifiant)');
+const emailField = (page) => field(page, 'E-mail');
 const nameField = (page) => field(page, 'Nom du restaurant');
 const districtField = (page) => field(page, "Quartier (N'Djamena)");
 const termsBox = (page) => page.getByRole('checkbox', { name: TEXT.terms, exact: true });
@@ -260,9 +260,10 @@ test('SPEC-048-01-SC01, SPEC-048-01-SC08 (FEAT-048-AC01) — de la connexion à 
   const { context, page } = await openPage(browser);
   try {
     await page.goto('/login');
-    await expect(page.getByText('Pas encore de compte ?')).toBeVisible();
+    const choice = (name) => page.getByRole('link', { name, exact: true });
+    await expect(choice('Se connecter')).toHaveAttribute('aria-current', 'page');
     await expectLinksOut(page, 'la connexion', []);
-    await page.getByRole('link', { name: TEXT.register, exact: true }).click();
+    await choice('Créer un compte').click();
     await expect(page).toHaveURL(`${APP}/signup`);
     await expectStep(page, 1, 'Vous');
     await expectLinksOut(page, '« Vous »', []);

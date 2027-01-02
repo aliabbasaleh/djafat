@@ -1,18 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useRouter } from 'expo-router';
+import { useRouter } from 'expo-router';
+import { StyleSheet, Switch, Text, TextInput, View, useWindowDimensions } from 'react-native';
 import {
-  Image,
-  Pressable,
-  StyleSheet,
-  Switch,
-  Text,
-  TextInput,
-  View,
-  useWindowDimensions,
-} from 'react-native';
-import {
+  LOGIN_STEP_TITLES,
   RESEND_COOLDOWN_SECONDS,
   accountErrorMessage,
+  channelButtons,
   checkOnBlur,
   checkOnChange,
   checkOnSubmit,
@@ -23,11 +16,11 @@ import {
   loginPasswordError,
   messageOf,
   passwordChecklist,
-  phoneCodeButtons,
   smsPhoneError,
   teamPasswordLogin,
   teamResetPassword,
   teamVerifyCode,
+  teamVerifyEmailCode,
   teamVerifyPhoneCode,
   teamWhatsappSignIn,
   validateNewPassword,
@@ -38,20 +31,21 @@ import {
   type SignedIn,
 } from '@djafat/sdk';
 import { tokens } from '@djafat/tokens';
-import logo from '../../../../djafat/logo.png';
-import { AuthSplit, WIDE } from '../../components/AuthFrame';
+import { AuthFrame, AuthPair, AuthSeparator, ChannelRow } from '../../components/AuthFrame';
+import { AuthNotice } from '../../components/AuthNotice';
 import { BecomeCourier } from '../../components/BecomeCourier';
-import { Screen } from '../../components/Screen';
 import { BigButton } from '../../components/BigButton';
 import { CodeBoxes } from '../../components/CodeBoxes';
 import { EmailSuggestion } from '../../components/EmailSuggestion';
 import { FieldMessage, HelpLine, PasswordRules, StepIn } from '../../components/FormBits';
-import { Icon } from '../../components/Icon';
+import { PasswordBox } from '../../components/PasswordBox';
 import { PhoneInput } from '../../components/PhoneInput';
 import { WhatsappLogin } from '../../components/WhatsappLogin';
+import { authFields } from '../../components/auth-fields';
 import { HELP_HREF, api, createHeldClient } from '../../lib/api';
 import { courierSessionKeeper, loadDeviceToken } from '../../lib/auth-storage';
 import { useAuth } from '../../lib/auth-context';
+import { authLayout } from '../../lib/auth-layout';
 import { SESSION_EXPIRED_MESSAGE } from '../../lib/become';
 
 type Step =
@@ -59,6 +53,9 @@ type Step =
   | { readonly kind: 'code'; readonly challengeId: string; readonly destination: string }
   | { readonly kind: 'forgot' }
   | { readonly kind: 'reset' }
+  /** FEAT-055 (SPEC-021-02 R5): a code alone by e-mail — the address, then the code. */
+  | { readonly kind: 'email' }
+  | { readonly kind: 'email-code' }
   | { readonly kind: 'phone' }
   | { readonly kind: 'phone-code' }
   /** FEAT-023 (SPEC-023-07): the code to send on WhatsApp. */
@@ -87,13 +84,14 @@ const FALLBACK = 'Connexion impossible pour le moment.';
  * `courier` role is refused HERE and nothing is kept: every `/couriers/me/*`
  * call would fail anyway.
  *
- * FEAT-029: the photo on a wide window and the help line (SPEC-029-01), the
+ * FEAT-055 (SPEC-055-01): the white card every portal shares, its switch to the sign-up.
+ *
+ * FEAT-029: the help line (SPEC-029-01), the
  * messages shown when a field is left (SPEC-029-02), the code in six boxes, the
  * drawn eye and the new password's rules, the number grouped (SPEC-029-03), and
  * each step slides in (SPEC-029-04 R7).
  *
- * FEAT-046: « Pas encore de compte ? Devenir livreur » opens the app's own sign-up
- * (SPEC-046-01 R1), and an account without the courier role is no longer refused:
+ * FEAT-046: the app has its own sign-up (SPEC-046-01 R1), and an account without the courier role is no longer refused:
  * its session is held in memory and « Devenir livreur avec ce compte » opens
  * instead (SPEC-046-02).
  */
@@ -104,14 +102,15 @@ export default function LoginScreen() {
   const [step, setStep] = useState<Step>({ kind: 'password' });
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [showPassword, setShowPassword] = useState(false);
+  /** SPEC-055-01 R9: nothing takes the focus on arrival; a step one chooses does. */
+  const [navigated, setNavigated] = useState(false);
   const [code, setCode] = useState('');
   const [remember, setRemember] = useState(true);
   const [newPassword, setNewPassword] = useState('');
   const [confirm, setConfirm] = useState('');
   const [checks, setChecks] = useState<FieldChecks<Field>>({});
   const [phone, setPhone] = useState('');
-  const [phoneButtons, setPhoneButtons] = useState<ChannelButton[]>([]);
+  const [codeButtons, setCodeButtons] = useState<ChannelButton[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -131,10 +130,10 @@ export default function LoginScreen() {
     let cancelled = false;
     api.auth.methods().then(
       (res) => {
-        if (!cancelled) setPhoneButtons(phoneCodeButtons(res.methods));
+        if (!cancelled) setCodeButtons(channelButtons(res.methods));
       },
       () => {
-        if (!cancelled) setPhoneButtons(phoneCodeButtons(null));
+        if (!cancelled) setCodeButtons(channelButtons(null));
       },
     );
     return () => {
@@ -148,7 +147,7 @@ export default function LoginScreen() {
     return () => clearTimeout(timer);
   }, [cooldown]);
 
-  const whatsappAvailable = phoneButtons.some((b) => b.id === 'whatsapp' && b.enabled);
+  const whatsappAvailable = codeButtons.some((b) => b.id === 'whatsapp' && b.enabled);
   const values: Values = { email, password, phone, newPassword, confirm };
 
   /** Each field's rule — the words stay those of `@djafat/sdk` (SPEC-029-02 R6, R8). */
@@ -189,6 +188,7 @@ export default function LoginScreen() {
     setNotice(message);
     setCode('');
     setChecks({});
+    setNavigated(true);
     setStep(next);
   }
 
@@ -318,9 +318,29 @@ export default function LoginScreen() {
     });
   }
 
-  function choosePhone(button: ChannelButton) {
+  function chooseChannel(button: ChannelButton) {
     if (!button.enabled) return;
-    go(button.id === 'whatsapp' ? { kind: 'whatsapp' } : { kind: 'phone' });
+    go({ kind: button.id === 'sms' ? 'phone' : button.id });
+  }
+
+  /** The first code, or a new one from the code's step. */
+  function askEmailCode() {
+    if (!readyToSend(['email'])) return;
+    if (stopForTypo()) return;
+    void run(async () => {
+      await api.auth.requestEmailCode(email);
+      setCooldown(RESEND_COOLDOWN_SECONDS);
+      go(
+        { kind: 'email-code' },
+        'Si un compte DJAFAT utilise cette adresse, un code vient d’y être envoyé.',
+      );
+    });
+  }
+
+  function verifyEmailCode(typed = code) {
+    void run(async () => {
+      finish(await teamVerifyEmailCode(api.auth, { email, code: typed }, keeper));
+    });
   }
 
   function requestSmsCode() {
@@ -345,11 +365,13 @@ export default function LoginScreen() {
         ? 'Recevez un code par e-mail pour choisir un nouveau mot de passe.'
         : step.kind === 'reset'
           ? `Saisissez le code reçu à ${email} et votre nouveau mot de passe.`
-          : step.kind === 'phone-code'
-            ? `Code envoyé au ${phone}.`
-            : step.kind === 'become'
-              ? null
-              : 'Connexion livreur.';
+          : step.kind === 'email'
+            ? 'Saisissez l’e-mail de votre compte : un code vous connectera sans mot de passe.'
+            : step.kind === 'email-code'
+              ? `Entrez le code à 6 chiffres envoyé à ${email} (valable 5 min).`
+              : step.kind === 'phone-code'
+                ? `Code envoyé au ${phone}.`
+                : null;
 
   const back = (label = 'Retour', to: Step = { kind: 'password' }) => (
     <BigButton label={label} variant="ghost" onPress={() => go(to)} />
@@ -365,11 +387,11 @@ export default function LoginScreen() {
     />
   );
   const emailInput = (
-    <>
-      <Text style={styles.label}>E-mail</Text>
+    <View style={authFields.field}>
+      <Text style={authFields.label}>E-mail</Text>
       <TextInput
         ref={refs.email}
-        style={[styles.input, messageOf(checks, 'email') ? styles.inputInvalid : null]}
+        style={[authFields.input, messageOf(checks, 'email') ? authFields.invalid : null]}
         value={email}
         onChangeText={(value) => {
           setEmail(value);
@@ -385,7 +407,7 @@ export default function LoginScreen() {
         autoCapitalize="none"
         autoCorrect={false}
         accessibilityLabel="E-mail"
-        autoFocus
+        autoFocus={navigated}
       />
       <FieldMessage message={messageOf(checks, 'email')} />
       <EmailSuggestion
@@ -397,123 +419,58 @@ export default function LoginScreen() {
           refs.email.current?.focus();
         }}
       />
-    </>
-  );
-  const eye = (visible: boolean, onToggle: () => void, name: string) => (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={visible ? `Masquer : ${name}` : `Afficher : ${name}`}
-      hitSlop={8}
-      onPress={onToggle}
-      style={styles.eye}
-    >
-      <Icon name={visible ? 'eye-off' : 'eye'} color={tokens.color.text.brand} size={16} />
-      <Text style={styles.toggle}>{visible ? 'Masquer' : 'Afficher'}</Text>
-    </Pressable>
+    </View>
   );
 
-  const content = (
-    <>
-      <View style={styles.header}>
-        {/* FEAT-025 (SPEC-025-02 R12): the logo from djafat/, as it is, on white. */}
-        <Image
-          source={logo}
-          style={styles.logo}
-          resizeMode="contain"
-          accessible
-          accessibilityLabel="DJAFAT"
-        />
-        <Text style={styles.title} accessibilityRole="header">
-          Livreur
-        </Text>
-        {subtitle ? <Text style={styles.subtitle}>{subtitle}</Text> : null}
-      </View>
+  /** SPEC-055-01 R6: the two passwords side by side, the rules under both; on a phone, under the first. */
+  const beside = authLayout(width).pairs;
+  const newRules = <PasswordRules rules={passwordChecklist(newPassword, { email })} />;
 
-      {notice && !error && (
-        <View style={styles.noticeBox}>
-          <Text style={styles.noticeText}>{notice}</Text>
+  return (
+    <AuthFrame current="signin" later={step.kind !== 'password'}>
+      {subtitle ? (
+        <View style={styles.intro}>
+          {step.kind in LOGIN_STEP_TITLES ? (
+            <Text style={styles.title} accessibilityRole="header" aria-level={2}>
+              {LOGIN_STEP_TITLES[step.kind as keyof typeof LOGIN_STEP_TITLES]}
+            </Text>
+          ) : null}
+          <Text style={styles.subtitle}>{subtitle}</Text>
         </View>
-      )}
-      {error && (
-        <View style={styles.errorBox} accessibilityRole="alert" accessibilityLiveRegion="polite">
-          <Text style={styles.errorText}>{error}</Text>
-        </View>
-      )}
+      ) : null}
+      <AuthNotice error={error} notice={notice} />
 
       <StepIn key={step.kind}>
         {step.kind === 'password' && (
-          <View style={styles.form}>
+          <View style={authFields.form}>
             {emailInput}
-            <View style={styles.labelRow}>
-              <Text style={styles.label}>Mot de passe</Text>
-              {eye(showPassword, () => setShowPassword((v) => !v), 'Mot de passe')}
-            </View>
-            <TextInput
-              ref={refs.password}
-              style={[styles.input, messageOf(checks, 'password') ? styles.inputInvalid : null]}
+            <PasswordBox
+              label="Mot de passe"
+              inputRef={refs.password}
+              error={messageOf(checks, 'password')}
               value={password}
               onChangeText={(value) => {
                 setPassword(value);
                 changed('password', { password: value });
               }}
               onBlur={() => left('password')}
-              secureTextEntry={!showPassword}
+              onSubmitEditing={login}
               textContentType="password"
               autoComplete="password"
-              autoCapitalize="none"
-              accessibilityLabel="Mot de passe"
+              forgot={{ label: 'Mot de passe oublié ?', onPress: () => go({ kind: 'forgot' }) }}
             />
-            <FieldMessage message={messageOf(checks, 'password')} />
             <BigButton label="Se connecter" onPress={login} loading={loading} />
-            <BigButton
-              label="Mot de passe oublié ?"
-              variant="ghost"
-              onPress={() => go({ kind: 'forgot' })}
-            />
-            {phoneButtons.length > 0 && (
-              <View style={styles.phoneCodes}>
-                <Text style={styles.divider}>ou recevoir un code par téléphone</Text>
-                <View style={styles.channels}>
-                  {phoneButtons.map((button) => (
-                    <Pressable
-                      key={button.id}
-                      accessibilityRole="button"
-                      accessibilityState={{ disabled: !button.enabled }}
-                      accessibilityLabel={
-                        button.note ? `${button.label}, ${button.note}` : button.label
-                      }
-                      disabled={!button.enabled}
-                      onPress={() => choosePhone(button)}
-                      style={[styles.channel, !button.enabled && styles.channelDisabled]}
-                    >
-                      <Text style={[styles.channelText, !button.enabled && styles.textDisabled]}>
-                        {button.label}
-                      </Text>
-                      {button.note && (
-                        <Text style={[styles.channelNote, styles.textDisabled]}>{button.note}</Text>
-                      )}
-                    </Pressable>
-                  ))}
-                </View>
-              </View>
+            {codeButtons.length > 0 && (
+              <>
+                <AuthSeparator>ou recevoir un code</AuthSeparator>
+                <ChannelRow buttons={codeButtons} onSelect={chooseChannel} />
+              </>
             )}
-            {/* FEAT-046 (SPEC-046-01 R1): the app's own sign-up — no link to the site any more. */}
-            <Link href="/signup" asChild>
-              <Pressable
-                accessibilityRole="link"
-                accessibilityLabel="Pas encore de compte ? Devenir livreur"
-                style={styles.signup}
-              >
-                <Text style={styles.signupText}>
-                  Pas encore de compte ? <Text style={styles.signupLink}>Devenir livreur</Text>
-                </Text>
-              </Pressable>
-            </Link>
           </View>
         )}
 
         {step.kind === 'code' && (
-          <View style={styles.form}>
+          <View style={authFields.form}>
             {codeBoxes((full) => verify(step.challengeId, full))}
             <View style={styles.switchRow}>
               <Text style={styles.switchLabel}>Se souvenir de cet appareil (30 jours)</Text>
@@ -539,7 +496,7 @@ export default function LoginScreen() {
         )}
 
         {step.kind === 'forgot' && (
-          <View style={styles.form}>
+          <View style={authFields.form}>
             {emailInput}
             <BigButton label="Recevoir un code" onPress={askResetCode} loading={loading} />
             {back()}
@@ -547,43 +504,42 @@ export default function LoginScreen() {
         )}
 
         {step.kind === 'reset' && (
-          <View style={styles.form}>
+          <View style={authFields.form}>
             {codeBoxes()}
-            <Text style={styles.label}>Nouveau mot de passe</Text>
-            <TextInput
-              ref={refs.newPassword}
-              style={[styles.input, messageOf(checks, 'newPassword') ? styles.inputInvalid : null]}
-              value={newPassword}
-              onChangeText={(value) => {
-                setNewPassword(value);
-                changed('newPassword', { newPassword: value });
-              }}
-              onBlur={() => left('newPassword')}
-              secureTextEntry
-              textContentType="newPassword"
-              autoComplete="password-new"
-              autoCapitalize="none"
-              accessibilityLabel="Nouveau mot de passe"
-            />
-            <FieldMessage message={messageOf(checks, 'newPassword')} />
-            <PasswordRules rules={passwordChecklist(newPassword, { email })} />
-            <Text style={styles.label}>Confirmer le mot de passe</Text>
-            <TextInput
-              ref={refs.confirm}
-              style={[styles.input, messageOf(checks, 'confirm') ? styles.inputInvalid : null]}
-              value={confirm}
-              onChangeText={(value) => {
-                setConfirm(value);
-                changed('confirm', { confirm: value });
-              }}
-              onBlur={() => left('confirm')}
-              secureTextEntry
-              textContentType="newPassword"
-              autoComplete="password-new"
-              autoCapitalize="none"
-              accessibilityLabel="Confirmer le mot de passe"
-            />
-            <FieldMessage message={messageOf(checks, 'confirm')} />
+            <AuthPair>
+              <View style={styles.password}>
+                <PasswordBox
+                  label="Nouveau mot de passe"
+                  compact={beside}
+                  inputRef={refs.newPassword}
+                  error={messageOf(checks, 'newPassword')}
+                  value={newPassword}
+                  onChangeText={(value) => {
+                    setNewPassword(value);
+                    changed('newPassword', { newPassword: value });
+                  }}
+                  onBlur={() => left('newPassword')}
+                  textContentType="newPassword"
+                  autoComplete="password-new"
+                />
+                {beside ? null : newRules}
+              </View>
+              <PasswordBox
+                label="Confirmer le mot de passe"
+                compact={beside}
+                inputRef={refs.confirm}
+                error={messageOf(checks, 'confirm')}
+                value={confirm}
+                onChangeText={(value) => {
+                  setConfirm(value);
+                  changed('confirm', { confirm: value });
+                }}
+                onBlur={() => left('confirm')}
+                textContentType="newPassword"
+                autoComplete="password-new"
+              />
+            </AuthPair>
+            {beside ? newRules : null}
             <BigButton label="Changer le mot de passe" onPress={reset} loading={loading} />
             <BigButton
               label={cooldown > 0 ? `Renvoyer le code (dans ${cooldown} s)` : 'Renvoyer le code'}
@@ -595,31 +551,55 @@ export default function LoginScreen() {
           </View>
         )}
 
-        {step.kind === 'phone' && (
-          <View style={styles.form}>
-            <Text style={styles.label}>Numéro de téléphone</Text>
-            <PhoneInput
-              label="Numéro de téléphone"
-              inputStyle={styles.input}
-              inputRef={refs.phone}
-              error={messageOf(checks, 'phone') ?? null}
-              value={phone}
-              onChangeText={(value) => {
-                const next = groupPhoneInput(value);
-                setPhone(next);
-                changed('phone', { phone: next });
-              }}
-              onBlur={() => left('phone')}
-              placeholder="66 12 34 56"
-              autoFocus
+        {step.kind === 'email' && (
+          <View style={authFields.form}>
+            {emailInput}
+            <BigButton label="Recevoir un code" onPress={askEmailCode} loading={loading} />
+            {back()}
+          </View>
+        )}
+
+        {step.kind === 'email-code' && (
+          <View style={authFields.form}>
+            {codeBoxes((full) => verifyEmailCode(full))}
+            <BigButton label="Vérifier" onPress={() => verifyEmailCode()} loading={loading} />
+            <BigButton
+              label={cooldown > 0 ? `Renvoyer le code (dans ${cooldown} s)` : 'Renvoyer le code'}
+              variant="ghost"
+              disabled={cooldown > 0 || loading}
+              onPress={askEmailCode}
             />
+            {back('Modifier l’adresse e-mail', { kind: 'email' })}
+          </View>
+        )}
+
+        {step.kind === 'phone' && (
+          <View style={authFields.form}>
+            <View style={authFields.field}>
+              <Text style={authFields.label}>Numéro de téléphone</Text>
+              <PhoneInput
+                label="Numéro de téléphone"
+                inputStyle={authFields.input}
+                inputRef={refs.phone}
+                error={messageOf(checks, 'phone') ?? null}
+                value={phone}
+                onChangeText={(value) => {
+                  const next = groupPhoneInput(value);
+                  setPhone(next);
+                  changed('phone', { phone: next });
+                }}
+                onBlur={() => left('phone')}
+                placeholder="66 12 34 56"
+                autoFocus
+              />
+            </View>
             <BigButton label="Envoyer le code" onPress={requestSmsCode} loading={loading} />
             {back()}
           </View>
         )}
 
         {step.kind === 'phone-code' && (
-          <View style={styles.form}>
+          <View style={authFields.form}>
             {codeBoxes((full) => verifyPhoneCode(full))}
             <BigButton label="Vérifier" onPress={() => verifyPhoneCode()} loading={loading} />
             {back('Modifier le numéro', { kind: 'phone' })}
@@ -649,68 +629,19 @@ export default function LoginScreen() {
       </StepIn>
 
       <HelpLine href={HELP_HREF} />
-    </>
-  );
-
-  // SPEC-029-01 R1: from 905 px (the web version on a computer), the photo, then the form; under,
-  // the form alone — at most 440 px wide either way (FEAT-046-Q32). One tree at every width
-  // (FEAT-046-Q36): « Devenir livreur avec ce compte » keeps its step when the window is resized.
-  return (
-    <AuthSplit wide={width >= WIDE}>
-      <Screen background="surface">
-        <View style={styles.formColumn}>{content}</View>
-      </Screen>
-    </AuthSplit>
+    </AuthFrame>
   );
 }
 
 const styles = StyleSheet.create({
-  formColumn: { width: '100%', maxWidth: 440, alignSelf: 'center' },
-  header: { marginTop: tokens.space['10'], marginBottom: tokens.space['6'] },
-  logo: {
-    // djafat/logo.png is 2023 × 777: 40 px tall keeps its proportions.
-    height: 40,
-    width: Math.round((40 * 2023) / 777),
-    marginBottom: tokens.space['3'],
-  },
-  title: {
-    fontSize: tokens.type.size.display,
-    fontWeight: '700',
-    color: tokens.color.text.primary,
-  },
+  password: { gap: tokens.space['2'] },
+  intro: { gap: tokens.space['1'], marginBottom: tokens.space['5'] },
+  title: { fontSize: tokens.type.size.h2, fontWeight: '700', color: tokens.color.text.primary },
   subtitle: {
-    marginTop: tokens.space['2'],
     fontSize: tokens.type.size.body,
+    lineHeight: 24,
     color: tokens.color.text.secondary,
   },
-  form: { gap: tokens.space['4'] },
-  label: { fontSize: tokens.type.size.label, fontWeight: '600', color: tokens.color.text.primary },
-  labelRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  // SPEC-033-07: a 44 px target, which `hitSlop` does not give in a browser; the negative margins
-  // keep the row as tall as its words, the target reaching into the gaps around it.
-  eye: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: tokens.space['1'],
-    minHeight: 44,
-    marginVertical: -12,
-  },
-  toggle: {
-    fontSize: tokens.type.size.label,
-    fontWeight: '600',
-    color: tokens.color.text.brand,
-  },
-  input: {
-    minHeight: 56,
-    borderWidth: 1,
-    borderColor: tokens.color.border.default,
-    borderRadius: tokens.radius.md,
-    paddingHorizontal: tokens.space['4'],
-    fontSize: tokens.type.size.h2,
-    color: tokens.color.text.primary,
-    backgroundColor: tokens.color.bg.surface,
-  },
-  inputInvalid: { borderWidth: 2, borderColor: tokens.color.state.danger },
   switchRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -718,52 +649,4 @@ const styles = StyleSheet.create({
     gap: tokens.space['3'],
   },
   switchLabel: { flex: 1, fontSize: tokens.type.size.body, color: tokens.color.text.primary },
-  phoneCodes: { gap: tokens.space['2'] },
-  divider: {
-    textAlign: 'center',
-    fontSize: tokens.type.size.caption,
-    color: tokens.color.text.secondary,
-  },
-  channels: { flexDirection: 'row', gap: tokens.space['2'] },
-  channel: {
-    flex: 1,
-    minHeight: 56,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 2,
-    paddingVertical: tokens.space['2'],
-    borderWidth: 2,
-    borderColor: tokens.color.border.default,
-    borderRadius: tokens.radius.md,
-    backgroundColor: tokens.color.bg.surface,
-  },
-  channelDisabled: { backgroundColor: tokens.color.bg.surfaceAlt },
-  channelText: {
-    fontSize: tokens.type.size.body,
-    fontWeight: '700',
-    color: tokens.color.text.primary,
-  },
-  channelNote: { fontSize: 11, fontWeight: '600' },
-  textDisabled: { color: tokens.color.text.disabled },
-  noticeBox: {
-    backgroundColor: tokens.color.state.infoBg,
-    borderRadius: tokens.radius.md,
-    padding: tokens.space['3'],
-    marginBottom: tokens.space['4'],
-  },
-  noticeText: { color: tokens.color.state.info, fontSize: tokens.type.size.body },
-  errorBox: {
-    backgroundColor: tokens.color.state.dangerBg,
-    borderRadius: tokens.radius.md,
-    padding: tokens.space['3'],
-    marginBottom: tokens.space['4'],
-  },
-  errorText: { color: tokens.color.state.danger, fontSize: tokens.type.size.body },
-  signup: { minHeight: 44, justifyContent: 'center', marginTop: tokens.space['2'] },
-  signupText: {
-    textAlign: 'center',
-    fontSize: tokens.type.size.body,
-    color: tokens.color.text.secondary,
-  },
-  signupLink: { color: tokens.color.text.brand, fontWeight: '700' },
 });

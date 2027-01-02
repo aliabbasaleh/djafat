@@ -415,37 +415,20 @@ test('SPEC-052-05-SC01, SPEC-052-05-SC03, SPEC-052-05-SC05 — les onglets en ba
 async function fillAccountStep(p) {
   await p.getByLabel('Nom complet').fill('Moussa Abdelkerim');
   await p.getByLabel('Numéro de téléphone').fill('66 91 23 45');
-  await p.getByLabel('E-mail (votre identifiant)').fill('moussa.mesure@example.com');
-  await p.getByLabel('Mot de passe (8 caractères minimum)').fill('Baobab-Moursal-77');
-  await p.getByLabel('Confirmer le mot de passe').fill('Baobab-Moursal-77');
+  await p.getByLabel('E-mail', { exact: true }).fill('moussa.mesure@example.com');
+  await p.getByLabel('Mot de passe', { exact: true }).fill('Baobab-Moursal-77');
+  await p.getByLabel('Confirmer le mot de passe', { exact: true }).fill('Baobab-Moursal-77');
 }
 
-/**
- * SPEC-046-01-SC12 (R7, FEAT-046-Q32): from 905 px the photo fills the left half of the window
- * beside the form (the band of its sentence, as wide as the photo, measured), not a 480 px
- * column; narrower, the form alone.
- */
-async function expectPhotoBeside(p, form, size) {
-  const caption = p.getByText('Vos courses et vos gains, au même endroit', { exact: true });
-  if (size.width < 905) {
-    await expect(caption, `no photo at ${size.width} px`).toHaveCount(0);
-    return;
-  }
-  await expect(caption, `the photo at ${size.width} px`).toBeVisible();
-  // The sentence's band runs from edge to edge of the photo: its box is the photo's width.
-  const photo = await caption.locator('..').boundingBox();
-  const beside = await form.boundingBox();
-  expect(photo.x, `the photo from the window's left edge at ${size.width} px`).toBeLessThan(1);
-  expect(photo.width, `the photo's half of the window at ${size.width} px`).toBeGreaterThan(
-    size.width * 0.45,
-  );
-  expect(
-    photo.x + photo.width,
-    `the form beside the photo at ${size.width} px`,
-  ).toBeLessThanOrEqual(beside.x);
+/** SPEC-055-01-SC01 (after SPEC-046-01-SC12): the form in a card of 520 px at most, in the middle. */
+async function expectInTheMiddle(p, form, size) {
+  const box = await form.boundingBox();
+  const at = `at ${size.width} px`;
+  expect(box.width, `never wider than the card ${at}`).toBeLessThanOrEqual(520);
+  expect(box.x + box.width / 2, `in the middle ${at}`).toBeCloseTo(size.width / 2, -1);
 }
 
-test('SPEC-046-07-SC01, SPEC-046-01-SC12 (FEAT-046-AC09, FEAT-046-AC01) — sans session aux 7 tailles : la connexion et sa rangée de codes, les deux étapes de l’inscription, la photo à côté dès 905 px', async ({
+test('SPEC-046-07-SC01, SPEC-046-01-SC12 (FEAT-046-AC09, FEAT-046-AC01) — sans session aux 7 tailles : la connexion et sa rangée de codes, les deux étapes de l’inscription, au milieu de la fenêtre', async ({
   browser,
 }) => {
   test.setTimeout(5 * 60_000);
@@ -459,17 +442,17 @@ test('SPEC-046-07-SC01, SPEC-046-01-SC12 (FEAT-046-AC09, FEAT-046-AC01) — sans
   for (const size of SEVEN_WIDTHS) {
     await p.setViewportSize(size);
     await p.goto('/login');
-    // The row of codes by phone, SMS and WhatsApp, is part of the screen measured.
+    // The row of codes, E-mail, WhatsApp and SMS, is part of the screen measured.
     await expect(p.getByRole('button', { name: 'SMS', exact: true })).toBeVisible({
       timeout: 30_000,
     });
     await measure('la connexion', size);
-    await expectPhotoBeside(p, p.getByRole('button', { name: 'Se connecter' }), size);
+    await expectInTheMiddle(p, p.getByRole('button', { name: 'Se connecter' }), size);
     await p.goto('/signup');
     const stepOne = p.getByRole('heading', { name: 'Étape 1 sur 2, Vous' });
     await expect(stepOne).toBeVisible({ timeout: 30_000 });
     await measure('« Vous »', size);
-    await expectPhotoBeside(p, stepOne, size);
+    await expectInTheMiddle(p, stepOne, size);
     await fillAccountStep(p);
     await p.getByRole('button', { name: 'Continuer' }).click();
     await expect(p.getByRole('heading', { name: 'Étape 2 sur 2, Votre activité' })).toBeVisible();

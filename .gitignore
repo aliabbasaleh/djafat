@@ -55,3 +55,6 @@ tmp/
 !.claude/skills/
 !.claude/agents/
 infra/deploy/backups/
+
+
+design-ref/

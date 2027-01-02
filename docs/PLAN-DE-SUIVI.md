@@ -218,6 +218,9 @@ nouvel écran ajoute sa fonction au SDK (`packages/sdk`) : jamais d'appel direct
       pourquoi il existe, sa mission, sa vision et ses valeurs. Le livreur et le restaurant ont leurs conditions et leur page
       de confidentialité dans leur portail ; l'inscription n'ouvre plus celles du site. **À confirmer par l'utilisateur :**
       les mots de la mission, de la vision et des valeurs (FEAT-053-Q10).
+- [ ] **F-94** (P2) Une seule carte pour se connecter et s'inscrire, la même sur les quatre portails (demande de l'utilisateur du
+      2 janv.). Écrit et essayé (FEAT-055, 0.65.0), à fusionner : la photo du plat est partie ; la page du client ne montre que la
+      carte. **Reste à** l'utilisateur de l'essayer.
 - [x] **F-89** (P1, confirmée par l'utilisateur le 1er janv.) Dire sous « Créer mon compte » et sous « Commander » que continuer vaut
       acceptation des conditions, avec les deux textes. **Fait (0.59.0, 1er janv., FEAT-051, SPEC-051-11)** : une phrase, lue sur un
       téléphone dans la barre de « Commander » ; « Confidentialité » est donnée à lire, pas à accepter. Les mots restent à relire

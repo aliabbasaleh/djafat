@@ -34,11 +34,9 @@ const STORAGE = [
 ];
 /** The words of SPEC-047-01 (R1 to R8) and SPEC-047-02 R1, with the console's apostrophe. */
 const TEXT = {
-  noAccount: 'Pas encore de compte ?',
   title: 'Créer un compte',
   intro: 'Pour l’équipe DJAFAT. Un administrateur donne ensuite l’accès à la console.',
   hint: 'Un code de confirmation sera envoyé à votre adresse e-mail.',
-  haveAccount: 'Déjà un compte ?',
   phoneTaken:
     'Ce numéro a déjà un compte DJAFAT : inutile d’en créer un autre. Donnez ce numéro à un administrateur.',
   network: 'Connexion au serveur impossible. Vérifiez votre connexion Internet, puis réessayez.',
@@ -53,7 +51,7 @@ const TEXT = {
 /** SPEC-047-01 R10: what an invitation to another portal would say (none is on show). */
 const OTHER_PORTAL =
   /djafat\.com|Devenir livreur|Devenir partenaire|livreur ou restaurant|Inscrire (mon|votre) restaurant|application livreur|console (des )?restaurants?/i;
-const PASSWORD_LABEL = 'Mot de passe (8 caractères minimum)';
+const PASSWORD_LABEL = 'Mot de passe';
 
 /** A customer with a password, made through the routes: an address and a number that have an account. */
 let taken;
@@ -179,21 +177,17 @@ test('SPEC-047-01-SC01 (FEAT-047-AC01) — de la connexion à l’inscription, e
   try {
     await page.goto('/login');
     await expect(page.getByRole('button', { name: 'Se connecter', exact: true })).toBeVisible();
-    // R1: under the sign-in's buttons, « Pas encore de compte ? » and its link.
-    const invite = page.getByText(TEXT.noAccount);
-    await expect(invite).toBeVisible();
-    const signIn = await page
-      .getByRole('button', { name: 'Se connecter', exact: true })
-      .boundingBox();
-    expect((await invite.boundingBox()).y, 'le lien sous le bouton').toBeGreaterThan(signIn.y);
+    // SPEC-055-01-SC02: « Se connecter | Créer un compte » at the top of the card, the page on show
+    // told to screen readers.
+    const choice = (name) => page.getByRole('link', { name, exact: true });
+    await expect(choice('Se connecter')).toHaveAttribute('aria-current', 'page');
     await expectOnlyThisConsole(page, 'la connexion');
 
     await page.getByRole('link', { name: TEXT.title, exact: true }).click();
     await expect(page).toHaveURL(`${APP}/signup`);
-    await expect(page.getByRole('heading', { name: TEXT.title, exact: true })).toBeVisible();
+    await expect(choice(TEXT.title)).toHaveAttribute('aria-current', 'page');
     await expect(page.getByText(TEXT.intro, { exact: true })).toBeVisible();
     await expect(page.getByText(TEXT.hint, { exact: true })).toBeVisible();
-    await expect(page.getByText(TEXT.haveAccount)).toBeVisible();
     await expectOnlyThisConsole(page, 'l’inscription');
 
     await page.getByRole('link', { name: 'Se connecter', exact: true }).click();

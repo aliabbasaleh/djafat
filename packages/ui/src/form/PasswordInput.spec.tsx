@@ -42,4 +42,16 @@ describe('SPEC-029-03 R6–R8 — le champ du mot de passe', () => {
       rules[0]!.closest('ul')!.getAttribute('id')!,
     );
   });
+
+  it('SPEC-055-01-SC05 — « Mot de passe oublié ? » vient après le champ pour le clavier', () => {
+    const onClick = vi.fn();
+    render(
+      <PasswordInput label="Mot de passe" forgot={{ label: 'Mot de passe oublié ?', onClick }} />,
+    );
+    const field = screen.getByLabelText('Mot de passe');
+    const forgot = screen.getByRole('button', { name: 'Mot de passe oublié ?' });
+    expect(field.compareDocumentPosition(forgot) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    fireEvent.click(forgot);
+    expect(onClick).toHaveBeenCalledOnce();
+  });
 });

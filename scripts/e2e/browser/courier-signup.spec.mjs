@@ -241,13 +241,19 @@ async function measureInPlace(page, where, ready) {
   return found;
 }
 
+/**
+ * A field of the screen on show, by its whole label: « Afficher : … » shares its words, and the
+ * sign-in stays in the page under the sign-up opened from it.
+ */
+const field = (page, label) => page.getByLabel(label, { exact: true }).filter({ visible: true });
+
 /** « Vous », as a new courier fills it. */
 async function fillAccount(page, { fullName, typedPhone, email }) {
   await page.getByLabel('Nom complet').fill(fullName);
   await page.getByLabel('Numéro de téléphone').fill(typedPhone);
-  await page.getByLabel('E-mail (votre identifiant)').fill(email);
-  await page.getByLabel('Mot de passe (8 caractères minimum)').fill(PASSWORD);
-  await page.getByLabel('Confirmer le mot de passe').fill(PASSWORD);
+  await field(page, 'E-mail').fill(email);
+  await field(page, 'Mot de passe').fill(PASSWORD);
+  await field(page, 'Confirmer le mot de passe').fill(PASSWORD);
 }
 
 const neighbourhoodChoices = (page) =>
@@ -304,9 +310,9 @@ test('SPEC-046-01-SC01 à SC09, SPEC-046-07-SC03, SPEC-053-02-SC01 (FEAT-046-AC0
   const me = newIdentity('nouveau');
   const { context, page, sent } = await openApp(browser);
   try {
-    // SPEC-046-01-SC02: the sign-in's link opens the app's own sign-up, in the app.
+    // SPEC-046-01-SC02: the card's « Créer un compte » opens the app's own sign-up, in the app.
     await page.goto('/login');
-    const link = page.getByRole('link', { name: 'Pas encore de compte ? Devenir livreur' });
+    const link = page.getByRole('link', { name: 'Créer un compte', exact: true });
     await expect(link).toBeVisible({ timeout: 30_000 });
     await expectTouchSize(page, 'Afficher : Mot de passe');
     expect(await linksOut(page)).toEqual([]);
@@ -326,11 +332,7 @@ test('SPEC-046-01-SC01 à SC09, SPEC-046-07-SC03, SPEC-053-02-SC01 (FEAT-046-AC0
       page.getByLabel('Numéro de téléphone'),
       'Indiquez votre numéro de téléphone.',
     );
-    await expectUnder(
-      page,
-      page.getByLabel('E-mail (votre identifiant)'),
-      'Adresse e-mail invalide.',
-    );
+    await expectUnder(page, field(page, 'E-mail'), 'Adresse e-mail invalide.');
     await expect(page.getByLabel('Nom complet')).toBeFocused();
     await expect(page.getByRole('heading', { name: STEP_TWO })).toHaveCount(0);
     await page.waitForTimeout(500);
@@ -391,9 +393,9 @@ test('SPEC-046-01-SC01 à SC09, SPEC-046-07-SC03, SPEC-053-02-SC01 (FEAT-046-AC0
     await expect(page.getByRole('heading', { name: STEP_ONE })).toBeFocused();
     await expect(page.getByLabel('Nom complet')).toHaveValue('Moussa Abdelkerim');
     await expect(page.getByLabel('Numéro de téléphone')).toHaveValue('66 00 00 02');
-    await expect(page.getByLabel('E-mail (votre identifiant)')).toHaveValue(me.email);
-    await expect(page.getByLabel('Mot de passe (8 caractères minimum)')).toHaveValue(PASSWORD);
-    await expect(page.getByLabel('Confirmer le mot de passe')).toHaveValue(PASSWORD);
+    await expect(field(page, 'E-mail')).toHaveValue(me.email);
+    await expect(field(page, 'Mot de passe')).toHaveValue(PASSWORD);
+    await expect(field(page, 'Confirmer le mot de passe')).toHaveValue(PASSWORD);
     await page.getByRole('button', { name: 'Continuer' }).click();
     await expectActivityKept(page, 'Moto');
 
@@ -405,7 +407,7 @@ test('SPEC-046-01-SC01 à SC09, SPEC-046-07-SC03, SPEC-053-02-SC01 (FEAT-046-AC0
     await expectUnder(page, page.getByLabel('Numéro de téléphone'), TEXT.phoneTaken);
     await expect(page.getByLabel('Numéro de téléphone')).toBeFocused();
     await expect(page.getByLabel('Nom complet')).toHaveValue('Moussa Abdelkerim');
-    await expect(page.getByLabel('E-mail (votre identifiant)')).toHaveValue(me.email);
+    await expect(field(page, 'E-mail')).toHaveValue(me.email);
     expect(count(sent, 'POST /v1/auth/register', mark)).toBe(1);
 
     // SPEC-046-01-SC09: a number of its own, then two touches in a row on « Créer mon compte » —
@@ -515,7 +517,7 @@ test('SPEC-046-02-SC01, SC03, SC04, SC07, SPEC-046-07-SC03 (FEAT-046-AC02, FEAT-
 
     // SPEC-046-02-SC07: another account's address — the code goes there and, once typed, the
     // address is refused under it (FEAT-046-Q35: the server refuses it at the code).
-    const address = page.getByLabel('E-mail (votre identifiant)');
+    const address = field(page, 'E-mail');
     await address.fill(customer.email);
     await page.getByRole('button', { name: 'Recevoir le code' }).click();
     const codeTitle = page.getByRole('heading', { name: 'Vérifiez votre e-mail', exact: true });

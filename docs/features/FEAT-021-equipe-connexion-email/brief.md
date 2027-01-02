@@ -1,6 +1,6 @@
 ---
 feature: FEAT-021
-specs: [SPEC-021-01@1, SPEC-021-02@5, SPEC-021-03@3, SPEC-021-04@2, SPEC-021-05@2]
+specs: [SPEC-021-01@1, SPEC-021-02@6, SPEC-021-03@3, SPEC-021-04@2, SPEC-021-05@2]
 ---
 
 # FEAT-021 — Brief d'exécution
@@ -40,7 +40,7 @@ téléphone, méthodes du SDK (`passwordLogin`, `sendLoginCode`, `verifyLoginCod
 | SPEC-021-01-SC02        | configuration | `packages/config/src/env.spec.ts`                                         | une incohérence qui « nomme `SMS_PROVIDER=http`, `WHATSAPP_PROVIDER=cloud` et `EMAIL_PROVIDER=smtp` » |
 | SPEC-021-01-SC03        | configuration | `packages/config/src/env.spec.ts`                                         | SMS coupé + WhatsApp relié : « aucune incohérence »                                                   |
 | SPEC-021-01-SC04        | configuration | `packages/config/src/env.spec.ts`                                         | hors production : « aucune incohérence »                                                              |
-| SPEC-021-02-SC01        | client-logic  | `packages/sdk/src/team-login.spec.ts`                                     | « deux boutons grisés Bientôt disponible » ; « SMS actif et WhatsApp grisé » ; « aucune ligne »       |
+| SPEC-021-02-SC01        | client-logic  | `packages/sdk/src/team-login.spec.ts`                                     | v6 : « E-mail, WhatsApp, SMS, dans cet ordre » ; « E-mail seul » si la liste est illisible            |
 | SPEC-021-02-SC02        | client-logic  | `packages/sdk/src/team-login.spec.ts`                                     | compte client : « ne garde ni la session ni le jeton »                                                |
 | SPEC-021-02-SC03        | client-logic  | `packages/sdk/src/team-login.spec.ts` + `lib` de chaque application       | jeton gardé « sous une clé propre à l'application », renvoyé à la connexion suivante                  |
 | SPEC-021-02-SC04        | client-logic  | `packages/sdk/src/team-login.spec.ts`                                     | mot de passe trop court ou trop courant « refusé avant l'envoi »                                      |

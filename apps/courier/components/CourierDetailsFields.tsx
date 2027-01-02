@@ -11,6 +11,7 @@ import {
 import { tokens } from '@djafat/tokens';
 import { FieldMessage } from './FormBits';
 import { Icon } from './Icon';
+import { authFields } from './auth-fields';
 
 /**
  * FEAT-046 (SPEC-046-01 R3, SPEC-046-02 R3): « Votre activité » — the vehicle, the neighbourhood
@@ -104,7 +105,7 @@ export function CourierDetailsFields({
           <Text style={styles.label}>Nom du quartier</Text>
           <TextInput
             ref={refs.neighbourhoodOther}
-            style={[styles.input, message('neighbourhoodOther') ? styles.inputInvalid : null]}
+            style={[authFields.input, message('neighbourhoodOther') ? authFields.invalid : null]}
             value={values.neighbourhoodOther}
             onChangeText={(text) => onChange('neighbourhoodOther', { neighbourhoodOther: text })}
             onBlur={() => onBlur('neighbourhoodOther')}
@@ -120,7 +121,7 @@ export function CourierDetailsFields({
         <Text style={styles.label}>Date de naissance (JJ/MM/AAAA)</Text>
         <TextInput
           ref={refs.birthDate}
-          style={[styles.input, message('birthDate') ? styles.inputInvalid : null]}
+          style={[authFields.input, message('birthDate') ? authFields.invalid : null]}
           value={birthDateTyped}
           onChangeText={(text) =>
             onChange('birthDate', { birthDate: birthDateFromInput(text) }, text)
@@ -231,17 +232,6 @@ const styles = StyleSheet.create({
     color: tokens.color.text.primary,
   },
   choiceLabelSelected: { color: tokens.color.text.inverse },
-  input: {
-    minHeight: 56,
-    borderWidth: 1,
-    borderColor: tokens.color.border.default,
-    borderRadius: tokens.radius.md,
-    paddingHorizontal: tokens.space['4'],
-    fontSize: tokens.type.size.h2,
-    color: tokens.color.text.primary,
-    backgroundColor: tokens.color.bg.surface,
-  },
-  inputInvalid: { borderWidth: 2, borderColor: tokens.color.state.danger },
   checkboxRow: {
     flexDirection: 'row',
     alignItems: 'center',

@@ -48,10 +48,12 @@ export function EmailCodeStep({
 
   return (
     <View style={styles.step}>
-      <Text style={styles.title} accessibilityRole="header">
-        {title}
-      </Text>
-      <Text style={styles.intro}>{intro}</Text>
+      <View style={styles.head}>
+        <Text style={styles.title} accessibilityRole="header" aria-level={2}>
+          {title}
+        </Text>
+        <Text style={styles.intro}>{intro}</Text>
+      </View>
       <CodeBoxes value={code} onChange={onCodeChange} onComplete={onVerify} autoFocus />
       <FieldMessage message={codeError} />
       <BigButton label="Vérifier" onPress={() => onVerify(code)} loading={busy} />
@@ -68,6 +70,7 @@ export function EmailCodeStep({
 
 const styles = StyleSheet.create({
   step: { gap: tokens.space['4'] },
-  title: { fontSize: tokens.type.size.h1, fontWeight: '800', color: tokens.color.text.primary },
-  intro: { fontSize: tokens.type.size.body, color: tokens.color.text.secondary },
+  head: { gap: tokens.space['1'] },
+  title: { fontSize: tokens.type.size.h2, fontWeight: '700', color: tokens.color.text.primary },
+  intro: { fontSize: tokens.type.size.body, lineHeight: 24, color: tokens.color.text.secondary },
 });

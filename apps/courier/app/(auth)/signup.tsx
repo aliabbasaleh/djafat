@@ -1,10 +1,8 @@
 import { useEffect, useMemo, useRef, useState, type RefObject } from 'react';
-import { Link, useRouter } from 'expo-router';
+import { useRouter } from 'expo-router';
 import {
   AccessibilityInfo,
   BackHandler,
-  Image,
-  Pressable,
   StyleSheet,
   Text,
   TextInput,
@@ -32,21 +30,22 @@ import {
   type RegisterFormValues,
 } from '@djafat/sdk';
 import { tokens } from '@djafat/tokens';
-import logo from '../../../../djafat/logo.png';
 import { AccountCreated } from '../../components/AccountCreated';
-import { AuthSplit, WIDE } from '../../components/AuthFrame';
+import { AuthFrame, AuthPair } from '../../components/AuthFrame';
+import { AuthNotice } from '../../components/AuthNotice';
 import { BigButton } from '../../components/BigButton';
 import { CourierDetailsFields } from '../../components/CourierDetailsFields';
 import { EmailCodeStep } from '../../components/EmailCodeStep';
 import { EmailSuggestion } from '../../components/EmailSuggestion';
 import { FieldMessage, HelpLine, PasswordRules, StepIn } from '../../components/FormBits';
-import { Icon } from '../../components/Icon';
+import { PasswordBox } from '../../components/PasswordBox';
 import { PhoneInput } from '../../components/PhoneInput';
-import { Screen } from '../../components/Screen';
 import { StepBar } from '../../components/StepBar';
+import { authFields } from '../../components/auth-fields';
 import { HELP_HREF, api } from '../../lib/api';
 import { courierSessionKeeper } from '../../lib/auth-storage';
 import { useAuth } from '../../lib/auth-context';
+import { authLayout } from '../../lib/auth-layout';
 import {
   CODE_NOTICE,
   EMPTY_ACCOUNT,
@@ -72,10 +71,13 @@ const SEND_FALLBACK = "L'inscription n'a pas pu être envoyée.";
  * the app in (the session kept as at sign-in, the device remembered), then « Compte livreur
  * créé » opens the dossier. Nothing here speaks of another portal (R6): the only link out is the
  * terms (FEAT-046-Q21).
+ *
+ * FEAT-055 (SPEC-055-01): in the white card every portal shares, its switch to the sign-in.
  */
 export default function SignupScreen() {
   const router = useRouter();
-  const { width } = useWindowDimensions();
+  /** SPEC-055-01 R6: the two passwords side by side: their eyes without the word. */
+  const beside = authLayout(useWindowDimensions().width).pairs;
   const { signIn } = useAuth();
   const keeper = useMemo(() => courierSessionKeeper(signIn), [signIn]);
   const [step, setStep] = useState<SignupStep | 'done'>('account');
@@ -99,7 +101,6 @@ export default function SignupScreen() {
   } | null>(null);
   const [code, setCode] = useState('');
   const [codeError, setCodeError] = useState<string | null>(null);
-  const [showPassword, setShowPassword] = useState(false);
   /** FEAT-024 (SPEC-024-04): the address already stopped once, and the suggestion shown. */
   const [emailWarned, setEmailWarned] = useState<string | null>(null);
   const [emailHint, setEmailHint] = useState<string | null>(null);
@@ -342,167 +343,125 @@ export default function SignupScreen() {
     return () => subscription.remove();
   }, [step]);
 
-  const eye = (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={showPassword ? 'Masquer : Mot de passe' : 'Afficher : Mot de passe'}
-      hitSlop={8}
-      onPress={() => setShowPassword((v) => !v)}
-      style={styles.eye}
-    >
-      <Icon name={showPassword ? 'eye-off' : 'eye'} color={tokens.color.text.brand} size={16} />
-      <Text style={styles.toggle}>{showPassword ? 'Masquer' : 'Afficher'}</Text>
-    </Pressable>
-  );
-
   const message = (field: CourierSignupField) => messageOf(checks, field);
   const inputStyle = (field: CourierSignupField) => [
-    styles.input,
-    message(field) ? styles.inputInvalid : null,
+    authFields.input,
+    message(field) ? authFields.invalid : null,
   ];
 
-  const content = (
-    <>
-      <View style={styles.header}>
-        {/* FEAT-025 (SPEC-025-02 R12): the logo from djafat/, as it is, on white. */}
-        <Image
-          source={logo}
-          style={styles.logo}
-          resizeMode="contain"
-          accessible
-          accessibilityLabel="DJAFAT"
-        />
-        <Text style={styles.title} accessibilityRole="header">
-          Livreur
-        </Text>
-        {step === 'account' || step === 'activity' ? (
-          <Text style={styles.subtitle}>Créer votre compte livreur.</Text>
-        ) : null}
-      </View>
+  /** Under both passwords when they are side by side; under the first one on a phone. */
+  const rules = (
+    <PasswordRules
+      rules={passwordChecklist(account.password, {
+        email: account.email.trim().toLowerCase(),
+        phone: account.phone,
+        fullName: account.fullName,
+      })}
+    />
+  );
 
-      {notice && !general ? (
-        <View style={styles.noticeBox}>
-          <Text style={styles.noticeText}>{notice}</Text>
-        </View>
-      ) : null}
-      {general ? (
-        <View style={styles.errorBox} accessibilityRole="alert" accessibilityLiveRegion="polite">
-          <Text style={styles.errorText}>{general}</Text>
-        </View>
-      ) : null}
+  return (
+    <AuthFrame current="signup" later={step !== 'account'}>
+      <AuthNotice error={general} notice={notice} />
 
       <StepIn key={step}>
         {step === 'account' && (
-          <View style={styles.form}>
-            <StepBar ref={stepHeading} view={signupStepView('account')} count={2} />
-            <Text style={styles.label}>Nom complet</Text>
-            <TextInput
-              ref={refs.fullName}
-              style={inputStyle('fullName')}
-              value={account.fullName}
-              onChangeText={setAccountField('fullName')}
-              onBlur={() => left('fullName')}
-              placeholder="Prénom Nom"
-              placeholderTextColor={tokens.color.text.muted}
-              autoComplete="name"
-              textContentType="name"
-              autoCapitalize="words"
-              accessibilityLabel="Nom complet"
-              autoFocus
-            />
-            <FieldMessage message={message('fullName')} />
-            <Text style={styles.label}>Numéro de téléphone</Text>
-            <PhoneInput
-              label="Numéro de téléphone"
-              inputStyle={styles.input}
-              inputRef={refs.phone}
-              error={message('phone') ?? null}
-              value={account.phone}
-              onChangeText={setAccountField('phone')}
-              onBlur={() => left('phone')}
-              placeholder="66 12 34 56"
-              autoComplete="tel"
-            />
-            <Text style={styles.label}>E-mail (votre identifiant)</Text>
-            <TextInput
-              ref={refs.email}
-              style={inputStyle('email')}
-              value={account.email}
-              onChangeText={setAccountField('email')}
-              onBlur={() => left('email')}
-              placeholder="vous@gmail.com"
-              placeholderTextColor={tokens.color.text.muted}
-              keyboardType="email-address"
-              textContentType="emailAddress"
-              autoComplete="email"
-              autoCapitalize="none"
-              autoCorrect={false}
-              accessibilityLabel="E-mail (votre identifiant)"
-            />
-            <FieldMessage message={message('email')} />
-            <EmailSuggestion
-              suggestion={emailHint}
-              onAccept={(address) => {
-                setAccountField('email')(address);
-                refs.email?.current?.focus();
-              }}
-            />
-            <View style={styles.labelRow}>
-              <Text style={styles.label}>Mot de passe (8 caractères minimum)</Text>
-              {eye}
+          <View style={authFields.form}>
+            <StepBar ref={stepHeading} view={signupStepView('account')} count={2} inCard />
+            <AuthPair>
+              <View style={authFields.field}>
+                <Text style={authFields.label}>Nom complet</Text>
+                <TextInput
+                  ref={refs.fullName}
+                  style={inputStyle('fullName')}
+                  value={account.fullName}
+                  onChangeText={setAccountField('fullName')}
+                  onBlur={() => left('fullName')}
+                  placeholder="Prénom Nom"
+                  placeholderTextColor={tokens.color.text.muted}
+                  autoComplete="name"
+                  textContentType="name"
+                  autoCapitalize="words"
+                  accessibilityLabel="Nom complet"
+                />
+                <FieldMessage message={message('fullName')} />
+              </View>
+              <View style={authFields.field}>
+                <Text style={authFields.label}>Numéro de téléphone</Text>
+                <PhoneInput
+                  label="Numéro de téléphone"
+                  inputStyle={authFields.input}
+                  inputRef={refs.phone}
+                  error={message('phone') ?? null}
+                  value={account.phone}
+                  onChangeText={setAccountField('phone')}
+                  onBlur={() => left('phone')}
+                  placeholder="66 12 34 56"
+                  autoComplete="tel"
+                />
+              </View>
+            </AuthPair>
+            <View style={authFields.field}>
+              <Text style={authFields.label}>E-mail</Text>
+              <TextInput
+                ref={refs.email}
+                style={inputStyle('email')}
+                value={account.email}
+                onChangeText={setAccountField('email')}
+                onBlur={() => left('email')}
+                placeholder="vous@gmail.com"
+                placeholderTextColor={tokens.color.text.muted}
+                keyboardType="email-address"
+                textContentType="emailAddress"
+                autoComplete="email"
+                autoCapitalize="none"
+                autoCorrect={false}
+                accessibilityLabel="E-mail"
+              />
+              <FieldMessage message={message('email')} />
+              <EmailSuggestion
+                suggestion={emailHint}
+                onAccept={(address) => {
+                  setAccountField('email')(address);
+                  refs.email?.current?.focus();
+                }}
+              />
             </View>
-            <TextInput
-              ref={refs.password}
-              style={inputStyle('password')}
-              value={account.password}
-              onChangeText={setAccountField('password')}
-              onBlur={() => left('password')}
-              secureTextEntry={!showPassword}
-              textContentType="newPassword"
-              autoComplete="password-new"
-              autoCapitalize="none"
-              accessibilityLabel="Mot de passe (8 caractères minimum)"
-            />
-            <FieldMessage message={message('password')} />
-            <PasswordRules
-              rules={passwordChecklist(account.password, {
-                email: account.email.trim().toLowerCase(),
-                phone: account.phone,
-                fullName: account.fullName,
-              })}
-            />
-            <Text style={styles.label}>Confirmer le mot de passe</Text>
-            <TextInput
-              ref={refs.confirm}
-              style={inputStyle('confirm')}
-              value={account.confirm}
-              onChangeText={setAccountField('confirm')}
-              onBlur={() => left('confirm')}
-              secureTextEntry={!showPassword}
-              textContentType="newPassword"
-              autoComplete="password-new"
-              autoCapitalize="none"
-              accessibilityLabel="Confirmer le mot de passe"
-            />
-            <FieldMessage message={message('confirm')} />
+            <AuthPair>
+              <View style={styles.password}>
+                <PasswordBox
+                  label="Mot de passe"
+                  inputRef={refs.password}
+                  error={message('password')}
+                  compact={beside}
+                  value={account.password}
+                  onChangeText={setAccountField('password')}
+                  onBlur={() => left('password')}
+                  textContentType="newPassword"
+                  autoComplete="password-new"
+                />
+                {beside ? null : rules}
+              </View>
+              <PasswordBox
+                label="Confirmer le mot de passe"
+                inputRef={refs.confirm}
+                error={message('confirm')}
+                compact={beside}
+                value={account.confirm}
+                onChangeText={setAccountField('confirm')}
+                onBlur={() => left('confirm')}
+                textContentType="newPassword"
+                autoComplete="password-new"
+              />
+            </AuthPair>
+            {beside ? rules : null}
             <BigButton label="Continuer" onPress={continueToActivity} />
-            <Link href="/login" replace asChild>
-              <Pressable
-                accessibilityRole="link"
-                accessibilityLabel="Vous avez déjà un compte ? Se connecter"
-                style={styles.signin}
-              >
-                <Text style={styles.signinText}>
-                  Vous avez déjà un compte ? <Text style={styles.signinLink}>Se connecter</Text>
-                </Text>
-              </Pressable>
-            </Link>
           </View>
         )}
 
         {step === 'activity' && (
-          <View style={styles.form}>
-            <StepBar ref={stepHeading} view={signupStepView('activity')} count={2} />
+          <View style={authFields.form}>
+            <StepBar ref={stepHeading} view={signupStepView('activity')} count={2} inCard />
             <CourierDetailsFields
               values={courier}
               birthDateTyped={birthDateTyped}
@@ -554,93 +513,11 @@ export default function SignupScreen() {
       </StepIn>
 
       <HelpLine href={HELP_HREF} />
-    </>
-  );
-
-  // R7 (SPEC-029-01 R1): from 905 px, the sign-in's photo, then the form; under, the form alone —
-  // at most 440 px wide either way (FEAT-046-Q32). One tree at every width (FEAT-046-Q36).
-  return (
-    <AuthSplit wide={width >= WIDE}>
-      <Screen background="surface">
-        <View style={styles.formColumn}>{content}</View>
-      </Screen>
-    </AuthSplit>
+    </AuthFrame>
   );
 }
 
 const styles = StyleSheet.create({
-  formColumn: { width: '100%', maxWidth: 440, alignSelf: 'center' },
-  header: { marginTop: tokens.space['10'], marginBottom: tokens.space['6'] },
-  logo: {
-    // djafat/logo.png is 2023 × 777: 40 px tall keeps its proportions.
-    height: 40,
-    width: Math.round((40 * 2023) / 777),
-    marginBottom: tokens.space['3'],
-  },
-  title: {
-    fontSize: tokens.type.size.display,
-    fontWeight: '700',
-    color: tokens.color.text.primary,
-  },
-  subtitle: {
-    marginTop: tokens.space['2'],
-    fontSize: tokens.type.size.body,
-    color: tokens.color.text.secondary,
-  },
-  form: { gap: tokens.space['4'] },
-  label: { fontSize: tokens.type.size.label, fontWeight: '600', color: tokens.color.text.primary },
-  labelRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    gap: tokens.space['2'],
-  },
-  // SPEC-033-07: a 44 px target, which `hitSlop` does not give in a browser; the negative margins
-  // keep the row as tall as its words, the target reaching into the gaps around it.
-  eye: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: tokens.space['1'],
-    minHeight: 44,
-    marginVertical: -12,
-  },
-  toggle: {
-    fontSize: tokens.type.size.label,
-    fontWeight: '600',
-    color: tokens.color.text.brand,
-  },
-  input: {
-    minHeight: 56,
-    borderWidth: 1,
-    borderColor: tokens.color.border.default,
-    borderRadius: tokens.radius.md,
-    paddingHorizontal: tokens.space['4'],
-    fontSize: tokens.type.size.h2,
-    color: tokens.color.text.primary,
-    backgroundColor: tokens.color.bg.surface,
-  },
-  inputInvalid: { borderWidth: 2, borderColor: tokens.color.state.danger },
+  password: { gap: tokens.space['2'] },
   hint: { fontSize: tokens.type.size.caption, color: tokens.color.text.secondary },
-  noticeBox: {
-    backgroundColor: tokens.color.state.infoBg,
-    borderRadius: tokens.radius.md,
-    padding: tokens.space['3'],
-    marginBottom: tokens.space['4'],
-  },
-  noticeText: { color: tokens.color.state.info, fontSize: tokens.type.size.body },
-  errorBox: {
-    backgroundColor: tokens.color.state.dangerBg,
-    borderRadius: tokens.radius.md,
-    padding: tokens.space['3'],
-    marginBottom: tokens.space['4'],
-  },
-  errorText: { color: tokens.color.state.danger, fontSize: tokens.type.size.body },
-  signin: { minHeight: 44, justifyContent: 'center', marginTop: tokens.space['2'] },
-  signinText: {
-    textAlign: 'center',
-    fontSize: tokens.type.size.body,
-    color: tokens.color.text.secondary,
-  },
-  signinLink: { color: tokens.color.text.brand, fontWeight: '700' },
 });

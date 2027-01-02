@@ -70,8 +70,11 @@ describe('FEAT-025 — brand invariants of the customer site', () => {
     );
   });
 
-  it("SPEC-025-02-SC04 — « Mon compte » n'ajoute pas de second logo", () => {
-    expect(read(at('app', 'compte', 'page.tsx'))).not.toMatch(/BrandLogo|AuthBrand|logo\.png/);
+  it('SPEC-055-02-SC02, SPEC-025-02-SC04 — « Mon compte » : le logo de la carte, celui de l’en-tête caché avec lui', () => {
+    expect(read(at('app', 'compte', 'page.tsx'))).toMatch(/<AuthScreen\s+logo=\{logo\}/);
+    expect(read(at('app', 'globals.css'))).toMatch(
+      /html\[data-auth-page\] \[data-site-chrome\] \{\s*display: none;/,
+    );
   });
 
   it("SPEC-025-01-SC11 — un texte posé sur l'orange de la marque est bleu marine", () => {

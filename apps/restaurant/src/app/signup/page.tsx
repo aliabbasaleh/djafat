@@ -1,8 +1,6 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import Image from 'next/image';
-import Link from 'next/link';
 import {
   SUMMARY_MIN_FIELDS,
   acceptTeamSignIn,
@@ -18,30 +16,22 @@ import {
   withServerErrors,
   type FieldChecks,
 } from '@djafat/sdk';
-import {
-  AuthBrand,
-  AuthScreen,
-  Heading,
-  Icon,
-  Stack,
-  StepIn,
-  authCardClassName,
-  cx,
-} from '@djafat/ui';
+import { Heading, Stack, StepIn, cx } from '@djafat/ui';
 import { AccountFields } from '@/components/AccountFields';
 import { EmailCodeStep } from '@/components/EmailCodeStep';
 import { RestaurantCreated } from '@/components/RestaurantCreated';
 import { RestaurantDetailsFields, useNeighbourhoods } from '@/components/RestaurantDetailsFields';
 import { HelpLine } from '@/components/HelpLine';
-import { connexionPhoto, logo } from '@/components/brand';
+import { logo } from '@/components/brand';
 import styles from '@/components/Signup.module.css';
-import { Alert, Button, ErrorSummary } from '@/components/ui-client';
+import { Alert, AuthScreen, Button, ErrorSummary } from '@/components/ui-client';
 import { api } from '@/lib/api';
 import { restaurantSessionKeeper } from '@/lib/auth-storage';
 import {
   EMPTY_ACCOUNT,
   EMPTY_RESTAURANT,
   LOGIN_PATH,
+  SIGNUP_PATH,
   SIGNUP_TEXTS,
   signupRefusal,
   signupRequest,
@@ -53,7 +43,6 @@ import {
   type RestaurantSignupValues,
   type SignupStep,
 } from '@/lib/signup';
-import page from './page.module.css';
 
 type Step =
   | { readonly kind: SignupStep }
@@ -218,21 +207,13 @@ export default function SignupPage() {
           <Stack gap="md">
             <div className={cx(styles['stepHeader'])}>
               <div className={cx(styles['stepRow'])}>
-                {current === 'details' && (
-                  <button
-                    type="button"
-                    className={cx(styles['link'])}
-                    disabled={busy}
-                    onClick={() => show({ kind: 'account' }, 'title')}
-                  >
-                    <Icon name="arrow-left" size={16} />
-                    {SIGNUP_TEXTS.back}
-                  </button>
-                )}
+                <div ref={title} tabIndex={-1} className={cx(styles['focusTarget'])}>
+                  <Heading level={2}>{view.title}</Heading>
+                </div>
                 <p className={cx(styles['stepCount'])}>{view.progress}</p>
               </div>
               <div
-                className={cx(styles['progress'], styles[`progress${view.step}`])}
+                className={cx(styles['progress'])}
                 role="progressbar"
                 aria-label={view.progress}
                 aria-valuemin={1}
@@ -240,10 +221,8 @@ export default function SignupPage() {
                 aria-valuenow={view.step}
                 aria-valuetext={view.progress}
               >
-                <span />
-              </div>
-              <div ref={title} tabIndex={-1} className={cx(styles['focusTarget'])}>
-                <Heading level={2}>{view.title}</Heading>
+                <span data-reached="" />
+                <span data-reached={view.step === 2 ? '' : undefined} />
               </div>
             </div>
             {general && <Alert tone="danger">{general}</Alert>}
@@ -291,51 +270,55 @@ export default function SignupPage() {
             <Button type="submit" loading={busy} fullWidth>
               {current === 'account' ? SIGNUP_TEXTS.next : SIGNUP_TEXTS.submit}
             </Button>
-            {current === 'details' && <p className={cx(styles['hint'])}>{SIGNUP_TEXTS.hint}</p>}
+            {current === 'details' && (
+              <>
+                <p className={cx(styles['hint'])}>{SIGNUP_TEXTS.hint}</p>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  fullWidth
+                  disabled={busy}
+                  onClick={() => show({ kind: 'account' }, 'title')}
+                >
+                  {SIGNUP_TEXTS.back}
+                </Button>
+              </>
+            )}
           </Stack>
         </form>
-        {/* R1: back to the sign-in — no other portal named (R9). */}
-        <p className={cx(styles['switch'])}>
-          {SIGNUP_TEXTS.haveAccount} <Link href={LOGIN_PATH}>{SIGNUP_TEXTS.signIn}</Link>
-        </p>
       </Stack>
     );
   };
 
   return (
-    <main className={cx(page['main'])}>
+    <main>
       <AuthScreen
-        photo={<Image src={connexionPhoto} alt="" fill sizes="(min-width: 905px) 50vw, 1px" />}
-        caption={{
-          title: 'DJAFAT · Restaurant',
-          text: 'Vos commandes et votre menu, en direct',
-        }}
+        logo={logo}
+        portal="Restaurant"
+        current="signup"
+        switcher={{ signin: LOGIN_PATH, signup: SIGNUP_PATH }}
       >
-        {/* R1: the sign-in's frame — the logo and the form on a white card. */}
-        <div ref={card} className={authCardClassName}>
-          <Stack gap="lg">
-            <AuthBrand logo={logo} appName="Restaurant" />
-            <StepIn key={step.kind}>
-              {(step.kind === 'account' || step.kind === 'details') && form(step.kind)}
-              {step.kind === 'code' && (
-                <EmailCodeStep
-                  email={step.email}
-                  onVerify={(code) => verify(step.registrationId, code)}
-                  onResend={async () => {
-                    await api.auth.resendRegistration(step.registrationId);
-                  }}
-                  onChangeEmail={() => show({ kind: 'account' }, 'email')}
-                />
-              )}
-              {step.kind === 'created' && (
-                <RestaurantCreated
-                  name={values.restaurant.restaurantName.trim().replace(/\s+/g, ' ')}
-                />
-              )}
-            </StepIn>
-          </Stack>
-          <HelpLine href={HELP_HREF} />
+        <div ref={card}>
+          <StepIn key={step.kind} later={step.kind !== 'account'}>
+            {(step.kind === 'account' || step.kind === 'details') && form(step.kind)}
+            {step.kind === 'code' && (
+              <EmailCodeStep
+                email={step.email}
+                onVerify={(code) => verify(step.registrationId, code)}
+                onResend={async () => {
+                  await api.auth.resendRegistration(step.registrationId);
+                }}
+                onChangeEmail={() => show({ kind: 'account' }, 'email')}
+              />
+            )}
+            {step.kind === 'created' && (
+              <RestaurantCreated
+                name={values.restaurant.restaurantName.trim().replace(/\s+/g, ' ')}
+              />
+            )}
+          </StepIn>
         </div>
+        <HelpLine href={HELP_HREF} />
       </AuthScreen>
     </main>
   );

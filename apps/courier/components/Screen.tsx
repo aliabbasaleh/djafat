@@ -22,43 +22,36 @@ const MESSAGE_MAX = 480;
 export function Screen({
   children,
   scroll = true,
-  background = 'canvas',
   tabbed = false,
 }: {
   children: ReactNode;
   scroll?: boolean;
-  /**
-   * `surface` (white) where the DJAFAT logo sits: its file has a white background (FEAT-025) — the
-   * sign-in and the sign-up, half of the window beside the photo: a phone's margins at every width.
-   */
-  background?: 'canvas' | 'surface';
   /** A tab's screen (FEAT-026): the tab bar below already keeps the phone's bottom safe area. */
   tabbed?: boolean;
 }) {
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
-  const pane = background === 'surface';
   const page = pageLayout(width, tabbed ? navWidth(width) : 0);
-  const gutter = pane ? tokens.space['4'] : page.gutter;
+  const { gutter } = page;
   const box = {
-    paddingTop: insets.top + (pane ? tokens.space['4'] : Math.max(tokens.space['4'], gutter - 8)),
+    paddingTop: insets.top + Math.max(tokens.space['4'], gutter - 8),
     paddingBottom: (tabbed ? 0 : insets.bottom) + gutter,
     paddingHorizontal: gutter,
-    ...(pane ? {} : { maxWidth: (scroll ? PAGE_MAX : MESSAGE_MAX) + 2 * gutter }),
+    maxWidth: (scroll ? PAGE_MAX : MESSAGE_MAX) + 2 * gutter,
   };
 
   return (
     <PageContext.Provider value={page}>
       {scroll ? (
         <ScrollView
-          style={[styles.root, background === 'surface' && styles.surface]}
+          style={styles.root}
           contentContainerStyle={[styles.content, box]}
           keyboardShouldPersistTaps="handled"
         >
           {children}
         </ScrollView>
       ) : (
-        <View style={[styles.root, background === 'surface' && styles.surface]}>
+        <View style={styles.root}>
           <View style={[styles.content, styles.message, box]}>{children}</View>
         </View>
       )}
@@ -70,9 +63,6 @@ const styles = StyleSheet.create({
   root: {
     flex: 1,
     backgroundColor: tokens.color.bg.canvas,
-  },
-  surface: {
-    backgroundColor: tokens.color.bg.surface,
   },
   content: { width: '100%', alignSelf: 'center' },
   message: { flex: 1, gap: tokens.space['3'] },
