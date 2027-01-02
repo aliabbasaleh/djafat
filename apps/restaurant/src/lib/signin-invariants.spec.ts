@@ -32,15 +32,16 @@ const SIGNUP_SOURCES = [
 }));
 
 describe('SPEC-048-01 — l’inscription dans la console', () => {
-  it('SPEC-048-01-SC08 — la connexion et l’inscription restent dans la console, sauf les conditions et l’aide', () => {
-    expect(login).toMatch(/<Link href=\{SIGNUP_PATH\}>/);
+  it('SPEC-048-01-SC08, SPEC-053-02-SC03 — la connexion et l’inscription restent dans la console, sauf l’aide ; les deux textes s’ouvrent dans un autre onglet', () => {
+    expect(login).toMatch(/switcher=\{\{ signin: LOGIN_PATH, signup: SIGNUP_PATH \}\}/);
     for (const { name, text } of [{ name: 'login', text: login }, ...SIGNUP_SOURCES]) {
       expect(text, name).not.toMatch(/inscription=|signupUrl|RESTAURANT_SIGNUP_URL|\/compte\b/);
       expect(text, name).not.toMatch(/https?:\/\//);
     }
     const leaving = SIGNUP_SOURCES.filter(({ text }) => /target="_blank"/.test(text));
     expect(leaving.map(({ name }) => name)).toEqual(['components/RestaurantDetailsFields.tsx']);
-    expect(leaving[0]?.text).toMatch(/TERMS_URL/);
+    const opened = [...(leaving[0]?.text ?? '').matchAll(/href=\{(\w+)\} target="_blank"/g)];
+    expect(opened.map(([, path]) => path)).toEqual(['TERMS_PATH', 'PRIVACY_PATH']);
   });
 
   it('SPEC-048-01 (UI), SPEC-042-04-SC03 — aucun émoji dans l’inscription, « Compte restaurant créé » compris', () => {

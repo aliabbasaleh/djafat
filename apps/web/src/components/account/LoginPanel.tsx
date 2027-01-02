@@ -2,12 +2,13 @@
 
 import { useRef, useState, type ChangeEvent } from 'react';
 import type { CodeChannel, CodeChannelId, SignedIn } from '@djafat/sdk';
-import { Heading, Stack, StepIn, Text } from '@djafat/ui';
-import { Alert, Button, FieldSuggestion, Input } from '@/components/ui-client';
+import { AuthSeparator, ChannelRow, Heading, Stack, StepIn, Text } from '@djafat/ui';
+import { Alert, Button, FieldSuggestion, Input, PasswordPair } from '@/components/ui-client';
 import { api } from '@/lib/api';
 import { getDeviceToken } from '@/lib/auth-storage';
 import {
   DIAL_CODE,
+  LOGIN_STEP_TITLES,
   accountErrorMessage,
   channelButtons,
   checkOnBlur,
@@ -29,7 +30,6 @@ import {
   type ChannelButton,
   type FieldChecks,
 } from '@/lib/account';
-import { ChannelRow } from './ChannelRow';
 import { focusField, focusFirstInvalid } from './focus';
 import { CodeStep } from './CodeStep';
 import { PasswordField } from './PasswordField';
@@ -233,7 +233,11 @@ export function LoginPanel({ methods, onSignedIn, onCreateAccount }: LoginPanelP
   }
 
   const stepKey = view.kind + ('sent' in view && view.sent ? '-sent' : '');
-  return <StepIn key={stepKey}>{screen()}</StepIn>;
+  return (
+    <StepIn key={stepKey} later={view.kind !== 'password'}>
+      {screen()}
+    </StepIn>
+  );
 
   function screen() {
     // ── a new device: the code of the password login ──────────────────────
@@ -257,7 +261,7 @@ export function LoginPanel({ methods, onSignedIn, onCreateAccount }: LoginPanelP
       const several = usable.filter((b) => b.enabled).length > 1;
       return (
         <CodeStep
-          title={channel === 'email' ? 'Vérifiez votre e-mail' : 'Nouvel appareil'}
+          title={channel === 'email' ? LOGIN_STEP_TITLES.code : 'Nouvel appareil'}
           intro={`Nouvel appareil : entrez le code à 6 chiffres envoyé à ${current?.destination ?? 'votre adresse'} (${VALIDITY}).`}
           busy={busy}
           error={error}
@@ -322,7 +326,7 @@ export function LoginPanel({ methods, onSignedIn, onCreateAccount }: LoginPanelP
     if (view.kind === 'email-code' && view.sent) {
       return (
         <CodeStep
-          title="Vérifiez votre e-mail"
+          title={LOGIN_STEP_TITLES['email-code']}
           intro={`Entrez le code à 6 chiffres envoyé à ${maskEmail(email)} (${VALIDITY}).`}
           busy={busy}
           error={error}
@@ -346,7 +350,7 @@ export function LoginPanel({ methods, onSignedIn, onCreateAccount }: LoginPanelP
     if (view.kind === 'phone-code' && view.sent) {
       return (
         <CodeStep
-          title="Vérifiez vos SMS"
+          title={LOGIN_STEP_TITLES['phone-code']}
           intro={`Entrez le code à 6 chiffres envoyé au ${phone} (${VALIDITY}).`}
           busy={busy}
           error={error}
@@ -374,7 +378,7 @@ export function LoginPanel({ methods, onSignedIn, onCreateAccount }: LoginPanelP
     if (view.kind === 'forgot' && view.sent) {
       return (
         <CodeStep
-          title="Nouveau mot de passe"
+          title={LOGIN_STEP_TITLES.reset}
           intro={`Entrez le code à 6 chiffres envoyé à ${maskEmail(email)} (${VALIDITY}), puis choisissez un nouveau mot de passe.`}
           busy={busy}
           error={error}
@@ -409,35 +413,37 @@ export function LoginPanel({ methods, onSignedIn, onCreateAccount }: LoginPanelP
           backLabel="Modifier l’adresse e-mail"
           onBack={() => go({ kind: 'forgot', sent: false })}
         >
-          <PasswordField
-            label="Nouveau mot de passe"
-            autoComplete="new-password"
-            value={newPassword}
-            onChange={(e) => {
-              setNewPassword(e.target.value);
-              changed('newPassword', { newPassword: e.target.value });
-            }}
-            onBlur={() => left('newPassword')}
-            error={messageOf(checks, 'newPassword')}
-            checklist={passwordChecklist(newPassword, { email }).map((r) => ({
-              id: r.id,
-              label: r.label,
-              met: r.state === 'met',
-            }))}
-            required
-          />
-          <PasswordField
-            label="Confirmer le mot de passe"
-            autoComplete="new-password"
-            value={confirm}
-            onChange={(e) => {
-              setConfirm(e.target.value);
-              changed('confirm', { confirm: e.target.value });
-            }}
-            onBlur={() => left('confirm')}
-            error={messageOf(checks, 'confirm')}
-            required
-          />
+          <PasswordPair>
+            <PasswordField
+              label="Nouveau mot de passe"
+              autoComplete="new-password"
+              value={newPassword}
+              onChange={(e) => {
+                setNewPassword(e.target.value);
+                changed('newPassword', { newPassword: e.target.value });
+              }}
+              onBlur={() => left('newPassword')}
+              error={messageOf(checks, 'newPassword')}
+              checklist={passwordChecklist(newPassword, { email }).map((r) => ({
+                id: r.id,
+                label: r.label,
+                met: r.state === 'met',
+              }))}
+              required
+            />
+            <PasswordField
+              label="Confirmer le mot de passe"
+              autoComplete="new-password"
+              value={confirm}
+              onChange={(e) => {
+                setConfirm(e.target.value);
+                changed('confirm', { confirm: e.target.value });
+              }}
+              onBlur={() => left('confirm')}
+              error={messageOf(checks, 'confirm')}
+              required
+            />
+          </PasswordPair>
         </CodeStep>
       );
     }
@@ -463,7 +469,7 @@ export function LoginPanel({ methods, onSignedIn, onCreateAccount }: LoginPanelP
         >
           <Stack gap="xs">
             <Heading level={2}>
-              {forgot ? 'Mot de passe oublié' : 'Recevoir un code par e-mail'}
+              {forgot ? LOGIN_STEP_TITLES.forgot : LOGIN_STEP_TITLES.email}
             </Heading>
             <Text tone="secondary">
               {forgot
@@ -472,8 +478,10 @@ export function LoginPanel({ methods, onSignedIn, onCreateAccount }: LoginPanelP
             </Text>
           </Stack>
           {error && <Alert tone="danger">{error}</Alert>}
-          {emailField}
-          {emailSuggestion}
+          <div>
+            {emailField}
+            {emailSuggestion}
+          </div>
           <Button type="submit" loading={busy} fullWidth>
             Recevoir un code
           </Button>
@@ -504,7 +512,7 @@ export function LoginPanel({ methods, onSignedIn, onCreateAccount }: LoginPanelP
           }}
         >
           <Stack gap="xs">
-            <Heading level={2}>Code par SMS</Heading>
+            <Heading level={2}>{LOGIN_STEP_TITLES.phone}</Heading>
             <Text tone="secondary">Recevez un code de connexion par SMS.</Text>
           </Stack>
           {error && <Alert tone="danger">{error}</Alert>}
@@ -550,8 +558,10 @@ export function LoginPanel({ methods, onSignedIn, onCreateAccount }: LoginPanelP
         }}
       >
         {error && <Alert tone="danger">{error}</Alert>}
-        {emailField}
-        {emailSuggestion}
+        <div>
+          {emailField}
+          {emailSuggestion}
+        </div>
         <PasswordField
           label="Mot de passe"
           autoComplete="current-password"
@@ -562,19 +572,16 @@ export function LoginPanel({ methods, onSignedIn, onCreateAccount }: LoginPanelP
           }}
           onBlur={() => left('password')}
           error={messageOf(checks, 'password')}
+          forgot={{
+            label: 'Mot de passe oublié ?',
+            onClick: () => go({ kind: 'forgot', sent: false }),
+          }}
           required
         />
         <Button type="submit" loading={busy} fullWidth>
           Se connecter
         </Button>
-        <button
-          type="button"
-          className={styles['linkButton']}
-          onClick={() => go({ kind: 'forgot', sent: false })}
-        >
-          Mot de passe oublié ?
-        </button>
-        <p className={styles['separator']}>ou recevoir un code</p>
+        <AuthSeparator>ou recevoir un code</AuthSeparator>
         <ChannelRow
           buttons={channelButtons(methods)}
           label="Recevoir un code par"

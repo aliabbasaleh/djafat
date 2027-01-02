@@ -9,6 +9,8 @@ describe('SPEC-029-01 — la connexion de l’application livreur', () => {
   it('SPEC-029-01-SC05 — aucun émoji dans la connexion et ses éléments', () => {
     for (const file of [
       ['app', '(auth)', 'login.tsx'],
+      ['components', 'AuthFrame.tsx'],
+      ['components', 'PasswordBox.tsx'],
       ['components', 'CodeBoxes.tsx'],
       ['components', 'FormBits.tsx'],
     ]) {

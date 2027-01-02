@@ -23,11 +23,12 @@ describe('les écrans de l’application livreur (FEAT-026)', () => {
     expect(screens.map((match) => match[1])).toEqual(['home', 'trips', 'earnings', 'profile']);
   });
 
-  it('SPEC-026-04-SC08 — la livraison, les papiers et l’inscription à terminer restent hors des onglets', () => {
+  it('SPEC-026-04-SC08 — la livraison, les papiers, l’inscription à terminer et les textes (SPEC-053-02 R4) restent hors des onglets', () => {
     const fullScreen = readdirSync(APP).filter((name) => name.endsWith('.tsx'));
     expect(fullScreen.sort()).toEqual([
       '_layout.tsx',
       'delivery.tsx',
+      'legal.tsx',
       'onboarding.tsx',
       'papers.tsx',
     ]);

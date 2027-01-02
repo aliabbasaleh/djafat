@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { OTHER_NEIGHBOURHOOD, type RestaurantField, type RestaurantFieldValues } from '@djafat/sdk';
 import { Icon, cx } from '@djafat/ui';
 import { Checkbox, Input, Select } from '@/components/ui-client';
-import { TERMS_URL } from '@/lib/api';
+import { PRIVACY_PATH, TERMS_PATH } from '@/lib/signup';
 import styles from './Signup.module.css';
 
 export type Neighbourhoods = ReadonlyArray<{ readonly id: string; readonly name: string }>;
@@ -106,11 +106,15 @@ export function RestaurantDetailsFields({
           data-field="acceptTerms"
           {...(terms ? { 'aria-invalid': true, 'aria-describedby': TERMS_ERROR_ID } : {})}
         />
-        {TERMS_URL && (
-          <a className={cx(styles['link'])} href={TERMS_URL} target="_blank" rel="noopener">
+        {/* FEAT-053 (SPEC-053-02 R3): the restaurants' own texts, in another tab: this form stays. */}
+        <p className={cx(styles['texts'])}>
+          <a className={cx(styles['link'])} href={TERMS_PATH} target="_blank" rel="noopener">
             Lire les conditions d’utilisation
           </a>
-        )}
+          <a className={cx(styles['link'])} href={PRIVACY_PATH} target="_blank" rel="noopener">
+            Confidentialité
+          </a>
+        </p>
         {terms && (
           <p id={TERMS_ERROR_ID} role="alert" className={cx(styles['fieldError'])}>
             <Icon name="circle-alert" size={16} />

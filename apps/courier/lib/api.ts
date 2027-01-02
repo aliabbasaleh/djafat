@@ -1,8 +1,6 @@
 import Constants from 'expo-constants';
 import {
   createApiClient,
-  djafatAppUrl,
-  supportLinks,
   watchedFetch,
   whatsappHelpHref,
   type ApiClient,
@@ -14,14 +12,6 @@ const apiBaseUrl =
   (Constants.expoConfig?.extra as { apiBaseUrl?: string } | undefined)?.apiBaseUrl ??
   'http://localhost:3001/v1';
 
-/**
- * FEAT-046 (SPEC-046-01 R3, FEAT-046-Q21): « Lire les conditions d’utilisation » — the site's
- * terms, the app's one link to the site; null (no link) when the site's address is not known.
- * The sign-up itself is the app's own (`/signup`): no link to the site's form any more (R1).
- */
-const SITE_URL = djafatAppUrl(apiBaseUrl, 'site');
-export const TERMS_URL = SITE_URL ? `${SITE_URL}/conditions` : null;
-
 const numbers = Constants.expoConfig?.extra as
   | { orderNumber?: string; callNumber?: string }
   | undefined;
@@ -29,11 +19,8 @@ const numbers = Constants.expoConfig?.extra as
 /** FEAT-029 (SPEC-029-01 R4): the sign-in help line's WhatsApp link, or null (no line). */
 export const HELP_HREF = whatsappHelpHref(numbers?.orderNumber);
 
-/** FEAT-051 (SPEC-051-02 R2): « Appeler DJAFAT » and WhatsApp, wherever the app says to call. */
-export const SUPPORT_LINKS = supportLinks({
-  order: numbers?.orderNumber,
-  call: numbers?.callNumber,
-});
+/** DJAFAT's numbers in this build; screens read `useContacts` (FEAT-030, SPEC-030-04 R3). */
+export const BUILT_NUMBERS = { order: numbers?.orderNumber, call: numbers?.callNumber };
 
 /**
  * A module-level mutable slot, not React state: the `ApiClient` singleton is

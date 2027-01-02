@@ -84,6 +84,8 @@ const category = (id: string, name: string, products: ProductSummary[]) => ({
   name,
   description: null,
   imageUrl: null,
+  kind: null,
+  icon: null,
   sortOrder: 0,
   products,
 });
@@ -170,6 +172,21 @@ describe('SPEC-041-01 — la page d’un restaurant : onglets, recherche, restau
     expect(tabs[1]).toHaveAttribute('aria-current', 'true');
     expect(tabs[0]).not.toHaveAttribute('aria-current');
     expect(tabs[1]).toHaveAttribute('href', '#categorie-accomp');
+  });
+
+  it('SPEC-052-01-SC05 — l’icône d’une catégorie, dans son onglet et devant son titre ; son nom ne change pas', () => {
+    render(
+      <ToastProvider>
+        <RestaurantMenu
+          restaurant={FATIME}
+          menu={MENU}
+          icons={{ grill: <svg aria-hidden="true" data-testid="flame" /> }}
+        />
+      </ToastProvider>,
+    );
+    expect(screen.getAllByTestId('flame')).toHaveLength(2);
+    expect(screen.getByRole('link', { name: 'Grillades' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 2, name: 'Grillades' })).toBeInTheDocument();
   });
 
   it('SPEC-041-01-SC02 — toucher le troisième onglet descend à sa section et lui donne le focus', async () => {

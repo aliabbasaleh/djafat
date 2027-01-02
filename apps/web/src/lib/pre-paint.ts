@@ -1,4 +1,5 @@
-import { SESSION_MARK, USER_KEY } from './auth-storage';
+import { AUTH_PAGE_MARK, AUTH_PAGE_PATH } from './auth-page';
+import { ACCESS_KEY, SESSION_MARK, USER_KEY } from './auth-storage';
 
 /**
  * FEAT-043 (SPEC-043-01 v2 point 6, FEAT-043-Q16): the script `app/layout.tsx` puts in `<head>`. It runs
@@ -8,12 +9,30 @@ import { SESSION_MARK, USER_KEY } from './auth-storage';
  * that mark (`HomeGreeting.module.css`) — the greeting then takes it without pushing the page down.
  * Signing in or out without reloading updates the mark (`lib/auth-storage.ts`).
  *
+ * FEAT-055 (SPEC-055-02 R1): a second script marks « Mon compte » opened without a session, whose
+ * card shows alone: the site's bar is never seen there.
+ *
  * It reads what `HomeGreeting` reads (the stored user), changes nothing else and keeps nothing; a
  * browser that refuses storage simply gets no mark (the page then behaves as before).
  */
 export function prePaintScript(): string {
   const args = [USER_KEY, SESSION_MARK].map((value) => JSON.stringify(value)).join(',');
-  return `(function(k,m){try{if(window.localStorage.getItem(k))document.documentElement.setAttribute(m,'')}catch(e){}})(${args});`;
+  return (
+    `(function(k,m){try{if(window.localStorage.getItem(k))document.documentElement.setAttribute(m,'')}catch(e){}})(${args});` +
+    authPageScript()
+  );
+}
+
+/** The access token decides, as in `isAuthenticated`, which the page reads next. */
+function authPageScript(): string {
+  const args = [ACCESS_KEY, AUTH_PAGE_MARK, AUTH_PAGE_PATH]
+    .map((value) => JSON.stringify(value))
+    .join(',');
+  return (
+    `(function(k,m,p){if(window.location.pathname!==p)return;var s=null;` +
+    `try{s=window.localStorage.getItem(k)}catch(e){}` +
+    `if(s===null)document.documentElement.setAttribute(m,'')})(${args});`
+  );
 }
 
 /** On `<html>`: the field opened before the site's scripts came, with the text typed in it. */

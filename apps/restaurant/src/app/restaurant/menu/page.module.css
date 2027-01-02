@@ -48,18 +48,15 @@
   margin: 0;
   overflow-wrap: anywhere;
 }
+.categoryIcon {
+  flex: none;
+  color: var(--djafat-color-text-brand);
+}
 .categoryActions {
   display: flex;
   flex-wrap: wrap;
   gap: calc(var(--djafat-space-2) * 1px);
 }
-.noDish {
-  margin: 0;
-  padding: calc(var(--djafat-space-3) * 1px);
-  font-size: calc(var(--djafat-type-size-small) * 1px);
-  color: var(--djafat-color-text-secondary);
-}
-
 /* ---- A dish: its photo, its name, its price and groups; « Disponible » on the right ---- */
 .dishes {
   margin: 0;

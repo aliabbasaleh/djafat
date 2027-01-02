@@ -1,8 +1,9 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import type { MoneyJson } from '@djafat/types';
 import { PrismaService } from '../../infra/prisma/prisma.service';
 import { AuditService } from '../../common/audit/audit.service';
 import { toMoneyJson } from '../../common/money/money.mapper';
+import { menuSectionFor } from './menu-section.repository';
 import { RestaurantsManagementService } from './restaurants-management.service';
 import type { CreateMenuCategoryInput, UpdateMenuCategoryInput } from './dto/menu-category.schema';
 
@@ -12,6 +13,8 @@ export interface MenuCategoryAdminDto {
   readonly name: string;
   readonly description: string | null;
   readonly imageUrl: string | null;
+  /** FEAT-052: its category in DJAFAT's list; null for a section named before the list. */
+  readonly kind: string | null;
   readonly sortOrder: number;
   readonly isActive: boolean;
 }
@@ -52,6 +55,9 @@ export interface MenuCategoryWithProductsDto {
   readonly name: string;
   readonly description: string | null;
   readonly imageUrl: string | null;
+  /** FEAT-052: its category in DJAFAT's list and that category's icon; null for a section named before it. */
+  readonly kind: string | null;
+  readonly icon: string | null;
   readonly sortOrder: number;
   readonly isActive: boolean;
   readonly products: readonly ManagementProductDto[];
@@ -70,20 +76,15 @@ export class MenuCategoriesService {
     private readonly restaurants: RestaurantsManagementService,
   ) {}
 
+  /** FEAT-052 (SPEC-052-01 R3): the restaurant's section for a category of the list — the same one each time. */
   async create(
     actorUserId: string,
     restaurantId: string,
     input: CreateMenuCategoryInput,
   ): Promise<MenuCategoryAdminDto> {
-    const category = await this.prisma.menuCategory.create({
-      data: {
-        restaurantId,
-        name: input.name,
-        ...(input.description !== undefined ? { description: input.description } : {}),
-        ...(input.imageUrl !== undefined ? { imageUrl: input.imageUrl } : {}),
-        ...(input.sortOrder !== undefined ? { sortOrder: input.sortOrder } : {}),
-      },
-    });
+    const category = await this.getByIdOrThrow(
+      await menuSectionFor(this.prisma, restaurantId, input.kind),
+    );
     await this.audit.log({
       actorUserId,
       action: 'MENU_CATEGORY_CREATED',
@@ -102,6 +103,15 @@ export class MenuCategoriesService {
   ): Promise<MenuCategoryAdminDto> {
     const category = await this.getByIdOrThrow(categoryId);
     await this.restaurants.assertCanManage(actorUserId, category.restaurantId, isAdminTier);
+    if (input.kind !== undefined && input.kind !== category.kind) {
+      return this.moveTo(actorUserId, category, input.kind);
+    }
+    if (category.kind && input.name !== undefined && input.name !== category.name) {
+      throw new ConflictException({
+        code: 'CATEGORY_NAME_FIXED',
+        message: 'Le nom de cette catégorie vient de la liste de DJAFAT.',
+      });
+    }
     const updated = await this.prisma.menuCategory.update({
       where: { id: categoryId },
       data: {
@@ -119,6 +129,34 @@ export class MenuCategoriesService {
       entityId: categoryId,
     });
     return this.toDto(updated);
+  }
+
+  /**
+   * FEAT-052 (SPEC-052-01 R3): a section named before the list (« Nos braises ») becomes one of its
+   * categories — its dishes join the restaurant's section for that category, and the old one goes.
+   */
+  private async moveTo(
+    actorUserId: string,
+    from: { readonly id: string; readonly name: string; readonly restaurantId: string },
+    kind: string,
+  ): Promise<MenuCategoryAdminDto> {
+    const sectionId = await menuSectionFor(this.prisma, from.restaurantId, kind);
+    await this.prisma.$transaction(async (tx) => {
+      await tx.product.updateMany({
+        where: { categoryId: from.id },
+        data: { categoryId: sectionId },
+      });
+      await tx.menuCategory.delete({ where: { id: from.id } });
+    });
+    await this.audit.log({
+      actorUserId,
+      action: 'MENU_CATEGORY_UPDATED',
+      entityType: 'menu_category',
+      entityId: sectionId,
+      before: { name: from.name, sectionId: from.id },
+      after: { kind },
+    });
+    return this.toDto(await this.getByIdOrThrow(sectionId));
   }
 
   /**
@@ -147,6 +185,7 @@ export class MenuCategoriesService {
       where: { restaurantId },
       orderBy: { sortOrder: 'asc' },
       include: {
+        type: { select: { icon: true } },
         products: {
           orderBy: { sortOrder: 'asc' },
           include: {
@@ -163,6 +202,8 @@ export class MenuCategoriesService {
       name: c.name,
       description: c.description,
       imageUrl: c.imageUrl,
+      kind: c.kind,
+      icon: c.type?.icon ?? null,
       sortOrder: c.sortOrder,
       isActive: c.isActive,
       products: c.products.map((p) => ({
@@ -208,6 +249,7 @@ export class MenuCategoriesService {
     name: string;
     description: string | null;
     imageUrl: string | null;
+    kind: string | null;
     sortOrder: number;
     isActive: boolean;
   }): MenuCategoryAdminDto {
@@ -217,6 +259,7 @@ export class MenuCategoriesService {
       name: c.name,
       description: c.description,
       imageUrl: c.imageUrl,
+      kind: c.kind,
       sortOrder: c.sortOrder,
       isActive: c.isActive,
     };

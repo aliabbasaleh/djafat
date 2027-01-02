@@ -9,7 +9,10 @@ these IDs instead of repeating the detail.
   their production builds, HTTP scenarios with `curl`, the three web apps in headless Chrome, and
   the hosted CI logs. Environment details: [`TESTING_AND_QUALITY_ASSURANCE.md`](TESTING_AND_QUALITY_ASSURANCE.md) §1.
 - **Vocabulary:** classification and evidence levels are defined in [`README.md`](README.md).
-- **Counts:** 3 Critical · 9 High · 22 Medium · 19 Low = 53 open findings, plus 64 resolved
+- **Counts:** 3 Critical · 9 High · 22 Medium · 18 Low = 52 open findings, plus 67 resolved
+  _(updated 2027-01-02, sync S-153: our PR #109 and #110 merged on `main` (`dbce13e`, 0.62.1; `8f538aa`, 0.63.0) — `TEST-18` and `TEST-21` resolved, their Verify steps done; new `TEST-22`, Low: the site's sort test failed once on our machine, cause unknown; counts 53 → 52 open, 65 → 67 resolved)_
+  _(updated 2027-01-02, sync S-152: our PR #107 and #108 merged on `main` (`0d32daa`, 0.62.0); `main`'s CI failed once on `c6eb031` on a browser test that still fetches an answer again — new `TEST-21`, Low, fixed on our branch `docs/audit-sync-s152` (0.62.1), open until it merges; `TEST-18`'s fix is on `main`; counts 52 → 53 open)_
+  _(updated 2027-01-01, sync S-149: our PR #105 merged on `main` (`84908c5`, 0.60.0) — `API-03` resolved; counts 53 → 52 open, 64 → 65 resolved)_
   _(updated 2027-01-01, sync S-148: `API-03` fixed and verified on our branch `feat/recherche-debut-de-mot` (0.60.0), open until it merges; counts unchanged)_
   _(updated 2027-01-01, sync S-146: our PR #103 merged on `main` (`ee811dd`, 0.59.2) — `FE-04`, `FE-20`, `FE-21`, `FE-22`, `FE-25`, `FE-26` and `FE-27` resolved; `FE-23` fixed there too, not yet seen on screen, stays open; counts 60 → 53 open, 57 → 64 resolved)_
   _(updated 2027-01-01, sync S-145: our branch, pull request #103 open; `MOB-01` re-checked for the customer app, which still bundles; counts unchanged)_
@@ -203,6 +206,8 @@ verified.
 | [TEST-18](#test-18)   | In CI, the restaurant page's tab test can miss « Plats » after scrolling back up            | Needs Improvement   | Low      | RUN      |
 | [TEST-19](#test-19)   | On macOS, the browser runner's own test fails on a temporary folder's resolved path         | Needs Improvement   | Low      | RUN      |
 | [TEST-20](#test-20)   | The deployment lock's own test never holds the lock: it fails where `flock` exists          | Needs Improvement   | Low      | RUN      |
+| [TEST-21](#test-21)   | In CI, the courier sign-up browser test can lose the request it sends on itself             | Needs Improvement   | Low      | RUN      |
+| [TEST-22](#test-22)   | The restaurant list's sort test failed once: « Mieux notés » tapped, the address stays      | Needs Verification  | Low      | RUN      |
 
 ---
 
@@ -937,7 +942,7 @@ linux/arm64`). The stack started only with MinIO skipped and PostgreSQL forced t
 
 ### OPS-02
 
-**No deployment path, supervision, backups or monitoring** · Not Implemented · High · CODE · Status: Open (partly addressed) — deployed with backups; monitoring and the weekly restore check installed on the server on 2027-01-01 according to the owner (`5255122`, not merged, not checked by us); no alert and no outside check yet _(updated 2027-01-01, sync S-147)_
+**No deployment path, supervision, backups or monitoring** · Not Implemented · High · CODE · Status: Open (partly addressed) — deployed with backups; monitoring and the weekly restore check installed on the server on 2027-01-01 according to the owner (`5255122`, not merged, not checked by us); alerts set there too and an outside check written, not merged (PR #106); nobody subscribed to the alerts yet _(updated 2027-01-01, sync S-150)_
 
 - **Where:** `infra/deploy/.gitkeep` only; two Dockerfiles (API, worker) and none for the web apps.
 - **Observed (code):** no production compose or infrastructure code, no TLS or reverse proxy, no
@@ -997,6 +1002,10 @@ linux/arm64`). The stack started only with MinIO skipped and PostgreSQL forced t
   before. The first restore check of a production backup passed: 43 migrations, 13 accounts, a balanced ledger, no photo missing. Left:
   `ALERT_NTFY_URL` (without it the script only writes a log), an outside check, a timed full restore on a blank host (plan B-89). Not
   checked by us.
+- **Sync S-150 note (2027-01-01), BRANCH and CLAIM, `fix/b-02-sonde-externe-et-alertes` (`068a9a5`, PR #106):** a GitHub workflow asks the
+  API and the four sites every 10 minutes and e-mails a failure (read, never run: GitHub schedules only what is on `main`); on the
+  server, `ALERT_NTFY_URL` is set and a simulated failure sent its alert. Left: a phone subscribed to the topic, a full restore timed
+  on a blank host (B-89). The probe would take about 4,300 GitHub minutes a month if the repository became private again.
 
 ### SEC-02
 
@@ -2122,7 +2131,7 @@ total: 1 }`); the customer has no delivered order, so nothing real is lost. Keep
 
 ### TEST-18
 
-**In CI, the restaurant page's tab test can miss « Plats » after scrolling back up** · Needs Improvement · Low · RUN · Status: Open on `main` since FEAT-041 (PR #72, `6881e0b`, 0.48.0) _(added 2026-12-27, sync S-126)_
+**In CI, the restaurant page's tab test can miss « Plats » after scrolling back up** · Needs Improvement · Low · RUN · Status: Resolved on `main` — PR #107 merged as `c6eb031` (fix `1bf8e9d`, 0.61.1); both parts of its Verify step done _(added 2026-12-27, sync S-126; updated 2027-01-02, sync S-153)_
 
 - **Where:** `scripts/e2e/browser/restaurant-page.spec.mjs:129-160` (SPEC-041-01-SC01, SC02): a tap on « Boissons »,
   checks that the row sticks under the site's bar and that the section's title shows under it, then
@@ -2148,6 +2157,12 @@ total: 1 }`); the customer has no delivered order, so nothing real is lost. Keep
   `verify --full` on our branch's `729ce82` and `9601d7b`. Not fixed; open.
 - _(updated 2026-12-27, sync S-128)_ **Passed** again in PR #83's browser job on `7ace2ed` (run `52058077904`) and in
   `main`'s CI on `7b0484a` (run `52059061694`). Not fixed; open.
+- _(updated 2027-01-02, sync S-152)_ **Fix on `main`** (`1bf8e9d`, 0.61.1, PR #107): the test waits until the page has stopped before
+  it turns the wheel; the expected values are the same. The browser job's test passed on PR #107, on `main` at `c6eb031` and on PR #108.
+  Open until more green runs, as its Verify step asks.
+- _(updated 2027-01-02, sync S-153)_ **Verified (RUN).** Locally, 40 times out of 40 with seven of the ten processors kept busy, on production
+  builds and a private database. On GitHub, the test passed in five more browser jobs in a row: `0d32daa`, PR #109, `dbce13e`, PR #110 and
+  `8f538aa`. The first failure itself was never reproduced, so its cause stays the one read in the code.
 
 ### TEST-19
 
@@ -2182,6 +2197,43 @@ total: 1 }`); the customer has no delivered order, so nothing real is lost. Keep
 - _(updated 2027-01-01, sync S-141)_ **Done (RUN by us, the same Linux container without network, no skip allowed): 7 of 7.** PR #102
   found the same two causes; the test now checks that the lock is held before it concludes, and a CI job runs the guards on every
   pull request with code. PR #100 must not be merged without it, or its own test stays wrong.
+
+### TEST-21
+
+**In CI, the courier sign-up browser test can lose the request it sends on itself (« socket hang up »)** · Needs Improvement · Low · RUN · Status: Resolved on `main` — PR #109 merged as `dbce13e` (fix `cd7eff2`, 0.62.1); its Verify step done _(added 2027-01-02, sync S-152; updated 2027-01-02, sync S-153)_
+
+- **Where:** `scripts/e2e/browser/courier-signup.spec.mjs` (SPEC-046-02-SC06, « la réponse perdue »): `page.route` catches
+  « Devenir livreur », sends it on with `route.fetch()`, then drops the answer.
+- **Observed (RUN, GitHub, 2027-01-02):** `main`'s CI on `c6eb031`, browser job `164789469643`: `route.fetch: socket hang up`, 90 tests
+  passed, this one failed. The same files had passed this job on PR #107, and passed it again on PR #108. In that run's API log, no
+  « Devenir livreur » of this test completed, and the API served the tests after it (read by our other session).
+- **Why:** the same weakness as [`TEST-16`](#test-16): the connection between Playwright and the local Caddy is dropped. No application code is
+  involved. This test was left out of that fix because the server must really take the request.
+- **Why it matters:** a red check on `main` without a defect.
+- **Fix:** `route.fetch({ maxRetries: 1 })`: Playwright sends again only when the connection was reset. If the server had already taken the first
+  request, the second would answer 409 and the test would fail on its own `[201]`: the expected value is unchanged.
+- **Verify:** the test passes locally, then the browser job stays green on several CI runs in a row.
+- _(updated 2027-01-02, sync S-152)_ **Checked on our branch (RUN):** a small server that drops the first connection gives the same
+  `route.fetch: socket hang up` without the option, and a 201 on the second request with it; the four tests of the file pass on a private
+  database and production builds. The CI runs are still to come.
+- _(updated 2027-01-02, sync S-153)_ **Verified (RUN, GitHub):** with the fix, the browser job passed four times in a row, this test included:
+  PR #109 (run `53219675183`), `main` at `dbce13e` (`53221938731`), PR #110 (`53261342048`) and `main` at `8f538aa` (`53263170825`).
+
+### TEST-22
+
+**The restaurant list's sort test failed once: « Mieux notés » is tapped and the address never changes** · Needs Verification · Low · RUN · Status: Open, cause unknown _(added 2027-01-02, sync S-153)_
+
+- **Where:** `scripts/e2e/browser/home-and-list.spec.mjs:340-361` (SPEC-043-04-SC03): at 390 px, « Trier », then « Mieux notés »; the test
+  waits for `/restaurants?sort=rating`.
+- **Observed (RUN, our machine, 2027-01-02):** one failure in the first full browser run of `feat/contacts-enregistres`. In the trace, the tap is
+  made and the page's data comes back with a 200, but the address does not change before the test's five minutes end.
+- **Not reproduced:** it passed in the two full runs that followed, 20 times out of 20 alone, 40 times out of 40 under load,
+  and in the last five browser jobs on GitHub (`0d32daa` to `8f538aa`).
+- **Not linked to 0.63.0, as far as seen:** the trace holds no request for the contacts, and that version changes no file of this page.
+- **Why it matters:** either a weak test, or a tap that a customer would have to repeat. Nothing tells which yet.
+- **Fix:** none before a cause. At the next failure, keep the trace and compare the site's navigation with the answer received. Never raise the
+  time limit or change the expected address.
+- **Verify:** the cause is found and shown, or the test stays green on many CI runs in a row.
 
 ### FE-16
 
@@ -2394,7 +2446,7 @@ Last updated: 2026-11-17 (sync S-014)
 
 ### API-03
 
-**The restaurant search finds whole words only: « pou » finds nothing** · Needs Improvement · Low · LIVE · Status: Open _(added 2026-12-04, sync S-065)_
+**The restaurant search finds whole words only: « pou » finds nothing** · Needs Improvement · Low · LIVE · Status: Resolved on `main` — PR #105 merged as `84908c5` (0.60.0); its Verify step run in S-148 _(added 2026-12-04, sync S-065; updated 2027-01-01, sync S-149)_
 
 - **Where:** `apps/api/src/modules/catalog/catalog.service.ts` (`websearch_to_tsquery('french', …)` on restaurants and
   products, lines 320 and 326): full-text search without a prefix match. Category names match in part (`ILIKE`).

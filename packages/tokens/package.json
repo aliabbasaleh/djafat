@@ -19,6 +19,10 @@
       "types": "./dist/icons.d.ts",
       "default": "./dist/icons.js"
     },
+    "./category-icons": {
+      "types": "./dist/category-icons.d.ts",
+      "default": "./dist/category-icons.js"
+    },
     "./tokens.json": "./src/tokens.json"
   },
   "files": [

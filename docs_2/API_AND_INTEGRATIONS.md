@@ -28,11 +28,12 @@ global guard.** "resource owner" means the guard compares the resource's owner w
 
 ### System
 
-| Method | Path                | Who may call |
-| ------ | ------------------- | ------------ |
-| GET    | `/v1/health`        | **public**   |
-| GET    | `/v1/ready`         | **public**   |
-| GET    | `/v1/config/public` | **public**   |
+| Method | Path                  | Who may call                                                                                                          |
+| ------ | --------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| GET    | `/v1/health`          | **public**                                                                                                            |
+| GET    | `/v1/ready`           | **public**                                                                                                            |
+| GET    | `/v1/config/public`   | **public**                                                                                                            |
+| GET    | `/v1/config/contacts` | **public** — WhatsApp, calls and e-mail saved by the admin, without who changed them _(added 2027-01-02, sync S-153)_ |
 
 ### Authentication
 
@@ -175,6 +176,7 @@ global guard.** "resource owner" means the guard compares the resource's owner w
 | GET    | `/v1/admin/orders`                     | role: admin, super_admin, support · permission: orders:read                |
 | GET    | `/v1/admin/settlements`                | role: admin, super_admin, finance · permission: ledger:read                |
 | POST   | `/v1/admin/settlements`                | step-up · role: admin, super_admin, finance · permission: payouts:write    |
+| PUT    | `/v1/admin/settings/contacts`          | step-up · role: admin, super*admin *(added 2027-01-02, sync S-153)\_       |
 
 ### Permission matrix
 

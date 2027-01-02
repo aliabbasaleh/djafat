@@ -56,7 +56,15 @@ export const PHONES = {
   courier: '+23566000002',
   owner: '+23566000003',
   admin: '+23566000007',
+  superAdmin: '+23566000008',
 };
+
+/**
+ * The callers of `admin-alerts`, one per order taken by phone: made by `run.mjs` with an account 30
+ * days old, like the demo customer's (why: `prepareTestData`). A failed delivery counts against its
+ * customer, so no two orders share one.
+ */
+export const CALLERS = ['+23566800001', '+23566800002'];
 
 /** GET a Redis key (RESP over TCP), the database taken from REDIS_URL's path. */
 export async function redisGet(key, url = process.env.REDIS_URL ?? 'redis://localhost:6379') {
@@ -164,10 +172,15 @@ async function sharedSignIn(phone, name) {
   return session;
 }
 
-/** The demo owner: `admin-alerts`, `restaurant-pages`, `site-pages` (the two order files open their own). */
+/** The demo owner: `admin-alerts`, `contacts`, `restaurant-pages`, `site-pages` (the two order files open their own). */
 export const ownerSignIn = () => sharedSignIn(PHONES.owner, 'owner');
 /** The demo courier: `admin-alerts`, `order-tracking` (`courier-app` and `order-journey` open their own). */
 export const courierSignIn = () => sharedSignIn(PHONES.courier, 'courier');
+
+/** FEAT-052 — the demo admin: `admin-alerts`, `applications` (`order-journey` opens its own). */
+export const adminSignIn = () => sharedSignIn(PHONES.admin, 'admin');
+/** FEAT-030 — the demo super admin: `contacts`, `courier-signup` (the admin files open their own). */
+export const superAdminSignIn = () => sharedSignIn(PHONES.superAdmin, 'super-admin');
 
 /** RFC 6238 TOTP (SHA-1, 6 digits, 30 s), from a base32 secret, as an authenticator app does. */
 export function totp(secretBase32, timeMs = Date.now()) {

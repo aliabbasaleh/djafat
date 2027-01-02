@@ -337,9 +337,19 @@ test('SPEC-048-06-SC02 (FEAT-048-AC07) — chaque page de la console, ouverte à
         await expect(main.getByText('(lendemain)', { exact: true })).toHaveCount(2);
       }
       if (screen.path === '/restaurant/support') {
-        // In writing too: a computer cannot call. The e-mail needs no setting, the numbers do.
-        const details = page.getByRole('list', { name: 'Coordonnées de DJAFAT' });
-        await expect(details.getByRole('link')).toHaveAttribute('href', /^mailto:.+@.+/);
+        // SPEC-053-02-SC04: the e-mail needs no setting, the numbers do; the restaurants' own texts
+        // open beside the console, which keeps ringing.
+        const main = page.getByRole('main');
+        await expect(main.locator('a[href^="mailto:"]')).toHaveAttribute('href', /^mailto:.+@.+/);
+        const texts = main.getByRole('navigation', { name: 'Textes de DJAFAT' }).getByRole('link');
+        expect(
+          await texts.evaluateAll((links) =>
+            links.map((a) => [new URL(a.href).pathname, a.origin === location.origin, a.target]),
+          ),
+        ).toEqual([
+          ['/terms', true, '_blank'],
+          ['/privacy', true, '_blank'],
+        ]);
       }
       found.push(...(await measureInPlace(page, screen.name, ready, NARROWEST)));
     }

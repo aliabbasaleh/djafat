@@ -11,6 +11,9 @@
  * real implementation (docs/21 §17.2).
  */
 export {
+  AUTH_TAB_IDS,
+  AuthScreen,
+  AuthScreenPending,
   Button,
   MobileNav,
   Checkbox,
@@ -25,5 +28,7 @@ export {
   CodeInput,
   PasswordInput,
   ErrorSummary,
+  PasswordPair,
   ToastProvider,
 } from '@djafat/ui';
+export type { AuthMode } from '@djafat/ui';

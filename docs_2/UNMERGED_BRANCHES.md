@@ -420,10 +420,30 @@ _(added 2027-01-01, sync S-147)_ **`docs/b-02-surveillance-installee`, new (the 
 production backup was restored once ([`OPS-02`](FINDINGS.md#ops-02)). It conflicts with `main` (0.59.2) on the version and the journal
 only. Read; nothing checked on the server by us. Nothing for the front to change.
 _(updated 2027-01-01, sync S-148)_ Now pull request #104, `6581f67`: `main` merged into it, renumbered 0.59.3.
+_(updated 2027-01-01, sync S-150)_ Its commits are all in PR #106 below.
+
+_(added 2027-01-01, sync S-151)_ **`feat/inscriptions-et-categories` (ours), PR #107** — `1bf8e9d`, 0.61.1, on `main` `84908c5` and
+S-149: DJAFAT's categories, the pages after a sign-up, the courier app at every width; migrations `0046` and `0047`. Conflicts to
+expect: the version and the journal with PR #104 and #106, the dishes (`products-management.service.ts`) with PR #58.
+_(updated 2027-01-02, sync S-151)_ Merged as `c6eb031` (PR #107) and deleted, every check green on Linux and Windows.
+**`feat/pages-d-information` (ours), pushed on 2027-01-02** — 0.62.0, on top of it: the information pages, frontends only.
+_(updated 2027-01-02, sync S-152)_ Merged as `0d32daa` (PR #108) and deleted, every check green on Linux and Windows.
+
+_(added 2027-01-02, sync S-153)_ **`feat/contacts-enregistres` (ours), merged as `8f538aa` (PR #110, 0.63.0) and deleted**, every check green on
+Linux and Windows: DJAFAT's contacts, server part included. **The owner's PR #53 now conflicts with `main`** in `audit.service.ts`,
+`admin-settings.controller.ts`, `admin-settings.service.ts` and its test: keep both sides. PR #89 conflicts on the plan, the journal and the version.
+`docs/audit-sync-s152` (ours) merged as `dbce13e` (PR #109, 0.62.1).
+`fix/audit-cumulative-0-58-10` moved to `04cc0b8`, the merge of PR #100 into it: nothing new, the same files as `4ba784e`, already reviewed.
+
+_(added 2027-01-01, sync S-150)_ **`fix/b-02-sonde-externe-et-alertes`, new (the owner), PR #106** — `8eebc34`, 0.60.1, on `main`
+`84908c5`: the probe from GitHub, the MinIO image pinned by digest, the test of the deployment lock
+([`OPS-02`](FINDINGS.md#ops-02)). Read, not run by us. Nothing for the front to change; it conflicts with our 0.61.0 on the version
+and the journal only.
 
 _(added 2027-01-01, sync S-148)_ **`feat/recherche-debut-de-mot`, new (ours)** — `34ad8f4`, 0.60.0, on `main` `ee811dd`: the search by the
 start of a word ([`API-03`](FINDINGS.md#api-03)) and the phone magnifier before the scripts. It and PR #104 both edit `package.json` and
 `docs/ROADMAP.md`: whichever merges second has a small conflict there.
+_(updated 2027-01-01, sync S-149)_ Merged as `84908c5` (PR #105) and deleted; the conflict is now for PR #104.
 
 _(added 2027-01-01, sync S-140; updated 2027-01-01, sync S-146)_ **`feat/front-avant-essais`, ours, PR #103, merged on `main` as `ee811dd`
 (0.59.2), branch deleted** —

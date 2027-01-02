@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import type { MenuCategoryWithProducts } from '@djafat/sdk';
 import { cx } from '@djafat/ui';
 import { Icon } from '@/components/ui-client';
@@ -14,6 +14,7 @@ import styles from './Menu.module.css';
  */
 export function MenuNav({
   categories,
+  icons,
   activeId,
   onSelect,
   searchOpen,
@@ -23,6 +24,7 @@ export function MenuNav({
   onCloseSearch,
 }: {
   readonly categories: readonly MenuCategoryWithProducts[];
+  readonly icons: Readonly<Record<string, ReactNode>>;
   readonly activeId: string | null;
   readonly onSelect: (categoryId: string) => void;
   readonly searchOpen: boolean;
@@ -95,6 +97,7 @@ export function MenuNav({
                   onSelect(category.id);
                 }}
               >
+                {icons[category.id]}
                 {category.name}
               </a>
             ))}

@@ -89,7 +89,7 @@ test.afterAll(async () => {
   await removeOurs();
 });
 
-test('SPEC-045-05-SC01 (FEAT-045-AC09) — pages des visiteurs : rien de plus large que l’écran aux 7 tailles, chacune avec son titre', async ({
+test('SPEC-045-05-SC01, SPEC-053-01-SC06 (FEAT-045-AC09, FEAT-053-AC06) — pages des visiteurs : rien de plus large que l’écran aux 7 tailles, chacune avec son titre', async ({
   browser,
 }) => {
   const pages = [
@@ -127,7 +127,41 @@ test('SPEC-045-05-SC01 (FEAT-045-AC09) — pages des visiteurs : rien de plus la
   expect(wider).toEqual([]);
 });
 
-test('SPEC-031-03 R3 — le sommaire des conditions et les liens de « Contact » amènent le titre de l’article sous la barre du site', async ({
+test('SPEC-055-02-SC01, SPEC-055-02-SC02, SPEC-055-02-SC03 — « Mon compte » sans session : la carte seule, son logo ramène à l’accueil et au menu', async ({
+  browser,
+}) => {
+  for (const width of [390, 1366]) {
+    const at = `à ${width} px`;
+    const ctx = await browser.newContext({
+      baseURL: ORIGIN(PORTS.web),
+      viewport: viewport(width),
+    });
+    const page = await ctx.newPage();
+    await page.goto('/compte');
+    await expect(page.getByRole('heading', { level: 1, name: 'Mon compte' }), at).toBeVisible();
+    await expect(page.getByRole('banner'), `l’en-tête ${at}`).toHaveCount(0);
+    await expect(page.getByRole('contentinfo'), `le pied de page ${at}`).toHaveCount(0);
+    await page.getByRole('link', { name: 'DJAFAT, accueil' }).click();
+    await expect(page, at).toHaveURL(`${ORIGIN(PORTS.web)}/`);
+    await expect(page.getByRole('banner'), `l’en-tête revenu ${at}`).toBeVisible();
+    await ctx.close();
+  }
+});
+
+test('SPEC-055-02-SC03 — « Mon compte » sur un réseau lent : la carte et le logo avant les scripts, jamais la barre du site', async ({
+  browser,
+}) => {
+  const ctx = await browser.newContext({ baseURL: ORIGIN(PORTS.web), viewport: viewport(390) });
+  const page = await ctx.newPage();
+  await page.route('**/_next/static/**/*.js', (route) => route.abort());
+  await page.goto('/compte');
+  await expect(page.getByText('Mon compte', { exact: true })).toBeVisible();
+  await expect(page.getByRole('img', { name: 'DJAFAT' })).toHaveCount(1);
+  await expect(page.getByRole('banner')).toHaveCount(0);
+  await ctx.close();
+});
+
+test('SPEC-031-03 R3, SPEC-053-01-SC04 (FEAT-053-AC02) — le sommaire des conditions et un lien d’une page à l’autre amènent le titre de l’article sous la barre du site', async ({
   browser,
 }) => {
   for (const width of [390, 1366]) {
@@ -149,15 +183,53 @@ test('SPEC-031-03 R3 — le sommaire des conditions et les liens de « Contact �
     };
 
     await page.goto('/conditions');
-    await page.getByText('Sommaire', { exact: true }).click();
+    // SPEC-053-01 R3: folded above the text.
+    await page.locator('summary', { hasText: 'Sommaire' }).click();
     const contents = page.getByRole('navigation', { name: 'Sommaire' });
-    await contents.getByRole('link', { name: 'Les remboursements' }).click();
-    await shown(/Les remboursements$/);
+    await contents.getByRole('link', { name: 'Annuler, être remboursé' }).click();
+    await shown(/Annuler, être remboursé$/);
 
+    await page.getByRole('link', { name: 'comment ce choix est fait' }).click();
+    await expect(page).toHaveURL(/\/confidentialite#especes$/);
+    await shown(/Le paiement en espèces, décidé automatiquement$/);
+    await ctx.close();
+  }
+});
+
+test('SPEC-053-01-SC07 (FEAT-053-AC07) — les cinq pages d’information : d’une page à l’autre, le titre et les cartes gardent leur place', async ({
+  browser,
+}) => {
+  for (const width of [390, 1366]) {
+    const ctx = await browser.newContext({
+      baseURL: ORIGIN(PORTS.web),
+      viewport: viewport(width),
+    });
+    const page = await ctx.newPage();
     await page.goto('/contact');
-    await page.getByRole('main').getByRole('link', { name: 'Confidentialité' }).click();
-    await expect(page).toHaveURL(/\/confidentialite#droits$/);
-    await shown(/Vos droits$/);
+    const footer = page.getByRole('navigation', { name: 'Informations' });
+    const places = {};
+    for (const name of [
+      'Confidentialité',
+      'Conditions d’utilisation',
+      'Accessibilité',
+      'À propos',
+      'Contact',
+    ]) {
+      await footer.getByRole('link', { name, exact: true }).click();
+      await expect(page.getByRole('heading', { level: 1, name, exact: true })).toBeVisible();
+      await settled(page);
+      // Measured from the top of the document: the click was at its bottom.
+      places[name] = await page.evaluate(() => {
+        const box = (node) => node.getBoundingClientRect();
+        const column = box(document.querySelector('main > header + *'));
+        const title = box(document.querySelector('main h1'));
+        return [title.left, title.top + scrollY, column.left, column.width].map(Math.round);
+      });
+    }
+    const [first] = Object.values(places);
+    for (const [name, place] of Object.entries(places)) {
+      expect(place, `${name} à ${width} px`).toEqual(first);
+    }
     await ctx.close();
   }
 });

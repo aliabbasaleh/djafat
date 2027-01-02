@@ -8,6 +8,7 @@
  */
 export {
   AppShell,
+  AuthScreen,
   Button,
   Input,
   FieldSuggestion,
@@ -23,6 +24,7 @@ export {
   Tabs,
   CodeInput,
   PasswordInput,
+  PasswordPair,
   DataTable,
   Pagination,
 } from '@djafat/ui';

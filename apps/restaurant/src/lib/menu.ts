@@ -6,6 +6,7 @@ import type {
   UpdateOptionGroupInput,
   UpdateProductInput,
 } from '@djafat/sdk';
+import { placeOf } from './dish-category';
 import { formatMoney } from './format';
 
 /**
@@ -27,6 +28,7 @@ export interface DishForm {
   readonly description: string;
   /** As typed, in whole FCFA. */
   readonly price: string;
+  /** A section of the restaurant, or a category of the list it does not have yet (`dish-category.ts`). */
   readonly categoryId: string;
   readonly isAvailable: boolean;
   readonly isActive: boolean;
@@ -90,7 +92,7 @@ export function dishChanges(product: ManagementProduct, form: DishForm): UpdateP
     ...(name !== product.name ? { name } : {}),
     ...(description !== (product.description ?? '') ? { description } : {}),
     ...(priceMinor !== product.price.minor ? { priceMinor } : {}),
-    ...(form.categoryId !== (product.categoryId ?? '') ? { categoryId: form.categoryId } : {}),
+    ...(form.categoryId !== (product.categoryId ?? '') ? placeOf(form.categoryId) : {}),
     ...(form.isActive !== product.isActive ? { isActive: form.isActive } : {}),
   };
 }
@@ -99,7 +101,7 @@ export function dishChanges(product: ManagementProduct, form: DishForm): UpdateP
 export function newDishInput(form: DishForm): CreateProductInput {
   const description = form.description.trim();
   return {
-    categoryId: form.categoryId,
+    ...placeOf(form.categoryId),
     name: form.name.trim(),
     priceMinor: String(BigInt(priceDigits(form.price))),
     ...(description ? { description } : {}),

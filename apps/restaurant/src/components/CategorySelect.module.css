@@ -1,0 +1,108 @@
+/* FEAT-052 (SPEC-052-01 R3): the dropdown of categories, each with its icon. */
+
+.field {
+  display: grid;
+  gap: calc(var(--djafat-space-1) * 1px);
+  min-width: 0;
+}
+.label {
+  color: var(--djafat-color-text-secondary);
+  font-size: calc(var(--djafat-type-size-label) * 1px);
+  font-weight: 600;
+}
+.button {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--djafat-space-2) * 1px);
+  width: 100%;
+  min-height: calc(var(--djafat-touch-target-min) * 1px);
+  padding: calc(var(--djafat-space-2) * 1px) calc(var(--djafat-space-3) * 1px);
+  border: 1px solid var(--djafat-color-border-strong);
+  border-radius: calc(var(--djafat-radius-md) * 1px);
+  background: var(--djafat-color-bg-surface);
+  color: var(--djafat-color-text-primary);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.button:focus-visible {
+  outline: 3px solid var(--djafat-color-focus-ring);
+  outline-offset: 2px;
+}
+.invalid {
+  border-color: var(--djafat-color-state-danger);
+}
+.icon {
+  flex: none;
+  color: var(--djafat-color-text-brand);
+}
+.value {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.empty {
+  color: var(--djafat-color-text-secondary);
+}
+.up {
+  transform: rotate(180deg);
+}
+
+.panel {
+  display: grid;
+  gap: calc(var(--djafat-space-2) * 1px);
+  padding: calc(var(--djafat-space-2) * 1px);
+  border: 1px solid var(--djafat-color-border-default);
+  border-radius: calc(var(--djafat-radius-md) * 1px);
+  background: var(--djafat-color-bg-surface);
+  box-shadow: 0 8px 24px rgb(5 28 60 / 12%);
+}
+.list {
+  position: relative;
+  max-height: min(300px, 42vh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.group {
+  margin: 0;
+  padding: calc(var(--djafat-space-2) * 1px);
+  color: var(--djafat-color-text-secondary);
+  font-size: calc(var(--djafat-type-size-caption) * 1px);
+  font-weight: 700;
+}
+.option {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--djafat-space-3) * 1px);
+  min-height: calc(var(--djafat-touch-target-min) * 1px);
+  padding: 0 calc(var(--djafat-space-2) * 1px);
+  border-radius: calc(var(--djafat-radius-md) * 1px);
+  cursor: pointer;
+}
+.option[aria-selected='true'] {
+  font-weight: 700;
+}
+/* The option the arrows or the mouse are on: a bar as well as the tint (not by colour alone). */
+.active {
+  background: var(--djafat-color-brand-soft);
+  box-shadow: inset 4px 0 0 var(--djafat-color-brand-primary);
+}
+.help {
+  margin: 0;
+  padding: 0 calc(var(--djafat-space-1) * 1px);
+  color: var(--djafat-color-text-secondary);
+  font-size: calc(var(--djafat-type-size-small) * 1px);
+}
+.help a {
+  color: var(--djafat-color-text-brand);
+  font-weight: 700;
+}
+.error {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--djafat-space-1) * 1px);
+  margin: 0;
+  color: var(--djafat-color-state-danger);
+  font-size: calc(var(--djafat-type-size-label) * 1px);
+  font-weight: 600;
+}

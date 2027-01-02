@@ -1,8 +1,0 @@
-/*
- * FEAT-048 (SPEC-048-01 R1): « Inscrire mon restaurant » in the sign-in's frame — under 905 px the
- * white card on the page's grey; from 905 px the photo, then the card.
- */
-.main {
-  min-height: 100dvh;
-  background: var(--djafat-color-bg-canvas);
-}

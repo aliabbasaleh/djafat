@@ -18,7 +18,7 @@ import https from 'node:https';
 import net from 'node:net';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { BACKEND, PHONES, PORTS, ORIGIN } from './support.mjs';
+import { BACKEND, CALLERS, PHONES, PORTS, ORIGIN } from './support.mjs';
 import { isMainModule } from '../../pipeline/lib/common.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
@@ -224,7 +224,8 @@ async function waitFor(url, name, ms = 90_000) {
  * between 22:00 and 06:00 in N'Djamena the cash rule (FEAT-015, `scoreCustomerTrust`) gives a new
  * account with no delivered order 40 - 15 = 25 points, under the 30 any cash needs, so the journey
  * failed at night (seen at 22:10). Aged by 30 days — no route can do it — the account scores 35 at
- * night: still a first-tier customer, cash allowed for a small order, as in the day.
+ * night: still a first-tier customer, cash allowed for a small order, as in the day. FEAT-052: the
+ * same for the callers of `admin-alerts`, whose orders were refused from 22:00 (seen at 22:38).
  *
  * FEAT-047: the codes asked from one network in an hour (`otp_rate_limit_per_ip`, 30 by default) —
  * every test asks from the same machine: 34 in a whole run in 0.54.0 (25 from the tests' own calls,
@@ -239,6 +240,10 @@ async function prepareTestData() {
   fs.writeFileSync(
     file,
     `UPDATE users SET created_at = LEAST(created_at, now() - interval '30 days') WHERE phone = '${PHONES.customer}';\n` +
+      CALLERS.map(
+        (phone) =>
+          `INSERT INTO users (id, phone, created_at) SELECT gen_random_uuid(), '${phone}', now() - interval '30 days' WHERE NOT EXISTS (SELECT 1 FROM users WHERE phone = '${phone}');\n`,
+      ).join('') +
       `DELETE FROM platform_settings WHERE key = 'otp_rate_limit_per_ip' AND scope = 'global';\n` +
       `INSERT INTO platform_settings (id, key, scope, value) VALUES (gen_random_uuid(), 'otp_rate_limit_per_ip', 'global', '${JSON.stringify(CODES_PER_NETWORK)}');\n`,
   );

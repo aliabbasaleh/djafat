@@ -1,24 +1,15 @@
-.actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: calc(var(--djafat-space-3) * 1px);
-}
-
-/* In writing, one way per line: a number never breaks in two. */
-.details {
+.intro {
   display: grid;
   gap: calc(var(--djafat-space-2) * 1px);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  color: var(--djafat-color-text-primary);
-  font-size: calc(var(--djafat-type-size-body) * 1px);
-  line-height: var(--djafat-type-line-height-normal);
 }
-.details strong,
-.details a {
-  white-space: nowrap;
+.texts {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: calc(var(--djafat-space-6) * 1px);
 }
-.details a {
-  color: var(--djafat-color-text-brand);
+.texts a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  font-weight: var(--djafat-type-weight-semibold);
 }

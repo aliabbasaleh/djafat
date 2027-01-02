@@ -206,11 +206,18 @@ async function main(): Promise<void> {
     restaurantId: string,
     name: string,
     sortOrder: number,
+    kind: string,
   ): Promise<string> {
     const existing = await prisma.menuCategory.findFirst({ where: { restaurantId, name } });
-    if (existing) return existing.id;
+    if (existing) {
+      // FEAT-052: a demo category created before the types takes its own; a type chosen since stays.
+      if (existing.kind === null) {
+        await prisma.menuCategory.update({ where: { id: existing.id }, data: { kind } });
+      }
+      return existing.id;
+    }
     const created = await prisma.menuCategory.create({
-      data: { restaurantId, name, sortOrder },
+      data: { restaurantId, name, sortOrder, kind },
     });
     return created.id;
   }
@@ -350,8 +357,8 @@ async function main(): Promise<void> {
   await ensureRole(restaurantOwnerId, 'restaurant_owner', restaurantId);
   await ensureRole(restaurantStaffId, 'restaurant_staff', restaurantId);
   await ensureHours(restaurantId, dailyHours([11, 0], [22, 0]));
-  const fatimePlats = await ensureCategory(restaurantId, 'Plats', 0);
-  const fatimeBoissons = await ensureCategory(restaurantId, 'Boissons', 1);
+  const fatimePlats = await ensureCategory(restaurantId, 'Plats', 0, 'plats_tchadiens');
+  const fatimeBoissons = await ensureCategory(restaurantId, 'Boissons', 1, 'boissons');
   const pouletId = await ensureProduct({
     restaurantId,
     categoryId: fatimePlats,
@@ -432,8 +439,8 @@ async function main(): Promise<void> {
     minOrderMinor: 1500n,
   });
   await ensureHours(sahelId, dailyHours([11, 30], [23, 0]));
-  const sahelBurgers = await ensureCategory(sahelId, 'Burgers', 0);
-  const sahelBoissons = await ensureCategory(sahelId, 'Boissons', 1);
+  const sahelBurgers = await ensureCategory(sahelId, 'Burgers', 0, 'burgers');
+  const sahelBoissons = await ensureCategory(sahelId, 'Boissons', 1, 'boissons');
   const burgerId = await ensureProduct({
     restaurantId: sahelId,
     categoryId: sahelBurgers,
@@ -504,8 +511,8 @@ async function main(): Promise<void> {
     minOrderMinor: 2000n,
   });
   await ensureHours(pizzaId, dailyHours([18, 0], [2, 0]));
-  const pizzaCat = await ensureCategory(pizzaId, 'Pizzas', 0);
-  const pizzaDesserts = await ensureCategory(pizzaId, 'Desserts', 1);
+  const pizzaCat = await ensureCategory(pizzaId, 'Pizzas', 0, 'pizzas');
+  const pizzaDesserts = await ensureCategory(pizzaId, 'Desserts', 1, 'desserts');
   await ensureProduct({
     restaurantId: pizzaId,
     categoryId: pizzaCat,
@@ -550,7 +557,7 @@ async function main(): Promise<void> {
     prepTimeMin: 15,
     minOrderMinor: 500n,
   });
-  const snackCat = await ensureCategory(snackId, 'Sandwichs', 0);
+  const snackCat = await ensureCategory(snackId, 'Sandwichs', 0, 'sandwichs');
   await ensureProduct({
     restaurantId: snackId,
     categoryId: snackCat,
@@ -570,7 +577,7 @@ async function main(): Promise<void> {
     priceMinor: 2000n,
     sortOrder: 1,
   });
-  const snackBoissons = await ensureCategory(snackId, 'Boissons', 1);
+  const snackBoissons = await ensureCategory(snackId, 'Boissons', 1, 'boissons');
   await ensureProduct({
     restaurantId: snackId,
     categoryId: snackBoissons,
@@ -596,7 +603,7 @@ async function main(): Promise<void> {
     prepTimeMin: 20,
     minOrderMinor: 0n,
   });
-  const suspendedCat = await ensureCategory(suspendedId, 'Plats', 0);
+  const suspendedCat = await ensureCategory(suspendedId, 'Plats', 0, 'plats_tchadiens');
   await ensureProduct({
     restaurantId: suspendedId,
     categoryId: suspendedCat,

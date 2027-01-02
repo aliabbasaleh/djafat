@@ -4,11 +4,12 @@ import { StyleSheet, Text, View } from 'react-native';
 import { tokens } from '@djafat/tokens';
 import type { CourierEarnings } from '@djafat/sdk';
 import { ApiClientError } from '@djafat/sdk';
+import { usePage } from '../../../components/Page';
 import { Screen } from '../../../components/Screen';
 import { BigButton } from '../../../components/BigButton';
 import { api } from '../../../lib/api';
 import { useAuth } from '../../../lib/auth-context';
-import { tripsByDay, tripsNote } from '../../../lib/tabs';
+import { tripsByDay, tripsNote, type TripLine } from '../../../lib/tabs';
 
 type LoadState = 'loading' | 'ready' | 'error';
 
@@ -17,7 +18,8 @@ type LoadState = 'loading' | 'ready' | 'error';
  * `GET /couriers/me/earnings` by day, newest first — the list « Mes gains »
  * showed before the tabs. Read each time the tab opens. FEAT-033 (SPEC-033-06
  * R4, R5): each day headed by its number of courses and their total; a full
- * list (the last 50) says so at the end.
+ * list (the last 50) says so at the end. FEAT-052 (SPEC-052-05 R3): with enough room, each course is
+ * a line of a table — the time, the restaurant, the area, the fee — aligned from day to day.
  */
 export default function TripsScreen() {
   const { signOut } = useAuth();
@@ -75,18 +77,35 @@ export default function TripsScreen() {
               <Text style={styles.summary}>{day.summary}</Text>
             </View>
             {day.trips.map((trip) => (
-              <View key={trip.id} style={styles.row}>
-                <Text style={styles.line}>
-                  {trip.time} · {trip.restaurant}
-                  {trip.quartier ? ` → ${trip.quartier}` : ''}
-                </Text>
-                <Text style={styles.fee}>{trip.fee}</Text>
-              </View>
+              <Trip key={trip.id} trip={trip} />
             ))}
           </View>
         ))}
       {state === 'ready' && note ? <Text style={styles.subtle}>{note}</Text> : null}
     </Screen>
+  );
+}
+
+function Trip({ trip }: { readonly trip: TripLine }) {
+  const { split } = usePage();
+  if (!split) {
+    return (
+      <View style={styles.row}>
+        <Text style={styles.line}>
+          {trip.time} · {trip.restaurant}
+          {trip.quartier ? ` → ${trip.quartier}` : ''}
+        </Text>
+        <Text style={styles.fee}>{trip.fee}</Text>
+      </View>
+    );
+  }
+  return (
+    <View style={[styles.row, styles.tableRow]}>
+      <Text style={[styles.line, styles.time]}>{trip.time}</Text>
+      <Text style={[styles.line, styles.cell, styles.restaurant]}>{trip.restaurant}</Text>
+      <Text style={[styles.line, styles.cell]}>{trip.quartier ?? ''}</Text>
+      <Text style={[styles.fee, styles.feeCell]}>{trip.fee}</Text>
+    </View>
   );
 }
 
@@ -133,4 +152,9 @@ const styles = StyleSheet.create({
   },
   line: { flexShrink: 1, fontSize: 15, color: tokens.color.text.secondary },
   fee: { fontSize: 15, fontWeight: '700', color: tokens.color.text.primary },
+  tableRow: { minHeight: 32 },
+  time: { width: 72, fontVariant: ['tabular-nums'] },
+  cell: { flex: 1, minWidth: 0 },
+  restaurant: { fontWeight: '600', color: tokens.color.text.primary },
+  feeCell: { width: 130, textAlign: 'right', fontVariant: ['tabular-nums'] },
 });

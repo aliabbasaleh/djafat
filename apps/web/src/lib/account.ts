@@ -31,6 +31,7 @@ export {
   type RegisterField,
   type RegisterFormValues,
   // FEAT-029 (SPEC-029-01 to 04): the sign-in and sign-up helpers, and when messages show.
+  LOGIN_STEP_TITLES,
   SIGNUP_STEP_FIELDS,
   SUMMARY_MIN_FIELDS,
   checkOnBlur,

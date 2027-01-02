@@ -78,3 +78,16 @@ export const OrderRulesInputSchema = z
     path: ['codCapT3Minor'],
   });
 export type OrderRulesInput = z.infer<typeof OrderRulesInputSchema>;
+
+/**
+ * FEAT-030 (SPEC-030-04 R1): `PUT /admin/settings/contacts` — a full replace; an empty contact is an
+ * explicit null, and the apps then show the one of their build.
+ */
+export const ContactSettingsInputSchema = z
+  .object({
+    whatsappOrderNumber: PhoneSchema.nullable(),
+    callNumber: PhoneSchema.nullable(),
+    supportEmail: EmailInputSchema.nullable(),
+  })
+  .strict();
+export type ContactSettingsInput = z.infer<typeof ContactSettingsInputSchema>;

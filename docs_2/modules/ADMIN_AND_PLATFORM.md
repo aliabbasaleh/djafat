@@ -30,20 +30,20 @@ country, city, currency, order time-out, feature flags and minimum application v
 
 ## 2. What is missing
 
-| Need                                                                        | State                                                                      |
-| --------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
-| Cancel an order; intervene on a stuck order                                 | Not Implemented ([`ORD-01`](../FINDINGS.md#ord-01))                        |
-| Re-issue a delivery code; force-complete a delivery                         | Not Implemented ([`DLV-02`](../FINDINGS.md#dlv-02))                        |
-| Activate, review or reject a restaurant; set its coordinates and commission | Not Implemented ([`DLV-01`](../FINDINGS.md#dlv-01))                        |
-| Onboard a courier (documents, vehicle, approval)                            | Not Implemented — a bare role grant                                        |
-| Payouts                                                                     | Not Implemented ([`PAY-06`](../FINDINGS.md#pay-06))                        |
-| Change a setting, a flag, a commission rule, a payment configuration        | Not Implemented — SQL or seed only                                         |
-| Read the audit log across the platform                                      | Not Implemented — per-user history only                                    |
-| Dashboards and figures                                                      | Not Implemented                                                            |
-| Staff alerts in the console                                                 | Not Implemented — the events exist ([`NOTIF-01`](../FINDINGS.md#notif-01)) |
-| MFA enrolment and step-up in the console                                    | Not Implemented ([`ADM-03`](../FINDINGS.md#adm-03))                        |
-| Create the first administrator safely                                       | Not Implemented ([`SEC-02`](../FINDINGS.md#sec-02))                        |
-| Impersonation or "view as" for support                                      | Not Implemented                                                            |
+| Need                                                                        | State                                                                                                                                                                                                                                         |
+| --------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Cancel an order; intervene on a stuck order                                 | Not Implemented ([`ORD-01`](../FINDINGS.md#ord-01))                                                                                                                                                                                           |
+| Re-issue a delivery code; force-complete a delivery                         | Not Implemented ([`DLV-02`](../FINDINGS.md#dlv-02))                                                                                                                                                                                           |
+| Activate, review or reject a restaurant; set its coordinates and commission | Not Implemented ([`DLV-01`](../FINDINGS.md#dlv-01))                                                                                                                                                                                           |
+| Onboard a courier (documents, vehicle, approval)                            | Not Implemented — a bare role grant                                                                                                                                                                                                           |
+| Payouts                                                                     | Not Implemented ([`PAY-06`](../FINDINGS.md#pay-06))                                                                                                                                                                                           |
+| Change a setting, a flag, a commission rule, a payment configuration        | Partly: the company, the order rules (0.38.0) and DJAFAT's contacts (0.63.0) are saved in « Paramètres », with the second factor and a history; flags, commissions and mobile money still SQL or seed only _(updated 2027-01-02, sync S-153)_ |
+| Read the audit log across the platform                                      | Not Implemented — per-user history only                                                                                                                                                                                                       |
+| Dashboards and figures                                                      | Not Implemented                                                                                                                                                                                                                               |
+| Staff alerts in the console                                                 | Not Implemented — the events exist ([`NOTIF-01`](../FINDINGS.md#notif-01))                                                                                                                                                                    |
+| MFA enrolment and step-up in the console                                    | Not Implemented ([`ADM-03`](../FINDINGS.md#adm-03))                                                                                                                                                                                           |
+| Create the first administrator safely                                       | Not Implemented ([`SEC-02`](../FINDINGS.md#sec-02))                                                                                                                                                                                           |
+| Impersonation or "view as" for support                                      | Not Implemented                                                                                                                                                                                                                               |
 
 ## 3. Assessment
 

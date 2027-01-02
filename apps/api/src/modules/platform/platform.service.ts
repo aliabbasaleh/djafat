@@ -1,4 +1,5 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
+import type { Prisma } from '@prisma/client';
 import { PLATFORM_SETTINGS_DEFAULTS } from '@djafat/config';
 import { PrismaService } from '../../infra/prisma/prisma.service';
 
@@ -9,6 +10,20 @@ export interface PublicConfig {
   featureFlags: Record<string, boolean>;
   minAppVersion: { android: string; ios: string };
 }
+
+/** FEAT-030 (SPEC-030-04): DJAFAT's contacts as customers, couriers and restaurants see them. */
+export interface SupportContacts {
+  readonly whatsappOrderNumber: string | null;
+  readonly callNumber: string | null;
+  readonly supportEmail: string | null;
+}
+
+export interface SupportContactsChange {
+  readonly at: Date;
+  readonly byUserId: string;
+}
+
+const SUPPORT_CONTACTS_KEY = 'support_contacts';
 
 /**
  * Reads market configuration (countries / cities / currencies / settings /
@@ -87,13 +102,61 @@ export class PlatformService {
     ]);
   }
 
-  private async upsertGlobalSetting(key: string, value: number): Promise<void> {
+  /**
+   * SPEC-030-04 R2, R3: the saved contacts — every field null while nothing was ever saved, and the
+   * apps then keep the contacts of their build. Who saved them never leaves through here: this is
+   * what the public route answers.
+   */
+  async getSupportContacts(): Promise<SupportContacts> {
+    const value = (await this.supportContactsRow())?.value;
+    const text = (v: unknown) => (typeof v === 'string' && v !== '' ? v : null);
+    return {
+      whatsappOrderNumber: text(value?.['whatsappOrderNumber']),
+      callNumber: text(value?.['callNumber']),
+      supportEmail: text(value?.['supportEmail']),
+    };
+  }
+
+  /** SPEC-030-04 R1: who last saved the contacts, and when — for the admin page only. */
+  async getSupportContactsChange(): Promise<SupportContactsChange | null> {
+    const row = await this.supportContactsRow();
+    const byUserId = row?.value['updatedByUserId'];
+    return row && typeof byUserId === 'string' ? { at: row.updatedAt, byUserId } : null;
+  }
+
+  /** SPEC-030-04 R1: a full replace, in one row, so that the three are never half saved. */
+  async setSupportContacts(actorUserId: string, input: SupportContacts): Promise<void> {
+    await this.upsertGlobalSetting(SUPPORT_CONTACTS_KEY, {
+      whatsappOrderNumber: input.whatsappOrderNumber,
+      callNumber: input.callNumber,
+      supportEmail: input.supportEmail,
+      updatedByUserId: actorUserId,
+    });
+  }
+
+  private async supportContactsRow(): Promise<{
+    value: Record<string, unknown>;
+    updatedAt: Date;
+  } | null> {
+    const row = await this.prisma.platformSetting.findFirst({
+      where: { key: SUPPORT_CONTACTS_KEY, scope: 'global' },
+    });
+    if (!row || typeof row.value !== 'object' || row.value === null || Array.isArray(row.value)) {
+      return null;
+    }
+    return { value: row.value, updatedAt: row.updatedAt };
+  }
+
+  private async upsertGlobalSetting(key: string, value: Prisma.InputJsonValue): Promise<void> {
     const existing = await this.prisma.platformSetting.findFirst({
       where: { key, scope: 'global' },
       select: { id: true },
     });
     if (existing) {
-      await this.prisma.platformSetting.update({ where: { id: existing.id }, data: { value } });
+      await this.prisma.platformSetting.update({
+        where: { id: existing.id },
+        data: { value, updatedAt: new Date() },
+      });
     } else {
       await this.prisma.platformSetting.create({ data: { key, scope: 'global', value } });
     }

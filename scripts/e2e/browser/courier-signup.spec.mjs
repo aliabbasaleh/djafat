@@ -17,7 +17,7 @@ import {
   overflowing,
   redisGet,
   registerAccount,
-  signIn,
+  superAdminSignIn,
   totp,
 } from './support.mjs';
 
@@ -28,7 +28,6 @@ const API_ORIGIN = ORIGIN(PORTS.api);
 const RAW = /Failed to fetch|Request failed with|NetworkError|Load failed/;
 const NETWORK = /^Connexion au serveur impossible/;
 const PASSWORD = 'Baobab-Moursal-77';
-const SUPER_ADMIN = '+23566000008';
 const STORAGE = [
   'djafat_courier_access',
   'djafat_courier_refresh',
@@ -81,7 +80,7 @@ test.beforeAll(async () => {
   former = { ...d, id: courier.user.id, deviceToken: courier.deviceToken };
   // The team removes the role: the demo super admin, its second factor enrolled for this session
   // (the step-up opened with it), then taken off again.
-  const admin = await signIn(SUPER_ADMIN);
+  const admin = await superAdminSignIn();
   const { secretBase32 } = await call(admin.access, 'POST', '/auth/mfa/setup');
   await call(admin.access, 'POST', '/auth/mfa/verify', { code: totp(secretBase32) });
   try {
@@ -212,8 +211,22 @@ async function linksOut(page) {
   return out;
 }
 
-/** SPEC-046-01-SC02: the one link that leaves the steps with a choice of activity. */
-const TERMS_LINK = [{ name: 'Lire les conditions d’utilisation', path: '/conditions' }];
+/**
+ * SPEC-053-02-SC01: the couriers' own texts, read over « Votre activité » and left by « Retour »; the
+ * sign-up no longer opens the site. What was filled in is checked by the caller.
+ */
+async function readTheTexts(page) {
+  for (const [link, title, article] of [
+    ['Lire les conditions d’utilisation', 'Conditions d’utilisation', /Les espèces$/],
+    ['Confidentialité', 'Confidentialité', /Votre position$/],
+  ]) {
+    await page.getByRole('link', { name: link, exact: true }).click();
+    await expect(page.getByRole('heading', { level: 1, name: title, exact: true })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 2, name: article })).toBeVisible();
+    await page.getByRole('button', { name: 'Retour', exact: true }).last().click();
+    await expect(page.getByRole('heading', { level: 1, name: title, exact: true })).toHaveCount(0);
+  }
+}
 
 /** SPEC-046-07 R3: the screen on show measured at the seven widths, the window resized in place. */
 async function measureInPlace(page, where, ready) {
@@ -228,13 +241,19 @@ async function measureInPlace(page, where, ready) {
   return found;
 }
 
+/**
+ * A field of the screen on show, by its whole label: « Afficher : … » shares its words, and the
+ * sign-in stays in the page under the sign-up opened from it.
+ */
+const field = (page, label) => page.getByLabel(label, { exact: true }).filter({ visible: true });
+
 /** « Vous », as a new courier fills it. */
 async function fillAccount(page, { fullName, typedPhone, email }) {
   await page.getByLabel('Nom complet').fill(fullName);
   await page.getByLabel('Numéro de téléphone').fill(typedPhone);
-  await page.getByLabel('E-mail (votre identifiant)').fill(email);
-  await page.getByLabel('Mot de passe (8 caractères minimum)').fill(PASSWORD);
-  await page.getByLabel('Confirmer le mot de passe').fill(PASSWORD);
+  await field(page, 'E-mail').fill(email);
+  await field(page, 'Mot de passe').fill(PASSWORD);
+  await field(page, 'Confirmer le mot de passe').fill(PASSWORD);
 }
 
 const neighbourhoodChoices = (page) =>
@@ -284,16 +303,16 @@ async function passwordSignIn(page, account) {
   await expect(become).toBeVisible();
 }
 
-test('SPEC-046-01-SC01 à SC09, SPEC-046-07-SC03 (FEAT-046-AC01, FEAT-046-AC03, FEAT-046-AC09) — un nouveau livreur s’inscrit dans l’application, puis ouvre son dossier', async ({
+test('SPEC-046-01-SC01 à SC09, SPEC-046-07-SC03, SPEC-053-02-SC01 (FEAT-046-AC01, FEAT-046-AC03, FEAT-046-AC09) — un nouveau livreur s’inscrit dans l’application, puis ouvre son dossier', async ({
   browser,
 }) => {
   test.setTimeout(6 * 60_000);
   const me = newIdentity('nouveau');
   const { context, page, sent } = await openApp(browser);
   try {
-    // SPEC-046-01-SC02: the sign-in's link opens the app's own sign-up, in the app.
+    // SPEC-046-01-SC02: the card's « Créer un compte » opens the app's own sign-up, in the app.
     await page.goto('/login');
-    const link = page.getByRole('link', { name: 'Pas encore de compte ? Devenir livreur' });
+    const link = page.getByRole('link', { name: 'Créer un compte', exact: true });
     await expect(link).toBeVisible({ timeout: 30_000 });
     await expectTouchSize(page, 'Afficher : Mot de passe');
     expect(await linksOut(page)).toEqual([]);
@@ -313,11 +332,7 @@ test('SPEC-046-01-SC01 à SC09, SPEC-046-07-SC03 (FEAT-046-AC01, FEAT-046-AC03, 
       page.getByLabel('Numéro de téléphone'),
       'Indiquez votre numéro de téléphone.',
     );
-    await expectUnder(
-      page,
-      page.getByLabel('E-mail (votre identifiant)'),
-      'Adresse e-mail invalide.',
-    );
+    await expectUnder(page, field(page, 'E-mail'), 'Adresse e-mail invalide.');
     await expect(page.getByLabel('Nom complet')).toBeFocused();
     await expect(page.getByRole('heading', { name: STEP_TWO })).toHaveCount(0);
     await page.waitForTimeout(500);
@@ -347,10 +362,13 @@ test('SPEC-046-01-SC01 à SC09, SPEC-046-07-SC03 (FEAT-046-AC01, FEAT-046-AC03, 
     await expect(page.getByRole('radio', { name: 'Moto', exact: true })).toBeFocused();
     await page.waitForTimeout(500);
     expect(count(sent, 'POST /v1/auth/register', mark)).toBe(0);
-    expect(await linksOut(page)).toEqual(TERMS_LINK);
+    expect(await linksOut(page)).toEqual([]);
 
     // SPEC-046-01-SC04: 17 years old today in N'Djamena — the age under the date, nothing sent.
     await fillActivity(page, { vehicle: 'Moto', birthDate: bornYearsAgo(17) });
+    // SPEC-053-02-SC01: the couriers' texts read, then everything is still there.
+    await readTheTexts(page);
+    await expectActivityKept(page, 'Moto', bornYearsAgo(17));
     mark = sent.length;
     await page.getByRole('button', { name: 'Créer mon compte' }).click();
     await expectUnder(page, page.getByLabel('Date de naissance (JJ/MM/AAAA)'), TEXT.underage);
@@ -375,9 +393,9 @@ test('SPEC-046-01-SC01 à SC09, SPEC-046-07-SC03 (FEAT-046-AC01, FEAT-046-AC03, 
     await expect(page.getByRole('heading', { name: STEP_ONE })).toBeFocused();
     await expect(page.getByLabel('Nom complet')).toHaveValue('Moussa Abdelkerim');
     await expect(page.getByLabel('Numéro de téléphone')).toHaveValue('66 00 00 02');
-    await expect(page.getByLabel('E-mail (votre identifiant)')).toHaveValue(me.email);
-    await expect(page.getByLabel('Mot de passe (8 caractères minimum)')).toHaveValue(PASSWORD);
-    await expect(page.getByLabel('Confirmer le mot de passe')).toHaveValue(PASSWORD);
+    await expect(field(page, 'E-mail')).toHaveValue(me.email);
+    await expect(field(page, 'Mot de passe')).toHaveValue(PASSWORD);
+    await expect(field(page, 'Confirmer le mot de passe')).toHaveValue(PASSWORD);
     await page.getByRole('button', { name: 'Continuer' }).click();
     await expectActivityKept(page, 'Moto');
 
@@ -389,7 +407,7 @@ test('SPEC-046-01-SC01 à SC09, SPEC-046-07-SC03 (FEAT-046-AC01, FEAT-046-AC03, 
     await expectUnder(page, page.getByLabel('Numéro de téléphone'), TEXT.phoneTaken);
     await expect(page.getByLabel('Numéro de téléphone')).toBeFocused();
     await expect(page.getByLabel('Nom complet')).toHaveValue('Moussa Abdelkerim');
-    await expect(page.getByLabel('E-mail (votre identifiant)')).toHaveValue(me.email);
+    await expect(field(page, 'E-mail')).toHaveValue(me.email);
     expect(count(sent, 'POST /v1/auth/register', mark)).toBe(1);
 
     // SPEC-046-01-SC09: a number of its own, then two touches in a row on « Créer mon compte » —
@@ -431,6 +449,11 @@ test('SPEC-046-01-SC01 à SC09, SPEC-046-07-SC03 (FEAT-046-AC01, FEAT-046-AC03, 
     await expect(
       page.getByText(/complétez votre dossier : photo, pièce d’identité, permis/),
     ).toBeVisible();
+    // SPEC-052-02-SC01: a welcome by the first name, and the three steps to come.
+    await expect(page.getByText('Bienvenue chez DJAFAT, Moussa !')).toBeVisible();
+    await expect(
+      page.getByRole('list', { name: 'Et maintenant' }).getByRole('listitem'),
+    ).toHaveCount(3);
     const session = await stored(page);
     expect(session.djafat_courier_access).toBeTruthy();
     expect(session.djafat_courier_device).toBeTruthy();
@@ -494,7 +517,7 @@ test('SPEC-046-02-SC01, SC03, SC04, SC07, SPEC-046-07-SC03 (FEAT-046-AC02, FEAT-
 
     // SPEC-046-02-SC07: another account's address — the code goes there and, once typed, the
     // address is refused under it (FEAT-046-Q35: the server refuses it at the code).
-    const address = page.getByLabel('E-mail (votre identifiant)');
+    const address = field(page, 'E-mail');
     await address.fill(customer.email);
     await page.getByRole('button', { name: 'Recevoir le code' }).click();
     const codeTitle = page.getByRole('heading', { name: 'Vérifiez votre e-mail', exact: true });
@@ -529,10 +552,16 @@ test('SPEC-046-02-SC01, SC03, SC04, SC07, SPEC-046-07-SC03 (FEAT-046-AC02, FEAT-
     await expect(activity).toBeVisible();
     await expect(activity).toBeFocused();
     expect(Object.values(await stored(page))).toEqual([null, null, null, null]);
-    // As in the sign-up (SPEC-046-01-SC02): the terms' text, the one link out of the app.
+    // As in the sign-up (SPEC-053-02-SC01): the couriers' texts are in the app, nothing leaves it.
     await expect(page.getByText('Chargement des quartiers…')).toHaveCount(0, { timeout: 30_000 });
-    expect(await linksOut(page)).toEqual(TERMS_LINK);
+    expect(await linksOut(page)).toEqual([]);
     await fillActivity(page, { vehicle: 'Vélo' });
+    await readTheTexts(page);
+    await expect(page.getByRole('radio', { name: 'Vélo', exact: true })).toHaveAttribute(
+      'aria-checked',
+      'true',
+    );
+    await expect(termsBox(page)).toHaveAttribute('aria-checked', 'true');
     await page.getByRole('button', { name: 'Devenir livreur', exact: true }).click();
     await expect(page.getByRole('heading', { name: TEXT.created })).toBeVisible();
     const session = await stored(page);
@@ -588,7 +617,10 @@ test('SPEC-046-02-SC02, SC08, SC06 (FEAT-046-AC02, FEAT-046-AC03) — un client 
     const reached = [];
     await page.route(path, async (route) => {
       if (route.request().method() !== 'POST' || reached.length > 0) return route.continue();
-      const answer = await route.fetch();
+      // The server must really take this one. In CI the connection to Caddy can drop before it leaves
+      // (« socket hang up », TEST-16, TEST-21): sent again once then. A request the server already took
+      // would answer 409, and `reached` below would say so.
+      const answer = await route.fetch({ maxRetries: 1 });
       reached.push(answer.status());
       return route.abort('connectionreset');
     });

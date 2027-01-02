@@ -9,10 +9,12 @@ import { expect, test } from '@playwright/test';
 import {
   ORIGIN,
   PORTS,
+  SEVEN_WIDTHS,
   call,
   emailCode,
   measureInPlace,
   newIdentity,
+  overflowing,
   redisGet,
   registerAccount,
 } from './support.mjs';
@@ -47,10 +49,9 @@ const TEXT = {
   created: 'Compte restaurant créé',
   complete: 'Compléter mon dossier',
   terms: 'J’accepte les conditions d’utilisation',
-  termsLink: 'Lire les conditions d’utilisation',
   emailStep: 'Votre adresse e-mail',
 };
-const PASSWORD_LABEL = 'Mot de passe (8 caractères minimum)';
+const PASSWORD_LABEL = 'Mot de passe';
 /** SPEC-048-01 R9: what an invitation to another portal would say. */
 const OTHER_PORTAL = /Devenir livreur|application livreur|administration DJAFAT|Mon profil/i;
 
@@ -84,7 +85,7 @@ const restoreServer = (page) => page.unroute(`${API_ORIGIN}/**`);
 const field = (page, label) => page.getByLabel(label, { exact: true });
 /** The number's label is read with the « +235 » in front (« , indicatif +235 »). */
 const phoneField = (page) => page.getByLabel('Numéro de téléphone');
-const emailField = (page) => field(page, 'E-mail (votre identifiant)');
+const emailField = (page) => field(page, 'E-mail');
 const nameField = (page) => field(page, 'Nom du restaurant');
 const districtField = (page) => field(page, "Quartier (N'Djamena)");
 const termsBox = (page) => page.getByRole('checkbox', { name: TEXT.terms, exact: true });
@@ -145,6 +146,28 @@ async function expectLinksOut(page, where, wanted) {
   );
 }
 
+/** SPEC-053-02-SC03: the restaurants' own texts, each in another tab at the console's address. */
+async function readTheTexts(page) {
+  for (const [link, path, title, article] of [
+    ['Lire les conditions d’utilisation', '/terms', 'Conditions d’utilisation', /Votre menu$/],
+    ['Confidentialité', '/privacy', 'Confidentialité', /Ce que tout le monde voit$/],
+  ]) {
+    const opening = page.waitForEvent('popup');
+    await page.getByRole('link', { name: link, exact: true }).click();
+    const tab = await opening;
+    await expect(tab).toHaveURL(`${APP}${path}`);
+    await expect(tab.getByRole('heading', { level: 1, name: title, exact: true })).toBeVisible();
+    await expect(tab.getByRole('heading', { level: 2, name: article })).toBeVisible();
+    const found = [];
+    for (const size of SEVEN_WIDTHS) {
+      await tab.setViewportSize(size);
+      for (const line of await overflowing(tab)) found.push(`${path} à ${size.width} px : ${line}`);
+    }
+    expect(found).toEqual([]);
+    await tab.close();
+  }
+}
+
 async function fillAccount(page, { fullName, typedPhone, email }) {
   await field(page, 'Nom complet').fill(fullName);
   await phoneField(page).fill(typedPhone);
@@ -184,6 +207,11 @@ async function expectCreated(page, name, found, where) {
   await expect(
     page.getByText(`« ${name} » n’est pas encore visible des clients.`, { exact: false }),
   ).toBeVisible();
+  // SPEC-052-02-SC02: a welcome, and the three steps to come.
+  await expect(page.getByText(/^Bienvenue chez DJAFAT/)).toBeVisible();
+  await expect(page.getByRole('list', { name: 'Et maintenant' }).getByRole('listitem')).toHaveCount(
+    3,
+  );
   const kept = await stored(page);
   for (const key of STORAGE) expect(kept[key], key).toBeTruthy();
   expect(JSON.parse(kept['djafat.restaurant.user']).roles).toContain('restaurant_owner');
@@ -226,15 +254,16 @@ async function passwordSignIn(page, email) {
   return (await opened).json();
 }
 
-test('SPEC-048-01-SC01, SPEC-048-01-SC08 (FEAT-048-AC01) — de la connexion à l’inscription dans la console, et retour ; seules les conditions en sortent', async ({
+test('SPEC-048-01-SC01, SPEC-048-01-SC08 (FEAT-048-AC01) — de la connexion à l’inscription dans la console, et retour ; rien n’en sort (SPEC-053-02-SC03)', async ({
   browser,
 }) => {
   const { context, page } = await openPage(browser);
   try {
     await page.goto('/login');
-    await expect(page.getByText('Pas encore de compte ?')).toBeVisible();
+    const choice = (name) => page.getByRole('link', { name, exact: true });
+    await expect(choice('Se connecter')).toHaveAttribute('aria-current', 'page');
     await expectLinksOut(page, 'la connexion', []);
-    await page.getByRole('link', { name: TEXT.register, exact: true }).click();
+    await choice('Créer un compte').click();
     await expect(page).toHaveURL(`${APP}/signup`);
     await expectStep(page, 1, 'Vous');
     await expectLinksOut(page, '« Vous »', []);
@@ -283,9 +312,9 @@ test('SPEC-048-01-SC02, SPEC-048-01-SC03, SPEC-048-01-SC04, SPEC-048-01-SC05, SP
     await button(page, 'Continuer').click();
     await expectStep(page, 2, 'Votre restaurant');
     await expect(page.locator(':focus')).toContainText('Votre restaurant');
-    await expectLinksOut(page, '« Votre restaurant »', [
-      { text: TEXT.termsLink, path: '/conditions' },
-    ]);
+    await expectLinksOut(page, '« Votre restaurant »', []);
+    await readTheTexts(page);
+    await expectStep(page, 2, 'Votre restaurant');
 
     // SC03: an empty « Votre restaurant ».
     await button(page, 'Créer mon compte').click();

@@ -105,3 +105,22 @@
   flex-direction: column;
   gap: 2px;
 }
+
+/* FEAT-052 (SPEC-052-01 R5): the menu's categories, each with its icon. */
+.categories {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--djafat-space-2) * 1px);
+  margin: calc(var(--djafat-space-2) * 1px) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.categories li {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--djafat-space-1) * 1px);
+  padding: calc(var(--djafat-space-1) * 1px) calc(var(--djafat-space-3) * 1px);
+  border: 1px solid var(--djafat-color-border-default);
+  border-radius: calc(var(--djafat-radius-pill) * 1px);
+  background: var(--djafat-color-bg-surface);
+}

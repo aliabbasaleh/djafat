@@ -11,6 +11,7 @@ import {
   type RestaurantPaperKind,
 } from '@djafat/sdk';
 import { Heading, Text, Stack, Badge, ErrorState, Skeleton, cx } from '@djafat/ui';
+import { CategoryIcon } from '@djafat/ui/category-icon';
 import { Button, Alert, Modal, Textarea } from '@/components/ui-client';
 import { PendingChanges } from '@/components/PendingChanges';
 import { api } from '@/lib/api';
@@ -224,6 +225,17 @@ export default function RestaurantApplicationPage() {
             {review.pricedProducts === 0
               ? 'aucun plat avec un prix'
               : `${review.pricedProducts} plat${review.pricedProducts > 1 ? 's' : ''} avec un prix`}
+            {/* FEAT-052 (SPEC-052-01 R5): what the restaurant sells, at a glance. */}
+            {review.categories.length > 0 && (
+              <ul className={cx(styles['categories'])} aria-label="Catégories du menu">
+                {review.categories.map((category) => (
+                  <li key={category.name}>
+                    <CategoryIcon icon={category.icon} size={16} />
+                    {category.name} ({category.products})
+                  </li>
+                ))}
+              </ul>
+            )}
           </dd>
           <dt>Numéro RCCM ou NIF</dt>
           <dd>{review.registryNumber ?? '—'}</dd>

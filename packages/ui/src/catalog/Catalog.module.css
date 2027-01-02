@@ -134,6 +134,7 @@
 .chip {
   display: inline-flex;
   align-items: center;
+  gap: calc(var(--djafat-space-2) * 1px);
   min-height: calc(var(--djafat-touch-target-min) * 1px);
   padding: 0 calc(var(--djafat-space-4) * 1px);
   border-radius: calc(var(--djafat-radius-pill) * 1px);

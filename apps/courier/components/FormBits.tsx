@@ -1,7 +1,8 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import { AccessibilityInfo, Animated, Linking, StyleSheet, Text, View } from 'react-native';
-import type { PasswordRule } from '@djafat/sdk';
+import { whatsappHelpHref, type PasswordRule } from '@djafat/sdk';
 import { tokens } from '@djafat/tokens';
+import { useContacts } from '../lib/use-contacts';
 import { Icon } from './Icon';
 
 /** FEAT-029 (SPEC-029-02 R6): a message under its field — an icon and the text, announced. */
@@ -41,8 +42,13 @@ export function PasswordRules({ rules }: { readonly rules: readonly PasswordRule
   );
 }
 
-/** FEAT-029 (SPEC-029-01 R4): « Besoin d'aide ? Écrivez-nous sur WhatsApp » — no link, no line. */
-export function HelpLine({ href }: { readonly href: string | null }) {
+/**
+ * FEAT-029 (SPEC-029-01 R4): « Besoin d'aide ? Écrivez-nous sur WhatsApp » — no link, no line.
+ * FEAT-030 (SPEC-030-04 R4): the number the admin saved; `href`, the build's link, when it makes none.
+ */
+export function HelpLine({ href: built }: { readonly href: string | null }) {
+  const { order } = useContacts();
+  const href = whatsappHelpHref(order) ?? built;
   if (!href) return null;
   return (
     <View style={styles.help}>
@@ -105,10 +111,11 @@ const styles = StyleSheet.create({
     color: tokens.color.state.danger,
   },
   rules: { gap: tokens.space['1'] },
-  rule: { flexDirection: 'row', gap: tokens.space['2'], alignItems: 'flex-start' },
+  rule: { flexDirection: 'row', gap: tokens.space['2'], alignItems: 'center' },
   ruleText: {
     flex: 1,
     fontSize: tokens.type.size.label,
+    lineHeight: 20,
     fontWeight: '600',
     color: tokens.color.text.muted,
   },
@@ -116,13 +123,11 @@ const styles = StyleSheet.create({
   help: {
     flexDirection: 'row',
     gap: tokens.space['2'],
-    alignItems: 'flex-start',
+    alignItems: 'center',
+    justifyContent: 'center',
     marginTop: tokens.space['4'],
-    paddingTop: tokens.space['4'],
-    borderTopWidth: 1,
-    borderTopColor: tokens.color.border.default,
   },
-  helpText: { flex: 1, fontSize: tokens.type.size.label, color: tokens.color.text.secondary },
+  helpText: { flexShrink: 1, fontSize: tokens.type.size.label, color: tokens.color.text.secondary },
   helpLink: {
     color: tokens.color.text.brand,
     fontWeight: '700',

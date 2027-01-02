@@ -91,19 +91,21 @@ describe('FEAT-025 — brand invariants of the courier app', () => {
     expect(config.web?.favicon).toBe('../../djafat/icon.png');
   });
 
-  it('SPEC-025-02-SC03 — connexion : le logo de djafat/ au-dessus du titre « Livreur », sur fond blanc', () => {
-    const login = read(join(APP, 'app', '(auth)', 'login.tsx'));
-    expect(login).toContain("from '../../../../djafat/logo.png'");
-    expect(login).toMatch(/accessibilityLabel="DJAFAT"/);
-    expect(login).toMatch(/>\s*Livreur\s*</);
-    expect(login).not.toMatch(/DJAFAT Livreur</);
-    expect(login).toMatch(/<Screen background="surface">/);
+  it('SPEC-055-01-SC01, SPEC-025-02-SC03 — connexion et inscription : une même carte blanche, le logo de djafat/, le titre « Livreur »', () => {
+    const frame = read(join(APP, 'components', 'AuthFrame.tsx'));
+    expect(frame).toContain("from '../../../djafat/logo.png'");
+    expect(frame).toMatch(/accessibilityLabel="DJAFAT"/);
+    expect(frame).toMatch(/>\s*Livreur\s*</);
+    expect(frame).not.toMatch(/DJAFAT Livreur</);
+    expect(frame).toMatch(/card: \{[^}]*backgroundColor: tokens\.color\.bg\.surface/);
+    expect(read(join(APP, 'app', '(auth)', 'login.tsx'))).toMatch(/<AuthFrame current="signin"/);
+    expect(read(join(APP, 'app', '(auth)', 'signup.tsx'))).toMatch(/<AuthFrame current="signup"/);
   });
 
-  it('SPEC-025-02 R2 — le logo de la connexion garde les proportions réelles de djafat/logo.png', () => {
+  it('SPEC-025-02 R2 — le logo de la carte garde les proportions réelles de djafat/logo.png', () => {
     const { width, height } = pngSize(join(REPO, 'djafat', 'logo.png'));
-    expect(read(join(APP, 'app', '(auth)', 'login.tsx'))).toContain(
-      `width: Math.round((40 * ${width}) / ${height})`,
+    expect(read(join(APP, 'components', 'AuthFrame.tsx'))).toContain(
+      `width: Math.round((44 * ${width}) / ${height})`,
     );
   });
 });

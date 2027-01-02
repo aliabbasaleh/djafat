@@ -197,6 +197,31 @@ describe('SPEC-043-04 — la liste des restaurants et ses filtres', () => {
     expect(screen.getByRole('link', { name: 'Pizzas' })).not.toHaveAttribute('aria-current');
   });
 
+  it('SPEC-052-01-SC05 — ?kind=pizzas : la liste est demandée pour cette catégorie, sa puce est choisie, avec son icône', async () => {
+    fakeApi.catalog.listCategories.mockResolvedValue([
+      { name: 'Burgers', kind: 'burgers', icon: 'hamburger', restaurantCount: 2 },
+      { name: 'Pizzas', kind: 'pizzas', icon: 'pizza', restaurantCount: 1 },
+    ]);
+    await renderList({ kind: 'pizzas', openNow: 'true' });
+
+    expect(fakeApi.catalog.listRestaurants).toHaveBeenCalledWith(
+      expect.objectContaining({ kind: 'pizzas', openNow: true }),
+    );
+    const pizzas = screen.getByRole('link', { name: 'Pizzas' });
+    expect(pizzas).toHaveAttribute('aria-current', 'true');
+    expect(pizzas).toHaveAttribute('href', '/restaurants?openNow=true');
+    expect(pizzas.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
+    expect(screen.queryByText(/Résultats pour/)).toBeNull();
+  });
+
+  it('SPEC-052-01-SC05 — une clé illisible dans l’adresse : toute la liste, jamais une page d’erreur', async () => {
+    await renderList({ kind: 'Pas une clé' });
+    expect(fakeApi.catalog.listRestaurants).toHaveBeenCalled();
+    for (const [query] of fakeApi.catalog.listRestaurants.mock.calls as Array<[object]>) {
+      expect(query).not.toHaveProperty('kind');
+    }
+  });
+
   it('SPEC-043-04 « Erreurs » — GET /categories échoue : la rangée n’a que « Ouvert maintenant » et « Trier », aucun message', async () => {
     fakeApi.catalog.listCategories.mockRejectedValue(new Error('offline'));
     await renderList();

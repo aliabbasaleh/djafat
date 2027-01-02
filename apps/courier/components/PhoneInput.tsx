@@ -1,4 +1,4 @@
-import type { Ref } from 'react';
+import { useContext, type Ref } from 'react';
 import {
   StyleSheet,
   Text,
@@ -11,6 +11,8 @@ import {
 import { tokens } from '@djafat/tokens';
 import type { PhoneUse } from '@djafat/core';
 import { DIAL_CODE, phoneFieldShowsDialCode } from '@djafat/sdk';
+import { CardButtons } from './BigButton';
+import { FieldMessage } from './FormBits';
 
 interface PhoneInputProps extends Omit<TextInputProps, 'style' | 'keyboardType' | 'value'> {
   /** The field's name, read with « indicatif +235 » while the prefix shows. */
@@ -40,6 +42,8 @@ export function PhoneInput({
   inputRef,
   ...rest
 }: PhoneInputProps) {
+  /** FEAT-055: on the sign-in card, the same message (and icon) as the other fields. */
+  const onCard = useContext(CardButtons);
   const dial = phoneFieldShowsDialCode(value, use);
   return (
     <View>
@@ -66,7 +70,8 @@ export function PhoneInput({
           {...rest}
         />
       </View>
-      {error ? (
+      {onCard ? <FieldMessage message={error} /> : null}
+      {error && !onCard ? (
         <Text
           accessibilityRole="alert"
           accessibilityLiveRegion="polite"

@@ -24,7 +24,6 @@ import {
   type TeamSessionKeeper,
 } from '@djafat/sdk';
 import { tokens } from '@djafat/tokens';
-import { TERMS_URL } from '../lib/api';
 import {
   BECOME_TITLE,
   COURIER_RELOGIN_MESSAGE,
@@ -48,6 +47,7 @@ import { CourierDetailsFields } from './CourierDetailsFields';
 import { EmailCodeStep } from './EmailCodeStep';
 import { EmailSuggestion } from './EmailSuggestion';
 import { FieldMessage, StepIn } from './FormBits';
+import { authFields } from './auth-fields';
 
 type EmailField = 'fullName' | 'email' | 'currentPassword';
 interface EmailValues {
@@ -487,7 +487,7 @@ export function BecomeCourier({
                 <Text style={styles.label}>Nom complet</Text>
                 <TextInput
                   ref={refs.fullName}
-                  style={[styles.input, emailMessage('fullName') ? styles.inputInvalid : null]}
+                  style={[authFields.input, emailMessage('fullName') ? authFields.invalid : null]}
                   value={emailValues.fullName}
                   onChangeText={setEmailField('fullName')}
                   onBlur={() => leftEmail('fullName')}
@@ -501,10 +501,10 @@ export function BecomeCourier({
                 <FieldMessage message={emailMessage('fullName')} />
               </>
             ) : null}
-            <Text style={styles.label}>E-mail (votre identifiant)</Text>
+            <Text style={styles.label}>E-mail</Text>
             <TextInput
               ref={refs.email}
-              style={[styles.input, emailMessage('email') ? styles.inputInvalid : null]}
+              style={[authFields.input, emailMessage('email') ? authFields.invalid : null]}
               value={emailValues.email}
               onChangeText={setEmailField('email')}
               onBlur={() => leftEmail('email')}
@@ -515,7 +515,7 @@ export function BecomeCourier({
               autoComplete="email"
               autoCapitalize="none"
               autoCorrect={false}
-              accessibilityLabel="E-mail (votre identifiant)"
+              accessibilityLabel="E-mail"
             />
             <FieldMessage message={emailMessage('email')} />
             <EmailSuggestion
@@ -531,8 +531,8 @@ export function BecomeCourier({
                 <TextInput
                   ref={refs.currentPassword}
                   style={[
-                    styles.input,
-                    emailMessage('currentPassword') ? styles.inputInvalid : null,
+                    authFields.input,
+                    emailMessage('currentPassword') ? authFields.invalid : null,
                   ]}
                   value={emailValues.currentPassword}
                   onChangeText={setEmailField('currentPassword')}
@@ -597,7 +597,6 @@ export function BecomeCourier({
                 neighbourhood: choiceRefs.neighbourhood!,
                 acceptTerms: choiceRefs.acceptTerms!,
               }}
-              termsUrl={TERMS_URL}
             />
             <BigButton label="Devenir livreur" onPress={submitBecome} loading={busy} />
             {cancelButton}
@@ -613,24 +612,13 @@ export function BecomeCourier({
 const styles = StyleSheet.create({
   become: { gap: tokens.space['4'] },
   intro: { gap: tokens.space['1'] },
-  title: { fontSize: tokens.type.size.h1, fontWeight: '800', color: tokens.color.text.primary },
+  title: { fontSize: tokens.type.size.h2, fontWeight: '700', color: tokens.color.text.primary },
   account: { fontSize: tokens.type.size.body, fontWeight: '700', color: tokens.color.text.primary },
   text: { fontSize: tokens.type.size.body, color: tokens.color.text.secondary },
-  stepTitle: { fontSize: tokens.type.size.h2, fontWeight: '700', color: tokens.color.text.primary },
+  stepTitle: { fontSize: tokens.type.size.h3, fontWeight: '700', color: tokens.color.text.primary },
   form: { gap: tokens.space['4'] },
   label: { fontSize: tokens.type.size.label, fontWeight: '600', color: tokens.color.text.primary },
   hint: { fontSize: tokens.type.size.caption, color: tokens.color.text.secondary },
-  input: {
-    minHeight: 56,
-    borderWidth: 1,
-    borderColor: tokens.color.border.default,
-    borderRadius: tokens.radius.md,
-    paddingHorizontal: tokens.space['4'],
-    fontSize: tokens.type.size.h2,
-    color: tokens.color.text.primary,
-    backgroundColor: tokens.color.bg.surface,
-  },
-  inputInvalid: { borderWidth: 2, borderColor: tokens.color.state.danger },
   noticeBox: {
     backgroundColor: tokens.color.state.infoBg,
     borderRadius: tokens.radius.md,

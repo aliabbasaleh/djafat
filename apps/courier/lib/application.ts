@@ -89,6 +89,17 @@ export function canEdit(application: CourierApplication): boolean {
   return applicationIsEditable(application.status);
 }
 
+/** FEAT-052 (SPEC-052-05 R3): « 3 éléments prêts sur 6 », beside the list. */
+export function fileProgress(application: Pick<CourierApplication, 'items'>): {
+  readonly fraction: number;
+  readonly text: string;
+} {
+  const total = application.items.length;
+  const done = application.items.filter((i) => i.done).length;
+  const ready = done > 1 ? 'éléments prêts' : 'élément prêt';
+  return { fraction: total === 0 ? 0 : done / total, text: `${done} ${ready} sur ${total}` };
+}
+
 /** R4: « Envoyer pour validation » is active only when everything is filled. */
 export function canSubmit(application: CourierApplication): boolean {
   return (

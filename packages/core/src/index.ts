@@ -30,6 +30,8 @@ export * from './onboarding/application-status.js';
 
 export * from './catalog/restaurant-availability.js';
 export * from './catalog/product-option-validator.js';
+export * from './catalog/category-types.js';
+export * from './catalog/category-icon-choices.js';
 
 export * from './cart/cart-pricing.js';
 

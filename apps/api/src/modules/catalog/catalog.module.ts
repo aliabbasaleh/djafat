@@ -7,6 +7,8 @@ import { CatalogManagementController } from './catalog-management.controller';
 import { RestaurantsAdminController } from './restaurants-admin.controller';
 import { RestaurantAvailabilityService } from './restaurant-availability.service';
 import { RestaurantsManagementService } from './restaurants-management.service';
+import { CategoryTypesAdminController, CategoryTypesController } from './category-types.controller';
+import { CategoryTypesService } from './category-types.service';
 import { MenuCategoriesService } from './menu-categories.service';
 import { ProductsManagementService } from './products-management.service';
 import { GeoModule } from '../geo/geo.module';
@@ -32,6 +34,9 @@ import {
     CatalogController,
     CatalogManagementController,
     RestaurantsAdminController,
+    // FEAT-052 (SPEC-052-01): DJAFAT's list of categories, public and in the admin console.
+    CategoryTypesController,
+    CategoryTypesAdminController,
     // FEAT-022 (SPEC-022-05): the four steps of a restaurant that signed up.
     RestaurantApplicationController,
     RestaurantPhotosController,
@@ -41,6 +46,7 @@ import {
     RestaurantAvailabilityService,
     RestaurantsManagementService,
     MenuCategoriesService,
+    CategoryTypesService,
     ProductsManagementService,
     // FEAT-022: the restaurants' applications, read by `admin` (SPEC-022-07).
     RestaurantApplicationService,

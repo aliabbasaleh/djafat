@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { CompanySettingsInputSchema, OrderRulesInputSchema } from './admin-settings.schema';
+import {
+  CompanySettingsInputSchema,
+  ContactSettingsInputSchema,
+  OrderRulesInputSchema,
+} from './admin-settings.schema';
 
 const VALID = {
   legalName: 'DJAFAT SARL',
@@ -165,5 +169,28 @@ describe('OrderRulesInputSchema (FEAT-030.C, SPEC-030-03)', () => {
     expect(orderRulesIssues({ ...VALID_ORDER_RULES, extra: 'x' }).some((i) => i.path === '')).toBe(
       true,
     );
+  });
+});
+
+describe('ContactSettingsInputSchema (SPEC-030-04 R1)', () => {
+  const contacts = {
+    whatsappOrderNumber: '+23560000001',
+    callNumber: '+23530000002',
+    supportEmail: 'aide@djafat.test',
+  };
+  const empty = { whatsappOrderNumber: null, callNumber: null, supportEmail: null };
+  const accepts = (input: unknown) => ContactSettingsInputSchema.safeParse(input).success;
+
+  it('SPEC-030-04-SC01 — les trois contacts, ou des champs vides (null)', () => {
+    expect(accepts(contacts)).toBe(true);
+    expect(accepts(empty)).toBe(true);
+  });
+
+  it('SPEC-030-04-SC02 — refuse un numéro local, un e-mail invalide, un champ absent ou inconnu', () => {
+    expect(accepts({ ...contacts, whatsappOrderNumber: '60000001' })).toBe(false);
+    expect(accepts({ ...contacts, callNumber: '' })).toBe(false);
+    expect(accepts({ ...contacts, supportEmail: 'aide@djafat' })).toBe(false);
+    expect(accepts({ whatsappOrderNumber: null, callNumber: null })).toBe(false);
+    expect(accepts({ ...contacts, updatedByUserId: 'x' })).toBe(false);
   });
 });

@@ -31,13 +31,13 @@ import { hasRestaurantAccess } from './auth-storage';
 
 export const SIGNUP_PATH = '/signup';
 export const LOGIN_PATH = '/login';
+/** FEAT-053 (SPEC-053-02 R2, R3): the restaurants' own texts, in the console. */
+export const TERMS_PATH = '/terms';
+export const PRIVACY_PATH = '/privacy';
 /** « Compléter mon dossier »: the console's home, which opens on the five steps of a new restaurant. */
 export const HOME_PATH = '/restaurant';
 
 export const SIGNUP_TEXTS = {
-  noAccount: 'Pas encore de compte ?',
-  createRestaurant: 'Inscrire mon restaurant',
-  haveAccount: 'Déjà un compte ?',
   signIn: 'Se connecter',
   next: 'Continuer',
   back: 'Retour',

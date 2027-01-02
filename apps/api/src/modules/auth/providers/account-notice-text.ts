@@ -23,6 +23,7 @@ export function accountNoticeMessage(notice: AccountNotice): { subject: string; 
     };
   }
   if (notice.kind === 'welcome') return welcomeMessage(notice.applicant);
+  if (notice.kind === 'application_received') return receivedMessage(notice.applicant, notice.at);
   if (notice.kind === 'application_approved') return approvedMessage(notice.applicant);
   if (notice.kind === 'application_rejected') {
     return rejectedMessage(notice.applicant, notice.reason);
@@ -96,6 +97,37 @@ function welcomeMessage(applicant: Applicant): { subject: string; text: string }
       "5. Papiers (numéro RCCM ou NIF, pièce d'identité du responsable) et numéro Mobile Money pour les paiements.",
       '',
       'Touchez ensuite « Envoyer pour validation » : DJAFAT vérifie le dossier et vous répond par e-mail.',
+      '',
+      "L'équipe DJAFAT",
+    ].join('\n'),
+  };
+}
+
+/** FEAT-052 SPEC-052-03: the application is with DJAFAT — what the pending page says, to keep. */
+function receivedMessage(applicant: Applicant, at: Date): { subject: string; text: string } {
+  const courier = applicant.type === 'courier';
+  return {
+    subject: courier
+      ? 'Votre dossier de livreur DJAFAT est bien arrivé'
+      : `Le dossier de « ${applicant.restaurantName} » est bien arrivé`,
+    text: [
+      'Bonjour,',
+      '',
+      courier
+        ? `Merci ! DJAFAT a reçu votre dossier de livreur le ${ndjamenaTime(at)} (heure de N'Djamena).`
+        : `Merci ! DJAFAT a reçu le dossier de « ${applicant.restaurantName} » le ${ndjamenaTime(at)} (heure de N'Djamena).`,
+      '',
+      'Où en est votre demande :',
+      '1. Dossier envoyé : fait ;',
+      '2. Vérification par DJAFAT : en cours ;',
+      courier
+        ? '3. Validation : à venir. Vous pourrez alors passer « En ligne » et recevoir des courses.'
+        : '3. Validation : à venir. Votre restaurant sera alors visible des clients.',
+      '',
+      'Vous recevrez un e-mail dès que DJAFAT aura décidé. Vous n’avez rien à faire en attendant.',
+      courier
+        ? "Pour suivre votre demande, ouvrez l'application DJAFAT Livreur et connectez-vous."
+        : 'Pour suivre votre demande, ouvrez la console restaurant et connectez-vous.',
       '',
       "L'équipe DJAFAT",
     ].join('\n'),

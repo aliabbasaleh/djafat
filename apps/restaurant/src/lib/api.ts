@@ -1,6 +1,5 @@
 import {
   createApiClient,
-  djafatAppUrl,
   watchedFetch,
   webLocksMutex,
   type ApiClient,
@@ -12,13 +11,6 @@ const baseUrl = process.env['NEXT_PUBLIC_API_BASE_URL'] ?? 'http://localhost:300
 
 /** FEAT-038: the API's address, for the photos it serves (`canResizePhoto`). */
 export const API_BASE_URL = baseUrl;
-
-/**
- * FEAT-048 (SPEC-048-01 R3, R9): « Lire les conditions d’utilisation » — the site's terms, the
- * console's one link to the site; null (no link) when the site's address is not known.
- */
-const SITE_URL = djafatAppUrl(baseUrl, 'site');
-export const TERMS_URL = SITE_URL ? `${SITE_URL}/conditions` : null;
 
 /** What every client of the console shares: the API's address and the watched requests. */
 const shared = {

@@ -193,7 +193,7 @@ nouvel écran ajoute sa fonction au SDK (`packages/sdk`) : jamais d'appel direct
       restaurant ne la reprenaient jamais. Corrigé pour le site et la console restaurant (la console admin l'avait déjà).
       L'application livreur et l'application client Expo gardent l'ancien code : lu, pas essayé.
 - [ ] **F-03** (P0) Mettre les textes définitifs dans `/conditions`, `/confidentialite`, `/a-propos` et
-      `/contact` (textes provisoires aujourd'hui). Attend A-08. **Brouillons complets écrits le 1er janv. (FEAT-051,
+      `/contact`, et dans ceux des livreurs et des restaurants. Attend A-08. **Brouillons complets écrits le 1er janv. (FEAT-051,
       0.59.0)**, à la demande de l'utilisateur : généraux, conformes à ce que le service fait aujourd'hui, et marqués
       « Texte provisoire » jusqu'à l'accord des spécialistes. « Au cas par cas » est écrit là où rien n'est décidé
       (A-15, A-16). **À fournir ou à vérifier par les spécialistes :**
@@ -208,8 +208,19 @@ nouvel écran ajoute sa fonction au SDK (`packages/sdk`) : jamais d'appel direct
       déclaration à l'autorité. Références trouvées, à confirmer sur les textes officiels : loi n° 007/PR/2015
       (données personnelles) et son décret n° 075/PR/2019, loi n° 008/PR/2015 (transactions électroniques), autorité :
       ANSICE. Aucune n'est citée dans les pages.
-      **Ensuite**, dans `apps/web/src/components/site/InfoPage.tsx` et les deux pages : enlever « Texte provisoire »
-      et changer la date de la version. Les contrats des livreurs et des restaurants restent A-07.
+      **La mention « Texte provisoire » est partie (0.62.0, F-92), à la demande de l'utilisateur : les textes ne sont
+      toujours pas relus.** À relire aussi : les deux textes des livreurs (`apps/courier/lib/legal.ts`) et les deux des
+      restaurants (`apps/restaurant/src/app/{terms,privacy}/page.tsx`), dont (7) le statut du livreur. Ensuite, changer la
+      date de la version dans chaque texte. Les contrats des livreurs et des restaurants restent A-07.
+- [x] **F-92** (P1) Les pages d'information, chaque portail avec les siennes (demande de l'utilisateur du 1er janv.).
+      **Fait (FEAT-053, 0.62.0, PR #108) :** les cinq pages du site ont le même dessin et ne parlent
+      qu'aux clients ; « Contact » a quatre petites cartes, dont la ville ; « À propos » dit DJAFAT,
+      pourquoi il existe, sa mission, sa vision et ses valeurs. Le livreur et le restaurant ont leurs conditions et leur page
+      de confidentialité dans leur portail ; l'inscription n'ouvre plus celles du site. **À confirmer par l'utilisateur :**
+      les mots de la mission, de la vision et des valeurs (FEAT-053-Q10).
+- [ ] **F-94** (P2) Une seule carte pour se connecter et s'inscrire, la même sur les quatre portails (demande de l'utilisateur du
+      2 janv.). Écrit et essayé (FEAT-055, 0.65.0), à fusionner : la photo du plat est partie ; la page du client ne montre que la
+      carte. **Reste à** l'utilisateur de l'essayer.
 - [x] **F-89** (P1, confirmée par l'utilisateur le 1er janv.) Dire sous « Créer mon compte » et sous « Commander » que continuer vaut
       acceptation des conditions, avec les deux textes. **Fait (0.59.0, 1er janv., FEAT-051, SPEC-051-11)** : une phrase, lue sur un
       téléphone dans la barre de « Commander » ; « Confidentialité » est donnée à lire, pas à accepter. Les mots restent à relire
@@ -250,7 +261,7 @@ nouvel écran ajoute sa fonction au SDK (`packages/sdk`) : jamais d'appel direct
 - À brancher quand le backend est prêt :
   - [ ] **F-07** (P1) Le nom du restaurant dans « Mes commandes », sans relire la liste publique.
         Attend B-41.
-  - [ ] **F-08** (P1) La recherche par début de mot. Fait dans la 0.60.0 (SPEC-027-02 v4), à cocher une fois fusionné : « Au
+  - [x] **F-08** (P1) La recherche par début de mot. **Fait (0.60.0, PR #105, SPEC-027-02 v4) :** « Au
         menu » propose les restaurants qui servent ce qu'on tape. Les suggestions par le nom restent dans le navigateur : elles
         répondent sans attendre le réseau.
   - [ ] **F-09** (P1) Les opérateurs mobile money et les espèces permises, affichés avant « Commander ».
@@ -359,7 +370,8 @@ Nouveaux écrans, routes déjà là :
       Attend B-22 : à essayer avec le vrai serveur, puis à cocher.
 - [ ] **F-41** (P1) Le nom du restaurant dans la liste des commandes, aussi pour le support. Attend B-23.
 - [ ] **F-42** (P1) « Paramètres » : le mobile money et les contacts enregistrés pour de vrai.
-      Attend B-26.
+      Les contacts : faits (0.63.0), et montrés par le site, la console restaurant et l'application livreur. Le mobile
+      money attend B-26.
 - [ ] **F-43** (P2) L'Accueil lit ses nombres et les chiffres du jour en une demande chacun (aujourd'hui
       jusqu'à dix pages de commandes). Attend B-24.
 - [ ] **F-44** (P2) Relancer un événement bloqué depuis sa page. Attend B-25.
@@ -414,6 +426,10 @@ Nouveaux écrans, routes déjà là :
       compte » au lieu du refus (son adresse et son code d'abord s'il n'en a pas de confirmée), rien n'étant gardé sur
       l'appareil avant la fin ; le formulaire du livreur a quitté le site, dont les anciens liens ouvrent l'inscription
       du client. Sur un ordinateur, la connexion et l'inscription ont la photo à côté, sur toute la fenêtre.
+
+- [x] **F-91** (P1) L'application livreur sur toute la largeur d'un téléphone, d'une tablette et d'un ordinateur (demande de
+      l'utilisateur du 1er janv.). **Fait (FEAT-052, 0.61.0, SPEC-052-05, PR #107) :** la colonne de
+      480 px disparaît ; les onglets passent à gauche dès 905 px ; chaque écran a deux colonnes quand la place le permet.
 
 ### 2.5 Application client Expo (`apps/mobile`) — après le pilote
 
@@ -540,6 +556,12 @@ Nouveaux écrans, routes déjà là :
       (FEAT-045-Q21). **La console admin (0.54.0, 27 déc., FEAT-047)** : la même bannière en haut des pages de la
       console connectée (pas sur la connexion ni l'inscription, qui disent le réseau dans leur phrase) ; rien n'est
       rejoué. La file des nouveaux essais reste à faire, côté serveur par le propriétaire.
+
+- [x] **F-90** (P1) Après l'inscription, une page de bienvenue ; après l'envoi du dossier, une page « En attente de validation »
+      avec le suivi, jusqu'à la décision (demande de l'utilisateur du 1er janv.). **Fait (FEAT-052, 0.61.0, SPEC-052-02 et
+      SPEC-052-04, PR #107) :** la même dans la console restaurant et dans l'application livreur ; un
+      e-mail confirme l'envoi (B-108). Reste possible : les icônes des catégories dans l'application client (F-60), qui les
+      reçoit déjà.
 
 ### 2.7 Le frontend par objectif
 
@@ -698,6 +720,10 @@ dossier de la feature citée.
 - [ ] **B-26** (P1) Les routes qui restent de « Paramètres » : `PUT /admin/settings/mobile-money/:providerCode`
       et `PUT /admin/settings/contacts` (contrat complet :
       [`SPEC-030-03`](features/FEAT-030-parametres-admin/specs/SPEC-030-03.md)). → F-42
+      **Les contacts sont faits par nous (2 janv., 0.63.0, demande de l'utilisateur) : à relire, pas à refaire.**
+      `PUT /admin/settings/contacts` et `GET /config/contacts` (publique), sans migration
+      ([`SPEC-030-04`](features/FEAT-030-parametres-admin/specs/SPEC-030-04.md)). Mêmes fichiers que la PR #53. Reste
+      le mobile money.
 - [ ] **B-27** (P2) Les notifications pour l'équipe, en temps réel seulement (arbitrage CTO du
       19 déc.) : la room `admin:ops` existe déjà côté serveur et reçoit déjà les événements
       (`domain-event-router.ts`) — rien à coder côté backend. Pas de cloche persistée ni de nouveau
@@ -761,9 +787,9 @@ dossier de la feature citée.
 
 ### 3.5 Pour le site client
 
-- [ ] **B-40** (P1) La recherche par début de mot (« pou » ne trouve rien, « poulet » trouve ; audit
-      `API-03`). → F-08 Fait de notre côté dans la 0.60.0, à la demande de l'utilisateur (`catalog/search-words.ts`, sans
-      migration) ; à cocher une fois fusionné.
+- [x] **B-40** (P1) La recherche par début de mot (« pou » ne trouve rien, « poulet » trouve ; audit
+      `API-03`). → F-08. **Fait (0.60.0, PR #105)**, de notre côté, à la demande de l'utilisateur
+      (`catalog/search-words.ts`, sans migration).
 - [ ] **B-41** (P1) Le nom du restaurant dans `GET /orders/mine`. → F-07
 - [ ] **B-42** (P2) L'heure d'arrivée estimée d'une commande. → F-13
 - [ ] **B-43** (P1) Avant la commande : les moyens de paiement d'un restaurant (`GET /config/payment-methods`
@@ -795,11 +821,22 @@ dossier de la feature citée.
 - [ ] **B-85** (P2) Le livreur d'une commande pour son client : son prénom et un numéro à appeler, de la prise
       en charge à la livraison seulement (par exemple dans `GET /deliveries/tracking/order/:id`, qui ne donne
       aujourd'hui que sa position). Sans lui, le suivi n'a que l'aide de DJAFAT (FEAT-042, R-13). → F-83
-- [ ] **B-86** (P3) Un vrai filtre par catégorie dans `GET /restaurants`, d'un restaurant à l'autre : son
+- [x] **B-86** (P3) Un vrai filtre par catégorie dans `GET /restaurants`, d'un restaurant à l'autre : son
       `categoryId` ne vise aujourd'hui qu'une rubrique du menu d'un seul restaurant (`catalog.service.ts:311-317`) et
       `GET /categories` rend des noms sans identifiant. En attendant, une puce de catégorie de la liste cherche son nom
       (`search=<nom>`, FEAT-043, R-15), ce qui trouve aussi un restaurant dont un plat porte ce nom. Le site passera au
       filtre dès qu'il sera là.
+      **Fait par nous, à la demande de l'utilisateur (1er janv., FEAT-052, 0.61.0, PR #107) :** les
+      catégories sont maintenant une liste de DJAFAT (`category_types`, 60 au départ, chacune avec son icône), et
+      `GET /restaurants?kind=` filtre dessus. Propriétaire : **ne pas le refaire**. → B-108
+- [x] **B-108** (P1) **Côté serveur de FEAT-052, fait par nous (1er janv., 0.61.0) : à relire, pas à refaire.** Migrations
+      `0046_menu_category_kind` et `0047_category_types`, qui ajoutent seulement (`0043` et `0045` restent aux deux PR
+      ouvertes) ; `GET /category-types` (public) ; `GET`, `POST` et `PATCH /admin/category-types` ; `kind` dans les plats,
+      les sections et la liste des restaurants ; quatre codes d'erreur `CATEGORY_*` ; `POST /menu-categories` ne reçoit
+      plus que `{ kind }` : un restaurant ne crée plus de catégorie. L'e-mail « Votre dossier est bien arrivé »
+      (`application_received`) part à chaque envoi d'un dossier. Corrigé en route : un plat pouvait être rangé dans la
+      section d'un autre restaurant. Au déploiement : les migrations, puis les données de référence, qui apportent les
+      soixante catégories. Sur `main` depuis le 2 janv. (PR #107) ; **pas encore déployé**.
 - [ ] **B-87** (P2) Le serveur applique la règle d'une adresse que le livreur peut trouver : un quartier, un repère
       choisi dans la liste (`landmarkId`) ou une position, et un numéro du Tchad à appeler (`recipientPhone`). Aujourd'hui
       chaque champ de `POST`/`PATCH /users/me/addresses` est facultatif (`addresses.schema.ts`) : une adresse sans rien

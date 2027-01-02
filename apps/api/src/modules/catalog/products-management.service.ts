@@ -4,6 +4,7 @@ import { PrismaService } from '../../infra/prisma/prisma.service';
 import { AuditService } from '../../common/audit/audit.service';
 import { toMoneyJson } from '../../common/money/money.mapper';
 import { PhotoStorage } from '../../infra/storage/photo-storage';
+import { dishSection } from './menu-section.repository';
 import { RestaurantsManagementService } from './restaurants-management.service';
 import { publicKeyOf } from './restaurant-application.service';
 import { slugify } from './slugify';
@@ -63,6 +64,7 @@ export class ProductsManagementService {
       select: { currency: true },
     });
     const slug = await this.generateUniqueSlug(restaurantId, input.name);
+    const categoryId = await dishSection(this.prisma, restaurantId, input);
 
     const product = await this.prisma.product.create({
       data: {
@@ -71,7 +73,7 @@ export class ProductsManagementService {
         name: input.name,
         priceMinor: input.priceMinor,
         currency: restaurant.currency, // server-resolved from the restaurant, never client-supplied
-        ...(input.categoryId !== undefined ? { categoryId: input.categoryId } : {}),
+        ...(categoryId !== undefined ? { categoryId } : {}),
         ...(input.description !== undefined ? { description: input.description } : {}),
         ...(input.imageUrl !== undefined ? { imageUrl: input.imageUrl } : {}),
         ...(input.sortOrder !== undefined ? { sortOrder: input.sortOrder } : {}),
@@ -95,10 +97,11 @@ export class ProductsManagementService {
   ): Promise<ProductAdminDto> {
     const product = await this.getProductOrThrow(productId);
     await this.restaurants.assertCanManage(actorUserId, product.restaurantId, isAdminTier);
+    const categoryId = await dishSection(this.prisma, product.restaurantId, input);
     const updated = await this.prisma.product.update({
       where: { id: productId },
       data: {
-        ...(input.categoryId !== undefined ? { categoryId: input.categoryId } : {}),
+        ...(categoryId !== undefined ? { categoryId } : {}),
         ...(input.name !== undefined ? { name: input.name } : {}),
         ...(input.description !== undefined ? { description: input.description } : {}),
         ...(input.imageUrl !== undefined ? { imageUrl: input.imageUrl } : {}),

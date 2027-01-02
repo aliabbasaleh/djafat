@@ -44,6 +44,7 @@ import {
 import { formatMoney } from '@/lib/format';
 import { paymentStartFailure } from '@/lib/payment-change';
 import { handoverGuestCart } from '@/lib/site-cart';
+import { useContacts } from '@/lib/use-contacts';
 import {
   RETRY_DELAYS_S,
   isTransient,
@@ -63,10 +64,6 @@ import { PaymentTimeUp } from './PaymentTimeUp';
 import checkout from './Checkout.module.css';
 import styles from './page.module.css';
 
-/** DJAFAT's number for orders sent by WhatsApp / SMS (FEAT-017); no panel without it. */
-const ORDER_NUMBER = process.env['NEXT_PUBLIC_DJAFAT_ORDER_NUMBER'] ?? '';
-/** Number to call (may differ from the WhatsApp/SMS one). */
-const CALL_NUMBER = process.env['NEXT_PUBLIC_DJAFAT_CALL_NUMBER'] || ORDER_NUMBER;
 const sleep = (s: number) => new Promise((r) => setTimeout(r, s * 1000));
 /** FEAT-051 (SPEC-051-03 R3): a closed restaurant is looked at again each minute, on a fresh read. */
 const CLOSED_REREAD_MS = 60_000;
@@ -787,7 +784,9 @@ function OfflinePanel({
   payment: 'cash' | 'airtel';
   onPayment: (p: 'cash' | 'airtel') => void;
 }) {
-  const links = text && ORDER_NUMBER ? offlineLinks(ORDER_NUMBER, text, CALL_NUMBER) : null;
+  // DJAFAT's number for orders sent by WhatsApp / SMS (no links without it), and the one to call.
+  const { order, call } = useContacts();
+  const links = text && order ? offlineLinks(order, text, call || order) : null;
   return (
     <section className={cx(styles['offlinePanel'])} aria-label="Commander par message">
       <Text weight="bold">Pas de connexion Internet ?</Text>

@@ -1,0 +1,129 @@
+/* FEAT-052 (SPEC-052-04): « Dossier envoyé » — one card, as wide as the screen allows; the three
+   stages stand one under the other on a phone, side by side from 905 px. */
+
+.pending {
+  display: grid;
+  justify-items: center;
+  gap: calc(var(--djafat-space-4) * 1px);
+  max-width: 960px;
+  margin-inline: auto;
+  padding: calc(var(--djafat-space-6) * 1px) calc(var(--djafat-space-4) * 1px);
+  border: 1px solid var(--djafat-color-border-default);
+  border-radius: calc(var(--djafat-radius-lg) * 1px);
+  background: var(--djafat-color-bg-surface);
+  text-align: center;
+}
+.seal {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--djafat-color-state-success-bg);
+  color: var(--djafat-color-state-success);
+}
+.title {
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.title:focus:not(:focus-visible) {
+  outline: none;
+}
+
+.track {
+  display: grid;
+  width: 100%;
+  max-width: 420px;
+  margin: calc(var(--djafat-space-2) * 1px) 0;
+  padding: 0;
+  list-style: none;
+  text-align: start;
+}
+.stage {
+  position: relative;
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  gap: calc(var(--djafat-space-3) * 1px);
+  padding-bottom: calc(var(--djafat-space-6) * 1px);
+}
+.stage:last-child {
+  padding-bottom: 0;
+}
+/* The line to the next stage. */
+.stage:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  top: 40px;
+  bottom: 0;
+  left: 19px;
+  width: 2px;
+  background: var(--djafat-color-border-default);
+}
+.stage.done:not(:last-child)::before {
+  background: var(--djafat-color-state-success);
+}
+.dot {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 2px solid var(--djafat-color-border-default);
+  border-radius: 50%;
+  background: var(--djafat-color-bg-surface);
+  color: var(--djafat-color-text-muted);
+}
+.done .dot {
+  border-color: var(--djafat-color-state-success);
+  background: var(--djafat-color-state-success);
+  color: var(--djafat-color-text-inverse);
+}
+.current .dot {
+  border-color: var(--djafat-color-brand-primary);
+  background: var(--djafat-color-brand-soft);
+  color: var(--djafat-color-text-brand);
+}
+.body {
+  display: grid;
+  align-content: center;
+  gap: 2px;
+  min-height: 40px;
+}
+.next strong {
+  color: var(--djafat-color-text-secondary);
+}
+.detail {
+  color: var(--djafat-color-text-secondary);
+  font-size: calc(var(--djafat-type-size-label) * 1px);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: calc(var(--djafat-space-3) * 1px);
+}
+
+@media (min-width: 905px) {
+  .pending {
+    padding: calc(var(--djafat-space-8) * 1px);
+  }
+  .track {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    max-width: none;
+  }
+  .stage {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    align-content: start;
+    gap: calc(var(--djafat-space-2) * 1px);
+    padding: 0 calc(var(--djafat-space-2) * 1px);
+    text-align: center;
+  }
+  .stage:not(:last-child)::before {
+    top: 19px;
+    bottom: auto;
+    left: calc(50% + 28px);
+    width: calc(100% - 56px);
+    height: 2px;
+  }
+}

@@ -7,35 +7,30 @@
 }
 .stepRow {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   justify-content: space-between;
   gap: calc(var(--djafat-space-2) * 1px);
-  min-height: calc(var(--djafat-touch-target-min) * 1px);
 }
 .stepCount {
+  flex: none;
   margin: 0;
-  margin-inline-start: auto;
   color: var(--djafat-color-text-secondary);
   font-size: calc(var(--djafat-type-size-label) * 1px);
   font-weight: 700;
 }
+/* One segment per step (FEAT-055), as the courier app draws them. */
 .progress {
-  height: 6px;
-  border-radius: 999px;
-  background: var(--djafat-color-bg-surface-alt);
-  overflow: hidden;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
 }
 .progress span {
-  display: block;
-  height: 100%;
-  border-radius: 999px;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--djafat-color-bg-surface-alt);
+}
+.progress span[data-reached] {
   background: var(--djafat-color-brand-primary);
-}
-.progress1 span {
-  width: 50%;
-}
-.progress2 span {
-  width: 100%;
 }
 
 .link {
@@ -57,6 +52,12 @@
   display: grid;
   justify-items: start;
 }
+.texts {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: calc(var(--djafat-space-5) * 1px);
+  margin: 0;
+}
 .fieldError {
   display: flex;
   align-items: flex-start;
@@ -77,19 +78,6 @@
   color: var(--djafat-color-text-secondary);
   font-size: calc(var(--djafat-type-size-caption) * 1px);
   text-wrap: balance;
-}
-
-/* « Déjà un compte ? Se connecter », « Pas encore de compte ? Inscrire mon restaurant ». */
-.switch {
-  margin: 0;
-  text-align: center;
-  color: var(--djafat-color-text-secondary);
-}
-.switch a {
-  display: inline-flex;
-  align-items: center;
-  min-height: calc(var(--djafat-touch-target-min) * 1px);
-  font-weight: 700;
 }
 
 /* The account named on « Inscrire mon restaurant avec ce compte ». */

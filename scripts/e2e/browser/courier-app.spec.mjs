@@ -332,9 +332,27 @@ const SIGNED_IN_SCREENS = [
   { path: '/earnings', ready: (p) => p.getByRole('heading', { name: 'Mon solde' }) },
   { path: '/profile', ready: (p) => p.getByText('Mes papiers', { exact: true }) },
   { path: '/papers', ready: (p) => p.getByRole('heading', { name: 'Mes papiers' }) },
+  // SPEC-053-02-SC06: the couriers' two texts.
+  { path: '/legal?doc=terms', ready: (p) => p.getByRole('heading', { name: /Les espèces$/ }) },
+  { path: '/legal?doc=privacy', ready: (p) => p.getByRole('heading', { name: /Votre position$/ }) },
 ];
 
-test('SPEC-046-07-SC02 (FEAT-046-AC09) — les écrans du livreur aux 7 tailles : rien ne sort de la fenêtre ni de sa boîte', async () => {
+test('SPEC-053-02-SC02 (FEAT-053-AC03) — « Profil » ouvre les deux textes des livreurs ; « Retour » y revient', async () => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/profile');
+  for (const [title, article] of [
+    ['Conditions d’utilisation', /Les espèces$/],
+    ['Confidentialité', /Votre position$/],
+  ]) {
+    await page.getByRole('button', { name: title, exact: true }).click();
+    await expect(page.getByRole('heading', { level: 1, name: title, exact: true })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 2, name: article })).toBeVisible();
+    await page.getByRole('button', { name: 'Retour', exact: true }).click();
+    await expect(page.getByText('Mes papiers', { exact: true })).toBeVisible();
+  }
+});
+
+test('SPEC-046-07-SC02, SPEC-053-02-SC06 (FEAT-046-AC09) — les écrans du livreur aux 7 tailles : rien ne sort de la fenêtre ni de sa boîte', async () => {
   test.setTimeout(5 * 60_000);
   const found = [];
   for (const size of SEVEN_WIDTHS) {
@@ -353,41 +371,64 @@ test('SPEC-046-07-SC02 (FEAT-046-AC09) — les écrans du livreur aux 7 tailles 
   expect(found).toEqual([]);
 });
 
+test('SPEC-052-05-SC01, SPEC-052-05-SC03, SPEC-052-05-SC05 — les onglets en bas d’un téléphone et d’une tablette, à gauche d’un ordinateur ; l’écran remplit la fenêtre, et le changement de taille garde l’onglet ouvert', async () => {
+  test.setTimeout(2 * 60_000);
+  await openHome();
+  const bar = page.getByRole('tablist');
+  const box = (locator) => locator.boundingBox();
+  for (const size of SEVEN_WIDTHS) {
+    await page.setViewportSize(size);
+    await page.waitForTimeout(300);
+    const tabs = await box(bar);
+    const where = `à ${size.width} px`;
+    await expect(page.getByRole('tab'), where).toHaveCount(4);
+    if (size.width < 905) {
+      expect(tabs.width, `les onglets sur toute la largeur ${where}`).toBeCloseTo(size.width, -1);
+      expect(tabs.y + tabs.height, `en bas ${where}`).toBeGreaterThan(size.height - 2);
+    } else {
+      expect(tabs.x + tabs.width, `le menu à gauche ${where}`).toBeLessThan(
+        size.width < 1240 ? 97 : 257,
+      );
+    }
+    // No more 480 px column: the cards reach both margins, up to the page's 1 200 px.
+    const first = await box(theSwitch());
+    const last = await box(page.getByLabel(/^Gains aujourd'hui, /));
+    const menu = size.width < 905 ? 0 : size.width < 1240 ? 96 : 256;
+    const filled = Math.max(last.x + last.width, first.x + first.width) - first.x;
+    const room = Math.min(1200, size.width - menu - 64);
+    expect(filled, `la page remplie ${where}`).toBeGreaterThanOrEqual(room - 1);
+    // Two columns where they fit: the day's figures beside the switch, under it otherwise.
+    if (size.width >= 768) expect(last.y, where).toBeLessThan(first.y + first.height);
+    else expect(last.y, where).toBeGreaterThan(first.y + first.height);
+  }
+  await page.getByRole('tab', { name: 'Gains' }).click();
+  await expect(page.getByRole('heading', { name: 'Mon solde' })).toBeVisible();
+  for (const width of [390, 1024, 1366, 768]) {
+    await page.setViewportSize({ width, height: 900 });
+    await expect(page.getByRole('tab', { name: 'Gains' })).toHaveAttribute('aria-selected', 'true');
+    await expect(page.getByRole('heading', { name: 'Mon solde' })).toBeVisible();
+  }
+  await page.setViewportSize({ width: 390, height: 844 });
+});
+
 /** « Vous » filled as a courier would, without sending anything (« Continuer » checks only). */
 async function fillAccountStep(p) {
   await p.getByLabel('Nom complet').fill('Moussa Abdelkerim');
   await p.getByLabel('Numéro de téléphone').fill('66 91 23 45');
-  await p.getByLabel('E-mail (votre identifiant)').fill('moussa.mesure@example.com');
-  await p.getByLabel('Mot de passe (8 caractères minimum)').fill('Baobab-Moursal-77');
-  await p.getByLabel('Confirmer le mot de passe').fill('Baobab-Moursal-77');
+  await p.getByLabel('E-mail', { exact: true }).fill('moussa.mesure@example.com');
+  await p.getByLabel('Mot de passe', { exact: true }).fill('Baobab-Moursal-77');
+  await p.getByLabel('Confirmer le mot de passe', { exact: true }).fill('Baobab-Moursal-77');
 }
 
-/**
- * SPEC-046-01-SC12 (R7, FEAT-046-Q32): from 905 px the photo fills the left half of the window
- * beside the form (the band of its sentence, as wide as the photo, measured), not a 480 px
- * column; narrower, the form alone.
- */
-async function expectPhotoBeside(p, form, size) {
-  const caption = p.getByText('Vos courses et vos gains, au même endroit', { exact: true });
-  if (size.width < 905) {
-    await expect(caption, `no photo at ${size.width} px`).toHaveCount(0);
-    return;
-  }
-  await expect(caption, `the photo at ${size.width} px`).toBeVisible();
-  // The sentence's band runs from edge to edge of the photo: its box is the photo's width.
-  const photo = await caption.locator('..').boundingBox();
-  const beside = await form.boundingBox();
-  expect(photo.x, `the photo from the window's left edge at ${size.width} px`).toBeLessThan(1);
-  expect(photo.width, `the photo's half of the window at ${size.width} px`).toBeGreaterThan(
-    size.width * 0.45,
-  );
-  expect(
-    photo.x + photo.width,
-    `the form beside the photo at ${size.width} px`,
-  ).toBeLessThanOrEqual(beside.x);
+/** SPEC-055-01-SC01 (after SPEC-046-01-SC12): the form in a card of 520 px at most, in the middle. */
+async function expectInTheMiddle(p, form, size) {
+  const box = await form.boundingBox();
+  const at = `at ${size.width} px`;
+  expect(box.width, `never wider than the card ${at}`).toBeLessThanOrEqual(520);
+  expect(box.x + box.width / 2, `in the middle ${at}`).toBeCloseTo(size.width / 2, -1);
 }
 
-test('SPEC-046-07-SC01, SPEC-046-01-SC12 (FEAT-046-AC09, FEAT-046-AC01) — sans session aux 7 tailles : la connexion et sa rangée de codes, les deux étapes de l’inscription, la photo à côté dès 905 px', async ({
+test('SPEC-046-07-SC01, SPEC-046-01-SC12 (FEAT-046-AC09, FEAT-046-AC01) — sans session aux 7 tailles : la connexion et sa rangée de codes, les deux étapes de l’inscription, au milieu de la fenêtre', async ({
   browser,
 }) => {
   test.setTimeout(5 * 60_000);
@@ -401,17 +442,17 @@ test('SPEC-046-07-SC01, SPEC-046-01-SC12 (FEAT-046-AC09, FEAT-046-AC01) — sans
   for (const size of SEVEN_WIDTHS) {
     await p.setViewportSize(size);
     await p.goto('/login');
-    // The row of codes by phone, SMS and WhatsApp, is part of the screen measured.
+    // The row of codes, E-mail, WhatsApp and SMS, is part of the screen measured.
     await expect(p.getByRole('button', { name: 'SMS', exact: true })).toBeVisible({
       timeout: 30_000,
     });
     await measure('la connexion', size);
-    await expectPhotoBeside(p, p.getByRole('button', { name: 'Se connecter' }), size);
+    await expectInTheMiddle(p, p.getByRole('button', { name: 'Se connecter' }), size);
     await p.goto('/signup');
     const stepOne = p.getByRole('heading', { name: 'Étape 1 sur 2, Vous' });
     await expect(stepOne).toBeVisible({ timeout: 30_000 });
     await measure('« Vous »', size);
-    await expectPhotoBeside(p, stepOne, size);
+    await expectInTheMiddle(p, stepOne, size);
     await fillAccountStep(p);
     await p.getByRole('button', { name: 'Continuer' }).click();
     await expect(p.getByRole('heading', { name: 'Étape 2 sur 2, Votre activité' })).toBeVisible();

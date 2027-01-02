@@ -10,6 +10,92 @@ One entry per review of new commits against this documentation, newest first. Th
 
 ---
 
+## S-153 — 2027-01-02 — PR #109 and #110 merged (0.63.0 on `main`): DJAFAT's contacts are saved
+
+**Trigger:** our own merges. **Range:** `c289a2a` (PR #109, documents, recorded by S-152 itself) and `b0a7b75` (PR #110, 54 files, our own commit).
+`fix/audit-cumulative-0-58-10` moved to `04cc0b8`, a merge that brings nothing new.
+
+- **Added:** `PUT /v1/admin/settings/contacts` (admin, super admin, second factor, history) and the public `GET /v1/config/contacts`; one row of
+  `platform_settings`, **no migration**, no new environment variable or dependency. In the SDK, one shared read per application. The site, the
+  restaurant console and the courier app show the saved contacts; an empty field, or a server that does not answer, keeps the build's. SPEC-030-04.
+- **Changed:** saving the contacts in « Paramètres » no longer answers « Introuvable ». Mobile money still waits for its route (B-26, F-42).
+- **Fixed:** [`TEST-18`](../FINDINGS.md#test-18) and [`TEST-21`](../FINDINGS.md#test-21) → `Resolved`, each Verify step done (RUN).
+- **New finding:** [`TEST-22`](../FINDINGS.md#test-22), Low: the restaurant list's sort test failed once on our machine, cause unknown.
+- **Removed:** nothing.
+- **Checked (RUN) for 0.63.0:** 270 integration tests on a real database; 96 browser tests out of 96 in the third full run, after two runs whose
+  failures came from the new test itself, `TEST-22` apart; `main` green on `8f538aa`, the browser job included.
+- **Not verified:** the live server (nothing deployed; its own numbers still have to be set, B-107); a real phone; the owner's PR #104 and #106.
+- **Counts:** 53 → 52 open, 65 → 67 resolved.
+
+## S-152 — 2027-01-02 — PR #107 and #108 merged (0.62.0 on `main`), one browser test that loses its connection
+
+**Trigger:** our own merges. **Range:** `c6eb031` (PR #107) and `0d32daa` (PR #108), both without a line of their own: every commit was read in
+S-150 and S-151. Then our local branch `docs/audit-sync-s152`.
+
+- **Added on `main`:** what S-151 lists for 0.61.0 and 0.62.0.
+- **Fixed (on our branch):** new [`TEST-21`](../FINDINGS.md#test-21), Low: `main`'s CI on `c6eb031` failed on one browser test of the courier
+  sign-up, which passed on PR #107 and on PR #108. The test sends its request again once when the connection drops.
+  [`TEST-18`](../FINDINGS.md#test-18): its fix is on `main` (0.61.1), open until more green runs.
+- **Removed:** nothing.
+- **`main` after the merge:** green on `0d32daa`, the browser job included (RUN, GitHub).
+- **Not verified:** the live server (nothing deployed); a real phone, tablet or screen reader.
+- **Counts:** 52 → 53 open, 65 resolved.
+
+## S-151 — 2027-01-01 — our own work: FEAT-052 (0.61.0 and 0.61.1, PR #107) and FEAT-053 (0.62.0)
+
+**Trigger:** our own commits. **Range:** `845fc53` and `1bf8e9d` on `origin/feat/inscriptions-et-categories`, on top of S-149; then the
+commit `f110ec2` of `feat/pages-d-information`, on top of them, read before its push. The server part read line by line, the screens through their specs
+and reviews.
+
+- **Merged on 2027-01-02:** PR #107 as `c6eb031`, the same files as `1bf8e9d`, every check green on Linux and Windows. What is
+  marked BRANCH for 0.61.0 below is on `main` since; 0.62.0 is not.
+- **Added (BRANCH), 0.61.0:** DJAFAT's own list of categories (`category_types`, migrations `0046` and `0047`, both only adding;
+  60 rows brought by the reference data); `GET /category-types` (public), `GET/POST/PATCH /admin/category-types` (`admin`,
+  `super_admin`, each write in the audit log, never a delete); `GET /restaurants?kind=`; the e-mail « dossier bien arrivé »; the welcome
+  and pending pages; the courier app at every width. **0.62.0:** the restaurants' and the couriers' own terms and privacy pages in
+  their portal; one layout for the site's five information pages.
+- **Fixed (RUN), on the branch:** a dish could be saved in the section of another restaurant by giving its id; refused now (404), with an
+  integration test. It was on `main` and no finding named it. The `admin-alerts` browser tests no longer fail at night;
+  PR #106 fails on them (409 `PAYMENT_METHOD_UNAVAILABLE`) and should pass once it has `main` after PR #107 (not checked). 0.61.1: the
+  test of the restaurant page's tabs waits for the page to stop gliding before it turns the wheel; no application code.
+- **Changed (BRANCH):** `POST /menu-categories` takes only `{ kind }`, a restaurant no longer creates a category: a console tab open
+  since before the deployment gets a 400 until it is reloaded. The sign-up of a courier or a restaurant no longer opens the site's terms.
+- **Removed (BRANCH):** every field that asked for the web address of a picture; the note « Texte provisoire ». **The legal texts are
+  still not read by a lawyer** (plan F-03, A-08): nothing on the pages says so any more.
+- **At the deployment:** the migrations, then the reference data (plan B-108).
+- **Not verified:** a real phone, tablet or screen reader; a real mail server; `main`'s own checks after the merge, still running when read.
+- **Counts:** unchanged, 52 open, 65 resolved.
+
+## S-150 — 2027-01-01 — the owner: alerts leave the server, and GitHub watches it from outside (B-02, PR #106)
+
+**Trigger:** the reminder after a fetch. **Range:** the new `origin/fix/b-02-sonde-externe-et-alertes`, two commits by `kcerha`:
+`068a9a5`, on top of PR #104, and `8eebc34`, `main` `84908c5` merged into it without a line of its own. Renumbered 0.60.1. All read.
+
+- **Added (BRANCH):** `.github/workflows/uptime.yml`, every 10 minutes from GitHub: `/v1/health` and `/v1/ready` judged on their JSON
+  body (so [`OPS-03`](../FINDINGS.md#ops-03) does not fool it), then the four public addresses. GitHub e-mails a failed run.
+- **Changed (BRANCH):** the production MinIO image is pinned by digest, the one the server has run since 2026-11-29 (CLAIM); the test
+  of the deployment lock leaves no `sleep` behind. **Changed on the server (CLAIM):** `ALERT_NTFY_URL` is set, and a simulated failure
+  sent its alert, then the « back to normal ».
+- **[`OPS-02`](../FINDINGS.md#ops-02) stays open**, partly addressed: nobody receives the alerts until the server's holder subscribes to
+  the topic on a phone, and no full restore was timed on a blank host (plan B-89).
+- **To say to the owner:** the repository is public today, so this probe is free. Private again, it would take about 4,300 minutes a
+  month, more than the 2,000 free ones, and block every check, as on 2026-11-23. His PR #106 contains PR #104, and our 0.61.0 conflicts
+  with both on the version and the journal only.
+- **Removed:** nothing. **Not verified:** the server (no access); the probe has never run, GitHub schedules only what is on `main`;
+  PR #106's build, browser and Windows checks were still running when read.
+- **Counts:** unchanged, 52 open, 65 resolved.
+
+## S-149 — 2027-01-01 — PR #105 merged: the search by the start of a word is on `main` (0.60.0)
+
+**Trigger:** the merge, asked by the user; our own work. **Range:** `main` `ee811dd..84908c5`: our branch `feat/recherche-debut-de-mot`,
+read in S-146 to S-148, and the merge, which adds no line of its own. The branch is deleted; the other branches unchanged.
+
+- **Fixed (RUN), resolved on `main`:** [`API-03`](../FINDINGS.md#api-03). Its Verify step was run in S-148, speed included. Plan: F-08 and B-40
+  ticked. **Added, removed:** nothing else.
+- **Verified (GitHub):** every check of PR #105 on `3e767a9`, Linux and Windows, with the integration and the browser tests.
+- **Not verified:** the live server, not deployed since; a real phone on a slow network.
+- **Counts:** 53 → 52 open, 64 → 65 resolved.
+
 ## S-148 — 2027-01-01 — our own work: the search by the start of a word (0.60.0), and the owner's PR #104 renumbered
 
 **Trigger:** our own commit, and the reminder after a fetch. **Range:** `34ad8f4`, on our branch `feat/recherche-debut-de-mot`, and

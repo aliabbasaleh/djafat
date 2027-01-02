@@ -1,12 +1,11 @@
 'use client';
 
-import { Suspense, useEffect, useRef, useState } from 'react';
-import Image from 'next/image';
+import { Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { Route } from 'next';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { phoneFieldValue, type SignedIn } from '@djafat/sdk';
-import { AuthScreen, Container, Heading, HelpLine, Stack, cx } from '@djafat/ui';
-import { Tabs } from '@/components/ui-client';
+import { HelpLine } from '@/components/HelpLine';
+import { AUTH_TAB_IDS, AuthScreen, AuthScreenPending, type AuthMode } from '@/components/ui-client';
 import { LoginPanel, type AuthMethods } from '@/components/account/LoginPanel';
 import { RegisterPanel } from '@/components/account/RegisterPanel';
 import { api } from '@/lib/api';
@@ -18,11 +17,9 @@ import {
   type StoredUser,
 } from '@/lib/auth-storage';
 import { safeRedirect, whatsappHelpHref } from '@/lib/account';
-import { connexionPhoto } from '@/components/brand';
+import { setAuthPage } from '@/lib/auth-page';
+import { logo } from '@/components/brand';
 import { CompteHub } from './CompteHub';
-import styles from './page.module.css';
-
-type TabId = 'connexion' | 'inscription';
 
 /** FEAT-029 (SPEC-029-01 R4): the help line's WhatsApp link, DJAFAT's order number (FEAT-017). */
 const HELP_HREF = whatsappHelpHref(process.env['NEXT_PUBLIC_DJAFAT_ORDER_NUMBER']);
@@ -40,13 +37,19 @@ const HELP_HREF = whatsappHelpHref(process.env['NEXT_PUBLIC_DJAFAT_ORDER_NUMBER'
  * FEAT-027 (SPEC-027-01 R6): a customer already signed in who opens `/compte`
  * without `redirect` gets the Compte page (`CompteHub`); with it, that page.
  *
- * FEAT-029 (SPEC-029-01): from 905 px a card of two panels — the photo and its
- * sentence, then « Mon compte » — and the help line under the form; the site
- * bar keeps the only logo (SPEC-025-02-SC04).
+ * FEAT-055 (SPEC-055-01, SPEC-055-02): the same card as the other portals, on the navy page; while
+ * it shows, the site's bar, footer and tabs step aside — the logo leads back to the home page.
  */
 export default function ComptePage() {
   return (
-    <Suspense fallback={null}>
+    <Suspense
+      fallback={
+        // Hidden for a signed-in customer (`globals.css`): the mark is set before the first paint.
+        <div data-auth-pending="">
+          <AuthScreenPending logo={logo} portal="Mon compte" />
+        </div>
+      }
+    >
       <Compte />
     </Suspense>
   );
@@ -56,10 +59,8 @@ function Compte() {
   const router = useRouter();
   const params = useSearchParams();
   const redirectTo = safeRedirect(params.get('redirect'));
-  const [tab, setTab] = useState<TabId>(
-    params.get('onglet') === 'inscription' || params.get('inscription')
-      ? 'inscription'
-      : 'connexion',
+  const [mode, setMode] = useState<AuthMode>(
+    params.get('onglet') === 'inscription' || params.get('inscription') ? 'signup' : 'signin',
   );
   // undefined while loading, null when the call failed (only the e-mail is offered then).
   const [methods, setMethods] = useState<AuthMethods | undefined>(undefined);
@@ -67,6 +68,9 @@ function Compte() {
   const [prefillPhone, setPrefillPhone] = useState<string | null>(null);
   /** FEAT-027: decided once, on arrival — a session opened on this page keeps its own screens. */
   const [hub, setHub] = useState<{ readonly user: StoredUser | null } | null>(null);
+  /** FEAT-055: signed in on arrival, the page goes on to the hub or to `redirect` — no card meanwhile. */
+  const [alreadyIn] = useState(isAuthenticated);
+  const card = !alreadyIn;
 
   // Only on arrival: a sign-up that just opened a session stays on its own screens.
   const arrived = useRef(false);
@@ -80,6 +84,12 @@ function Compte() {
     }
     router.replace(redirectTo as Route);
   }, [router, redirectTo, params]);
+
+  // SPEC-055-02 R1: the site's bar, footer and tabs are away exactly while the card shows.
+  useLayoutEffect(() => {
+    setAuthPage(card);
+    return () => setAuthPage(false);
+  }, [card]);
 
   useEffect(() => {
     api.auth
@@ -109,60 +119,41 @@ function Compte() {
   }
 
   if (hub) return <CompteHub user={hub.user} />;
+  if (!card) return null;
 
+  const id = AUTH_TAB_IDS[mode];
   return (
-    <Container as="main" className={cx(styles['main'])}>
+    <main>
       <AuthScreen
-        variant="embedded"
-        photo={
-          <Image
-            src={connexionPhoto}
-            alt=""
-            fill
-            sizes="(min-width: 905px) 560px, 1px"
-            className={cx(styles['photo'])}
-          />
-        }
-        caption={{
-          title: 'Vos plats préférés de N’Djamena, livrés chez vous.',
-          text: 'Espèces ou mobile money · suivi de la commande en direct',
-        }}
+        logo={logo}
+        logoHref="/"
+        portal="Mon compte"
+        current={mode}
+        switcher={{ onChange: setMode }}
       >
-        <Stack gap="lg">
-          <Heading level={1}>Mon compte</Heading>
-          <Tabs
-            aria-label="Mon compte"
-            items={[
-              { id: 'connexion', label: 'Se connecter' },
-              { id: 'inscription', label: 'Créer un compte' },
-            ]}
-            activeId={tab}
-            onChange={(id) => setTab(id === 'inscription' ? 'inscription' : 'connexion')}
-          />
-          <div role="tabpanel" id={`tabpanel-${tab}`} aria-labelledby={`tab-${tab}`}>
-            {tab === 'connexion' ? (
-              <LoginPanel
-                methods={methods ?? null}
-                onSignedIn={onSignedIn}
-                onCreateAccount={(phone) => {
-                  setPrefillPhone(phoneFieldValue(phone));
-                  setTab('inscription');
-                }}
-              />
-            ) : (
-              <RegisterPanel
-                onSignedIn={onSignedIn}
-                onSignedUp={keepSession}
-                onGoToLogin={() => setTab('connexion')}
-                // SPEC-023-05 R4: after WhatsApp, the number that wrote filled in.
-                initialPhone={prefillPhone}
-                methods={methods ?? null}
-              />
-            )}
-          </div>
-        </Stack>
+        <div role="tabpanel" id={`tabpanel-${id}`} aria-labelledby={`tab-${id}`}>
+          {mode === 'signin' ? (
+            <LoginPanel
+              methods={methods ?? null}
+              onSignedIn={onSignedIn}
+              onCreateAccount={(phone) => {
+                setPrefillPhone(phoneFieldValue(phone));
+                setMode('signup');
+              }}
+            />
+          ) : (
+            <RegisterPanel
+              onSignedIn={onSignedIn}
+              onSignedUp={keepSession}
+              onGoToLogin={() => setMode('signin')}
+              // SPEC-023-05 R4: after WhatsApp, the number that wrote filled in.
+              initialPhone={prefillPhone}
+              methods={methods ?? null}
+            />
+          )}
+        </div>
         <HelpLine href={HELP_HREF} />
       </AuthScreen>
-    </Container>
+    </main>
   );
 }

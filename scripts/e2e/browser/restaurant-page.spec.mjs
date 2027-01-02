@@ -57,6 +57,26 @@ async function visitor(browser, width, cart = null) {
 const overflow = (page) =>
   page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
 
+/**
+ * The page has stopped gliding (the same place for 200 ms). Chrome drops a wheel turned while a smooth
+ * scroll still runs, wholly or in part: the page then stays where the glide ends.
+ */
+const atRest = (page) =>
+  page.evaluate(
+    () =>
+      new Promise((resolve) => {
+        let last = window.scrollY;
+        let still = 0;
+        const timer = setInterval(() => {
+          still = window.scrollY === last ? still + 1 : 0;
+          last = window.scrollY;
+          if (still < 4) return;
+          clearInterval(timer);
+          resolve();
+        }, 50);
+      }),
+  );
+
 /** A window drawn over the page (fixed, so it never widens the document) stays inside the screen. */
 async function expectInsideScreen(page, locator, what) {
   const box = await locator.boundingBox();
@@ -154,6 +174,7 @@ test('SPEC-041-01-SC01, SPEC-041-01-SC02 (FEAT-041-AC01) — l’onglet mène à
   await expect(nav.getByRole('link', { name: 'Boissons' })).toHaveAttribute('aria-current', 'true');
 
   // The person scrolls back up themselves: the row follows the reading again.
+  await atRest(page);
   await page.mouse.move(195, 500);
   await page.mouse.wheel(0, -3000);
   await expect(nav.getByRole('link', { name: 'Plats' })).toHaveAttribute('aria-current', 'true');

@@ -3,6 +3,7 @@ import type { ApiHttp } from './http.js';
 import type { Order, OrderStatus } from './orders.js';
 import type { CourierPayout } from './payouts.js';
 import { createApplicationsAdminClient, type MobileMoney } from './applications.js';
+import { createCategoryTypesAdminClient } from './category-types.js';
 import { createAdminSettingsClient } from './admin-settings.js';
 import type { CourierCashStatus } from './courier-cash.js';
 
@@ -345,6 +346,8 @@ export function createAdminClient(http: ApiHttp) {
   return {
     /** FEAT-022: « Demandes à vérifier » (SPEC-022-07). */
     applications: createApplicationsAdminClient(http),
+    /** FEAT-052 (SPEC-052-01 R6): « Catégories ». */
+    categoryTypes: createCategoryTypesAdminClient(http),
     /** FEAT-022 (SPEC-022-09 R3, R4): N'Djamena's neighbourhoods — never deleted. */
     neighbourhoods: {
       list: () =>

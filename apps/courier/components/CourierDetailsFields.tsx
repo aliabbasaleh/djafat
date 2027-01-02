@@ -1,5 +1,6 @@
 import type { Ref, RefObject } from 'react';
-import { Linking, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Link } from 'expo-router';
 import {
   OTHER_NEIGHBOURHOOD,
   VEHICLE_CHOICES,
@@ -10,6 +11,7 @@ import {
 import { tokens } from '@djafat/tokens';
 import { FieldMessage } from './FormBits';
 import { Icon } from './Icon';
+import { authFields } from './auth-fields';
 
 /**
  * FEAT-046 (SPEC-046-01 R3, SPEC-046-02 R3): « Votre activité » — the vehicle, the neighbourhood
@@ -27,7 +29,6 @@ export function CourierDetailsFields({
   onChange,
   onBlur,
   refs,
-  termsUrl,
 }: {
   readonly values: CourierFieldValues;
   /** What was typed in the birth date field (« 12/04/2001 »); the values keep `YYYY-MM-DD`. */
@@ -49,8 +50,6 @@ export function CourierDetailsFields({
     readonly neighbourhood: RefObject<View | null>;
     readonly acceptTerms: RefObject<View | null>;
   };
-  /** « Lire les conditions d’utilisation »: the site's terms, or null (no link, FEAT-046-Q21). */
-  readonly termsUrl: string | null;
 }) {
   const choices = [
     ...(neighbourhoods ?? []).map((n) => ({ id: n.id, label: n.name })),
@@ -106,7 +105,7 @@ export function CourierDetailsFields({
           <Text style={styles.label}>Nom du quartier</Text>
           <TextInput
             ref={refs.neighbourhoodOther}
-            style={[styles.input, message('neighbourhoodOther') ? styles.inputInvalid : null]}
+            style={[authFields.input, message('neighbourhoodOther') ? authFields.invalid : null]}
             value={values.neighbourhoodOther}
             onChangeText={(text) => onChange('neighbourhoodOther', { neighbourhoodOther: text })}
             onBlur={() => onBlur('neighbourhoodOther')}
@@ -122,7 +121,7 @@ export function CourierDetailsFields({
         <Text style={styles.label}>Date de naissance (JJ/MM/AAAA)</Text>
         <TextInput
           ref={refs.birthDate}
-          style={[styles.input, message('birthDate') ? styles.inputInvalid : null]}
+          style={[authFields.input, message('birthDate') ? authFields.invalid : null]}
           value={birthDateTyped}
           onChangeText={(text) =>
             onChange('birthDate', { birthDate: birthDateFromInput(text) }, text)
@@ -158,15 +157,20 @@ export function CourierDetailsFields({
           </View>
           <Text style={styles.checkboxLabel}>J’accepte les conditions d’utilisation</Text>
         </Pressable>
-        {termsUrl ? (
-          <Pressable
-            accessibilityRole="link"
-            onPress={() => void Linking.openURL(termsUrl)}
-            style={styles.termsLink}
-          >
-            <Text style={styles.link}>Lire les conditions d’utilisation</Text>
-          </Pressable>
-        ) : null}
+        {/* FEAT-053 (SPEC-053-02 R3): the couriers' own texts, over this screen, which keeps what is
+            typed. */}
+        <View style={styles.texts}>
+          <Link href="/terms" push asChild>
+            <Pressable accessibilityRole="link" style={styles.termsLink}>
+              <Text style={styles.link}>Lire les conditions d’utilisation</Text>
+            </Pressable>
+          </Link>
+          <Link href="/privacy" push asChild>
+            <Pressable accessibilityRole="link" style={styles.termsLink}>
+              <Text style={styles.link}>Confidentialité</Text>
+            </Pressable>
+          </Link>
+        </View>
         <FieldMessage message={message('acceptTerms')} />
       </View>
     </View>
@@ -228,17 +232,6 @@ const styles = StyleSheet.create({
     color: tokens.color.text.primary,
   },
   choiceLabelSelected: { color: tokens.color.text.inverse },
-  input: {
-    minHeight: 56,
-    borderWidth: 1,
-    borderColor: tokens.color.border.default,
-    borderRadius: tokens.radius.md,
-    paddingHorizontal: tokens.space['4'],
-    fontSize: tokens.type.size.h2,
-    color: tokens.color.text.primary,
-    backgroundColor: tokens.color.bg.surface,
-  },
-  inputInvalid: { borderWidth: 2, borderColor: tokens.color.state.danger },
   checkboxRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -260,6 +253,7 @@ const styles = StyleSheet.create({
     borderColor: tokens.color.text.brand,
   },
   checkboxLabel: { flex: 1, fontSize: tokens.type.size.body, color: tokens.color.text.primary },
+  texts: { flexDirection: 'row', flexWrap: 'wrap', columnGap: tokens.space['5'] },
   termsLink: { minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start' },
   link: {
     fontSize: tokens.type.size.body,

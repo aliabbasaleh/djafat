@@ -8,6 +8,46 @@ Format: date · what changed · affected areas · verification · newly discover
 
 ---
 
+## 2027-01-02 — Sync S-153: DJAFAT's contacts are saved (0.63.0 on `main`), two browser tests closed
+
+PR #109 (`dbce13e`) and PR #110 (`8f538aa`) are merged on all-green checks, not deployed. The admin saves DJAFAT's contacts in « Paramètres »; the site,
+the restaurant console and the courier app show them. `TEST-18` and `TEST-21` are resolved after their Verify steps; new `TEST-22`, Low: the sort test
+failed once, cause unknown. Counts: 53 → 52 open, 65 → 67 resolved.
+
+---
+
+## 2027-01-02 — Sync S-152: the categories and the information pages are on `main` (0.62.0)
+
+PR #107 (`c6eb031`) and PR #108 (`0d32daa`) are merged on all-green checks, not deployed. Between the two, `main`'s own run failed once on
+a browser test that loses its own connection: new `TEST-21`, Low, fixed on our local branch (0.62.1). F-90, F-91, F-92, B-86 and B-108 are
+ticked in the plan. Counts: 52 → 53 open, 65 resolved.
+
+---
+
+## 2027-01-01 — Sync S-151: DJAFAT's categories (0.61.0), then each portal's own information pages (0.62.0)
+
+Our own work: 0.61.1 is on `main` (`c6eb031`, PR #107), 0.62.0 follows on its own branch. Restaurants choose their categories in DJAFAT's list, which the admins extend; an
+application sent is confirmed by a page and an e-mail; the courier app fills every screen. The site's five information pages share one
+design, and the couriers and the restaurants have their own terms and privacy pages. Found and fixed on the way: a dish could be saved in
+another restaurant's menu. The legal texts still wait for a lawyer. Counts unchanged: 52 open, 65 resolved.
+
+---
+
+## 2027-01-01 — Sync S-150: alerts leave the live server, and GitHub will watch it from outside
+
+Read on the owner's branch `fix/b-02-sonde-externe-et-alertes` (PR #106, 0.60.1), nothing checked on the server by us: a probe every
+10 minutes from GitHub, the alert address set, the MinIO image pinned to the one in service. `OPS-02` stays open: nobody is subscribed
+to the alerts yet. The probe is free only while the repository is public. Counts unchanged: 52 open, 65 resolved.
+
+---
+
+## 2027-01-01 — Sync S-149: the search by the start of a word is on `main` (0.60.0)
+
+PR #105 is merged (`84908c5`) on all-green checks. `API-03` is resolved, F-08 and B-40 are ticked in the plan. Counts: 53 → 52 open,
+64 → 65 resolved. Not deployed.
+
+---
+
 ## 2027-01-01 — Sync S-148: the search finds a dish from its first letters (0.60.0, our branch)
 
 `API-03` is fixed on `feat/recherche-debut-de-mot`, server and site: « pou » finds « Poulet braisé », accents, apostrophes and « œ » aside.

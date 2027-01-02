@@ -31,14 +31,18 @@ const STEP_PAGE = {
 export function ApplicationSteps({
   application,
   onChange,
+  onBack,
 }: {
   readonly application: RestaurantApplication;
   readonly onChange: (next: RestaurantApplication) => void;
+  /** FEAT-052 (SPEC-052-04 R3): sent, the steps are read from the pending page — the way back to it. */
+  readonly onBack?: () => void;
 }) {
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const submit = restaurantSubmitState(application);
   const statusLine = restaurantStatusLine(application);
+  const done = application.steps.filter((step) => step.done).length;
   const editable = application.status === 'to_complete' || application.status === 'rejected';
 
   async function send() {
@@ -55,6 +59,13 @@ export function ApplicationSteps({
 
   return (
     <Stack gap="lg">
+      {onBack && (
+        <div>
+          <Button variant="ghost" size="sm" onClick={onBack} leftIcon={<Icon name="arrow-left" />}>
+            Suivre ma demande
+          </Button>
+        </div>
+      )}
       <Heading level={1}>{application.name}</Heading>
       <div className={cx(styles['intro'])}>
         <Text>Votre restaurant n&apos;est pas encore visible des clients.</Text>
@@ -62,6 +73,15 @@ export function ApplicationSteps({
       </div>
       {statusLine && (
         <Alert tone={application.status === 'rejected' ? 'warning' : 'info'}>{statusLine}</Alert>
+      )}
+
+      {editable && (
+        <div className={cx(styles['progress'])}>
+          <span>
+            {done} sur {application.steps.length} {done > 1 ? 'étapes faites' : 'étape faite'}
+          </span>
+          <progress value={done} max={application.steps.length} aria-label="Étapes faites" />
+        </div>
       )}
 
       <ol className={cx(styles['steps'])} aria-label="Les 5 étapes">

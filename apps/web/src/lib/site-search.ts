@@ -12,6 +12,8 @@ export interface SearchRestaurant {
 }
 export interface SearchCategory {
   readonly name: string;
+  /** FEAT-052: its key in DJAFAT's list, for the filter; null or absent: a search of its name. */
+  readonly kind?: string | null;
   readonly restaurantCount: number;
 }
 export interface Suggestions {

@@ -349,7 +349,7 @@ export function BecomeRestaurant({
                   />
                 )}
                 <Input
-                  label="E-mail (votre identifiant)"
+                  label="E-mail"
                   type="email"
                   autoComplete="email"
                   autoCapitalize="none"

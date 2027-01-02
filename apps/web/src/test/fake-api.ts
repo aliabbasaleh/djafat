@@ -78,9 +78,9 @@ export const CATALOG = [
   { id: 'r-sahel', slug: 'sahel-grill', name: 'Sahel Grill', availability: 'OPEN' },
 ] as const;
 export const CATEGORIES = [
-  { name: 'Pizzas', restaurantCount: 2 },
-  { name: 'Grillades', restaurantCount: 3 },
-  { name: 'Boissons', restaurantCount: 1 },
+  { name: 'Pizzas', kind: null, icon: null, restaurantCount: 2 },
+  { name: 'Grillades', kind: null, icon: null, restaurantCount: 3 },
+  { name: 'Boissons', kind: null, icon: null, restaurantCount: 1 },
 ] as const;
 
 export function resetFakeApi(): void {

@@ -39,6 +39,7 @@ import {
 } from '../../common/onboarding/application-changes.repository';
 import { PrismaService } from '../../infra/prisma/prisma.service';
 import { PRIVATE_LINK_SECONDS, PhotoStorage } from '../../infra/storage/photo-storage';
+import { ApplicationNoticesService } from '../auth/application-notices.service';
 import { NeighbourhoodsService } from '../geo/neighbourhoods.service';
 import { UsersService } from '../users/users.service';
 
@@ -91,6 +92,12 @@ export interface RestaurantApplicationReview {
   readonly location: RestaurantLocation;
   readonly hasOpeningHours: boolean;
   readonly pricedProducts: number;
+  /** FEAT-052 (SPEC-052-01 R5): the active sections of the menu, each with its icon and its active dishes. */
+  readonly categories: ReadonlyArray<{
+    readonly name: string;
+    readonly icon: string | null;
+    readonly products: number;
+  }>;
   readonly logoUrl: string | null;
   readonly coverUrl: string | null;
   readonly registryNumber: string | null;
@@ -171,6 +178,7 @@ export class RestaurantApplicationService {
     private readonly photos: PhotoStorage,
     private readonly users: UsersService,
     private readonly audit: AuditService,
+    private readonly notices: ApplicationNoticesService,
   ) {}
 
   // ── The owner ─────────────────────────────────────────────────────────────
@@ -360,6 +368,7 @@ export class RestaurantApplicationService {
   /** R3, R6: sent only when the four steps are filled (409 with what is missing). */
   async submit(userId: string): Promise<RestaurantApplicationView> {
     const restaurantId = await this.scopedRestaurant(userId);
+    const now = new Date();
     await this.prisma.$transaction(async (tx) => {
       const application = await this.lockedRow(tx, restaurantId);
       if (!applicationIsEditable(this.statusOf(application))) throw locked();
@@ -372,7 +381,6 @@ export class RestaurantApplicationService {
           details: { missing },
         });
       }
-      const now = new Date();
       await tx.restaurantApplication.update({
         where: { restaurantId },
         data: { status: 'pending_review', submittedAt: now, updatedAt: now },
@@ -391,7 +399,10 @@ export class RestaurantApplicationService {
         tx,
       );
     });
-    return this.view(restaurantId);
+    const view = await this.view(restaurantId);
+    // FEAT-052 (SPEC-052-03): « dossier reçu », to the owner who sent it.
+    this.notices.received(userId, { type: 'restaurant', restaurantName: view.name }, now);
+    return view;
   }
 
   // ── DJAFAT ────────────────────────────────────────────────────────────────
@@ -437,9 +448,18 @@ export class RestaurantApplicationService {
       restaurantId,
       application,
     );
-    const [owner, names] = await Promise.all([
+    const [owner, names, categories] = await Promise.all([
       restaurant.ownerUserId ? this.users.getById(restaurant.ownerUserId) : Promise.resolve(null),
       this.neighbourhoodNames(),
+      this.prisma.menuCategory.findMany({
+        where: { restaurantId, isActive: true },
+        orderBy: { sortOrder: 'asc' },
+        select: {
+          name: true,
+          type: { select: { icon: true } },
+          _count: { select: { products: { where: { isActive: true } } } },
+        },
+      }),
     ]);
     const status = this.statusOf(application);
     return {
@@ -454,6 +474,11 @@ export class RestaurantApplicationService {
       location,
       hasOpeningHours: facts.hasOpeningHours,
       pricedProducts: facts.pricedProducts,
+      categories: categories.map((c) => ({
+        name: c.name,
+        icon: c.type?.icon ?? null,
+        products: c._count.products,
+      })),
       logoUrl: restaurant.logoUrl,
       coverUrl: restaurant.coverUrl,
       registryNumber: application.registryNumber,
